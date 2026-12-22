@@ -43,9 +43,21 @@ const traitRules=[
  [9263,66,'Pouch gestation','Short placental development followed by maturation inside a marsupium.'],
  [9721,50,'Flippers, flukes & echolocation','Four-legged walkers reshape spines and limbs for full marine life.'],
  [9779,55,'Muscular trunk & tusks','Paleogene proboscideans radiate in Africa before tusks and long trunks specialize.'],
- [314147,55,'Self-sharpening incisors','Ever-growing front teeth adapt rodents and relatives for gnawing.'],
+ [314147,62,'Self-sharpening incisors','Ever-growing front teeth adapt rodents and lagomorphs for gnawing.'],
+ [9397,62,'Powered mammal flight & echolocation','Elongated finger membranes and acoustic navigation open the night sky to bats.'],
+ [91561,60,'Double-pulley ankle joint','Distinctive astragalus joint defines even-toed ungulates and early whale ancestors.'],
+ [9787,56,'Odd-toed hoofed stance','Weight borne on the central digit across horses, rhinos and tapirs.'],
  [9443,65,'Grasping hands & stereoscopic vision','Forward-facing eyes and nails support precision movement in trees.'],
- [9606,3.2,'Habitual bipedalism','Angled femora and broad pelvis balance upright strides across open landscapes.']
+ [9606,3.2,'Habitual bipedalism','Angled femora and broad pelvis balance upright strides across open landscapes.'],
+ [7147,240,'Balancing halteres','Hind wings reduced to gyroscopic clubs give true flies agile flight control.'],
+ [7157,130,'Piercing proboscis & scaled wings','Mosquito mouthparts and wing scales appear by ~130 Ma in Early Cretaceous Lebanese amber.'],
+ [7399,240,'Linked membranous wings','Hooked wing pairs and haplodiploidy unite wasps, bees and ants.'],
+ [36668,120,'Eusocial colony life','True ants diversify into cooperative caste-based colonies in the Early Cretaceous.'],
+ [7458,95,'Pollen-foraging anatomy','Specialized branched hairs and pollen baskets co-evolve with flowering plants.'],
+ [32443,250,'Mobile jaws & homocercal tail','Protrusible jaws and symmetrical tails propel over 95% of living bony fishes.'],
+ [6638,155,'Shell loss & eight arms','Flexible muscular arms and neural camouflage replace the ancestral cephalopod shell.'],
+ [9126,52,'Anisodactyl perching foot','Locking three-forward, one-back toe arrangement supports songbird radiation.'],
+ [4479,70,'Cretaceous grass body plan','Silica-rich blades and basal growth tips adapt grasses to grazing and fire.']
 ]
 
 function traitsFor(species){

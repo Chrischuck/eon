@@ -38,7 +38,7 @@ function buildStages(s){
  if(s===human)for(const [a,name,place,desc,ref,tile,,site] of humanStops)timeline.push([a,tile,name,desc,site.kind,9606])
  const atRank=rank=>s.line?.find(t=>t.rank===rank)
  const [scope,tile]=presentMatch(id,ids,atRank('genus')?.id,atRank('family')?.id,timeline.at(-1))
- if(typeof tile==='string'){
+ if(typeof tile==='string'&&scope!=='group'){
   const source=silhouettes[tile.slice(1)]
   const exact=scope==='species',shared=atRank(scope)
   const desc=exact?'PhyloPic and NCBI agree on the scientific name and taxon ID. The silhouette is one example. Life stage, sex and pose can vary.':
@@ -107,6 +107,55 @@ function isCurrentLineage(taxonId,atAge=age){
  const chain=lineageIdsFor(current)
  const gIdx=chain.indexOf(taxonId),sIdx=chain.indexOf(stageTaxon)
  return gIdx>=0&&sIdx>=0&&gIdx<=sIdx
+}
+
+// Synthesize PBDB-calibrated order/family/genus stages when a catalog species
+// lacks curated rules for those narrower ranks, keeping strict monotonicity.
+function enrichStagesFromEvidence(species){
+ if(!species||isVirus(species)||species.extinct||species===redfoot||isHuman()||featured.includes(species)||!evidence.length)return
+ const nextStages=buildStages(species)
+ const chain=lineageIdsFor(species)
+ if(!chain.length)return
+ for(const rank of ['order','family','genus']){
+  const g=evidence.find(e=>e.rank===rank)
+  if(!g||nextStages.some(st=>st[0]>0&&st[5]===g.id))continue
+  const gIdx=chain.indexOf(g.id)
+  if(gIdx<0)continue
+  let parentStage=null,parentIdx=Infinity
+  let childStage=null,childIdx=-1
+  for(const st of nextStages){
+   if(st[5]==null)continue
+   const idx=chain.indexOf(st[5])
+   if(idx>gIdx&&idx<parentIdx){parentIdx=idx;parentStage=st}
+   if(idx>=0&&idx<gIdx&&idx>childIdx){childIdx=idx;childStage=st}
+  }
+  const maxSpan=rank==='genus'?12:25
+  const maxFrac=rank==='genus'?0.4:0.45
+  const clean=g.sites
+   .filter(r=>r[2]>=0&&(r[3]-r[2])<=Math.max(maxSpan,r[3]*maxFrac))
+   .sort((a,b)=>(b[2]+b[3])/2-(a[2]+a[3])/2)
+  if(!clean.length)continue
+  const cal=clean[clean.length>=4?1:0]
+  const rawAge=(cal[2]+cal[3])/2
+  const rankCap=rank==='genus'?45:rank==='family'?140:400
+  const maxAllowed=parentStage?Math.min(rankCap,parentStage[0]*(rank==='genus'?0.72:0.82)):rankCap
+  const minAllowed=Math.max(2.0,childStage&&childStage[0]>0?childStage[0]*1.18:2.0)
+  const stageAge=Math.min(rawAge,maxAllowed)
+  if(stageAge<minAllowed||(parentStage&&stageAge>=parentStage[0]-0.5))continue
+  const endStage=nextStages.at(-1)
+  let tile=comparisonTaxa[g.id]?'p'+comparisonTaxa[g.id]:null
+  if(tile==null&&rank==='genus'&&silhouettes[species.id])tile='p'+species.id
+  if(tile==null&&typeof endStage?.[1]==='string'&&(rank==='genus'||endStage[4]==='Family example'))tile=endStage[1]
+  if(tile==null)tile=parentStage?.[1]??null
+  if(tile==null)continue
+  const rounded=+stageAge.toFixed(2)
+  const siteInfo=interval(fossilSite(rank,g.name,cal))
+  const desc='PBDB fossil records document the '+rank+' '+g.name+' by ~'+short(rounded)+' (sampled interval: '+siteInfo+').'
+  const label=rank[0].toUpperCase()+rank.slice(1)+' fossil record'
+  nextStages.push([rounded,tile,g.name,desc,label,g.id])
+  nextStages.sort((a,b)=>b[0]-a[0])
+ }
+ stages=nextStages
 }
 
 function showForm(){
@@ -246,7 +295,8 @@ $('life').onclick=()=>{
  }
 
  if(!stages.includes(form))inside.insertAdjacentHTML('beforeend','<p>'+esc(form[3])+'</p>')
- inside.insertAdjacentHTML('beforeend',portraitCredit(stages.at(-1)?.[1]))
+ const credited=[...new Set([form?.[1],stages.at(-1)?.[1]].filter(id=>typeof id==='string'))]
+ if(credited.length)inside.insertAdjacentHTML('beforeend',credited.map(portraitCredit).join(''))
  inside.insertAdjacentHTML('beforeend','<h3>Illustrated checkpoints</h3>')
  for(const stage of stages){
   if(stage[1]==null&&stage!==form)continue

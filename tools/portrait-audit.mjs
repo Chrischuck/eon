@@ -42,7 +42,9 @@ for(const [k,ref] of Object.entries(comparisonTaxa)){
 }
 const scope=new Set(formRules.map(r=>r[0]))
 for(const [id,old,young,tile] of formRules){
- assert.ok(label(id)&&old>=young&&young>=0&&old<=3800&&Number.isInteger(tile)&&tile>=0&&tile<104)
+ const validRaster=Number.isInteger(tile)&&tile>=0&&tile<104
+ const validSilhouette=typeof tile==='string'&&/^p\d+$/.test(tile)&&silhouettes[tile.slice(1)]&&path(+tile.slice(1)).includes(id)
+ assert.ok(label(id)&&old>=young&&young>=0&&old<=3800&&(validRaster||validSilhouette),'Invalid form rule '+id+' '+tile)
 }
 const illustratedPaths=new Map(Object.keys(silhouettes).map(k=>['p'+k,new Set(path(+k))]))
 const counts={species:0,genus:0,family:0,group:0,gap:0,viral:0}

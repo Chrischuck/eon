@@ -1,13 +1,13 @@
 {
   "total": 2840816,
-  "uniqueHistories": 61,
+  "uniqueHistories": 164,
   "cc0Silhouettes": 3182,
   "modernPortraits": {
     "species": 3190,
     "genus": 231453,
     "family": 859116,
-    "group": 952564,
-    "gap": 691072,
+    "group": 979347,
+    "gap": 664289,
     "viral": 103421
   },
   "largestFamilyGaps": [
@@ -82,11 +82,6 @@
       "count": 5098
     },
     {
-      "id": 34450,
-      "family": "Cortinariaceae",
-      "count": 5088
-    },
-    {
       "id": 1762,
       "family": "Mycobacteriaceae",
       "count": 4986
@@ -157,11 +152,6 @@
       "count": 3145
     },
     {
-      "id": 665596,
-      "family": "Inocybaceae",
-      "count": 3098
-    },
-    {
       "id": 767018,
       "family": "Diaporthaceae",
       "count": 3018
@@ -210,6 +200,16 @@
       "id": 2146,
       "family": "Acholeplasmataceae",
       "count": 2506
+    },
+    {
+      "id": 2762318,
+      "family": "Weeksellaceae",
+      "count": 2485
+    },
+    {
+      "id": 683158,
+      "family": "Didymellaceae",
+      "count": 2385
     }
   ]
 }

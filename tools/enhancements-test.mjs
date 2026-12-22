@@ -381,8 +381,8 @@ try{
  // 17. Audited clade date spot-checks (no premature drop-offs / reversions)
  const cladeChecks=[
   ['Limulus polyphemus',6850,100,'Marine chelicerate'],
-  ['Pan troglodytes',9598,10,'Primate body plan'],
-  ['Loxodonta africana',9785,10,'Early proboscidean'],
+  ['Pan troglodytes',9598,10,'Great ape family'],
+  ['Loxodonta africana',9785,10,'Elephant family'],
   ['Ginkgo biloba',3311,150,'Ginkgo leaves'],
   ['Quercus robur',38942,40,'Oak leaves'],
   ['Iguana iguana',8517,40,'Iguana family']
@@ -442,6 +442,50 @@ try{
  await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='15',{timeout:3000})
  assert.equal(await p.evaluate(()=>gl.getError()),0)
  console.log('PASS: Smooth 3D merge across early lineages (518 -> 410 -> 365 Ma)')
+
+ // 20. Systemic Order / Family / Genus lineage depth (no 300+ Ma placeholder lock-in)
+ await p.goto(base+'?q=Aedes%20albopictus&taxon=7160&age=4.85')
+ await p.waitForFunction(()=>ready&&current.id===7160&&!loadingJourney&&evidence.length>0)
+ await p.evaluate(()=>{jump(4.85);snapView()})
+ await p.waitForTimeout(900)
+ const mosq4=await p.evaluate(()=>({form:form[2],kind:form[4],tile:$('mini').dataset.tile,stages:stages.map(s=>[s[0],s[2],s[1]]),err:gl.getError()}))
+ assert.equal(mosq4.form,'Aedes','Expected Aedes at 4.85 Ma on Asian tiger mosquito, got '+JSON.stringify(mosq4))
+ assert.equal(mosq4.tile,'p7165','Expected mosquito silhouette p7165 at 4.85 Ma, got '+JSON.stringify(mosq4))
+ assert.equal(mosq4.err,0)
+ await p.screenshot({path:'sources/enh-mosquito-4ma.png'})
+
+ await p.evaluate(()=>{jump(100);snapView()})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='p7165',{timeout:3000})
+ const mosq100=await p.evaluate(()=>({form:form[2],tile:$('mini').dataset.tile}))
+ assert.equal(mosq100.form,'Mosquito','Expected Mosquito (Culicidae) at 100 Ma, got '+JSON.stringify(mosq100))
+ assert.equal(mosq100.tile,'p7165')
+
+ await p.evaluate(()=>{jump(200);snapView()})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='p7370',{timeout:3000})
+ const mosq200=await p.evaluate(()=>({form:form[2],tile:$('mini').dataset.tile}))
+ assert.equal(mosq200.form,'True fly','Expected True fly (Diptera) at 200 Ma, got '+JSON.stringify(mosq200))
+ assert.equal(mosq200.tile,'p7370')
+
+ const depthChecks=[
+  ['Apis mellifera',7460,60,'Bee family'],
+  ['Apis mellifera',7460,15,'Apis'],
+  ['Equus caballus',9796,40,'Horse family'],
+  ['Equus caballus',9796,4,'Equus'],
+  ['Haliaeetus leucocephalus',52644,30,'Accipitridae'],
+  ['Octopus vulgaris',6645,80,'Octopus'],
+  ['Rattus rattus',10117,15,'Mouse & rat family']
+ ]
+ for(const [latin,id,checkAge,expected] of depthChecks){
+  await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age='+checkAge)
+  await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney,id)
+  const actual=await p.evaluate(()=>({form:form[2],kind:form[4],tile:form[1],stages:stages.slice(-5).map(s=>[s[0],s[2]])}))
+  if(latin==='Haliaeetus leucocephalus'&&checkAge===30){
+   assert.ok(['Hawk & eagle order','Accipitridae'].includes(actual.form),'Expected raptor order/family at 40 Ma on bald eagle, got '+JSON.stringify(actual))
+  }else{
+   assert.equal(actual.form,expected,latin+' at '+checkAge+' Ma expected '+expected+', got '+JSON.stringify(actual))
+  }
+ }
+ console.log('PASS: Systemic Order/Family/Genus lineage depth (Mosquito, Honey bee, Horse, Bald eagle, Octopus, Black rat)',{mosq4:mosq4.form,mosq100:mosq100.form,mosq200:mosq200.form})
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')
