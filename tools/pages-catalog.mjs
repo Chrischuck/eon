@@ -13,7 +13,57 @@ export function splitCatalog(write){
  assert.equal(names.length,size)
  const start=id=>offsets.readUInt32LE(id*4)
  const record=id=>names.subarray(start(id),names.indexOf(0,start(id))+1)
- const aliases=id=>record(id).subarray(0,-1).toString('utf8').toLowerCase().replace(/[ _'’‐‑–-]/g,'').split('|')
+ const extraAliases={
+  50047:['chelonoidiscarbonaria','geochelonecarbonaria','testudocarbonaria'],
+  9612:['dog','dogs','domesticdog','puppy'],
+  9733:['orca','killerwhale'],
+  9598:['chimp','chimpanzee'],
+  9593:['gorilla'],
+  9646:['panda','giantpanda'],
+  29073:['polarbear'],
+  9644:['grizzly','grizzlybear'],
+  7460:['honeybee'],
+  52644:['baldeagle'],
+  8962:['goldeneagle']
+ }
+ const isJunk=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
+ const viralCache=new Map()
+ function isViral(id){
+  if(viralCache.has(id))return viralCache.get(id)
+  let cur=id,v=false,depth=0
+  while(cur>1&&depth++<100){if(cur===10239){v=true;break}cur=parents.readUInt32LE(cur*4)}
+  viralCache.set(id,v);return v
+ }
+ const norm=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'')
+ const rawParts=id=>record(id).subarray(0,-1).toString('utf8').split('|')
+ const aliases=id=>{
+  const parts=rawParts(id)
+  const out=[]
+  for(let i=0;i<parts.length;i++){
+   const p=norm(parts[i])
+   if(p)out.push(p)
+   if(i>0){
+    const words=parts[i].toLowerCase().split(/[ _'’‐‑–-]+/).filter(Boolean)
+    for(let w=1;w<words.length;w++){
+     if(words[w].length>=3)out.push(words.slice(w).join(''))
+    }
+   }
+  }
+  const extra=extraAliases[id]
+  if(extra)for(const e of extra)out.push(e)
+  return out
+ }
+ function rankScore(id){
+  const parts=rawParts(id)
+  let score=0
+  if(parts.length>1)score+=400
+  if(!isViral(id))score+=200
+  if(!isJunk.test(parts[0]))score+=120
+  if(id<100000)score+=60
+  else if(id<500000)score+=25
+  if(extraAliases[id])score+=300
+  return score
+ }
  const prefixes=Object.create(null)
  let files=0,largest=0
  function pack(prefix,ids){
@@ -53,8 +103,11 @@ export function splitCatalog(write){
     children.get(key).push(id)
    }
   }
-  // A short prefix gets its own suggestions. Include every exact match.
-  if(prefix)pack(prefix,[...new Set([...exact,...ids.slice(0,64)])])
+  // A short prefix gets its own top-ranked suggestions. Include every exact match.
+  if(prefix){
+   const top=[...ids].sort((a,b)=>rankScore(b)-rankScore(a)||a-b).slice(0,200)
+   pack(prefix,[...new Set([...exact,...top])])
+  }
   for(const [key,list] of children)split(key,list)
  }
  const species=[]

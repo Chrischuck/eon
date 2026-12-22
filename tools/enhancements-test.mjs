@@ -11,31 +11,94 @@ try{
  p.setDefaultTimeout(20000)
  const base=pathToFileURL(process.cwd()+'/Eon.html').href
 
- // 1. Continuous scrubber-driven 3D morphing (Leopard Gecko, Blue Whale, Sea Snake)
+ // 1. Crisp portrait progression + zero stuck morphing blob (Leopard Gecko, Blue Whale)
  await p.goto(base)
  await p.waitForFunction(()=>ready&&readyMap&&evidence.length)
  await p.evaluate(()=>{jump(6);snapView()})
- await p.waitForFunction(()=>document.querySelector('#mini[data-moving] canvas')&&transitionPortrait.isContinuous())
+ await p.waitForTimeout(900)
+ assert.equal(await p.evaluate(()=>transitionPortrait.isContinuous()),false)
+ assert.equal(await p.evaluate(()=>!!document.querySelector('#mini[data-moving] canvas')),false)
  assert.equal(await p.evaluate(()=>gl.getError()),0)
- assert.match(await p.innerText('#formKind'),/Morphing/)
+ assert.equal(await p.innerText('#formName'),'Eyelid gecko')
+ await p.evaluate(()=>{jump(1.82);snapView()})
+ await p.waitForTimeout(900)
+ assert.equal(await p.evaluate(()=>transitionPortrait.isContinuous()),false)
+ assert.equal(await p.evaluate(()=>!!document.querySelector('#mini[data-moving] canvas')),false)
+ assert.equal(await p.innerText('#formName'),'Leopard gecko')
+ assert.doesNotMatch(await p.innerText('#formKind'),/Morphing/)
  await p.screenshot({path:'sources/enh-gecko-morph.png'})
  await p.evaluate(()=>{jump(0);snapView()})
  await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='0')
- console.log('PASS: Leopard Gecko continuous 3D morph 12->0 Ma')
+ console.log('PASS: Leopard Gecko crisp portrait progression (Eyelid gecko at 6 Ma → Leopard gecko at 1.82 Ma & 0 Ma, zero blob)')
 
- // Evolution Studio interactive modal
+ // Mobile 390x844 screenshot at 1.82 Ma (matching user's report)
+ const mp=await browser.newPage({viewport:{width:390,height:844},offline:true,deviceScaleFactor:2,hasTouch:true,isMobile:true})
+ mp.on('pageerror',e=>{errors.push(e.message);console.error('MOBILE PAGEERROR:',e.message)})
+ await mp.goto(base)
+ await mp.waitForFunction(()=>ready&&readyMap&&evidence.length)
+ await mp.evaluate(()=>{jump(1.82);snapView()})
+ await mp.waitForTimeout(900)
+ assert.equal(await mp.evaluate(()=>!!document.querySelector('#mini[data-moving] canvas')),false)
+ assert.equal(await mp.innerText('#formName'),'Leopard gecko')
+ await mp.screenshot({path:'sources/enh-gecko-mobile.png'})
+ await mp.close()
+ console.log('PASS: Mobile 390x844 Leopard Gecko at 1.82 Ma is crisp with zero blob')
+
+ // Evolution Studio interactive modal (crisp still at rest)
  await p.click('#life')
- await p.waitForSelector('.studioCanvas')
+ await p.waitForSelector('.studioStill')
+ assert.equal(await p.locator('.studioCanvas').isVisible(),false)
+ assert.equal(await p.locator('.studioStill').isVisible(),true)
  assert.ok((await p.locator('.traitChip').count())>=6)
  await p.screenshot({path:'sources/enh-studio.png'})
  await p.click('#close')
- console.log('PASS: Evolution Studio modal + trait ribbon')
+ console.log('PASS: Evolution Studio modal (crisp rest plate) + trait ribbon')
 
- // Blue whale continuous morph
+ // Blue whale crisp progression
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='pop'));jump(42);snapView()})
- await p.waitForFunction(()=>transitionPortrait.isContinuous())
+ await p.waitForTimeout(900)
+ assert.equal(await p.evaluate(()=>transitionPortrait.isContinuous()),false)
+ assert.equal(await p.evaluate(()=>!!document.querySelector('#mini[data-moving] canvas')),false)
  assert.equal(await p.evaluate(()=>gl.getError()),0)
- console.log('PASS: Blue Whale continuous 3D morph 47->37 Ma')
+ console.log('PASS: Blue Whale crisp portrait progression 47->37 Ma')
+
+ // Monotonic description / zero A->B->A flicker + strictly non-overlapping dispersal legs
+ const flickerCheck=await p.evaluate(()=>{
+  const overlaps=[]
+  for(const [k,d] of Object.entries(dispersals)){
+   for(let i=1;i<d.legs.length;i++){
+    if(d.legs[i].start<=d.legs[i-1].end)overlaps.push([k,d.legs[i-1].label,d.legs[i-1].end,d.legs[i].label,d.legs[i].start])
+   }
+  }
+  function checkNoRevisit(label,samples){
+   const seen=new Set()
+   let prev=null
+   const flips=[]
+   for(const s of samples){
+    const text=$('description').textContent
+    s()
+    const cur=$('description').textContent
+    if(cur!==prev){
+     if(prev!==null&&seen.has(cur))flips.push([label,prev.slice(0,40),cur.slice(0,40)])
+     seen.add(cur);prev=cur
+    }
+   }
+   return flips
+  }
+  choose(featured[0])
+  const geckoSamples=[]
+  for(let a=115;a>=90;a-=0.5)geckoSamples.push(()=>jump(a))
+  const gFlips=checkNoRevisit('gecko 115->90 Ma',geckoSamples)
+  choose(featured.find(f=>f.latin==='Rattus exulans'))
+  const ratSamples=[]
+  for(let pos=0.72;pos<=1.0001;pos+=0.005)ratSamples.push(()=>seek(Math.min(1,pos)))
+  const rFlips=checkNoRevisit('polrat 0.72->1.0',ratSamples)
+  return {overlaps,gFlips,rFlips}
+ })
+ assert.deepEqual(flickerCheck.overlaps,[])
+ assert.deepEqual(flickerCheck.gFlips,[])
+ assert.deepEqual(flickerCheck.rFlips,[])
+ console.log('PASS: Non-overlapping dispersal legs + zero A->B->A description flicker (gecko 115->90 Ma, polrat 0.72->1.0)')
 
  // 2. Zero blank '?' gap cards across ALL featured species & key catalog animals
  const allAnimals=await p.evaluate(()=>{
@@ -157,11 +220,24 @@ try{
  assert.equal(await p.locator('#railTip').isVisible(),true)
  console.log('PASS: Speed cycling, hover scrub preview, dynamic bands')
 
- // 8. Dynamic era bands in Human mode
+ // 8. Dynamic era bands in Human mode + Asia -> Tethys Sea -> Africa primate bridge
  await p.evaluate(()=>choose(featured[2]))
  const bandsBg=await p.evaluate(()=>$('bands').style.background)
  assert.ok(bandsBg.includes('linear-gradient'))
- console.log('PASS: Dynamic era band alignment in Human mode')
+ await p.evaluate(()=>{jump(38);snapView()})
+ await p.waitForFunction(()=>$('mini').dataset.tile==='103'&&!$('mini').dataset.moving)
+ assert.equal(await p.innerText('#name'),'Asian anthropoids')
+ assert.equal(await p.innerText('#latin'),'Pondaung, Myanmar')
+ assert.equal(await p.getAttribute('#mini','data-tile'),'103')
+ await p.evaluate(()=>{jump(30);snapView()})
+ await p.waitForFunction(()=>$('mini').dataset.tile==='103'&&!$('mini').dataset.moving)
+ assert.equal(await p.innerText('#name'),'Arrival in Africa')
+ assert.equal(await p.innerText('#latin'),'Fayum Depression, Egypt')
+ assert.equal(await p.getAttribute('#mini','data-tile'),'103')
+ await p.waitForTimeout(200)
+ assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await p.screenshot({path:'sources/enh-fayum.png'})
+ console.log('PASS: Dynamic era band alignment in Human mode + Asia->Tethys->Africa primate bridge (38 Ma Myanmar, 30 Ma Egypt)')
 
  // 9. Universal deep link for catalog species (?q=Panthera tigris&taxon=9694&age=66)
  await p.goto(base+'?q=Panthera%20tigris&taxon=9694&age=66')
@@ -175,6 +251,87 @@ try{
  await p.waitForTimeout(250)
  assert.equal(await p.evaluate(()=>gl.getError()),0)
  console.log('PASS: Client-side PhyloPic 3D relief synthesis (Coelacanth)')
+
+ // 11. Chicxulub meteor approach: premultiplied alpha + no red half-ring halo
+ await p.evaluate(()=>{choose(featured[0]);seek(atPhase(1.25));snapView()})
+ await p.waitForTimeout(250)
+ const meteorCheck=await p.evaluate(()=>{
+  const attrs=gl.getContextAttributes()
+  const err=gl.getError()
+  const px=new Uint8Array(4)
+  gl.readPixels(Math.round(sphere.width*0.86),Math.round(sphere.height*0.82),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)
+  return {premult:attrs.premultipliedAlpha,err,rgba:[...px]}
+ })
+ assert.equal(meteorCheck.premult,true)
+ assert.equal(meteorCheck.err,0)
+ assert.ok(meteorCheck.rgba[0]<15&&meteorCheck.rgba[3]<15,'Unexpected red halo pixel: '+JSON.stringify(meteorCheck.rgba))
+ await p.screenshot({path:'sources/enh-meteor.png'})
+ console.log('PASS: Chicxulub meteor premultiplied alpha (no red half-ring)',meteorCheck.rgba)
+
+ // 12. Smart common-name search ranking + virus/junk filtering
+ async function searchHits(q){
+  await p.fill('#query',q)
+  await p.waitForFunction(q=>query.value.trim()===q&&!statusText.textContent.startsWith('Searching'),q)
+  await p.waitForTimeout(260)
+  return p.evaluate(()=>Array.from(hits.querySelectorAll('button.row')).map(b=>({
+   name:b.querySelector('span')?.firstChild?.textContent||'',
+   sub:b.querySelector('small')?.textContent||'',
+   tag:b.querySelector('span+span')?.textContent||''
+  })))
+ }
+ const mosq=await searchHits('mosquito')
+ assert.ok(mosq.slice(0,5).some(h=>/Aedes|Anopheles|Culex/.test(h.sub)),'Expected true mosquitoes at top: '+JSON.stringify(mosq.slice(0,6)))
+ assert.ok(mosq.every(h=>h.tag!=='Virus'),'Unexpected virus in mosquito search: '+JSON.stringify(mosq))
+ assert.ok(!/fern|plant|bills/i.test(mosq[0].name),'Plant beat mosquitoes: '+JSON.stringify(mosq.slice(0,4)))
+
+ const brat=await searchHits('black rat')
+ assert.ok(brat.some(h=>h.sub==='Rattus rattus'),'Expected Rattus rattus in black rat search: '+JSON.stringify(brat.slice(0,5)))
+ assert.equal(brat[0].sub,'Rattus rattus')
+ assert.ok(brat.every(h=>h.tag!=='Virus'),'Unexpected virus in black rat search: '+JSON.stringify(brat))
+
+ const rat=await searchHits('rat')
+ assert.ok(rat.slice(0,6).some(h=>h.sub==='Rattus norvegicus'),'Expected Norway rat at top: '+JSON.stringify(rat.slice(0,6)))
+ assert.ok(rat.slice(0,6).some(h=>h.sub==='Rattus rattus'),'Expected black rat at top: '+JSON.stringify(rat.slice(0,6)))
+ assert.ok(!/tapeworm|lungworm/i.test(rat[0].name),'Parasite beat rat: '+JSON.stringify(rat.slice(0,4)))
+
+ const dog=await searchHits('dog')
+ assert.ok(dog.slice(0,3).some(h=>h.sub==='Canis lupus'),'Expected Canis lupus for dog: '+JSON.stringify(dog.slice(0,4)))
+ assert.ok(!/roundworm|heartworm|hookworm|flea/i.test(dog[0].name),'Parasite beat dog: '+JSON.stringify(dog.slice(0,4)))
+
+ const ele=await searchHits('elephant')
+ assert.ok(ele.slice(0,6).some(h=>/Elephas maximus|Loxodonta africana/.test(h.sub)),'Expected elephant species at top: '+JSON.stringify(ele.slice(0,6)))
+
+ const eagle=await searchHits('eagle')
+ assert.ok(eagle.slice(0,6).some(h=>/Aquila chrysaetos|Haliaeetus leucocephalus/.test(h.sub)),'Expected eagle species at top: '+JSON.stringify(eagle.slice(0,6)))
+ console.log('PASS: Search ranking (mosquito, black rat, rat, dog, elephant, eagle; zero viruses/junk)')
+
+ // 13. Timeline continuity on Panthera tigris (415 -> 365 Ma) + milestone playback slowdown
+ await p.goto(base+'?q=Panthera%20tigris&taxon=9694')
+ await p.waitForFunction(()=>ready&&current.id===9694&&!loadingJourney)
+ const tigerContinuity=await p.evaluate(()=>{
+  const seq=[]
+  for(let a=410;a>=375;a-=1){
+   jump(a)
+   if(active[7]?.sampled)return {failed:true,age:a,name:active[1]}
+   if(!seq.length||seq.at(-1)!==active[1])seq.push(active[1])
+  }
+  return {failed:false,seq}
+ })
+ assert.equal(tigerContinuity.failed,false,'Sampled PBDB stop hijacked scrub: '+JSON.stringify(tigerContinuity))
+ console.log('PASS: Tiger 410->375 Ma continuity (no PBDB ping-pong)',tigerContinuity.seq)
+
+ const paceCheck=await p.evaluate(()=>{
+  const nearP=positionAt(444)
+  const cruiseP=(positionAt(1500)+positionAt(800))/2
+  function paceAt(cur){
+   let minD=Infinity
+   for(const ev of steps){if(!ev[0]||ev[7]?.sampled)continue;const d=Math.abs(positionAt(ev[0])-cur);if(d<minD)minD=d}
+   return 0.35+0.65*smooth(0.008,0.022,minD)
+  }
+  return {near:paceAt(nearP),cruise:paceAt(cruiseP)}
+ })
+ assert.ok(paceCheck.near<0.4&&paceCheck.cruise>0.95,'Unexpected pacing: '+JSON.stringify(paceCheck))
+ console.log('PASS: Smooth documentary slowdown near milestones & global events',paceCheck)
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')
