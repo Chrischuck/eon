@@ -47,11 +47,24 @@ let extraSteps=[],regional=null,inspected=null,loadingJourney=false
 const bucketCache=new Map()
 function bucket(index,id){
  const part=id%index.length,key=(index===rangeIndex?'r':'f')+part
- if(!index[part])return Promise.resolve()
+ if(!window.eonWeb&&!index[part])return Promise.resolve()
  if(!bucketCache.has(key)){
   if(bucketCache.size>=24)bucketCache.delete(bucketCache.keys().next().value)
-  const chunk=index[part],raw=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
-  bucketCache.set(key,new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json())
+  const read=async()=>{
+   let body
+   if(window.eonWeb){
+    const response=await fetch(eonWeb.base+'records/'+key+'.bin')
+    if(!response.ok)throw Error('Record download failed')
+    body=response.body
+   }else{
+    const chunk=index[part],raw=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
+    body=new Blob([raw]).stream()
+   }
+   return new Response(body.pipeThrough(new DecompressionStream('gzip'))).json()
+  }
+  const pending=read()
+  bucketCache.set(key,pending)
+  pending.catch(()=>{if(bucketCache.get(key)===pending)bucketCache.delete(key)})
  }
  return bucketCache.get(key).then(table=>table[id])
 }
@@ -97,6 +110,7 @@ function regionalInfo(s,record){
 }
 async function loadJourney(species,version){
  loadingJourney=true
+ $('records').title=''
  const ranks=['species','genus','family','order','class']
  const lineage=[{id:species.id,rank:'species',latin:species.latin},...species.line||[]].filter(t=>ranks.includes(t.rank))
  try{
@@ -114,8 +128,8 @@ async function loadJourney(species,version){
   steps=fillSteps(species);routeForSpecies();renderMarkers()
   if(!observing)update(age,sequence)
  }catch(error){
-  if(version===loadNumber)$('records').title='Unable to load the local records'
-  console.error(error)
+  if(version===loadNumber)$('records').title='Some records could not load. Reconnect and retry.'
+  console.warn(error)
  }finally{
   if(version===loadNumber){loadingJourney=false;$('records').disabled=false}
  }
@@ -141,6 +155,9 @@ function taxonomy(){
 }
 function recordsPanel(){
  openPanel('Species records','<p>'+esc(title(current))+' · '+esc(current.latin)+'</p>')
+ if($('records').title){
+  row(inside,'Retry loading records',$('records').title,()=>{panel.close();choose(current)})
+ }
  if(current===redfoot)inside.insertAdjacentHTML('beforeend','<h3>Separated by the Andes</h3><p>In Colombia, populations on opposite sides of the Andes live in different environments. Researchers found evidence of genetic isolation and local adaptation. The timing of that separation remains uncertain.</p>'+link('andes'))
  observationControl(inside)
  if(regional){

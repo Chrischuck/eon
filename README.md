@@ -2,9 +2,15 @@
 
 **Where was the ground under Lucy’s feet 3.2 million years ago?** Pick a species, move through time, and follow the evidence on a rotating Earth.
 
-[Suggest a species](https://github.com/Chrischuck/eon/issues/new?template=species.md) · [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) · [How to contribute](CONTRIBUTING.md)
+[**Open Eon**](https://chrischuck.github.io/eon/) · [Suggest a species](https://github.com/Chrischuck/eon/issues/new?template=species.md) · [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) · [How to contribute](CONTRIBUTING.md)
 
 ![Eon at 3.2 million years ago, with Lucy’s fossil site in Hadar, Ethiopia, highlighted on the globe](docs/images/lucy.jpg)
+
+## Explore in your browser
+
+[Open the atlas](https://chrischuck.github.io/eon/) on a phone or laptop. The first visit loads the globe and a featured journey in under 5 MB. Results come from small name indexes searched with WebAssembly on your device. Zooming loads nearby terrain tiles. Selecting a species brings in its portrait and relevant records.
+
+The browser caches the atlas and files you use while storage is available. For every search and image offline, download the full project.
 
 ## Run Eon offline
 
@@ -64,3 +70,17 @@ Eon matches [PhyloPic](https://www.phylopic.org/) silhouettes to the local taxon
 Pick a species you know well. One fossil, one better date or one correction to a map can improve a journey. **You don’t need to write code.** A source, a place, a date range and a sentence about what the evidence shows are enough to start.
 
 [Add a species or milestone](https://github.com/Chrischuck/eon/issues/new?template=species.md) or [report an accuracy issue](https://github.com/Chrischuck/eon/issues/new?template=correction.md). If researchers disagree, please include both interpretations. We welcome work on plants, fungi, microbes, invertebrates and extinct groups as much as familiar animals.
+
+## Publishing the web edition
+
+[Publish Eon](https://github.com/Chrischuck/eon/actions/workflows/pages.yml) builds the static site on pushes to `main`. It checks the initial download budget and runs the search worker against every generated catalog file. GitHub Pages serves only the generated site.
+
+To reproduce the web build in a clean checkout, install the project dependencies and use Node.js 24 or newer.
+
+```sh
+node tools/pages.mjs
+node tools/pages-audit.mjs
+node tools/pages-test.mjs
+```
+
+The last command uses Playwright Chromium to test the project subpath, mobile viewport, zoom, species search, evidence and a return visit offline. The generated output lives in `sources/pages/`. It is separate from the self-contained HTML built by `node tools/package.mjs`.

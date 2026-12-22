@@ -12,7 +12,8 @@ function sprite(el,id){
  if(typeof id==='string'){
   const [left,top,right,bottom]=silhouettes[id.slice(1)][4]
   const scaling=.94*192/(Math.max(right-left,bottom-top)+1)
-  el.style.maskImage='url("data:image/png;base64,'+silhouettes[id.slice(1)][3]+'")'
+  const mask=window.eonWeb?eonWeb.base+'masks/'+id.slice(1)+'.png':'data:image/png;base64,'+silhouettes[id.slice(1)][3]
+  el.style.maskImage='url("'+mask+'")'
   el.style.maskSize=scaling*100+'%';el.style.maskRepeat='no-repeat'
   const center=(x,y)=>(.5-scaling*(x+y+1)/384)/(1-scaling)*100+'%'
   el.style.maskPosition=center(left,right)+' '+center(top,bottom)
@@ -21,8 +22,9 @@ function sprite(el,id){
  }
  const n=id<8?2:4,i=id<8?id%4:(id-8)%16
  const sheet=id<8?Math.floor(id/4):2+Math.floor((id-8)/16)
- el.style.backgroundImage='url("'+illustrations[sheet]+'")'
- el.style.backgroundSize=(n*100)+'% '+(n*100)+'%'
+ const src=window.eonWeb?eonWeb.base+'art/'+id+'.webp':illustrations[sheet]
+ el.style.backgroundImage='url("'+src+'")'
+ el.style.backgroundSize=window.eonWeb?'100% 100%':(n*100)+'% '+(n*100)+'%'
  el.style.backgroundPosition=(i%n/(n-1)*100)+'% '+(Math.floor(i/n)/(n-1)*100)+'%'
  el.dataset.wide=[5,6,7,8,9,10,15].includes(i)&&sheet===2||sheet===3&&i<8||id===7?'yes':'no'
 }

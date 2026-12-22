@@ -225,7 +225,10 @@ function lookup(keep=false){
  clearTimeout(timer)
  const q=query.value.trim()
  showHits()
- if(q&&ready)timer=setTimeout(()=>db.postMessage(q),90)
+ if(q&&ready){
+  if(window.eonWeb)statusText.textContent='Searching the catalog…'
+  timer=setTimeout(()=>db.postMessage(q),window.eonWeb?200:90)
+ }
 }
 query.onfocus=query.oninput=()=>{hits.hidden=false;lookup()}
 query.onkeydown=e=>{

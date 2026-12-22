@@ -10,7 +10,7 @@ const transitionPortrait=(()=>{
   if(!decoded.has(id)){
    const [area,code]=bodySurfaces[id]
    if(decoded.size>=6)decoded.delete(decoded.keys().next().value)
-   decoded.set(id,{area,points:Uint8Array.fromBase64?Uint8Array.fromBase64(code):Uint8Array.from(atob(code),c=>c.charCodeAt(0))})
+   decoded.set(id,{area,points:code instanceof Uint8Array?code:Uint8Array.fromBase64?Uint8Array.fromBase64(code):Uint8Array.from(atob(code),c=>c.charCodeAt(0))})
   }
   return decoded.get(id)
  }
@@ -89,10 +89,22 @@ const transitionPortrait=(()=>{
   still.style.opacity=String(1-amount)
   frame=requestAnimationFrame(draw)
  }
- return id=>{
+ let revision=0
+ return async id=>{
   if(id===shown)return
+  const request=++revision
   const previous=shown
   shown=id
+  if(window.eonWeb&&typeof id==='number'&&!reduced.matches&&!disabled){
+   const target=eonWeb.relief(id)
+   if(typeof previous==='number'&&!document.hidden&&(!bodySurfaces[id]||!bodySurfaces[previous])){
+    // Keep a slow transfer from replaying a transition after the scrubber moved.
+    const loaded=Promise.all([target,eonWeb.relief(previous)])
+    const pair=await Promise.race([loaded,new Promise(resolve=>setTimeout(resolve,180))])
+    if(request!==revision)return
+    if(!pair?.every(Boolean)){finish();return}
+   }
+  }
   if(typeof id==='string'||typeof previous==='string'||id==null||previous==null||reduced.matches||disabled||document.hidden){
    finish()
    if(!reduced.matches&&previous!==null&&!document.hidden)still.animate([{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'})
