@@ -82,9 +82,11 @@ function recordStep(s){
 // A midpoint is a slider address only. Display and cite the original interval.
 function sampleStops(){
  const picks=[],used=new Set(steps.filter(e=>e[7]?.auto).map(e=>e[7].id))
+ const homeAim=current.aim||[25,15]
+ const distDeg=(a,b)=>typeof greatCircleDeg==='function'?greatCircleDeg(a,b):Math.hypot(deltaAngle(a[0],b[0]),a[1]-b[1])
  for(const g of evidence){
   const samples=g.sites.map(r=>fossilSite(g.rank,g.name,r))
-    .sort((a,b)=>(a.hi-a.lo)-(b.hi-b.lo))
+    .sort((a,b)=>((a.hi-a.lo)+0.18*distDeg(a.point,homeAim))-((b.hi-b.lo)+0.18*distDeg(b.point,homeAim)))
   let n=0
   for(const s of samples){
    if(n>=3||picks.length>=8)break

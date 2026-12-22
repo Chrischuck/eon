@@ -49,6 +49,7 @@ function center(){
  if(!playing&&!observing&&sequence<0&&focusSite)[targetLon,targetLat]=coord(focusSite)
 }
 function choose(s){
+ if(isVirus(s))return
  if(observing)setHistory(false)
  playing=false;query.value='';hits.hidden=true;query.blur();panel.close()
  pendingSearch='';extraSteps=[];regional=null;inspected=null;loadingJourney=false
@@ -333,9 +334,9 @@ function showHits(results=[]){
  hits.innerHTML='<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>'
  for(let s of curated)row(hits,title(s),s.latin,()=>choose(s),'↗')
  if(term.length>=3)humanSearch(term)
- const taxa=results.filter(r=>!curated.some(f=>f.latin===r.latin))
+ const taxa=results.filter(r=>!isVirus(r)&&!curated.some(f=>f.latin===r.latin))
  if(taxa.length&&hits.children.length>1)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
- for(let s of taxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),isVirus(s)?'Virus':'')
+ for(let s of taxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),'')
  if(!term&&typeof catalogDiscover!=='undefined'){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">Explore the catalog</div>')
   for(const item of catalogDiscover){

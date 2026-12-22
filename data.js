@@ -7,6 +7,7 @@ const refs={
  plates:['Müller et al. · Plate model','https://doi.org/10.5281/zenodo.17142287'],
  gecko:['Potawatomi Zoo · Leopard gecko','https://potawatomizoo.org/animal/leopard-gecko/'],
  gek:['Arnold & Poinar · Amber gecko','https://www.biotaxa.org/Zootaxa/article/view/zootaxa.1847.1.5'],
+ eublepharid:['Jonniaux & Kumazawa · Eublepharidae dating','https://pubmed.ncbi.nlm.nih.gov/18029117/'],
  tick:['CDC · Asian longhorned tick','https://wwwnc.cdc.gov/eid/article/25/9/19-0088_article'],
  amb:['Peñalver et al. · Cretaceous ticks','https://www.nature.com/articles/s41467-017-01550-z'],
  whale:['Smithsonian · Early whales','https://www.smithsonianmag.com/science-nature/before-whales-took-to-the-sea-these-ten-species-walked-on-land-180987160/'],
@@ -18,7 +19,7 @@ const refs={
  fossil:['UCMP · Fossil record','https://ucmp.berkeley.edu/'],
 }
 const featured=[
- {common:'Leopard gecko',latin:'Eublepharis macularius',art:0,tags:'Animalia Vertebrata Tetrapoda Reptilia Gekkota',place:'South Asia',aim:[68,28],zones:[[68,29,6,4],[74,26,3,2]],desc:'In the dry grasslands and rocky deserts of South Asia, this ground-dwelling gecko grips the terrain with tiny claws. Unlike many geckos, it can blink.',ref:'gecko',area:'Afghanistan, Pakistan and western India. The gold shading sketches the region, with no claim of continuous occupancy.'},
+ {common:'Leopard gecko',latin:'Eublepharis macularius',art:0,tags:'Animalia Vertebrata Tetrapoda Reptilia Gekkota Eublepharidae',place:'South Asia',aim:[68,28],zones:[[68,29,6,4],[74,26,3,2]],desc:'In the dry grasslands and rocky deserts of South Asia, this ground-dwelling gecko grips the terrain with tiny claws. Unlike many geckos, it can blink.',ref:'gecko',area:'Afghanistan, Pakistan and western India. The gold shading sketches the region, with no claim of continuous occupancy.'},
  {common:'Asian longhorned tick',latin:'Haemaphysalis longicornis',art:1,tags:'Animalia Arthropoda Arachnida Ixodida',place:'East Asia & beyond',aim:[128,28],zones:[[124,37,10,8],[138,36,4,5],[151,-30,3,8],[175,-38,3,4],[-78,39,6,4]],desc:'Native to East Asia, this eight-legged arachnid has also established populations in Australia, New Zealand and the United States.',area:'Selected regions only. The United States first recognized an infestation in 2017. This date marks detection, not arrival.',ref:'tick'},
  {common:'Blue whale',latin:'Balaenoptera musculus',art:7,tags:'Animalia Vertebrata Tetrapoda Mammalia Cetacea',place:'Southern Ocean survey',aim:[44,-62],zones:[[30,-65,14,3],[110,-64,12,2],[-50,-62,12,2],[-145,-65,10,2]],desc:'The largest living animal filters krill through plates of baleen. Explore the Antarctic population surveys or travel back to the shorelines of early whales.',ref:'pop',area:'Selected sectors of the survey belt south of 60°S. Blue whales also live outside this belt.'},
  {common:'Yellow-bellied sea snake',latin:'Hydrophis platurus',tags:'Animalia Vertebrata Tetrapoda Reptilia Serpentes Hydrophiinae Hydrophis',place:'Indo-Pacific',aim:[153,0],zones:[[80,-10,17,6],[163,4,18,9],[-115,8,13,7]],desc:'A paddle-shaped tail propels this snake across tropical seas. Its ancestors entered the water independently of whales.',ref:'sea',area:'Selected parts of the tropical Indian and Pacific oceans.'}
@@ -39,6 +40,7 @@ const events=[
  [201,'Pangaea fractures','End-Triassic extinction','Vast eruptions accompanied the opening of the central Atlantic. Rapid changes in climate and ocean chemistry coincided with losses on land and at sea.','crisis'],
  [200,'Early mammals','Mammal relatives','Small mammal relatives shared terrestrial habitats with dinosaurs. Their jaws and teeth record changes in how they fed.','fossil',null,'Mammalia'],
  [100,'Gecko in amber','Cretaceous fossil','A foot and part of a tail preserved in Myanmar amber reveal elaborate adhesive toe pads. This fossil relative had a grip very different from a leopard gecko’s claws.','gek',5,'Gekkota'],
+ [77,'Eyelid geckos diverge','Eublepharidae · Laurasia','Molecular dating places the crown split of eyelid geckos around 77 Ma across northern landmasses — explaining why banded geckos (Coleonyx) live in North America while leopard geckos (Eublepharis) live in South Asia.','eublepharid',null,'Eublepharidae'],
  [99,'Ticks on feathers','Cretaceous fossil','A hard tick caught in a feather survived in Myanmar amber. It connects ticks with feathered dinosaurs, long before the modern Asian longhorned tick.','amb',4,'Ixodida'],
  [95,'Snakes with legs','Najash · Patagonia','A fossil snake from Argentina retained strong hind limbs. Limb loss happened in stages, and different lineages retained different remnants.','snake',null,'Serpentes'],
  [66,'Chicxulub impact','End-Cretaceous extinction','An asteroid struck near today’s Yucatán Peninsula. Dust and aerosols dimmed sunlight, disrupting food webs worldwide. Non-avian dinosaurs disappeared.','crisis'],
