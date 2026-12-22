@@ -79,16 +79,55 @@ function dispersalPanel(){
  fossilDirectoryButton(inside,'Homo sapiens')
  inside.insertAdjacentHTML('beforeend','<p>'+link('dispersal')+'</p>')
 }
+// Progressive archaeological dispersal arcs for Homo sapiens (300 ka -> Now).
+// Connects major dated regional milestones without implying a single migration line.
+const humanArcs=[
+ {from:[-8.87,31.85],to:[35.3,32.69],start:0.28,end:0.10,mode:'land'},   // Morocco -> Levant
+ {from:[35.3,32.69],to:[11.57,50.66],start:0.10,end:0.045,mode:'land'},  // Levant -> Europe (Ranis)
+ {from:[35.3,32.69],to:[102.57,35.45],start:0.12,end:0.06,mode:'land'},  // Levant -> East Asia
+ {from:[102.57,35.45],to:[132.89,-12.5],start:0.085,end:0.065,mode:'canoe'}, // SE Asia / Wallacea -> Sahul (water crossing!)
+ {from:[102.57,35.45],to:[178,66],start:0.055,end:0.032,mode:'land'},    // East Asia -> Beringia
+ {from:[178,66],to:[-106.2,32.8],start:0.032,end:0.022,mode:'land'}      // Beringia -> White Sands, Americas
+]
 function drawDispersals(ctx,size,px){
  if(!isHuman()||age>.3)return
+ const dot=(x,y)=>{engine.project(x,y,lon,lat);return [size/2+proj[0]*size*zoom/2.32,size/2+proj[1]*size*zoom/2.32,proj[2]]}
  ctx.save()
+ if(typeof slerpGeo==='function'){
+  for(const leg of humanArcs){
+   if(age>leg.start)continue
+   const p=clamp01((leg.start-age)/Math.max(1e-4,leg.start-leg.end))
+   ctx.strokeStyle=leg.mode==='canoe'?'#ffda97':'#9fe4ff'
+   ctx.lineWidth=(p<1?2.1:1.35)*px
+   ctx.globalAlpha=p<1?0.95:0.55
+   ctx.setLineDash(leg.mode==='canoe'?[4*px,3*px]:[])
+   ctx.beginPath()
+   let started=false,lastP=null,prevP=null
+   for(let i=0;i<=24;i++){
+    const pt=slerpGeo(leg.from,leg.to,i/24*p)
+    const [u,v,z]=dot(pt[0],pt[1])
+    if(z<0){started=false;continue}
+    if(!started){ctx.moveTo(u,v);started=true}else ctx.lineTo(u,v)
+    prevP=lastP;lastP=[u,v]
+   }
+   ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1
+   if(p>0.02&&p<0.99&&lastP&&typeof drawTransportIcon==='function'){
+    const angle=prevP?Math.atan2(lastP[1]-prevP[1],lastP[0]-prevP[0]):0
+    drawTransportIcon(ctx,leg.mode==='canoe'?'canoe':'land',lastP[0],lastP[1],angle,px*(leg.mode==='canoe'?1.05:0.9))
+   }
+  }
+ }
  ctx.shadowBlur=0;ctx.strokeStyle='#9fe4ff';ctx.lineWidth=1.5*px;ctx.fillStyle='#064361bb'
  for(const e of sapiensStops){
   if(e[0]<age||e[7]===focusSite)continue
   engine.project(...e[7].point,lon,lat)
   if(proj[2]<=0)continue
-  ctx.beginPath();ctx.arc(size/2+proj[0]*size*zoom/2.32,size/2+proj[1]*size*zoom/2.32,4*px,0,Math.PI*2)
+  const sx=size/2+proj[0]*size*zoom/2.32,sy=size/2+proj[1]*size*zoom/2.32
+  ctx.beginPath();ctx.arc(sx,sy,4*px,0,Math.PI*2)
   ctx.fill();ctx.stroke()
+  if(typeof registerHit==='function'){
+   registerHit({x:sx,y:sy,r:11*px,kind:'dispersal',title:e[1],sub:e[2]+' · '+short(e[0]),action:()=>visitHuman(e)})
+  }
  }
  ctx.restore()
 }

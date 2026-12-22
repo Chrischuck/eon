@@ -15,8 +15,22 @@ function icon(k){return '<svg width="20" height="20" viewBox="0 0 24 24" stroke=
 document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i))
 for(let j=0;j<20;j++)$('logo').innerHTML+='<path transform="rotate('+j*18+')" d="M4 0Q7 11 18 2" stroke-width="1.7" stroke-linecap="round"/>'
 const query=$('query'),hits=$('hits'),panel=$('panel'),inside=$('inside'),statusText=document.createElement('small')
-let observing=false,year=2026,pendingSearch=''
+let observing=false,year=2026,pendingSearch='',playSpeed=1
 let current=featured[0],steps=[],playing=false,lastTime=0,active,saved=[],timer
+const speedCycle=[0.5,1,2,4]
+function updateSpeedUI(){const b=$('speed');if(b)b.textContent=playSpeed+'×'}
+function copyShareLink(compareTarget,btn){
+ const u=new URL(location.href);u.search=''
+ if(current.ref&&featured.some(f=>f.ref===current.ref&&!f.id))u.searchParams.set('species',current.ref)
+ else if(current.id){u.searchParams.set('q',current.latin);u.searchParams.set('taxon',String(current.id))}
+ else if(current.ref)u.searchParams.set('species',current.ref)
+ if(age>0)u.searchParams.set('age',String(+age.toFixed(6)))
+ if(compareTarget)u.searchParams.set('compare',compareTarget.id?String(compareTarget.id):compareTarget.ref||compareTarget.latin)
+ const url=u.toString()
+ const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=old,1600)}}
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>{prompt('Share link:',url);done()})
+ else{prompt('Share link:',url);done()}
+}
 try{saved=JSON.parse(localStorage.eon||'[]')}catch{}
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const title=s=>s.common?s.common[0].toUpperCase()+s.common.slice(1):s.latin
@@ -53,12 +67,20 @@ function choose(s){
  for(const key of ['tracking','reset','life','rail','transport','timelineTools'])$(key).hidden=viral
  for(const key of ['play','prev','next','time'])$(key).disabled=viral
  steps=fillSteps(current)
+ if(typeof transitionPortrait?.reset==='function')transitionPortrait.reset()
  stages=buildStages(current);form=null;evidence=[];routeForSpecies();resizeTicks()
  $('family').hidden=!isHuman()
  $('save').classList.toggle('human',isHuman())
  document.body.classList.toggle('human',isHuman())
+ if(typeof partner!=='undefined'&&partner&&partner.latin===current.latin)clearPartner(false)
  renderMarkers()
- setFollowing(!viral);jump(0);loadSites(current)
+ if(typeof renderPartnerMarkers==='function')renderPartnerMarkers()
+ setFollowing(!viral)
+ if(current.extinct){
+  if(current.extinct.phase!=null)update(current.extinct.ageMa,current.extinct.phase)
+  else jump(current.extinct.ageMa)
+ }else jump(0)
+ loadSites(current)
 }
 function renderMarkers(){
  const markers=$('markers');markers.replaceChildren()
@@ -70,6 +92,16 @@ function renderMarkers(){
   btn.ariaLabel=btn.title
   bindMarker(btn,event[0]);markers.append(btn)
   if(event[7])btn.classList.add('recent')
+ }
+ const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+ if(dWin)for(const leg of dWin.d.legs){
+  const tAge=Math.max(dWin.endAge,(2026-leg.end)/1e6)
+  const btn=document.createElement('button')
+  btn.className='dispersalMark'
+  btn.style.left=pct(tAge)+'%'
+  btn.title=leg.label+' · '+formatDispersalYear(dWin.d,leg.end)
+  btn.ariaLabel=btn.title
+  bindMarker(btn,tAge);markers.append(btn)
  }
 
 }
@@ -106,7 +138,10 @@ function update(a,p=phaseAtAge(a)){
  $('date').textContent=p<0?formatAge(age):'66 Ma · '+phaseDate(p)
  $('period').textContent=p<0?era(age):phaseTitle(p)
  $('time').setAttribute('aria-valuetext',$('date').textContent+' · '+$('period').textContent)
+ const dCam=typeof dispersalCamera==='function'?dispersalCamera(age):null
  if(isVirus(current)){$('date').textContent='Viral lineage';$('period').textContent='Classification only'}
+ else if(current.extinct&&Math.abs(age-current.extinct.ageMa)<1e-6&&current.extinct.year){$('date').textContent=current.extinct.year+' CE';$('period').textContent='Extinct'}
+ else if(dCam&&(age>0||dCam.win.d.endYear<2026)){$('date').textContent=formatDispersalYear(dCam.win.d,dCam.year);$('period').textContent=dCam.win.d.title}
  $('prev').disabled=isVirus(current)||age>=3800;$('next').disabled=age<=0
  if($('play').dataset.state!==String(playing)){$('play').dataset.state=String(playing);$('play').innerHTML=icon(playing?'pause':'play')}
  $('play').ariaLabel=playing?'Pause timeline':'Play timeline'
@@ -139,6 +174,7 @@ function update(a,p=phaseAtAge(a)){
  sprite($('art'),active[5])
  $('art').title='Illustration · '+active[1]
  if(isVirus(current))$('label').textContent='Virus · separate lineage'
+ else if(current.extinct&&age<current.extinct.ageMa-1e-7)$('label').textContent='EXTINCT · Last recorded '+current.extinct.yearLabel
  else if(active[7]?.auto)$('label').textContent=active[7].kind+' · '+interval(active[7])
  else if(active[7])$('label').textContent=(here?active[7].kind:'Nearby record')+' · '+short(active[0])
  else if(!age)$('label').innerHTML=icon('pin')+esc(current.place||'Range unavailable')
@@ -146,7 +182,14 @@ function update(a,p=phaseAtAge(a)){
  else if(active===background&&current===redfoot&&age<3.7)$('label').textContent='Modern comparison · South America'
  else if(active===background)$('label').textContent=localEvent?'Related record · '+short(site.a):'Lineage view · '+short(age)
  else $('label').textContent=(extinction(active[0])?'Mass extinction':here?'Milestone':'Nearby milestone')+' · '+short(active[0])
- $('description').textContent=p<0?active[3]:p<strike?'An asteroid approaches the Yucatán from the northeast. The copper segment expands the last seconds before impact and the following 15 years.':p<6.2?active[3]:p<7.7?'Dust and aerosols block sunlight. Models suggest that photosynthesis was severely disrupted for almost two years. Outlines stay visible here for orientation.':p<9?'Sunlight recovers gradually over the first four years in this model. Fine dust still hangs in the atmosphere.':'Fine dust continues settling for about 15 years after impact. Climate and ecosystems take longer to recover.'
+ const afterExt=current.extinct&&age<current.extinct.ageMa-1e-7
+ if(dCam&&!afterExt&&age>0){
+  const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread'}[dCam.leg.mode]||'Dispersal'):'Native origin'
+  $('label').textContent=dCam.leg?modeName+' · '+formatDispersalYear(dCam.win.d,dCam.leg.start)+'–'+formatDispersalYear(dCam.win.d,dCam.leg.end):'Native origin · '+dCam.win.d.native[2]
+  $('description').textContent=dCam.leg?dCam.leg.note:dCam.win.d.subtitle+'. Scrub forward or press Play to follow the path.'
+ }else{
+  $('description').textContent=afterExt?'This species went extinct at '+current.extinct.yearLabel+'. '+current.extinct.cause:p<0?active[3]:p<strike?'An asteroid approaches the Yucatán from the northeast. The copper segment expands the last seconds before impact and the following 15 years.':p<6.2?active[3]:p<7.7?'Dust and aerosols block sunlight. Models suggest that photosynthesis was severely disrupted for almost two years. Outlines stay visible here for orientation.':p<9?'Sunlight recovers gradually over the first four years in this model. Fine dust still hangs in the atmosphere.':'Fine dust continues settling for about 15 years after impact. Climate and ecosystems take longer to recover.'
+ }
  $('save').classList.toggle('on',saved.some(s=>s.latin===current.latin))
  $('save').ariaLabel=$('save').title=$('save').classList.contains('on')?'Remove bookmark':'Save species'
  paint()
@@ -155,14 +198,26 @@ function playback(now){
  if(!playing)return
  if(observing){
   if(populationMode()){
-   if(now-lastTime>1900){lastTime=now;stepPopulation(1)}
-  }else if(now-lastTime>95){lastTime=now;if(year>=2025)playing=false;showYear(year+1)}
+   if(now-lastTime>1900/playSpeed){lastTime=now;stepPopulation(1)}
+  }else if(now-lastTime>95/playSpeed){lastTime=now;if(year>=2025)playing=false;showYear(year+1)}
  }else{
   const elapsed=Math.min(100,now-lastTime)/1000
   lastTime=now
-  const scale=isHuman()?humanScale:1
-  const speed=sequence>=0?expansion*scale/phaseEnd:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106
+  const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+  const scale=dWin?dWin.deepScale:isHuman()?humanScale:1
+  const inD=dWin&&cursor>=dWin.startPos-1e-7&&cursor<=dWin.endPos
+  const speed=(inD?(dWin.endPos-dWin.startPos)/14:sequence>=0?expansion*scale/phaseEnd:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106)*playSpeed
   const next=cursor+elapsed*speed
+  // Stop automatically at an extinct species' final year — never play past extinction!
+  if(current.extinct){
+   const stopAt=positionAt(current.extinct.ageMa,current.extinct.phase??-1)
+   if(next>=stopAt){
+    playing=false
+    if(current.extinct.phase!=null)update(current.extinct.ageMa,current.extinct.phase)
+    else jump(current.extinct.ageMa)
+    return
+   }
+  }
   if(next>=1){jump(0);return}
   seek(next)
  }
@@ -171,7 +226,8 @@ function playback(now){
 $('play').onclick=()=>{
  cancelAnimationFrame(playRequest)
  if(playing){playing=false;observing?showYear(year):update(age,sequence);return}
- if(!observing&&!age){if(startAge()===66)seek(atPhase(0));else jump(startAge())}
+ const atEnd=!observing&&(current.extinct?age<=current.extinct.ageMa+1e-7:!age)
+ if(atEnd){if(startAge()===66&&!current.extinct)seek(atPhase(0));else jump(startAge())}
  playing=true
  if(populationMode()){
   const rows=populationData()
@@ -179,6 +235,10 @@ $('play').onclick=()=>{
  }else if(observing)showYear(year===2026?observations[current.ref][1][0][2]:year)
  else update(age,sequence)
  lastTime=performance.now();playRequest=requestAnimationFrame(playback)
+}
+if($('speed'))$('speed').onclick=()=>{
+ playSpeed=speedCycle[(speedCycle.indexOf(playSpeed)+1)%speedCycle.length]
+ updateSpeedUI()
 }
 $('time').oninput=e=>{
  const ratio=+e.target.value/10000
@@ -200,7 +260,47 @@ $('time').onkeydown=e=>{
  else seek(cursor+step*(e.shiftKey ? .01 : .001))
 }
 $('prev').onclick=()=>populationMode()?stepPopulation(-1):observing?showYear(year-1):jump(steps.findLast(s=>positionAt(s[0])<cursor-1e-7)?.[0]??3800)
-$('next').onclick=()=>populationMode()?stepPopulation(1):observing?showYear(year+1):jump(steps.find(s=>positionAt(s[0])>cursor+1e-7)?.[0]??0)
+$('next').onclick=()=>populationMode()?stepPopulation(1):observing?showYear(year+1):jump(steps.find(s=>positionAt(s[0])>cursor+1e-7)?.[0]??(current.extinct?current.extinct.ageMa:0))
+// Hover scrub preview tooltip above #rail
+$('rail').onpointermove=e=>{
+ const tip=$('railTip')
+ if(!tip||e.pointerType!=='mouse'||isVirus(current))return
+ const rect=$('rail').getBoundingClientRect()
+ const ratio=clamp01((e.clientX-rect.left)/rect.width)
+ let text=''
+ if(populationMode()){
+  const rows=populationData()
+  const r=rows[Math.round(ratio*(rows.length-1))]
+  text=r[0]+' · '+r[1].toLocaleString()+(isHuman()?' billion':' whales')
+ }else if(observing){
+  const start=observations[current.ref][1][0][2]
+  text=Math.round(start+(2026-start)*ratio)+' · GBIF records'
+ }else{
+  const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+  if(dWin&&ratio>=dWin.startPos&&ratio<=dWin.endPos){
+   const f=(ratio-dWin.startPos)/Math.max(1e-9,dWin.endPos-dWin.startPos)
+   const yr=interpolate(dWin.d.startYear,dWin.d.endYear,f)
+   const leg=dWin.d.legs.find(l=>yr>=l.start&&yr<=l.end)
+   text=formatDispersalYear(dWin.d,yr)+' · '+(leg?leg.label:dWin.d.title)
+  }else{
+   let hAge=0,hPhase=-1
+   if(isHuman()&&ratio>=familyStart)hAge=humanAge(ratio)
+   else{
+    const rx=isHuman()?ratio/humanScale:dWin?ratio/dWin.deepScale:ratio
+    if(rx<before)hAge=engine.ageAt(rx/(1-expansion))
+    else if(rx<=after){hPhase=(rx-before)/expansion*phaseEnd;hAge=66-offsetYears(hPhase)/1e6}
+    else hAge=recoveryAge*Math.pow((1-Math.min(1,rx))/(1-after),3)
+   }
+   const near=steps.reduce((best,ev)=>Math.abs(ev[0]-hAge)<Math.abs(best[0]-hAge)?ev:best,steps[0])
+   const close=near&&Math.abs(positionAt(near[0])-ratio)<0.03
+   text=hPhase>=0?'66 Ma · '+phaseDate(hPhase)+' · '+phaseTitle(hPhase):short(hAge)+' · '+era(hAge)+(close?' · '+near[1]:'')
+  }
+ }
+ tip.textContent=text
+ tip.style.left=Math.max(48,Math.min(rect.width-48,e.clientX-rect.left))+'px'
+ tip.hidden=false
+}
+$('rail').onpointerleave=()=>{const tip=$('railTip');if(tip)tip.hidden=true}
 $('family').onclick=familyPanel
 $('plus').onclick=()=>changeZoom(1.22);$('minus').onclick=()=>changeZoom(1/1.22)
 $('reset').onclick=center;$('home').onclick=()=>choose(featured[0])
@@ -217,6 +317,16 @@ function showHits(results=[]){
  const taxa=results.filter(r=>!curated.some(f=>f.latin===r.latin))
  if(taxa.length&&hits.children.length>1)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
  for(let s of taxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),isVirus(s)?'Virus':'')
+ if(!term&&typeof catalogDiscover!=='undefined'){
+  hits.insertAdjacentHTML('beforeend','<div class="subhead">Explore the catalog</div>')
+  for(const item of catalogDiscover){
+   row(hits,item.common,item.latin,()=>{query.value=item.latin;lookup();pendingSearch=item.latin},'→')
+  }
+  row(hits,'Surprise me','Jump to a curated species or lineage',()=>{
+   const pick=featured[Math.floor(Math.random()*featured.length)]
+   choose(pick)
+  },'🎲')
+ }
  statusText.textContent=ready?(term&&hits.children.length===1?'No results. Try a scientific name.':total.toLocaleString('en-US')+' species records · NCBI'):'Loading local index…'
  statusText.style.padding='8px';hits.append(statusText)
 }
@@ -248,6 +358,11 @@ document.onkeydown=e=>{
  if(e.key===' ')$('play').click()
  if(e.key==='ArrowLeft')$('prev').click()
  if(e.key==='ArrowRight')$('next').click()
+ if(e.key==='['){playSpeed=speedCycle[Math.max(0,speedCycle.indexOf(playSpeed)-1)];updateSpeedUI()}
+ if(e.key===']'){playSpeed=speedCycle[Math.min(speedCycle.length-1,speedCycle.indexOf(playSpeed)+1)];updateSpeedUI()}
+ if(e.key==='f')$('tracking').click()
+ if(e.key==='m')$('milestones').click()
+ if(e.key==='c'&&!$('compare').disabled)$('compare').click()
  }
 }
 function openPanel(name,html=''){
@@ -292,9 +407,10 @@ $('milestones').onclick=()=>{
 }
 $('layers').onclick=$('key').onclick=function layers(){
  openPanel('Map layers','<p>'+(age>1800?'Ancient land, volcanoes and atmosphere are illustrative.':age?'Continental fragments use the Müller et al. rotation model. Coastlines are modern outlines rotated to past positions. Terrain and colors are illustrative.':current.area||'No range mapped for this species.')+'</p>')
- for(let [name,on,fn] of [['Ranges & fossil sites',ranges,()=>ranges=!ranges],['Cloud cover',clouds,()=>clouds=!clouds],['Latitude & longitude',grid,()=>grid=!grid]]){
+ for(let [name,on,fn] of [['Ranges & fossil sites',ranges,()=>ranges=!ranges],['Cloud cover',clouds,()=>clouds=!clouds],['Latitude & longitude',grid,()=>grid=!grid],['Ancient landmass labels',typeof landLabels==='undefined'?true:landLabels,()=>{if(typeof landLabels!=='undefined')landLabels=!landLabels}]]){
   row(inside,name,'',()=>{fn();observing?showYear(year):update(age,sequence);layers()},on?'On':'Off')
  }
+ if(typeof climateCardHTML==='function')inside.insertAdjacentHTML('beforeend',climateCardHTML(age))
  if(regional)row(inside,'Reporting areas',current.place,recordsPanel,'→')
  locationDetails();populationControl(inside);if(age&&!isHuman())fossilPanel();else observationControl(inside)
 }
@@ -316,29 +432,53 @@ $('more').onclick=()=>{
  }else if(current.ref==='pop'){
  inside.insertAdjacentHTML('beforeend','<p>Antarctic blue whales south of 60°S. Survey estimates by midpoint year. Coverage varied between surveys. CV measures relative uncertainty.</p>'+populationData().map(([y,n,v])=>y+' · '+n.toLocaleString()+' whales · CV '+v+'%<div class="bar" style="width:'+n/22.8+'%"></div>').join('')+link('pop'))
  }else inside.insertAdjacentHTML('beforeend','<p>No verified abundance series in this edition. Range size and fossil counts cannot establish population size.</p>')
+ if(typeof climateCardHTML==='function')inside.insertAdjacentHTML('beforeend',climateCardHTML(age))
+ row(inside,'Copy shareable link','Open this exact species and date anywhere',()=>copyShareLink(typeof partner!=='undefined'?partner:null,inside.lastElementChild.querySelector('span:last-child')),'Copy')
  populationControl(inside);observationControl(inside);if(!isHuman())fossilPanel()
- inside.insertAdjacentHTML('beforeend','<h3>Classification</h3><p>'+esc((current.line?.map(l=>l.latin).reverse()||current.tags.split(' ')).join(' › '))+' › '+esc(current.latin)+'</p><small>Classification describes related groups. It does not identify individual ancestors.</small>')
-}
-$('compare').onclick=()=>{
- openPanel('Compare lineages','<p>Compare '+esc(title(current))+' with another journey. Whales and sea snakes returned to the ocean independently.</p>')
- for(let s of [...new Map([...featured,...saved].map(f=>[f.latin,f])).values()].filter(f=>f.latin!==current.latin&&!isVirus(f))){
-  row(inside,title(s),s.latin,()=>{
-   openPanel('Shared milestones')
-   const other=fillSteps(s),common=steps.filter(e=>other.includes(e))
-   inside.innerHTML='<p>'+common.map(e=>e[1]).join(' · ')+'</p><small>Includes environmental events shared across branches.</small>'
-   for(let [animal,ev] of [[current,steps],[s,other]]){
-    inside.insertAdjacentHTML('beforeend','<h3>'+esc(title(animal))+'</h3>')
-    ev.filter(e=>!common.includes(e)).forEach(e=>row(inside,e[1],e[2],()=>{choose(animal);jump(e[0])},stopDate(e)))
-   }
-  },'→')
+ if(typeof clickableTaxonomyHTML==='function'){
+  inside.insertAdjacentHTML('beforeend','<h3>Classification</h3>'+clickableTaxonomyHTML(current)+'<small>Click any clade to search related species. Classification describes related groups, not individual ancestors.</small>')
+  bindTaxonomyChips(inside)
+ }else{
+  inside.insertAdjacentHTML('beforeend','<h3>Classification</h3><p>'+esc((current.line?.map(l=>l.latin).reverse()||current.tags.split(' ')).join(' › '))+' › '+esc(current.latin)+'</p><small>Classification describes related groups. It does not identify individual ancestors.</small>')
  }
 }
+$('compare').onclick=()=>typeof openComparePicker==='function'?openComparePicker():null
 $('info').onclick=()=>openPanel('About Eon','<p>Flick the globe to spin it. Touch it again to stop. Scroll or pinch to zoom. Play a journey or select a milestone. The timeline expands recent time. Ga means billions of years ago and Ma means millions. Ka means thousands. The human timeline gives each recent record equal space. Search for Lucy, a species such as Homo erectus or a specimen number such as AL 288-1. Open Human family to compare fossil intervals, search the Smithsonian collection and visit dispersal sites.</p><h3>Reading the atlas</h3><p>Gold marks approximate regions. Ancient maps follow reconstructed continental fragments. The organism in the lower right follows the selected lineage. Select it to compare stages. A solid gold ring marks local evidence. A dashed ring follows the rock containing a record from a different time. A gold arrow points toward a site beyond the horizon. Automatic following pauses when you rotate the globe. The copper interval expands the Chicxulub impact and atmospheric recovery. Hollow diamonds identify reporting areas in plant and mammal checklists. Open Records to inspect catalog matches. Fossil age intervals are displayed at their midpoints. Shared ranks do not prove direct ancestry.</p><p>Generated illustrations show representative organisms and fossils. They are not specimen photographs.</p><h3>Local data · external references</h3>'+Object.keys(refs).map(k=>'<p>'+link(k)+'</p>').join(''))
 function resizeTicks(){
+ const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+ const tScale=dWin?dWin.deepScale:isHuman()?humanScale:1
  $('startAt').hidden=!!observing
- $('window66').hidden=observing
- $('window66').style.left=before*(isHuman()?humanScale:1)*100+'%'
- $('window66').style.width=expansion*(isHuman()?humanScale:1)*100+'%'
+ $('window66').hidden=!!observing
+ $('window66').style.left=before*tScale*100+'%'
+ $('window66').style.width=expansion*tScale*100+'%'
+ // Dynamic geological era band alignment (fixes Human & Dispersal modes!)
+ if(!observing){
+  const p25=pct(2500).toFixed(2),p54=pct(538.8).toFixed(2),p252=pct(252).toFixed(2),p66=pct(66).toFixed(2)
+  $('bands').style.background='linear-gradient(to right,#976d53 0 '+p25+'%,#7b778c '+p25+'% '+p54+'%,#4a9a93 '+p54+'% '+p252+'%,#7798b5 '+p252+'% '+p66+'%,#c3b279 '+p66+'%)'
+ }else $('bands').style.background=''
+ // Highlight expanded recent dispersal / outside-range stretch
+ const dz=$('dispersalZone')
+ if(dz){
+  const showDz=!observing&&(!!dWin||isHuman())
+  dz.hidden=!showDz
+  if(showDz){
+   const dLeft=dWin?dWin.startPos*100:pct(0.3)
+   const dRight=dWin?dWin.endPos*100:100
+   dz.style.left=dLeft.toFixed(2)+'%'
+   dz.style.width=Math.max(1,dRight-dLeft).toFixed(2)+'%'
+  }
+ }
+ // Extinct post-extinction hatched zone on timeline
+ const ez=$('extinctZone')
+ if(ez){
+  const showEz=!observing&&!!current.extinct
+  ez.hidden=!showEz
+  if(showEz){
+   const left=pct(current.extinct.ageMa)
+   ez.style.left=Math.max(0,Math.min(99.2,left))+'%'
+   ez.style.width=Math.max(0.8,100-left)+'%'
+  }
+ }
  if(populationMode()){
   const rows=populationData()
   $('ticks').innerHTML=rows.map(([y],i)=>'<span style="left:'+i*100/(rows.length-1)+'%">'+y+'</span>').join('')
@@ -347,6 +487,13 @@ function resizeTicks(){
  if(observing){
   let start=observations[current.ref][1][0][2]
   $('ticks').innerHTML=[0,25,50,75,100].map(x=>'<span style="left:'+x+'%">'+Math.round(start+(2026-start)*x/100)+'</span>').join('')
+  return
+ }
+ if(dWin){
+  const deepTicks=(innerWidth<700?[3800,540,66]:[3800,1500,540,200,66]).map(a=>'<span style="left:'+pct(a)+'%">'+short(a)+'</span>')
+  const midY=(dWin.d.startYear+dWin.d.endYear)/2
+  const dTicks=[[dWin.startPos,formatDispersalYear(dWin.d,dWin.d.startYear)],[((dWin.startPos+dWin.endPos)/2),formatDispersalYear(dWin.d,midY)],[dWin.endPos,current.extinct?formatDispersalYear(dWin.d,dWin.d.endYear):'Now']].map(([pos,lbl])=>'<span style="left:'+pos*100+'%">'+lbl+'</span>')
+  $('ticks').innerHTML=deepTicks.concat(dTicks).join('')
   return
  }
  $('ticks').innerHTML=(isHuman()?(innerWidth<760?[3800,540,66,6,1.7,0]:[3800,1500,540,200,66,18,4.1,2.1,.61,.1,0]):innerWidth<700?[3800,1800,540,66,0]:[3800,2500,1500,800,400,200,66,10,0]).map(a=>'<span style="left:'+pct(a)+'%">'+short(a)+'</span>').join('')
@@ -369,3 +516,26 @@ if(entry.get('view')==='population'&&populationData()){
  if(populationData().some(r=>r[0]===+entry.get('year')))showYear(+entry.get('year'))
 }
 else if(entry.has('year')&&observations[current.ref]){setHistory(true);showYear(Number(entry.get('year'))||2026)}
+// Universal deep link support for all 2.84M catalog species (?q=...&taxon=...&age=...&compare=...)
+function onDeepLinkReady(){
+ const q=entry.get('q'),taxId=entry.get('taxon')
+ if(q&&taxId){
+  db.postMessage({q,channel:'deeplink'})
+ }else if(entry.get('compare')){
+  const cmp=entry.get('compare')
+  const f=featured.find(x=>x.ref===cmp||String(x.id)===cmp||x.latin.toLowerCase()===cmp.toLowerCase())
+  if(f&&typeof activatePartner==='function')activatePartner(f)
+ }
+}
+window.onDeepLinkHits=list=>{
+ const taxId=Number(entry.get('taxon'))
+ const hit=list.find(h=>h.id===taxId)
+ if(!hit)return
+ choose(hit)
+ if(+entry.get('age')>0)jump(+entry.get('age'))
+ const cmp=entry.get('compare')
+ if(cmp&&typeof activatePartner==='function'){
+  const f=featured.find(x=>x.ref===cmp||String(x.id)===cmp||x.latin.toLowerCase()===cmp.toLowerCase())
+  if(f)activatePartner(f)
+ }
+}

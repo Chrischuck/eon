@@ -1,6 +1,6 @@
 // Checkpoints are a visual guide to body plans, not divergence dates.
 // Columns: viewing age (Ma), atlas tile, form, distinguishing trait.
-const illustrations=['specimens','amber','forms','branches','hominins','wildlife'].map(name=>'assets/'+name+'.png')
+const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys'].map(name=>'assets/'+name+'.png')
 let stages=[],form=null,groups=new Set()
 function sprite(el,id){
  if(el.dataset.tile===String(id))return
@@ -45,8 +45,15 @@ function buildStages(s){
     source[0]+' shares the '+scope+' '+shared.latin+' with '+s.latin+'. The two species can differ in shape.'
   const text=source[5]?desc+' Outlines differ considerably across sources. This example is flagged for review.':desc
   timeline.push([0,tile,exact?s.latin:source[0],text,exact?(source[5]?'Variant · review':'Species silhouette'):scope==='genus'?'Genus example':'Family example'])
- }else if(scope==='species')timeline.push([0,tile,title(s),s.desc||'An illustration of the selected species.','Selected species'])
+ }else if(scope==='species')timeline.push([s.extinct?s.extinct.ageMa:0,tile,title(s),s.desc||'An illustration of the selected species.',s.extinct?'Last known form':'Selected species'])
  else if(!timeline.length)timeline.push(gapForm(3800))
+ // Trim extinct species stages after extinction date so morphology terminates cleanly
+ if(s.extinct){
+  const ea=s.extinct.ageMa
+  const trimmed=timeline.filter(st=>st[0]>=ea-1e-9)
+  if(!trimmed.some(st=>Math.abs(st[0]-ea)<1e-6)&&tile!=null)trimmed.push([ea,tile,title(s),s.desc,'Last known form'])
+  return trimmed
+ }
  return timeline
 }
 function portraitCredit(id){
@@ -54,8 +61,6 @@ function portraitCredit(id){
  const [name,uuid,creator]=silhouettes[id.slice(1)]
  return '<p><a target="_blank" rel="noopener" href="https://www.phylopic.org/images/'+uuid+'">'+esc(name)+' · PhyloPic ↗</a><br>'+esc(creator)+' · <a target="_blank" rel="noopener" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></p>'
 }
-// Only bridge a gap when the active fossil interval supports the shared
-// rank. This is explicitly a present-day comparator, never a fossil portrait.
 function datedComparison(base,site){
  const example=stages.at(-1)
  if(!age||base[1]!=null||!site?.auto||!covers(site,age)||typeof example?.[1]!=='string')return base
@@ -68,24 +73,140 @@ function datedComparison(base,site){
  if(site.rank==='genus'&&data[0].split(' ')[0]!==genus)return base
  return site.modern=[site.a,example[1],data[0],'The fossil record supports '+site.group+' in this interval. This silhouette depicts a modern comparison. It cannot establish the shape of this fossil.','Modern comparison']
 }
-function showForm(){
- const base=isHuman()&&age>0&&age<=55?stages.find(e=>e[0]===humanAt(age)[0]):stages.findLast(s=>age<=s[0])||stages[0]
- const next=datedComparison(base,focusSite)
- if(form===next)return
- form=next
- transitionPortrait(form[1])
- const entry=isHuman()&&age>0&&age<=55?humanAt(age):null
- const portrait=entry&&(entry[4]==='homo-heidelbergensis'&&entry[0]===.79?'Early Homo':humanPortrait[entry[4]])
- $('formName').textContent=portrait||form[2]
- $('formKind').textContent=entry?([.16,.79,3.3,6,5.5,4.1,3.5,2.52,2.5,1.98,1.9,1.7].includes(form[0])?'Comparison only':'Illustrative portrait'):form[4]||'Representative form'
- $('life').title='View stages · '+form[3]
- $('life').ariaLabel='View illustrated stages · '+$('formName').textContent
+
+let morphPair={from:null,to:null,weight:0}
+function setMorphBar(w,active){
+ const bar=$('morphBar')
+ if(!bar)return
+ bar.style.width=(w*100).toFixed(1)+'%'
+ bar.parentElement.hidden=!active
 }
+
+function showForm(){
+ const effAge=current.extinct?Math.max(age,current.extinct.ageMa):age
+ const isAfterExtinct=!!(current.extinct&&age<current.extinct.ageMa-1e-7)
+ document.body.classList.toggle('afterExtinct',isAfterExtinct)
+ const idx=isHuman()&&effAge>0&&effAge<=55
+  ?stages.findIndex(e=>e[0]===humanAt(effAge)[0])
+  :Math.max(0,stages.findLastIndex(s=>effAge<=s[0]))
+ const base=stages[idx]||stages[0]
+ const nextStage=stages[idx+1]
+ const next=datedComparison(base,focusSite)
+ const prevForm=form
+ form=next
+ // Compute continuous slider-space progress between current illustrated stage & next stage
+ let w=0,canMorph=false
+ if(!isAfterExtinct&&!observing&&nextStage&&base[1]!=null&&nextStage[1]!=null&&base[1]!==nextStage[1]&&next===base&&base[0]>nextStage[0]){
+  const pA=positionAt(base[0]),pB=positionAt(nextStage[0]),pNow=positionAt(effAge)
+  if(pB>pA+1e-6){
+   w=clamp01((pNow-pA)/(pB-pA))
+   canMorph=true
+  }
+ }
+ morphPair={from:base,to:canMorph?nextStage:base,weight:w}
+ const entry=isHuman()&&effAge>0&&effAge<=55?humanAt(effAge):null
+ const portrait=entry&&(entry[4]==='homo-heidelbergensis'&&entry[0]===.79?'Early Homo':humanPortrait[entry[4]])
+
+ if(isAfterExtinct){
+  transitionPortrait(next[1])
+  $('formName').textContent=title(current)
+  $('formKind').textContent='Extinct · '+(current.extinct.year?current.extinct.year+' CE':short(current.extinct.ageMa))
+  setMorphBar(0,false)
+ }else if(canMorph&&w>0.08&&w<0.96&&!reduced.matches){
+  transitionPortrait.scrub(base[1],nextStage[1],w)
+  const targetLabel=nextStage[2]||title(current)
+  $('formName').textContent=w>0.65?targetLabel:(portrait||base[2])
+  $('formKind').textContent='Morphing → '+targetLabel
+  setMorphBar(w,true)
+ }else if(prevForm!==next||transitionPortrait.isContinuous()){
+  if(canMorph&&w>=0.96)transitionPortrait(nextStage[1])
+  else transitionPortrait(next[1])
+  $('formName').textContent=portrait||next[2]
+  $('formKind').textContent=entry?([.16,.79,3.3,6,5.5,4.1,3.5,2.52,2.5,1.98,1.9,1.7].includes(next[0])?'Comparison only':'Illustrative portrait'):next[4]||'Representative form'
+  setMorphBar(canMorph?w:0,false)
+ }
+ $('life').title='Open Evolution Studio · '+next[3]
+ $('life').ariaLabel='Open Evolution Studio · '+$('formName').textContent
+}
+
+// Evolution Studio modal: large interactive drag-to-tilt 3D morph canvas,
+// full-lineage timelapse player, anatomical trait ribbon, and stage list.
+let studioCtrl=null,studioRaf=0
 $('life').onclick=()=>{
- openPanel('Organism through time','<p>'+esc(title(current))+' · Illustrations show representative body plans, sometimes from related branches. Dates are viewing stops. The animated transitions are illustrative. Colors, sizes and soft tissues are approximate.</p>')
+ const illustrated=stages.filter(st=>st[1]!=null)
+ const traitList=typeof traitsFor==='function'?traitsFor(current):[]
+ openPanel('Evolution Studio','<p>'+esc(title(current))+' · Drag the specimen to tilt in 3D, scrub across its lineage, or play the full transformation timelapse. Intermediate shapes are illustrative transitions between representative body plans.</p>')
+ if(studioCtrl){studioCtrl.dispose();studioCtrl=null}
+ cancelAnimationFrame(studioRaf)
+
+ if(illustrated.length>=2&&!isVirus(current)){
+  const box=document.createElement('div');box.className='studioStage'
+  const c=document.createElement('canvas');c.width=360;c.height=360;c.className='studioCanvas';c.ariaLabel='Interactive 3D lineage morph viewer. Drag to rotate.'
+  const caption=document.createElement('div');caption.className='studioCaption'
+  const controls=document.createElement('div');controls.className='studioControls'
+  const playBtn=document.createElement('button');playBtn.className='pillBtn primary';playBtn.textContent='Play transformation'
+  const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1000';slider.value='0';slider.className='studioRange';slider.ariaLabel='Lineage transformation progress'
+  controls.append(playBtn,slider)
+  box.append(c,caption,controls)
+  inside.append(box)
+  studioCtrl=createStudioMorph(c,illustrated)
+  let sPlaying=false,sPos=0,yaw=0,pitch=0,dragStart=null,lastTs=0
+  // Start slider at current species position
+  const curIdx=Math.max(0,illustrated.indexOf(form))
+  sPos=illustrated.length>1?curIdx/(illustrated.length-1):0
+  slider.value=String(Math.round(sPos*1000))
+  async function showAt(t){
+   sPos=clamp01(t);slider.value=String(Math.round(sPos*1000))
+   const info=await studioCtrl?.renderAt(sPos)
+   if(info){
+    const label=info.weight>0.12&&info.weight<0.88?info.from[2]+' → '+info.to[2]:(info.weight>=0.88?info.to[2]:info.from[2])
+    const ageEst=interpolate(info.from[0],info.to[0],info.weight)
+    caption.textContent=label+' · '+short(ageEst)
+   }
+  }
+  function tick(now){
+   if(!sPlaying||!panel.open){sPlaying=false;playBtn.textContent='Play transformation';return}
+   const dt=Math.min(80,now-lastTs)/1000;lastTs=now
+   const next=sPos+dt/10
+   if(next>=1){showAt(1);sPlaying=false;playBtn.textContent='Play transformation';return}
+   showAt(next);studioRaf=requestAnimationFrame(tick)
+  }
+  playBtn.onclick=()=>{
+   sPlaying=!sPlaying
+   playBtn.textContent=sPlaying?'Pause':'Play transformation'
+   if(sPlaying){if(sPos>=0.99)sPos=0;lastTs=performance.now();studioRaf=requestAnimationFrame(tick)}
+   else cancelAnimationFrame(studioRaf)
+  }
+  slider.oninput=()=>{sPlaying=false;playBtn.textContent='Play transformation';showAt(+slider.value/1000)}
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);dragStart=[e.clientX,e.clientY,yaw,pitch]}
+  c.onpointermove=e=>{
+   if(!dragStart)return
+   yaw=dragStart[2]+(e.clientX-dragStart[0])*0.012
+   pitch=dragStart[3]+(e.clientY-dragStart[1])*0.010
+   studioCtrl?.setTilt(yaw,pitch);showAt(sPos)
+  }
+  c.onpointerup=c.onpointercancel=()=>{dragStart=null}
+  showAt(sPos)
+  panel.addEventListener('close',()=>{sPlaying=false;cancelAnimationFrame(studioRaf);studioCtrl?.dispose();studioCtrl=null},{once:true})
+ }
+
+ if(traitList.length){
+  inside.insertAdjacentHTML('beforeend','<h3>Key anatomical innovations</h3><div class="traitRibbon"></div>')
+  const ribbon=inside.querySelector('.traitRibbon')
+  for(const tr of traitList){
+   const chip=document.createElement('button')
+   chip.className='traitChip'+(age<=tr.age?' unlocked':'')
+   chip.title=tr.detail
+   chip.innerHTML='<strong>'+esc(tr.label)+'</strong><small>'+short(tr.age)+'</small>'
+   chip.onclick=()=>{panel.close();if(observing)setHistory(false);jump(tr.age)}
+   ribbon.append(chip)
+  }
+ }
+
  if(!stages.includes(form))inside.insertAdjacentHTML('beforeend','<p>'+esc(form[3])+'</p>')
  inside.insertAdjacentHTML('beforeend',portraitCredit(stages.at(-1)?.[1]))
- for(let stage of stages){
+ inside.insertAdjacentHTML('beforeend','<h3>Illustrated checkpoints</h3>')
+ for(const stage of stages){
   if(stage[1]==null&&stage!==form)continue
   const [a,id,label,desc]=stage
   const b=row(inside,label,desc,()=>{panel.close();if(observing)setHistory(false);jump(a)},short(a))
@@ -94,5 +215,4 @@ $('life').onclick=()=>{
   sprite(image,id);b.prepend(image)
   b.classList.toggle('active',form===stage)
  }
- inside.querySelector('.active')?.scrollIntoView({block:'center'})
 }
