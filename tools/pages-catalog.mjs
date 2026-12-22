@@ -111,9 +111,14 @@ export function splitCatalog(write){
   for(const [key,list] of children)split(key,list)
  }
  const species=[]
- for(let id=2;id<n;id++)if(ranks[id]===1&&start(id))species.push(id)
- assert.equal(species.length,count)
+ let totalAll=0
+ for(let id=2;id<n;id++)if(ranks[id]===1&&start(id)){
+  totalAll++
+  if(!isViral(id))species.push(id)
+ }
+ assert.equal(totalAll,count)
+ const cellularCount=species.length
  split('',species)
- console.log(count,'species in',files,'search files, largest',largest,'bytes')
- return {count,prefixes}
+ console.log(cellularCount,'cellular species in',files,'search files, largest',largest,'bytes (excluded',totalAll-cellularCount,'viruses)')
+ return {count:cellularCount,prefixes}
 }

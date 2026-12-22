@@ -14,6 +14,16 @@ try{
  // 1. Crisp portrait progression + zero stuck morphing blob (Leopard Gecko, Blue Whale)
  await p.goto(base)
  await p.waitForFunction(()=>ready&&readyMap&&evidence.length)
+ await p.evaluate(()=>{jump(77);snapView()})
+ await p.waitForTimeout(900)
+ assert.equal(await p.innerText('#name'),'Eyelid geckos diverge')
+ assert.equal(await p.innerText('#formName'),'Eyelid gecko')
+ assert.equal(await p.getAttribute('#mini','data-tile'),'100')
+ await p.screenshot({path:'sources/enh-gecko-77ma.png'})
+ await p.evaluate(()=>{jump(16);snapView()})
+ await p.waitForTimeout(900)
+ assert.equal(await p.innerText('#formName'),'Eyelid gecko')
+ assert.equal(await p.getAttribute('#mini','data-tile'),'100')
  await p.evaluate(()=>{jump(6);snapView()})
  await p.waitForTimeout(900)
  assert.equal(await p.evaluate(()=>transitionPortrait.isContinuous()),false)
@@ -29,7 +39,7 @@ try{
  await p.screenshot({path:'sources/enh-gecko-morph.png'})
  await p.evaluate(()=>{jump(0);snapView()})
  await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='0')
- console.log('PASS: Leopard Gecko crisp portrait progression (Eyelid gecko at 6 Ma → Leopard gecko at 1.82 Ma & 0 Ma, zero blob)')
+ console.log('PASS: Leopard Gecko crisp portrait progression (Eyelid gecko 77->16->6 Ma → Leopard gecko at 1.82 Ma & 0 Ma, zero blob)')
 
  // Mobile 390x844 screenshot at 1.82 Ma (matching user's report)
  const mp=await browser.newPage({viewport:{width:390,height:844},offline:true,deviceScaleFactor:2,hasTouch:true,isMobile:true})
@@ -332,6 +342,48 @@ try{
  })
  assert.ok(paceCheck.near<0.4&&paceCheck.cruise>0.95,'Unexpected pacing: '+JSON.stringify(paceCheck))
  console.log('PASS: Smooth documentary slowdown near milestones & global events',paceCheck)
+
+ // 14. Taxon-specificity check (Thylacine at 30 Ma is Marsupial, NOT Placental mammal)
+ await p.evaluate(()=>{choose(featured.find(f=>f.latin==='Thylacinus cynocephalus'));jump(30);snapView()})
+ await p.waitForTimeout(900)
+ assert.equal(await p.innerText('#formName'),'Marsupial')
+ assert.equal(await p.getAttribute('#mini','data-tile'),'86')
+ console.log('PASS: Thylacine at 30 Ma shows Marsupial (tile 86), never Placental mammal')
+
+ // 15. Widespread multi-site fossil spread wash (Early tetrapods at 365 Ma)
+ await p.evaluate(()=>{choose(featured[0]);jump(365);snapView()})
+ await p.waitForTimeout(300)
+ const spreadCount=await p.evaluate(()=>activeSpreadSites(365).length)
+ assert.ok(spreadCount>=4,'Expected >=4 tetrapod spread sites at 365 Ma, got '+spreadCount)
+ assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await p.screenshot({path:'sources/enh-tetrapod-spread.png'})
+ console.log('PASS: Widespread Early tetrapods spread at 365 Ma ('+spreadCount+' continental sites)')
+
+ // 16. Zero viruses or synthetic viral vectors anywhere in search
+ for(const vq of ['coronavirus','adenovirus']){
+  const vhits=await searchHits(vq)
+  assert.equal(vhits.length,0,'Expected 0 virus hits for '+vq+', got '+JSON.stringify(vhits))
+ }
+ const hivHits=await searchHits('hiv')
+ assert.ok(hivHits.every(h=>!/hiv-\d|\bvector\b|virus/i.test(h.name)),'Unexpected HIV/vector hit: '+JSON.stringify(hivHits))
+ console.log('PASS: Zero viral lineages or synthetic viral vectors returned (coronavirus, adenovirus, hiv)')
+
+ // 17. Audited clade date spot-checks (no premature drop-offs / reversions)
+ const cladeChecks=[
+  ['Limulus polyphemus',6850,100,'Marine chelicerate'],
+  ['Pan troglodytes',9598,10,'Primate body plan'],
+  ['Loxodonta africana',9785,10,'Early proboscidean'],
+  ['Ginkgo biloba',3311,150,'Ginkgo leaves'],
+  ['Quercus robur',38942,40,'Oak leaves'],
+  ['Iguana iguana',8517,40,'Iguana family']
+ ]
+ for(const [latin,id,checkAge,expectedForm] of cladeChecks){
+  await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age='+checkAge)
+  await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney,id)
+  const actual=await p.evaluate(()=>form[2])
+  assert.equal(actual,expectedForm,latin+' at '+checkAge+' Ma expected '+expectedForm+', got '+actual)
+ }
+ console.log('PASS: Audited clade dates verified (Horseshoe crab, Chimp, Elephant, Ginkgo, Oak, Iguana)')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

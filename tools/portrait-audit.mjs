@@ -52,10 +52,16 @@ function verifyHistory(ids){
  if(timelines.has(key))return timelines.get(key)
  const history=historyFor(new Set(ids))
  const at=age=>history.findLast(s=>age<=s[0])?.[1]??null
+ let prevRank=Infinity,prevLabel=''
  for(const stage of history){
-  const [start,tile]=stage
+  const [start,tile,label]=stage
   if(tile==null)continue
-  assert.ok(formRules.some(r=>ids.includes(r[0])&&r[3]===tile&&start<=r[1]&&(!r[2]||start>r[2])))
+  const matched=formRules.filter(r=>ids.includes(r[0])&&r[3]===tile&&r[4]===label&&start<=r[1]&&(!r[2]||start>r[2]))
+  assert.ok(matched.length>0,'Unmatched stage '+label+' at '+start)
+  const bestRank=Math.min(...matched.map(r=>ids.indexOf(r[0])))
+  const kpgExtinct=start===66&&ids.includes(436486)&&!ids.includes(8782)
+  if(!kpgExtinct)assert.ok(bestRank<=prevRank,'Taxonomic reversion from index '+prevRank+' to '+bestRank+' at '+start+' ('+prevLabel+' -> '+label+')')
+  prevRank=bestRank;prevLabel=label
   if([2,17,23,28,29,30,31,63,84].includes(tile))assert.ok(ids.includes(8504)||ids.includes(8509),'Lepidosaur illustration outside Lepidosauria')
   if([56,57,58,59,60,61].includes(tile))assert.ok(ids.includes(8459),'Turtle illustration outside Testudines')
   if(tile===37)assert.ok(ids.includes(7041),'Beetle outside Coleoptera')

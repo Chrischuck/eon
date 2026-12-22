@@ -36,7 +36,7 @@ try{
  const opened=async()=>{
   await page.waitForFunction(()=>window.eonWeb&&ready&&readyMap&&evidence.length)
   assert.equal(await page.evaluate(()=>gl.getError()),0)
-  assert.equal(await page.evaluate(()=>total),2840816)
+  assert.equal(await page.evaluate(()=>total),2737395)
  }
  await page.goto(url)
  await opened()
@@ -60,8 +60,13 @@ try{
   }
   console.log(q,await page.evaluate(()=>[current.id,current.latin,form[2],regional?.[0],evidence.length]))
  }
- await find('Red footed tortoise adenovirus 1',1883457)
- assert(await page.evaluate(()=>isVirus(current)))
+ const beforeVirus=await page.evaluate(()=>current.id)
+ await page.fill('#query','Red footed tortoise adenovirus 1')
+ await page.waitForTimeout(350)
+ assert.equal(await page.locator('#hits button.row').count(),0)
+ await page.press('#query','Enter')
+ await page.waitForTimeout(200)
+ assert.equal(await page.evaluate(()=>current.id),beforeVirus)
  await find('redfoot tortoise',50047)
  await page.evaluate(()=>jump(.381492))
  assert.equal(await page.innerText('#formName'),'Red-footed tortoise')
