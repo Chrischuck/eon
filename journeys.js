@@ -124,6 +124,7 @@ async function loadJourney(species,version){
   if(region)regionalInfo(species,region)
   if(species.art!=null&&species!==redfoot)stages.at(-1)[3]=species.desc||'A modern comparison.'
   evidence=matches.flatMap((hit,i)=>hit?[{id:lineage[i].id,rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
+  if(typeof enrichStagesFromEvidence==='function')enrichStagesFromEvidence(species)
   extraSteps=sampleStops()
   if(!region&&species!==redfoot&&evidence.length){
    const group=evidence[0]
