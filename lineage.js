@@ -35,7 +35,7 @@ function buildStages(s){
  const id=s.id||featuredTaxon[s.ref]
  const ids=new Set([id,...(featuredAncestors[id]||s.line?.map(t=>t.id)||[])])
  const timeline=historyFor(ids).filter(e=>s!==human||e[0]>55)
- if(s===human)for(const [a,name,place,desc,ref,tile,,site] of humanStops)timeline.push([a,tile,name,desc,site.kind])
+ if(s===human)for(const [a,name,place,desc,ref,tile,,site] of humanStops)timeline.push([a,tile,name,desc,site.kind,9606])
  const atRank=rank=>s.line?.find(t=>t.rank===rank)
  const [scope,tile]=presentMatch(id,ids,atRank('genus')?.id,atRank('family')?.id,timeline.at(-1))
  if(typeof tile==='string'){
@@ -44,14 +44,14 @@ function buildStages(s){
   const desc=exact?'PhyloPic and NCBI agree on the scientific name and taxon ID. The silhouette is one example. Life stage, sex and pose can vary.':
     source[0]+' shares the '+scope+' '+shared.latin+' with '+s.latin+'. The two species can differ in shape.'
   const text=source[5]?desc+' Outlines differ considerably across sources. This example is flagged for review.':desc
-  timeline.push([0,tile,exact?s.latin:source[0],text,exact?(source[5]?'Variant · review':'Species silhouette'):scope==='genus'?'Genus example':'Family example'])
- }else if(scope==='species')timeline.push([s.extinct?s.extinct.ageMa:0,tile,title(s),s.desc||'An illustration of the selected species.',s.extinct?'Last known form':'Selected species'])
+  timeline.push([0,tile,exact?s.latin:source[0],text,exact?(source[5]?'Variant · review':'Species silhouette'):scope==='genus'?'Genus example':'Family example',exact?id:(shared?.id??id)])
+ }else if(scope==='species')timeline.push([s.extinct?s.extinct.ageMa:0,tile,title(s),s.desc||'An illustration of the selected species.',s.extinct?'Last known form':'Selected species',id])
  else if(!timeline.length)timeline.push(gapForm(3800))
  // Trim extinct species stages after extinction date so morphology terminates cleanly
  if(s.extinct){
   const ea=s.extinct.ageMa
   const trimmed=timeline.filter(st=>st[0]>=ea-1e-9)
-  if(!trimmed.some(st=>Math.abs(st[0]-ea)<1e-6)&&tile!=null)trimmed.push([ea,tile,title(s),s.desc,'Last known form'])
+  if(!trimmed.some(st=>Math.abs(st[0]-ea)<1e-6)&&tile!=null)trimmed.push([ea,tile,title(s),s.desc,'Last known form',id])
   return trimmed
  }
  return timeline
@@ -82,18 +82,44 @@ function setMorphBar(w,active){
  bar.parentElement.hidden=!active
 }
 
-function showForm(){
- const effAge=current.extinct?Math.max(age,current.extinct.ageMa):age
- const isAfterExtinct=!!(current.extinct&&age<current.extinct.ageMa-1e-7)
- document.body.classList.toggle('afterExtinct',isAfterExtinct)
+function lineageIdsFor(s=current){
+ const id=s.id||featuredTaxon[s.ref]
+ if(id==null)return []
+ return [id,...(featuredAncestors[id]||s.line?.map(t=>t.id)||[])]
+}
+function activeStageAt(atAge=age){
+ if(!stages.length)return null
+ const effAge=current.extinct?Math.max(atAge,current.extinct.ageMa):atAge
  const isFinalEmergence=!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
  const emergeAge=isFinalEmergence?Math.min(2.5,stages.at(-2)[0]*0.25):0
  let idx=isHuman()&&effAge>0&&effAge<=55
   ?stages.findIndex(e=>e[0]===humanAt(effAge)[0])
   :Math.max(0,stages.findLastIndex(s=>effAge<=s[0]))
  if(isFinalEmergence&&effAge<=emergeAge)idx=stages.length-1
- const base=stages[idx]||stages[0]
- const nextStage=stages[idx+1]
+ return {idx,effAge,isFinalEmergence,emergeAge,base:stages[idx]||stages[0],nextStage:stages[idx+1]}
+}
+// Universal phylogenetic filter: only show fossils whose clade is the active
+// stage's taxon or a narrower descendant along the species' own lineage.
+function isCurrentLineage(taxonId,atAge=age){
+ if(taxonId==null)return true
+ const stageTaxon=activeStageAt(atAge)?.base?.[5]
+ if(stageTaxon==null)return true
+ const chain=lineageIdsFor(current)
+ const gIdx=chain.indexOf(taxonId),sIdx=chain.indexOf(stageTaxon)
+ return gIdx>=0&&sIdx>=0&&gIdx<=sIdx
+}
+
+function showForm(){
+ const isAfterExtinct=!!(current.extinct&&age<current.extinct.ageMa-1e-7)
+ document.body.classList.toggle('afterExtinct',isAfterExtinct)
+ const {idx,effAge,isFinalEmergence,emergeAge,base,nextStage}=activeStageAt(age)
+ // Prefetch adjacent stage 3D reliefs once the user leaves age 0 so every
+ // boundary merges smoothly without adding to cold-load transfer size.
+ if(age>0&&!reduced.matches&&typeof morphSurfaceCache?.load==='function'){
+  for(const st of [base,stages[idx-1],nextStage,stages[idx+2]]){
+   if(st?.[1]!=null)morphSurfaceCache.load(st[1])
+  }
+ }
  const next=datedComparison(base,focusSite)
  const prevForm=form
  form=next

@@ -109,7 +109,7 @@ function historyFor(ids){
    if(!next||order.get(r[0])<order.get(next[0])||(order.get(r[0])===order.get(next[0])&&r[1]<next[1]))next=r
   }
   if(next===last)continue
-  if(next)stages.push([a,...next.slice(3)])
+  if(next)stages.push([a,...next.slice(3),next[0]])
   else if(a)stages.push(gapForm(a))
   last=next
  }

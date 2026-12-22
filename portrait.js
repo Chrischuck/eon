@@ -162,11 +162,12 @@ function makeMorphProgram(gpu){
 }
 
 const transitionPortrait=(()=>{
- const mini=$('mini'),still=document.createElement('span'),canvas=document.createElement('canvas')
+ const mini=$('mini'),stillPrev=document.createElement('span'),still=document.createElement('span'),canvas=document.createElement('canvas')
+ stillPrev.className='stillPrev';stillPrev.hidden=true;stillPrev.style.opacity='0'
  still.className='still';canvas.hidden=true
- mini.append(still,canvas)
+ mini.append(stillPrev,still,canvas)
  let gpu,program,frame=0,started=0,from,to,progress=1,shown=null,prior=null,disabled=false
- let continuous=false,flipFrom=0,flipTo=0,pairKey=''
+ let continuous=false,flipFrom=0,flipTo=0,pairKey='',prevAnim=null,inAnim=null
  const buffers=[]
  let locs={}
 
@@ -232,19 +233,30 @@ const transitionPortrait=(()=>{
   still.style.opacity=String(stillOpacity)
  }
 
+ function cancelAnims(){
+  if(prevAnim){prevAnim.cancel();prevAnim=null}
+  if(inAnim){inAnim.cancel();inAnim=null}
+ }
+
  function finish(){
   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false
-  show(shown);still.style.opacity='1';canvas.hidden=true
+  cancelAnims()
+  show(shown);still.style.opacity='1';stillPrev.hidden=true;stillPrev.style.opacity='0';canvas.hidden=true
   mini.removeAttribute('data-moving')
  }
 
  function draw(now){
-  if(reduced.matches||disabled||now-started>=720){finish();return}
-  const u=clamp01((now-started)/720)
+  const dur=820
+  if(reduced.matches||disabled||now-started>=dur){finish();return}
+  const u=clamp01((now-started)/dur)
   progress=smooth(0,1,u)
   if(progress>=.5&&still.dataset.tile!==String(shown))show(shown)
-  const amount=(prior===null?1:smooth(0,.14,u))*(1-smooth(.86,1,u))
-  renderFrame(progress,amount,1-amount)
+  const outAmt=prior===null?0:1-smooth(0,.22,u)
+  const inAmt=smooth(.80,1,u)
+  const amount=(prior===null?1:smooth(0,.20,u))*(1-inAmt)
+  stillPrev.hidden=outAmt<=.005
+  stillPrev.style.opacity=String(outAmt)
+  renderFrame(progress,amount,inAmt)
   frame=requestAnimationFrame(draw)
  }
 
@@ -257,13 +269,21 @@ const transitionPortrait=(()=>{
   continuous=false
   if(id==null||previous==null||reduced.matches||disabled||document.hidden){
    finish()
-   if(!reduced.matches&&previous!==null&&!document.hidden)still.animate([{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'})
+   if(!reduced.matches&&previous!==null&&!document.hidden)still.animate([{opacity:.25},{opacity:1}],{duration:260,easing:'ease-out'})
    return
   }
   const prevSync=morphSurfaceCache.getSync(previous)
   const nextSync=morphSurfaceCache.getSync(id)
   if(!prevSync||!nextSync){
-   finish()
+   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false
+   cancelAnims()
+   canvas.hidden=true;mini.removeAttribute('data-moving')
+   sprite(stillPrev,previous);stillPrev.hidden=false;stillPrev.style.opacity='1'
+   show(id);still.style.opacity='1'
+   prevAnim=stillPrev.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.95)'}],{duration:420,easing:'ease-out',fill:'forwards'})
+   inAnim=still.animate([{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out',fill:'forwards'})
+   prevAnim.onfinish=()=>{stillPrev.hidden=true;stillPrev.style.opacity='0';prevAnim=null}
+   inAnim.onfinish=()=>{inAnim=null}
    morphSurfaceCache.load(previous);morphSurfaceCache.load(id)
    return
   }
@@ -271,6 +291,7 @@ const transitionPortrait=(()=>{
   if(request!==revision)return
   if(!gpu)init()
   if(disabled){finish();return}
+  cancelAnims()
   prior=previous
   let startSurf=prevSurf
   if(frame&&progress<1&&from&&to){
@@ -282,6 +303,8 @@ const transitionPortrait=(()=>{
     prior=null
    }
   }
+  if(prior!==null){sprite(stillPrev,prior);stillPrev.hidden=false;stillPrev.style.opacity='1'}
+  else{stillPrev.hidden=true;stillPrev.style.opacity='0'}
   pairKey=''
   uploadPair(previous,id,startSurf,nextSurf)
   mini.dataset.moving='true';started=performance.now();progress=0
@@ -298,8 +321,9 @@ const transitionPortrait=(()=>{
  transition.reset=()=>{
   revision++
   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false
+  cancelAnims()
   shown=null;prior=null;pairKey=''
-  canvas.hidden=true;still.style.opacity='1'
+  canvas.hidden=true;stillPrev.hidden=true;stillPrev.style.opacity='0';still.style.opacity='1'
   mini.removeAttribute('data-moving')
  }
  return transition

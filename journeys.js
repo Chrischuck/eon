@@ -92,6 +92,7 @@ function sampleStops(){
    if(n>=3||picks.length>=8)break
    if(!s.a||used.has(s.id)||s.a>=1800||s.a>=57&&s.a<=85)continue
    if(current===redfoot&&(s.a<=22.5||g.rank==='order'&&s.a<56))continue
+   if(typeof isCurrentLineage==='function'&&!isCurrentLineage(g.id,s.a))continue
    if(g.rank==='class'&&evidence.some(h=>h.rank!=='class'&&h.sites.some(r=>r[3]>=s.lo)))continue
    if(steps.some(e=>e[0]&&Math.abs(e[0]-s.a)<Math.max(.001,s.a*.045)))continue
    if(picks.some(e=>Math.abs(e[0]-s.a)<Math.max(.01,s.a*.25)||covers(e[7],s.a)||covers(s,e[0])))continue
@@ -122,7 +123,7 @@ async function loadJourney(species,version){
   regional=region
   if(region)regionalInfo(species,region)
   if(species.art!=null&&species!==redfoot)stages.at(-1)[3]=species.desc||'A modern comparison.'
-  evidence=matches.flatMap((hit,i)=>hit?[{rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
+  evidence=matches.flatMap((hit,i)=>hit?[{id:lineage[i].id,rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
   extraSteps=sampleStops()
   if(!region&&species!==redfoot&&evidence.length){
    const group=evidence[0]

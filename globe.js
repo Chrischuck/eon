@@ -254,7 +254,7 @@ function drawRange(){
  if(age>0){
   if(!inDisp){
    const spreadSites=typeof activeSpreadSites==='function'?activeSpreadSites(age):[]
-   const fossilPoints=sequence<0&&!focusSite?.human?visibleSites.map(rec=>dot(rec[0],rec[1])):[]
+   const fossilPoints=!focusSite?.human?visibleSites.map(rec=>dot(rec[0],rec[1])):[]
    const showAreaWash=fossilPoints.length>=2||spreadSites.length>=2
    if(showAreaWash){
     ctx.save()
@@ -280,7 +280,7 @@ function drawRange(){
     ctx.restore()
    }
    ctx.shadowColor='#f5aa39';ctx.shadowBlur=6*px;ctx.fillStyle='#ffd377';ctx.strokeStyle='#4b2d09';ctx.lineWidth=px
-   if(sequence<0&&!focusSite?.human)for(let rec of visibleSites){
+   if(!focusSite?.human)for(let rec of visibleSites){
     const [x,y,lo,hi,id,taxon,country,formation]=rec
     const [cx,cy,z]=dot(x,y)
     if(z<0)continue
