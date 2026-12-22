@@ -157,7 +157,7 @@ function easeView(now){
  viewTime=now
  const f=Math.min(1-Math.exp(-dt/138),.142*dt/Math.max(dist,.001))
  lon+=dx*f;lat+=dy*f
- if(following&&!manualZoom)zoom+=dz*Math.min(1,1-Math.exp(-dt/180))
+ if(following&&!manualZoom)zoom+=dz*Math.min(1,1-Math.exp(-dt/260))
  paint()
 }
 function setFollowing(enabled){

@@ -1,7 +1,7 @@
 const engine=new WebAssembly.Instance(new WebAssembly.Module(wasm),{env:{abort(){throw Error('core')}}}).exports
 const proj=new Float64Array(engine.memory.buffer,2048,3)
 const sphere=document.querySelector('#planet'),sky=document.querySelector('#sky'),overlay=document.querySelector('#pins')
-const gl=sphere.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true})
+const gl=sphere.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true})
 let age=0,lon=71,lat=30,zoom=1,grid=false,clouds=true,ranges=true,readyMap=false,raf,drag
 let hitTargets=[],hoveredHit=null,cloudPhase=0,lastCloudTime=0
 function registerHit(t){hitTargets.push(t)}
@@ -46,7 +46,7 @@ vec3 bolide(vec2 d,vec2 point,vec2 direction,float left){
  float trail=smoothstep(-.012,.025,u)*exp(-u*6.5);
  vec3 hot=mix(vec3(1.,.19,.018),vec3(1.,.82,.39),exp(-w*2./width));
  vec3 gas=hot*trail*exp(-w*w/(width*width))*(.9+turbulent);
- vec3 wake=vec3(.93,.29,.045)*exp(-w/(width*3.))*trail*.45;
+ vec3 wake=vec3(.93,.29,.045)*exp(-w/(width*2.2))*trail*.38;
  return gas+wake+glow(d,point,.065)*1.7;
 }
 void main(){
@@ -71,10 +71,12 @@ void main(){
  vec3 fire=vec3(0.);
  if(seq>=0.&&elapsed<.04&&site.z>0.){
   float left=max(0.,-elapsed);
-  fire=bolide(d,site.xy+path.xy*(left*.32-left*left*.008),normalize(path.xy),left)*smoothstep(0.,.42,seq)*smoothstep(-.04,.0,-elapsed);
+  float rimFade=1.-smoothstep(1.02,1.15,r);
+  fire=bolide(d,site.xy+path.xy*(left*.32-left*left*.008),normalize(path.xy),left)*smoothstep(0.,.42,seq)*smoothstep(-.04,.0,-elapsed)*rimFade;
  }
- float alpha=min(1.,coverage+max(fire.r,max(fire.g,fire.b)));
- if(coverage==0.){outColor=vec4(fire/max(alpha,.000001),alpha);return;}
+ float fireAlpha=clamp(max(fire.r,max(fire.g,fire.b)),0.,1.);
+ float alpha=min(1.,coverage+fireAlpha);
+ if(coverage==0.){outColor=vec4(clamp(fire,0.,1.),fireAlpha);return;}
  vec3 v=vec3(d/max(r,1.),sqrt(max(0.,1.-r*r)));
  float y=v.y*cos(aim.y)+v.z*sin(aim.y),zz=v.z*cos(aim.y)-v.y*sin(aim.y);
  vec2 ll=vec2(atan(v.x,zz)+aim.x,asin(clamp(y,-1.,1.)));
@@ -178,7 +180,7 @@ void main(){
   c+=vec3(1.,.49,.12)*(ring+2.*exp(-arc*12.)*exp(-elapsed*.6));
   c+=vec3(1.,.83,.52)*peak*.37;
  }
- outColor=vec4((c*coverage+fire)/alpha,alpha);
+ outColor=vec4(clamp(c*coverage+fire,0.,1.),alpha);
 }`))
 gl.linkProgram(prog);gl.useProgram(prog)
 const uniform=name=>gl.getUniformLocation(prog,name)

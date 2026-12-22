@@ -243,7 +243,7 @@ const transitionPortrait=(()=>{
   const u=clamp01((now-started)/720)
   progress=smooth(0,1,u)
   if(progress>=.5&&still.dataset.tile!==String(shown))show(shown)
-  const amount=(prior===null?1:smooth(0,.18,u))*(1-smooth(.82,1,u))
+  const amount=(prior===null?1:smooth(0,.14,u))*(1-smooth(.86,1,u))
   renderFrame(progress,amount,1-amount)
   frame=requestAnimationFrame(draw)
  }
@@ -288,45 +288,13 @@ const transitionPortrait=(()=>{
   frame=requestAnimationFrame(draw)
  }
 
- // Continuous scrubber-driven morph: holds sculpted intermediate states live!
- async function scrub(fromId,toId,rawWeight){
-  const request=++revision
-  const w=clamp01(rawWeight)
-  const targetTile=w>=0.5?toId:fromId
-  shown=targetTile
-  if(fromId==null||toId==null||fromId===toId||reduced.matches||disabled||document.hidden||w<=0.08||w>=0.96){
-   finish()
-   return
-  }
-  const aSurf=morphSurfaceCache.getSync(fromId)
-  const bSurf=morphSurfaceCache.getSync(toId)
-  if(!aSurf||!bSurf){
-   // Kick off async preload without stalling scrubber
-   show(targetTile)
-   Promise.all([morphSurfaceCache.load(fromId),morphSurfaceCache.load(toId)]).then(([a,b])=>{
-    if(request!==revision||!a||!b||reduced.matches||disabled)return
-    scrub(fromId,toId,rawWeight)
-   })
-   return
-  }
-  cancelAnimationFrame(frame);frame=0
-  if(!gpu)init()
-  if(disabled){finish();return}
-  continuous=true
-  const t=smooth(0.08,0.96,w)
-  progress=t
-  uploadPair(fromId,toId,aSurf,bSurf)
-  mini.dataset.tile=String(targetTile)
-  mini.dataset.moving='true'
-  const blendIn=smooth(0.08,0.18,w)
-  const blendOut=1-smooth(0.86,0.96,w)
-  const alpha=Math.min(blendIn,blendOut)
-  show(targetTile)
-  renderFrame(t,alpha,1-alpha)
+ // Keep scrubber-driven portrait switches crisp instead of holding a frozen point-cloud blob.
+ function scrub(fromId,toId,rawWeight){
+  transition(clamp01(rawWeight)>=0.5?toId:fromId)
  }
 
  transition.scrub=scrub
- transition.isContinuous=()=>continuous
+ transition.isContinuous=()=>false
  transition.reset=()=>{
   revision++
   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false

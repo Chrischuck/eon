@@ -86,18 +86,22 @@ function showForm(){
  const effAge=current.extinct?Math.max(age,current.extinct.ageMa):age
  const isAfterExtinct=!!(current.extinct&&age<current.extinct.ageMa-1e-7)
  document.body.classList.toggle('afterExtinct',isAfterExtinct)
- const idx=isHuman()&&effAge>0&&effAge<=55
+ const isFinalEmergence=!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
+ const emergeAge=isFinalEmergence?Math.min(2.5,stages.at(-2)[0]*0.25):0
+ let idx=isHuman()&&effAge>0&&effAge<=55
   ?stages.findIndex(e=>e[0]===humanAt(effAge)[0])
   :Math.max(0,stages.findLastIndex(s=>effAge<=s[0]))
+ if(isFinalEmergence&&effAge<=emergeAge)idx=stages.length-1
  const base=stages[idx]||stages[0]
  const nextStage=stages[idx+1]
  const next=datedComparison(base,focusSite)
  const prevForm=form
  form=next
- // Compute continuous slider-space progress between current illustrated stage & next stage
+ // Compute slider-space progress bar between current illustrated stage & next stage
  let w=0,canMorph=false
  if(!isAfterExtinct&&!observing&&nextStage&&base[1]!=null&&nextStage[1]!=null&&base[1]!==nextStage[1]&&next===base&&base[0]>nextStage[0]){
-  const pA=positionAt(base[0]),pB=positionAt(nextStage[0]),pNow=positionAt(effAge)
+  const targetAge=isFinalEmergence&&nextStage===stages.at(-1)?emergeAge:nextStage[0]
+  const pA=positionAt(base[0]),pB=positionAt(targetAge),pNow=positionAt(effAge)
   if(pB>pA+1e-6){
    w=clamp01((pNow-pA)/(pB-pA))
    canMorph=true
@@ -112,18 +116,11 @@ function showForm(){
   $('formName').textContent=title(current)
   $('formKind').textContent='Extinct · '+(current.extinct.year?current.extinct.year+' CE':short(current.extinct.ageMa))
   setMorphBar(0,false)
- }else if(canMorph&&w>0.08&&w<0.96&&!reduced.matches){
-  transitionPortrait.scrub(base[1],nextStage[1],w)
-  const targetLabel=nextStage[2]||title(current)
-  $('formName').textContent=w>0.65?targetLabel:(portrait||base[2])
-  $('formKind').textContent='Morphing → '+targetLabel
-  setMorphBar(w,true)
- }else if(prevForm!==next||transitionPortrait.isContinuous()){
-  if(canMorph&&w>=0.96)transitionPortrait(nextStage[1])
-  else transitionPortrait(next[1])
+ }else{
+  if(prevForm!==next)transitionPortrait(next[1])
   $('formName').textContent=portrait||next[2]
   $('formKind').textContent=entry?([.16,.79,3.3,6,5.5,4.1,3.5,2.52,2.5,1.98,1.9,1.7].includes(next[0])?'Comparison only':'Illustrative portrait'):next[4]||'Representative form'
-  setMorphBar(canMorph?w:0,false)
+  setMorphBar(w,canMorph&&w>0.01&&w<0.99)
  }
  $('life').title='Open Evolution Studio · '+next[3]
  $('life').ariaLabel='Open Evolution Studio · '+$('formName').textContent
@@ -141,13 +138,17 @@ $('life').onclick=()=>{
 
  if(illustrated.length>=2&&!isVirus(current)){
   const box=document.createElement('div');box.className='studioStage'
+  const viewport=document.createElement('div');viewport.className='studioViewport'
+  const stillEl=document.createElement('span');stillEl.className='studioStill'
   const c=document.createElement('canvas');c.width=360;c.height=360;c.className='studioCanvas';c.ariaLabel='Interactive 3D lineage morph viewer. Drag to rotate.'
+  c.hidden=true
+  viewport.append(stillEl,c)
   const caption=document.createElement('div');caption.className='studioCaption'
   const controls=document.createElement('div');controls.className='studioControls'
   const playBtn=document.createElement('button');playBtn.className='pillBtn primary';playBtn.textContent='Play transformation'
   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1000';slider.value='0';slider.className='studioRange';slider.ariaLabel='Lineage transformation progress'
   controls.append(playBtn,slider)
-  box.append(c,caption,controls)
+  box.append(viewport,caption,controls)
   inside.append(box)
   studioCtrl=createStudioMorph(c,illustrated)
   let sPlaying=false,sPos=0,yaw=0,pitch=0,dragStart=null,lastTs=0
@@ -157,6 +158,21 @@ $('life').onclick=()=>{
   slider.value=String(Math.round(sPos*1000))
   async function showAt(t){
    sPos=clamp01(t);slider.value=String(Math.round(sPos*1000))
+   const maxI=illustrated.length-1
+   const scaled=sPos*maxI
+   const i=Math.min(maxI-1,Math.max(0,Math.floor(scaled)))
+   const w=maxI===0?0:scaled-i
+   const a=illustrated[i],b=illustrated[Math.min(maxI,i+1)]
+   const tilted=Math.abs(yaw)>0.01||Math.abs(pitch)>0.01
+   const resting=!sPlaying&&!dragStart&&!tilted&&(w<0.12||w>0.88||a===b)
+   if(resting){
+    const chosen=w>=0.5?b:a
+    sprite(stillEl,chosen[1])
+    stillEl.hidden=false;c.hidden=true
+    caption.textContent=chosen[2]+' · '+short(chosen[0])
+    return
+   }
+   stillEl.hidden=true;c.hidden=false
    const info=await studioCtrl?.renderAt(sPos)
    if(info){
     const label=info.weight>0.12&&info.weight<0.88?info.from[2]+' → '+info.to[2]:(info.weight>=0.88?info.to[2]:info.from[2])
@@ -165,27 +181,27 @@ $('life').onclick=()=>{
    }
   }
   function tick(now){
-   if(!sPlaying||!panel.open){sPlaying=false;playBtn.textContent='Play transformation';return}
+   if(!sPlaying||!panel.open){sPlaying=false;playBtn.textContent='Play transformation';showAt(sPos);return}
    const dt=Math.min(80,now-lastTs)/1000;lastTs=now
    const next=sPos+dt/10
-   if(next>=1){showAt(1);sPlaying=false;playBtn.textContent='Play transformation';return}
+   if(next>=1){sPlaying=false;playBtn.textContent='Play transformation';showAt(1);return}
    showAt(next);studioRaf=requestAnimationFrame(tick)
   }
   playBtn.onclick=()=>{
    sPlaying=!sPlaying
    playBtn.textContent=sPlaying?'Pause':'Play transformation'
    if(sPlaying){if(sPos>=0.99)sPos=0;lastTs=performance.now();studioRaf=requestAnimationFrame(tick)}
-   else cancelAnimationFrame(studioRaf)
+   else{cancelAnimationFrame(studioRaf);showAt(sPos)}
   }
   slider.oninput=()=>{sPlaying=false;playBtn.textContent='Play transformation';showAt(+slider.value/1000)}
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);dragStart=[e.clientX,e.clientY,yaw,pitch]}
-  c.onpointermove=e=>{
+  viewport.onpointerdown=e=>{viewport.setPointerCapture(e.pointerId);dragStart=[e.clientX,e.clientY,yaw,pitch]}
+  viewport.onpointermove=e=>{
    if(!dragStart)return
    yaw=dragStart[2]+(e.clientX-dragStart[0])*0.012
    pitch=dragStart[3]+(e.clientY-dragStart[1])*0.010
    studioCtrl?.setTilt(yaw,pitch);showAt(sPos)
   }
-  c.onpointerup=c.onpointercancel=()=>{dragStart=null}
+  viewport.onpointerup=viewport.onpointercancel=()=>{dragStart=null}
   showAt(sPos)
   panel.addEventListener('close',()=>{sPlaying=false;cancelAnimationFrame(studioRaf);studioCtrl?.dispose();studioCtrl=null},{once:true})
  }

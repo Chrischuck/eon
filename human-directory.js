@@ -1,4 +1,4 @@
-// The Smithsonian specimen index is a separate source from the 36 timeline stops.
+// The Smithsonian specimen index is a separate source from the 38 timeline stops.
 // An older catalog attribution need not agree with a subsequent study.
 const fossilBase=smithsonian+'evidence/human-fossils/fossils/'
 const revisions={
@@ -13,7 +13,7 @@ const revisionFor=s=>revisions[s.slug.startsWith('ngandong-')?'ngandong':/^mh[12
 const knownStops={'al-288-1':3.2,'ara-vp-6500':4.4,'knm-wt-15000':1.6,d3444:1.77,d2282:1.77,'la-ferrassie':.06,'qafzeh-6':.1,'irhoud-3':.3,'knm-wt-40000':3.5}
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')
 const humanNames={tracks:'Australopithecus afarensis',lucy:'Australopithecus afarensis',georgia:'Early Homo',boy:'Homo erectus',france:'Homo neanderthalensis',irhoud:'Homo sapiens',qafzeh:'Homo sapiens',sahul:'Homo sapiens',gene:'Homo sapiens',sands:'Homo sapiens',farm:'Homo sapiens'}
-const humanPortrait={...humanNames,primate:'Early primate',ape:'Miocene ape',tools:'Early hominin',denisova:'Archaic human'}
+const humanPortrait={...humanNames,primate:'Early primate',afrasia:'Early anthropoid',fayum:'Aegyptopithecus',ape:'Miocene ape',tools:'Early hominin',denisova:'Archaic human'}
 const humanRecords=humanFossils.map(f=>({f,match:fold([f.name,f.alias,f.site,f.taxon].join(' '))}))
 const sapiensStops=humanStops.filter(e=>humanNames[e[4]]==='Homo sapiens')
 function visitHuman(item){

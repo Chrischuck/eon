@@ -87,12 +87,13 @@ function sampleStops(){
     .sort((a,b)=>(a.hi-a.lo)-(b.hi-b.lo))
   let n=0
   for(const s of samples){
-   if(n>=5||picks.length>=16)break
+   if(n>=3||picks.length>=8)break
    if(!s.a||used.has(s.id)||s.a>=1800||s.a>=57&&s.a<=85)continue
    if(current===redfoot&&(s.a<=22.5||g.rank==='order'&&s.a<56))continue
    if(g.rank==='class'&&evidence.some(h=>h.rank!=='class'&&h.sites.some(r=>r[3]>=s.lo)))continue
    if(steps.some(e=>e[0]&&Math.abs(e[0]-s.a)<Math.max(.001,s.a*.045)))continue
-   if(picks.some(e=>Math.abs(e[0]-s.a)<Math.max(.005,s.a*.12)||covers(e[7],s.a)||covers(s,e[0])))continue
+   if(picks.some(e=>Math.abs(e[0]-s.a)<Math.max(.01,s.a*.25)||covers(e[7],s.a)||covers(s,e[0])))continue
+   s.sampled=true
    picks.push(recordStep(s));used.add(s.id);n++
   }
  }
