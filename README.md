@@ -6,7 +6,13 @@
 
 ![Eon at 3.2 million years ago, with Lucy’s fossil site in Hadar, Ethiopia, highlighted on the globe](docs/images/lucy.jpg)
 
-Eon runs locally in a browser. This repository is the public home for the project guide, screenshots and community contributions. The executable atlas and its bundled datasets are currently separate.
+## Run Eon offline
+
+[Download the repository](https://github.com/Chrischuck/eon/archive/refs/heads/main.zip), extract the folder and open **index.html** in a modern browser. Keep the files together. The built WebAssembly engine, data indexes, textures and illustrations are included. No server or account is required. For a single portable HTML file, run `node tools/package.mjs` in the project root.
+
+Search a species, press Play and drag the timeline in either direction. Animal journeys start at the Cambrian radiation by default. Choose **Start → Full history** for the early microbial world. Flick the globe to spin it and touch it to stop. Turn **Follow** back on to return to the evidence.
+
+[Build and data notes](LOCAL.md) · [Portrait checks](docs/portraits.md) · [Sources and attribution](docs/sources.md)
 
 ## Follow the evidence
 
@@ -37,13 +43,21 @@ At 18.25 million years ago on the Asian longhorned tick journey, the nearest fea
 
 </details>
 
+## Which organism am I seeing?
+
+Search for **Red-footed tortoise** and move between 66 million years ago and the present. The card moves from a turtle body plan to land tortoises and a modern comparison. Select the card to inspect the available stages. A record of the same genus from the Bahamas stays in the library without relocating the living species there.
+
+<img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
+
+Eon matches [PhyloPic](https://www.phylopic.org/) silhouettes to the local taxonomy by identifier and scientific name. A relative carries its own name and a genus or family label. Each historical illustration has a time window. If a branch runs out of support, Eon shows a gap. [See the audit and gaps](docs/portraits.md) to find places where one well-sourced contribution can help many journeys.
+
 ## Coverage and sources
 
 - **Search** covers 2,840,816 records ranked as species in [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy), including provisional names. A catalog entry can have a classification without a detailed journey.
 - **Fossils** draw on 920,180 usable records from the [Paleobiology Database via VertNet](https://ipt.vertnet.org/resource?r=pbdb_paleo). Nearby records are sampled to keep the map legible.
 - **Earth** uses the [Müller plate model](https://doi.org/10.5281/zenodo.17142287) for the past 1.8 billion years. Older geography is illustrative. The [impact winter](https://www.nature.com/articles/s41561-023-01290-4) view illustrates one published model of dust and light recovery.
 - **Human history** draws on the [Smithsonian Human Origins Program](https://humanorigins.si.edu/evidence/human-fossils/species) and individual studies. Relationships, dates and identifications can change with new evidence.
-- **Modern records** use [GBIF](https://www.gbif.org/) observations for four featured journeys. The first record in a region may reflect when someone looked there. Population estimates require separate evidence.
+- **Modern records** use [GBIF](https://www.gbif.org/) observations for five featured journeys. The first record in a region may reflect when someone looked there. Population estimates require separate evidence.
 
 ## Help fill a gap
 

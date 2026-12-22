@@ -1,0 +1,215 @@
+{
+  "total": 2840816,
+  "uniqueHistories": 40,
+  "cc0Silhouettes": 3182,
+  "modernPortraits": {
+    "species": 3187,
+    "genus": 231453,
+    "family": 859117,
+    "group": 190986,
+    "gap": 1452652,
+    "viral": 103421
+  },
+  "largestFamilyGaps": [
+    {
+      "id": 2062,
+      "family": "Streptomycetaceae",
+      "count": 32970
+    },
+    {
+      "id": 7408,
+      "family": "Ichneumonidae",
+      "count": 26259
+    },
+    {
+      "id": 36164,
+      "family": "Phoridae",
+      "count": 20804
+    },
+    {
+      "id": 7184,
+      "family": "Sciaridae",
+      "count": 19000
+    },
+    {
+      "id": 85023,
+      "family": "Microbacteriaceae",
+      "count": 12349
+    },
+    {
+      "id": 119060,
+      "family": "Burkholderiaceae",
+      "count": 10964
+    },
+    {
+      "id": 41294,
+      "family": "Nitrobacteraceae",
+      "count": 10920
+    },
+    {
+      "id": 1268,
+      "family": "Micrococcaceae",
+      "count": 10649
+    },
+    {
+      "id": 92558,
+      "family": "Dolichopodidae",
+      "count": 9961
+    },
+    {
+      "id": 49546,
+      "family": "Flavobacteriaceae",
+      "count": 9946
+    },
+    {
+      "id": 44343,
+      "family": "Diapriidae",
+      "count": 8228
+    },
+    {
+      "id": 468,
+      "family": "Moraxellaceae",
+      "count": 8199
+    },
+    {
+      "id": 162252,
+      "family": "Mymaridae",
+      "count": 7908
+    },
+    {
+      "id": 110618,
+      "family": "Nectriaceae",
+      "count": 7877
+    },
+    {
+      "id": 1162,
+      "family": "Nostocaceae",
+      "count": 7253
+    },
+    {
+      "id": 32033,
+      "family": "Lysobacteraceae",
+      "count": 6615
+    },
+    {
+      "id": 32417,
+      "family": "Scelionidae",
+      "count": 6335
+    },
+    {
+      "id": 41297,
+      "family": "Sphingomonadaceae",
+      "count": 6212
+    },
+    {
+      "id": 30062,
+      "family": "Anthomyiidae",
+      "count": 6071
+    },
+    {
+      "id": 81078,
+      "family": "Platygastridae",
+      "count": 6041
+    },
+    {
+      "id": 48704,
+      "family": "Entomobryidae",
+      "count": 6038
+    },
+    {
+      "id": 80864,
+      "family": "Comamonadaceae",
+      "count": 5913
+    },
+    {
+      "id": 27482,
+      "family": "Aphididae",
+      "count": 5550
+    },
+    {
+      "id": 5401,
+      "family": "Russulaceae",
+      "count": 5120
+    },
+    {
+      "id": 2854170,
+      "family": "Roseobacteraceae",
+      "count": 5098
+    },
+    {
+      "id": 34450,
+      "family": "Cortinariaceae",
+      "count": 5088
+    },
+    {
+      "id": 1762,
+      "family": "Mycobacteriaceae",
+      "count": 4986
+    },
+    {
+      "id": 7139,
+      "family": "Tortricidae",
+      "count": 4952
+    },
+    {
+      "id": 69277,
+      "family": "Phyllobacteriaceae",
+      "count": 4656
+    },
+    {
+      "id": 942,
+      "family": "Anaplasmataceae",
+      "count": 4626
+    },
+    {
+      "id": 27532,
+      "family": "Tenthredinidae",
+      "count": 4623
+    },
+    {
+      "id": 28256,
+      "family": "Halomonadaceae",
+      "count": 4455
+    },
+    {
+      "id": 267888,
+      "family": "Pseudoalteromonadaceae",
+      "count": 4417
+    },
+    {
+      "id": 32434,
+      "family": "Gelechiidae",
+      "count": 4352
+    },
+    {
+      "id": 92557,
+      "family": "Empididae",
+      "count": 4261
+    },
+    {
+      "id": 1446258,
+      "family": "Hybotidae",
+      "count": 4202
+    },
+    {
+      "id": 28556,
+      "family": "Pleosporaceae",
+      "count": 4113
+    },
+    {
+      "id": 81852,
+      "family": "Enterococcaceae",
+      "count": 4112
+    },
+    {
+      "id": 7157,
+      "family": "Culicidae",
+      "count": 4069
+    },
+    {
+      "id": 29032,
+      "family": "Chloropidae",
+      "count": 3984
+    }
+  ]
+}

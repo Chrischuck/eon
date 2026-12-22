@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Eon · Evolution atlas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="cutout"><feComponentTransfer><feFuncA type="linear" slope="1.7" intercept="-.69"/></feComponentTransfer></filter></svg>
+<canvas id="sky"></canvas>
+<header><button id="home" aria-label="Eon home"><svg width="39" height="39" viewBox="-21 -21 42 42" fill="none" stroke="currentColor" id="logo"></svg>Eon</button>
+<div id="finder"><div id="field"><i data-i="search"></i><input id="query" autocomplete="off" placeholder="Search any species" aria-label="Search the species catalog"><kbd>/</kbd></div><div id="hits" hidden></div></div>
+<nav><button id="compare" title="Compare lineages"><i data-i="compare"></i><span>Compare</span></button><button id="book" aria-label="Saved species" title="Saved species"><i data-i="book"></i></button><button id="info" title="Atlas guide" aria-label="Atlas guide"><i data-i="info"></i></button></nav></header>
+<main>
+<div id="globe"><canvas id="planet"></canvas><canvas id="pins" aria-label="Interactive Earth. Drag to rotate and scroll to zoom."></canvas></div>
+<article>
+<div id="breadcrumb"></div>
+<h1 id="name"></h1><div id="latin"></div>
+<div id="specimen"><div id="art"></div></div>
+<div id="label"></div>
+<p id="description"></p>
+<div class="actions"><button id="more">View evidence <i data-i="arrow"></i></button><button id="family" hidden>Human family</button><button id="records" hidden>Records</button><button id="save" aria-label="Save species" title="Save species"><i data-i="book"></i></button></div>
+</article>
+<div id="controls"><button id="layers" aria-label="Map layers" title="Map layers"><i data-i="layers"></i></button><div><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><button id="reset" aria-label="Center and follow species" title="Center and follow species"><i data-i="target"></i></button></div>
+<button id="tracking" title="Follow lineage" aria-pressed="true"><i data-i="target"></i><span>Following</span></button>
+<button id="key"></button>
+</main>
+<button id="life" aria-label="Explore organism stages"><span id="mini"></span><span id="formName"></span><span id="formKind"></span></button>
+<footer>
+<div id="foothead"><div id="transport"><button id="prev" aria-label="Previous milestone"><i data-i="prev"></i></button><button id="play" aria-label="Play timeline"></button><button id="next" aria-label="Next milestone"><i data-i="next"></i></button></div>
+<div id="clock"><strong id="date"></strong><span id="period"></span></div>
+<div id="timelineTools"><button id="startAt" aria-label="Choose timeline start">Start ▾</button><button id="milestones"><i data-i="list"></i>Milestones</button></div></div>
+<div id="rail"><div id="bands"></div><div id="window66" aria-hidden="true"></div><div id="ticks"></div><div id="markers"></div><input type="range" min="0" max="10000" step="0.1" value="10000" id="time" aria-label="Evolutionary time"><div id="pointer"></div></div>
+</footer>
+<dialog id="panel"><div class="panelhead"><h2></h2><button id="close" aria-label="Close panel"><i data-i="close"></i></button></div><section id="inside"></section></dialog>
+<script src="bundle.js"></script><script src="motion.js"></script><script src="data.js"></script><script src="database.js"></script><script src="continents.js"></script><script src="terrain-tiles.js"></script><script src="terrain-south.js"></script><script src="detail.js"></script><script src="globe.js"></script><script src="observations.js"></script><script src="sites.js"></script><script src="evidence.js"></script><script src="impact.js"></script><script src="localities.js"></script><script src="silhouettes.js"></script><script src="form-index.js"></script><script src="form-rules.js"></script><script src="lineage.js"></script><script src="tracking.js"></script><script src="human.js"></script><script src="specimens.js"></script><script src="human-directory.js"></script><script src="fossil-index.js"></script><script src="range-index.js"></script><script src="regions.js"></script><script src="journeys.js"></script><script src="portrait-geometry.js"></script><script src="portrait.js"></script><script src="main.js"></script>
+<script src="catalog.js"></script><script src="catalog-names-0.js"></script><script src="catalog-names-1.js"></script>
+<script>setTimeout(()=>indexSpecies(...speciesData),0)</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eon · Three journeys through time</title>
+<style>
+@font-face{font-family:Display;src:url(assets/display.woff2)}@font-face{font-family:Manrope;src:url(assets/manrope.woff2)}
+*{box-sizing:border-box}body{background:#060d16;color:#fcf8ef;margin:0 auto;width:min(92vw,1260px);font:16px/1.6 Manrope,sans-serif}header,nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:12px}a,small{color:#ffca72;text-decoration:none;font-weight:700}a:hover{text-decoration:underline}h1,h2,b{font:clamp(36px,5vw,74px)/1.08 Display;margin:10px 0}b{font-size:34px}h2{font-size:clamp(29px,3.3vw,54px)}p{color:#c2cdda;max-width:62ch}small{font-size:12px;text-transform:uppercase;letter-spacing:2px}article{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:5%;padding:48px 0;border-top:1px solid #ffffff20}img{width:100%;max-height:74vh;object-fit:contain;border:1px solid #ffffff22;border-radius:14px}button{background:none;color:white;font:inherit;cursor:pointer;border:1px solid #ffffff33;border-radius:32px;padding:10px 23px}button.active{color:#07121a;background:#ffca72;border-color:#ffca72}nav{justify-content:flex-start;position:sticky;top:0;background:#060d16ef;backdrop-filter:blur(15px);z-index:2}
+@media(max-width:760px){article{display:flex;flex-direction:column-reverse;gap:20px;align-items:start;padding:24px 0}nav{gap:5px}button{font-size:12px;padding:9px}img{max-height:75vh;object-fit:contain}}
+</style>
+<header><b>Eon</b><a href="index.html">Open the atlas ↗</a></header>
+<small>Field guide · Three journeys</small>
+<h1>Three journeys through time</h1>
+<p>Trace a lineage from an ancient sea, or explore the human family through individual fossils. Select a screenshot to open that moment on the globe.</p>
+<nav><button onclick="show(0)">Leopard gecko</button><button onclick="show(1)">Asian longhorned tick</button><button onclick="show(2)">Human</button></nav>
+<main></main>
+<script>
+function show(i){
+ const id=['gecko','tick','human'][i]
+ const rows=i===2?[
+ ['ardi','age=4.4','4.4 million years ago','A grasping toe','At Aramis in Ethiopia, Ardi combines a grasping big toe with a pelvis that helped support upright walking. Select the portrait to compare body plans.'],
+ ['lucy','age=3.2','3.2 million years ago','Meet Lucy','Lucy’s bones tell us how she walked. Search AL 288-1 to find the catalog entry for this individual, including her discovery year and site.'],
+ ['family','age=3.2&view=family','Seven million years','Who lived at the same time?','Open the family chart at Lucy’s date. The gold bars show the overlap between Australopithecus afarensis and Australopithecus africanus. Choose any bar to visit a record on that branch.'],
+ ['sapiens','age=0.3','About 300,000 years ago','The face of our species','Compare the face and braincase of the people from Jebel Irhoud. Search for Irhoud 3 to see how researchers revised the age of a tooth.'],
+ ['collection','age=0.06&view=fossils&filter=Homo%20neanderthalensis','Specimen collection','Meet the Neanderthals','Compare finds from western Asia and Europe. Clear the search to browse all 101 records, including nicknames, sites and museum links.'],
+ ['sands','age=0.022','About 22,000 years ago','Footsteps at White Sands','See the site of footprints beside an ancient lake in New Mexico. Open Human family, then Human dispersals to visit other sites. Blue rings mark earlier evidence. The route people traveled remains uncertain.'],
+ ['population','view=population&year=2022','1804–2022','A growing population','Press Play to step through eight estimates of the world population. The stops have equal spacing so that each estimate is easy to select.'],
+ ['human-phone','age=0','Today','One living human species','Open View evidence for population milestones and sources. Each global estimate is separate from the number of fossil discoveries in the catalog.']
+ ]:[
+ ['strelley','age=3430','3.43 billion years ago','A microbial shore','The Strelley Pool rocks preserve layers built by microbial communities. The globe is illustrative here. The first life may have appeared much earlier.'],
+ i?['arthropod','age=520','520 million years ago','A jointed body','The ancestors of ticks belonged to the arthropod branch. This trilobite illustrates segments and jointed appendages on a separate branch of that family tree.']:['amniotes','age=315','315 million years ago','An egg on land','Protective membranes around the embryo helped amniotes reproduce on land. The small reptile represents a body plan shared by early relatives.'],
+ i?['tick-amber','age=99','99 million years ago','Caught on a feather','A hard tick became entangled in a feather preserved in Myanmar amber. The gold point is a sampled fossil site for the hard tick family. The precise ancestry of today’s species is unknown.']:['gecko-amber','age=100','100 million years ago','A different grip','A fossil foot in Myanmar amber shows adhesive pads. Compare that grip with the clawed toes of a modern leopard gecko. The gold dots represent the wider group of lizards and snakes.'],
+ ['impact','phase=0','66 million years ago','Chicxulub impact','Press Play to follow the asteroid toward the reconstructed Yucatán. Scrub the copper interval in either direction to see light and dust change over 15 modeled years.'],
+ ...(i===1?[['tick-follow','age=18.25','18.25 million years ago','A gap in the record','The dashed ring follows the rock containing a younger hard tick relative. Open the map key for the age and source. Drag the globe, then press the crosshair to resume following.']]:[]),
+ [id+'-years','year=2026','Historical records','Where people looked','Press Play to replay GBIF records. Dots accumulate as each map cell gets its first dated record. Some records may reflect captive animals or collection practices.'],
+ [id,'age=0','Present day',i?'Asian longhorned tick':'Leopard gecko',i?'Rotate west to compare East Asia with the eastern United States. The first recognized U.S. infestation in 2017 tells us when researchers detected the tick. Its arrival could have been earlier.':'Find the dry habitats of South Asia. Ground-dwelling leopard geckos use small claws and have movable eyelids. Open View evidence to explore the sources.']
+ ]
+ history.replaceState(null,'','#'+id)
+ document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))
+ document.querySelector('main').innerHTML=rows.map(([name,q,time,title,copy])=>{
+ const href='index.html?species='+id+'&'+q
+ return '<article><div><small>'+time+'</small><h2>'+title+'</h2><p>'+copy+'</p><a href="'+href+'">Explore this stop →</a></div><a href="'+href+'"><img src="previews/'+name+'.png" alt="'+title+' in the Eon atlas"></a></article>'
+ }).join('')
+ window.scrollTo(0,0)
+}
+show(location.hash==='#human'?2:location.hash==='#tick'?1:0)
+</script></html>

@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+sources/
+.DS_Store
+__pycache__/
+
+# The offline HTML bundle and its local preview are built from the split source.
+/Eon.html
+/previews/*.html
+/previews/*.mp4
+# Superseded local map inputs, not used by the runtime.
+/assets/earth.jpg
+/assets/plates.png

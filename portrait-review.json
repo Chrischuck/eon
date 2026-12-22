@@ -1,0 +1,1196 @@
+[
+  {
+    "id": 9643,
+    "name": "Ursus americanus",
+    "chosen": "a4aa57a4-93fa-45e4-908d-eee21c43f08a",
+    "variants": 3
+  },
+  {
+    "id": 6239,
+    "name": "Caenorhabditis elegans",
+    "chosen": "ec9e9684-3730-48a0-b0e5-d1c30d6c842c",
+    "variants": 4
+  },
+  {
+    "id": 9657,
+    "name": "Lutra lutra",
+    "chosen": "3cdae098-058b-4ce2-8f46-ad3101b624db",
+    "variants": 2
+  },
+  {
+    "id": 36247,
+    "name": "Gyps fulvus",
+    "chosen": "609b0780-ac19-45a6-93e4-d50c0f7809ac",
+    "variants": 5
+  },
+  {
+    "id": 100819,
+    "name": "Falco tinnunculus",
+    "chosen": "c80f693c-3abd-4813-b8a5-280ff37c93bd",
+    "variants": 5
+  },
+  {
+    "id": 243486,
+    "name": "Salticus scenicus",
+    "chosen": "35c534a5-24e8-4937-afed-dc9a98bec915",
+    "variants": 2
+  },
+  {
+    "id": 2709557,
+    "name": "Circus hudsonius",
+    "chosen": "5c60ddac-1d35-498e-9556-d80cf137d944",
+    "variants": 5
+  },
+  {
+    "id": 175835,
+    "name": "Buceros rhinoceros",
+    "chosen": "6c6ccca8-64e1-4cf0-914b-992ba77de847",
+    "variants": 3
+  },
+  {
+    "id": 320579,
+    "name": "Siphonops annulatus",
+    "chosen": "3af2605e-49a6-46d3-a9b1-32042629dfac",
+    "variants": 2
+  },
+  {
+    "id": 9739,
+    "name": "Tursiops truncatus",
+    "chosen": "ddaedcc2-7fb3-4b1e-a8e9-e3074b2e58a7",
+    "variants": 8
+  },
+  {
+    "id": 28377,
+    "name": "Anolis carolinensis",
+    "chosen": "22dadaa0-e55c-4605-94d0-0110ecd7655f",
+    "variants": 6
+  },
+  {
+    "id": 693388,
+    "name": "Tribulus cistoides",
+    "chosen": "e0d995c9-a0d1-4d73-bac5-bccb4e245544",
+    "variants": 2
+  },
+  {
+    "id": 9683,
+    "name": "Felis silvestris",
+    "chosen": "17b7a839-9b29-4783-b381-4e5478202bc5",
+    "variants": 3
+  },
+  {
+    "id": 8517,
+    "name": "Iguana iguana",
+    "chosen": "5dec03d9-66a2-4033-b1a9-6dbb3485199f",
+    "variants": 3
+  },
+  {
+    "id": 7819,
+    "name": "Galeocerdo cuvier",
+    "chosen": "f9d9e345-5d79-4df0-b259-e7ab88e48854",
+    "variants": 2
+  },
+  {
+    "id": 29088,
+    "name": "Neomonachus schauinslandi",
+    "chosen": "39c18c99-3ad3-4053-92fd-1b4121cb2a0a",
+    "variants": 2
+  },
+  {
+    "id": 36721,
+    "name": "Martes melampus",
+    "chosen": "229fa896-ba36-4c8f-ac60-c2e119a9b19a",
+    "variants": 3
+  },
+  {
+    "id": 470561,
+    "name": "Galictis cuja",
+    "chosen": "5ee2c22a-a550-4d17-b9fd-458468e709f9",
+    "variants": 2
+  },
+  {
+    "id": 8880,
+    "name": "Mergus merganser",
+    "chosen": "2fbc7dc3-1066-447c-b03e-11b13e3dae0f",
+    "variants": 4
+  },
+  {
+    "id": 56350,
+    "name": "Falco sparverius",
+    "chosen": "5294c8e0-8d86-4d76-859f-49a74dfe629a",
+    "variants": 2
+  },
+  {
+    "id": 190676,
+    "name": "Archilochus colubris",
+    "chosen": "618b6a9d-6aa6-4316-bf25-2a7a3f788e88",
+    "variants": 2
+  },
+  {
+    "id": 8897,
+    "name": "Chaetura pelagica",
+    "chosen": "fd9b2fe3-b2c3-46e8-ab47-0bf04cfe2145",
+    "variants": 2
+  },
+  {
+    "id": 56281,
+    "name": "Anser rossii",
+    "chosen": "6b95c1a3-a62e-4187-9c70-061c9a8b9e1c",
+    "variants": 2
+  },
+  {
+    "id": 279945,
+    "name": "Chlidonias niger",
+    "chosen": "990d0a0b-0649-4ea6-bc54-662bb599acae",
+    "variants": 2
+  },
+  {
+    "id": 127293,
+    "name": "Megisto cymela",
+    "chosen": "5a47f798-5a88-4c77-bf01-244367788ded",
+    "variants": 2
+  },
+  {
+    "id": 30385,
+    "name": "Aythya americana",
+    "chosen": "75830b0b-d067-4a54-961e-133223cf4a10",
+    "variants": 2
+  },
+  {
+    "id": 56262,
+    "name": "Pandion haliaetus",
+    "chosen": "8715491e-668a-4850-84fc-7156852acfac",
+    "variants": 4
+  },
+  {
+    "id": 110926,
+    "name": "Cygnus columbianus",
+    "chosen": "b0420177-022d-4386-8bac-ba23fbdad6c6",
+    "variants": 2
+  },
+  {
+    "id": 273407,
+    "name": "Cheilosia pagana",
+    "chosen": "6a83613f-5692-46b7-b7a1-c5f165a31a8b",
+    "variants": 2
+  },
+  {
+    "id": 146086,
+    "name": "Limax maximus",
+    "chosen": "b9ab23f2-8771-4f67-8a44-215ef7d74a9d",
+    "variants": 2
+  },
+  {
+    "id": 110620,
+    "name": "Ardea alba",
+    "chosen": "212cc317-8edf-4ae3-9743-761cb94b6aab",
+    "variants": 2
+  },
+  {
+    "id": 223475,
+    "name": "Buteo lineatus",
+    "chosen": "5c90ad4f-f3fc-4210-ad27-e8ea01f5c2f6",
+    "variants": 2
+  },
+  {
+    "id": 37043,
+    "name": "Pelecanus occidentalis",
+    "chosen": "10dcf852-73c6-4e19-b6e4-6041a0350f02",
+    "variants": 6
+  },
+  {
+    "id": 1303476,
+    "name": "Mediodactylus kotschyi",
+    "chosen": "6487de8d-0382-4ba7-b587-5fa2c1119f08",
+    "variants": 2
+  },
+  {
+    "id": 76772,
+    "name": "Callospermophilus lateralis",
+    "chosen": "9df25005-bb1c-4bb0-a1b0-57f547103921",
+    "variants": 2
+  },
+  {
+    "id": 76717,
+    "name": "Lontra canadensis",
+    "chosen": "0d07e899-5a02-4302-b20f-32aa8afdff7f",
+    "variants": 4
+  },
+  {
+    "id": 27790,
+    "name": "Natator depressus",
+    "chosen": "e176c783-c471-4756-a8a6-925af27a9c12",
+    "variants": 2
+  },
+  {
+    "id": 27788,
+    "name": "Lepidochelys olivacea",
+    "chosen": "4308027d-b3f6-4b28-80fe-84671e3c8b1d",
+    "variants": 2
+  },
+  {
+    "id": 8496,
+    "name": "Alligator mississippiensis",
+    "chosen": "422cd2ba-8b3a-4101-886e-af520101fd96",
+    "variants": 4
+  },
+  {
+    "id": 108844,
+    "name": "Philemon corniculatus",
+    "chosen": "ff9e1c92-158a-49ad-80f7-ca10919452fb",
+    "variants": 2
+  },
+  {
+    "id": 55807,
+    "name": "Malurus cyaneus",
+    "chosen": "52adef9e-6d59-46e8-9c3e-7fc593c55a42",
+    "variants": 2
+  },
+  {
+    "id": 266349,
+    "name": "Entomyzon cyanotis",
+    "chosen": "ec355034-bb86-43a1-b240-2c6753f6aaf0",
+    "variants": 2
+  },
+  {
+    "id": 9281,
+    "name": "Dasyurus maculatus",
+    "chosen": "7a93bfa3-e521-4b07-bced-ecd4ddf254ed",
+    "variants": 2
+  },
+  {
+    "id": 28727,
+    "name": "Cyanocitta cristata",
+    "chosen": "a88fd916-4a0f-49f9-a418-fc47da7fd66a",
+    "variants": 3
+  },
+  {
+    "id": 4639,
+    "name": "Ensete ventricosum",
+    "chosen": "8298210a-e1fe-4fb6-a709-f1199e8cd5d6",
+    "variants": 3
+  },
+  {
+    "id": 75485,
+    "name": "Rissa tridactyla",
+    "chosen": "a3a92eef-7521-4047-94c7-15e16a9c130f",
+    "variants": 8
+  },
+  {
+    "id": 3349,
+    "name": "Pinus sylvestris",
+    "chosen": "354889ab-a702-4bd0-b881-8e6faa5925d9",
+    "variants": 3
+  },
+  {
+    "id": 9103,
+    "name": "Meleagris gallopavo",
+    "chosen": "a2f55cfe-3209-4b67-a1e4-5010398fd44d",
+    "variants": 4
+  },
+  {
+    "id": 70275,
+    "name": "Hieraaetus pennatus",
+    "chosen": "ca85a325-a3e4-4d65-ba6f-77be07f3fd4b",
+    "variants": 4
+  },
+  {
+    "id": 9742,
+    "name": "Phocoena phocoena",
+    "chosen": "81441ece-7fda-457e-b6ef-c2c84f08dffb",
+    "variants": 2
+  },
+  {
+    "id": 3702,
+    "name": "Arabidopsis thaliana",
+    "chosen": "61096828-3b7c-4dcb-9a67-c4ac51c9c590",
+    "variants": 3
+  },
+  {
+    "id": 5888,
+    "name": "Paramecium tetraurelia",
+    "chosen": "595359bd-6638-4900-8536-82b2ed511a25",
+    "variants": 2
+  },
+  {
+    "id": 30608,
+    "name": "Microcebus murinus",
+    "chosen": "8d4636d1-90f5-49e6-a28f-5177f4161c78",
+    "variants": 2
+  },
+  {
+    "id": 5833,
+    "name": "Plasmodium falciparum",
+    "chosen": "e6014244-4dd5-4785-bf2e-c67dc4d05ca8",
+    "variants": 4
+  },
+  {
+    "id": 7757,
+    "name": "Petromyzon marinus",
+    "chosen": "1e04eace-cee7-4fd1-ac33-bb34c5f24fb6",
+    "variants": 4
+  },
+  {
+    "id": 10116,
+    "name": "Rattus norvegicus",
+    "chosen": "6b8ecf3f-a5c2-4ca4-adbc-1c7280c380d4",
+    "variants": 4
+  },
+  {
+    "id": 2850,
+    "name": "Phaeodactylum tricornutum",
+    "chosen": "5e71302f-4212-4ca9-b36a-d04202fe029b",
+    "variants": 5
+  },
+  {
+    "id": 946362,
+    "name": "Salpingoeca rosetta",
+    "chosen": "e5412511-0457-4887-bafb-0bd4bbc0809a",
+    "variants": 3
+  },
+  {
+    "id": 81824,
+    "name": "Monosiga brevicollis",
+    "chosen": "59d37097-e424-4d4f-8b8e-3d6a780457c8",
+    "variants": 3
+  },
+  {
+    "id": 6087,
+    "name": "Hydra vulgaris",
+    "chosen": "daaa3a3a-be0b-407f-a4ed-b6175e123a5d",
+    "variants": 3
+  },
+  {
+    "id": 36310,
+    "name": "Gekko gecko",
+    "chosen": "264fa655-afd7-451c-8f27-e0a9557376e6",
+    "variants": 3
+  },
+  {
+    "id": 882817,
+    "name": "Idiacanthus fasciola",
+    "chosen": "9268c15b-ff03-4b3e-8244-0e357245d418",
+    "variants": 3
+  },
+  {
+    "id": 89386,
+    "name": "Ardeotis kori",
+    "chosen": "3ccd1ac3-ec46-42e7-a646-b35d5b3f32d9",
+    "variants": 2
+  },
+  {
+    "id": 13093,
+    "name": "Hydractinia symbiolongicarpus",
+    "chosen": "bd625d0a-19b7-4fc4-bd24-5992db19aac6",
+    "variants": 7
+  },
+  {
+    "id": 8501,
+    "name": "Crocodylus niloticus",
+    "chosen": "2fa0c118-f96c-407e-91eb-522065829f14",
+    "variants": 2
+  },
+  {
+    "id": 84099,
+    "name": "Paleosuchus palpebrosus",
+    "chosen": "6cc90938-3732-489e-8557-a8a2b1e44917",
+    "variants": 2
+  },
+  {
+    "id": 63121,
+    "name": "Ptychodera flava",
+    "chosen": "73a83347-5b22-4455-8ce9-80d5ecca4da6",
+    "variants": 2
+  },
+  {
+    "id": 9002,
+    "name": "Centrocercus urophasianus",
+    "chosen": "46ab646e-efeb-46fc-b429-a79ed3ecd1ca",
+    "variants": 4
+  },
+  {
+    "id": 28689,
+    "name": "Alca torda",
+    "chosen": "b160cf2f-afad-4c48-a727-cdecb8c773bf",
+    "variants": 4
+  },
+  {
+    "id": 10023,
+    "name": "Pedetes capensis",
+    "chosen": "67800073-0088-44b8-a9f5-a9e960009888",
+    "variants": 2
+  },
+  {
+    "id": 577516,
+    "name": "Rafflesia arnoldii",
+    "chosen": "783d3cff-338d-4c9b-ba5d-cad36a038eff",
+    "variants": 2
+  },
+  {
+    "id": 146632,
+    "name": "Petauroides volans",
+    "chosen": "07d7bd60-4a04-4443-9564-1a2126d63659",
+    "variants": 3
+  },
+  {
+    "id": 7552,
+    "name": "Lithobius forficatus",
+    "chosen": "83c995d5-0936-441b-8a27-089005086c61",
+    "variants": 2
+  },
+  {
+    "id": 452087,
+    "name": "Channa aurolineata",
+    "chosen": "f0654d1f-ec3b-40f9-bb6e-af7583a0a8cc",
+    "variants": 2
+  },
+  {
+    "id": 13329,
+    "name": "Achillea millefolium",
+    "chosen": "c56aff3b-e94d-4a48-baf4-383e944b2bc1",
+    "variants": 2
+  },
+  {
+    "id": 8316,
+    "name": "Notophthalmus viridescens",
+    "chosen": "aa3110d9-958b-4638-9175-ee0a2bfbc984",
+    "variants": 3
+  },
+  {
+    "id": 7054,
+    "name": "Photinus pyralis",
+    "chosen": "fec5423d-12d9-40b9-886c-ded7a80fb4ce",
+    "variants": 2
+  },
+  {
+    "id": 47724,
+    "name": "Lepidodactylus lugubris",
+    "chosen": "b1283373-ba40-43f1-82d4-0f4efe685188",
+    "variants": 2
+  },
+  {
+    "id": 37042,
+    "name": "Fregata magnificens",
+    "chosen": "b22701ca-d000-4ca4-aa96-b497b15f6f83",
+    "variants": 2
+  },
+  {
+    "id": 1049336,
+    "name": "Ephemera danica",
+    "chosen": "dc3976ec-e3af-45a2-8016-817f58132c5c",
+    "variants": 2
+  },
+  {
+    "id": 8962,
+    "name": "Aquila chrysaetos",
+    "chosen": "b2b60a18-fd7d-49b2-a15d-54a62cdcac6b",
+    "variants": 3
+  },
+  {
+    "id": 339606,
+    "name": "Durvillaea willana",
+    "chosen": "148aca66-ef8a-43ed-abc5-c3746f0f8e0d",
+    "variants": 2
+  },
+  {
+    "id": 53007,
+    "name": "Hylocomium splendens",
+    "chosen": "cfdb38c2-e568-46f1-9e35-a3279d8051bc",
+    "variants": 2
+  },
+  {
+    "id": 9351,
+    "name": "Tamandua mexicana",
+    "chosen": "6df900f7-0a90-47ca-88e2-99d901814c22",
+    "variants": 2
+  },
+  {
+    "id": 9668,
+    "name": "Mustela putorius",
+    "chosen": "0070ddbf-fdcd-4a7b-97c3-4670504dc06f",
+    "variants": 4
+  },
+  {
+    "id": 37578,
+    "name": "Morus bassanus",
+    "chosen": "dece9524-b81b-4ed7-b04d-248a496edec5",
+    "variants": 2
+  },
+  {
+    "id": 4577,
+    "name": "Zea mays",
+    "chosen": "89dc273a-1a26-4abc-819a-0ba8b28ff111",
+    "variants": 3
+  },
+  {
+    "id": 62847,
+    "name": "Disa uniflora",
+    "chosen": "7c433da0-8b17-4c38-8849-a70dbca06b48",
+    "variants": 2
+  },
+  {
+    "id": 7536,
+    "name": "Oncopeltus fasciatus",
+    "chosen": "61e306a9-9b19-4c9a-ba10-7856bd096356",
+    "variants": 2
+  },
+  {
+    "id": 3983,
+    "name": "Manihot esculenta",
+    "chosen": "0b91ad29-b288-4561-a060-892029aa94be",
+    "variants": 3
+  },
+  {
+    "id": 172649,
+    "name": "Shortia galacifolia",
+    "chosen": "c0231dd2-b64a-4377-9818-466952819477",
+    "variants": 2
+  },
+  {
+    "id": 371913,
+    "name": "Eudocimus albus",
+    "chosen": "b02ad0a8-56b4-4967-8439-439c7cb999f5",
+    "variants": 2
+  },
+  {
+    "id": 985688,
+    "name": "Anarhynchus nivosus",
+    "chosen": "fcc3ea71-17d5-44cc-8b52-dea48a83c943",
+    "variants": 2
+  },
+  {
+    "id": 109784,
+    "name": "Craspedocephalus malabaricus",
+    "chosen": "34377634-5931-4a67-b59f-a804228d1f88",
+    "variants": 2
+  },
+  {
+    "id": 6082,
+    "name": "Hydra viridissima",
+    "chosen": "297d0c26-241c-41a6-b4b7-5df659090f90",
+    "variants": 2
+  },
+  {
+    "id": 41109,
+    "name": "Lucanus cervus",
+    "chosen": "db05bb59-7f1f-4a97-b259-7705f27386ad",
+    "variants": 2
+  },
+  {
+    "id": 1977160,
+    "name": "Antigone canadensis",
+    "chosen": "4ce73ae2-48e2-40ca-aeae-5c47d7adc047",
+    "variants": 3
+  },
+  {
+    "id": 38358,
+    "name": "Bradysia coprophila",
+    "chosen": "357e3344-8eec-4fe8-a18b-1941477df97c",
+    "variants": 3
+  },
+  {
+    "id": 57439,
+    "name": "Upupa epops",
+    "chosen": "b217ad1b-0669-4666-80da-9ddc3c3506e2",
+    "variants": 2
+  },
+  {
+    "id": 9580,
+    "name": "Hylobates lar",
+    "chosen": "e400a6fd-a574-400d-aadb-884bb3b6ca6d",
+    "variants": 2
+  },
+  {
+    "id": 43586,
+    "name": "Callisaurus draconoides",
+    "chosen": "28b42e70-473e-469b-adec-fdf8bbabb5e0",
+    "variants": 2
+  },
+  {
+    "id": 6669,
+    "name": "Daphnia pulex",
+    "chosen": "131ff023-9483-4bd0-aee9-1e1502c7a372",
+    "variants": 2
+  },
+  {
+    "id": 6837,
+    "name": "Calanus finmarchicus",
+    "chosen": "105eb7d2-fb59-4620-9efb-69f127dd8e36",
+    "variants": 2
+  },
+  {
+    "id": 9330,
+    "name": "Wallabia bicolor",
+    "chosen": "0e973fd9-360b-4311-9ffa-29afdf319fe7",
+    "variants": 3
+  },
+  {
+    "id": 162325,
+    "name": "Limosa haemastica",
+    "chosen": "ff7f0f2b-0d31-4682-b704-05a5ed72d9d9",
+    "variants": 2
+  },
+  {
+    "id": 38873,
+    "name": "Fraxinus excelsior",
+    "chosen": "ee1e627e-b60a-4745-abbf-cbfc372300ce",
+    "variants": 2
+  },
+  {
+    "id": 36599,
+    "name": "Sorbus aucuparia",
+    "chosen": "28b2adcc-a611-4977-9d57-6e6af4027a5b",
+    "variants": 2
+  },
+  {
+    "id": 3505,
+    "name": "Betula pendula",
+    "chosen": "226ba0e2-ec8f-4046-bedb-9723b843593c",
+    "variants": 3
+  },
+  {
+    "id": 146864,
+    "name": "Scutigerella immaculata",
+    "chosen": "e10fed5f-426f-4345-a710-1046e00903c4",
+    "variants": 2
+  },
+  {
+    "id": 34761,
+    "name": "Thalia democratica",
+    "chosen": "fcc356ee-4e10-4c0e-96d5-5e8c41c8764f",
+    "variants": 2
+  },
+  {
+    "id": 212740,
+    "name": "Heptranchias perlo",
+    "chosen": "bc7ec772-8701-4f8b-95d8-a43e561e3952",
+    "variants": 2
+  },
+  {
+    "id": 2769,
+    "name": "Chondrus crispus",
+    "chosen": "e9df48fe-68ea-419e-b9df-441e0b208335",
+    "variants": 2
+  },
+  {
+    "id": 256136,
+    "name": "Architeuthis dux",
+    "chosen": "32cafb8f-26f9-462d-868b-8a8fe88a662d",
+    "variants": 2
+  },
+  {
+    "id": 7765,
+    "name": "Eptatretus stoutii",
+    "chosen": "cf4580eb-847f-401a-854a-3ca28eb63cd0",
+    "variants": 2
+  },
+  {
+    "id": 7165,
+    "name": "Anopheles gambiae",
+    "chosen": "f538aa99-5c08-4f96-97d9-2e094ef5d84f",
+    "variants": 2
+  },
+  {
+    "id": 49227,
+    "name": "Ophioglossum vulgatum",
+    "chosen": "76d2262b-8769-4653-994e-1c1d857d391a",
+    "variants": 2
+  },
+  {
+    "id": 327957,
+    "name": "Trichechus senegalensis",
+    "chosen": "d88fc903-0deb-4b78-b2fd-7c15d206d3f9",
+    "variants": 2
+  },
+  {
+    "id": 39786,
+    "name": "Polycelis nigra",
+    "chosen": "2db9bdd6-afc3-4aed-830b-4c8b16f39601",
+    "variants": 2
+  },
+  {
+    "id": 3252,
+    "name": "Lycopodium clavatum",
+    "chosen": "3ba1c08e-2b91-4b1d-9264-81cc0e0355e1",
+    "variants": 2
+  },
+  {
+    "id": 8574,
+    "name": "Boa constrictor",
+    "chosen": "ea9c5b35-f2f2-4071-8d17-3d8dd17bb959",
+    "variants": 2
+  },
+  {
+    "id": 3311,
+    "name": "Ginkgo biloba",
+    "chosen": "798f147f-fe2a-4227-8805-228f5aea9bb6",
+    "variants": 2
+  },
+  {
+    "id": 3240,
+    "name": "Psilotum nudum",
+    "chosen": "af375ca4-f68c-4234-9bc2-ae7b968d07bf",
+    "variants": 2
+  },
+  {
+    "id": 6622,
+    "name": "Loligo vulgaris",
+    "chosen": "d5d78e19-e0e6-4726-9083-c3008d3e6ff1",
+    "variants": 2
+  },
+  {
+    "id": 2547444,
+    "name": "Chroicocephalus novaehollandiae",
+    "chosen": "67f3bd65-aeab-4e43-9f10-ba2d64a92985",
+    "variants": 2
+  },
+  {
+    "id": 221568,
+    "name": "Proteus anguinus",
+    "chosen": "05497054-f1a2-47b7-945c-ac5ee871b895",
+    "variants": 2
+  },
+  {
+    "id": 48849,
+    "name": "Passer domesticus",
+    "chosen": "a7c18cef-c5d8-4cf9-95b3-83c166ac8259",
+    "variants": 2
+  },
+  {
+    "id": 3377,
+    "name": "Welwitschia mirabilis",
+    "chosen": "a32ae9a6-2f11-410f-821b-6c5230934644",
+    "variants": 3
+  },
+  {
+    "id": 942555,
+    "name": "Salpa maxima",
+    "chosen": "07b409b5-529a-4f2f-b890-70cf68e6312a",
+    "variants": 2
+  },
+  {
+    "id": 37425,
+    "name": "Takakia lepidozioides",
+    "chosen": "4557977d-1b23-4a68-8e82-4de1b030e04b",
+    "variants": 2
+  },
+  {
+    "id": 9455,
+    "name": "Varecia variegata",
+    "chosen": "5c116de4-72b3-489f-9b1e-fcc69afd36d5",
+    "variants": 2
+  },
+  {
+    "id": 1983395,
+    "name": "Mobula birostris",
+    "chosen": "f3fa5012-3c60-4d0d-9f78-ffdeef367411",
+    "variants": 2
+  },
+  {
+    "id": 119983,
+    "name": "Petrosavia sakuraii",
+    "chosen": "75e642bd-131e-411c-b0ee-89083267c83a",
+    "variants": 2
+  },
+  {
+    "id": 3389,
+    "name": "Ephedra distachya",
+    "chosen": "ad564fc7-fe5d-423d-8a96-1f74c1a66ac9",
+    "variants": 3
+  },
+  {
+    "id": 4146,
+    "name": "Olea europaea",
+    "chosen": "be5ff6f2-c790-4e12-ad01-06a3a357835a",
+    "variants": 2
+  },
+  {
+    "id": 9785,
+    "name": "Loxodonta africana",
+    "chosen": "910d853a-1a15-4953-a1d3-b81208994d35",
+    "variants": 3
+  },
+  {
+    "id": 7740,
+    "name": "Branchiostoma lanceolatum",
+    "chosen": "3f1f72fd-56d5-44bf-a098-58b83c21d50e",
+    "variants": 2
+  },
+  {
+    "id": 9597,
+    "name": "Pan paniscus",
+    "chosen": "f06b4dd0-094e-4f37-9105-25fdb4eb1b02",
+    "variants": 2
+  },
+  {
+    "id": 13397,
+    "name": "Carcharodon carcharias",
+    "chosen": "36d54b94-35a6-4a66-a41e-b8f28534e70c",
+    "variants": 3
+  },
+  {
+    "id": 9365,
+    "name": "Erinaceus europaeus",
+    "chosen": "6ecff71e-fcfc-4cb9-b773-9e6e21607587",
+    "variants": 2
+  },
+  {
+    "id": 1154737,
+    "name": "Glaucus atlanticus",
+    "chosen": "52158fe4-2c65-4476-aa39-182c4cad3be1",
+    "variants": 2
+  },
+  {
+    "id": 1264681,
+    "name": "Dugesia sagitta",
+    "chosen": "b1fdb920-04f4-4472-9570-6333d8108356",
+    "variants": 2
+  },
+  {
+    "id": 58767,
+    "name": "Mastigoproctus giganteus",
+    "chosen": "041cf5ba-b762-486a-bef1-f2f4880d3e56",
+    "variants": 2
+  },
+  {
+    "id": 7574,
+    "name": "Lingula anatina",
+    "chosen": "9df626b5-5d9f-4603-a378-779ffbfe45b6",
+    "variants": 2
+  },
+  {
+    "id": 44597,
+    "name": "Arca noae",
+    "chosen": "320d95d4-0192-4826-94b5-108471530844",
+    "variants": 2
+  },
+  {
+    "id": 41956,
+    "name": "Amanita muscaria",
+    "chosen": "237a0fb1-7b73-43ec-b0a5-eff95e7237df",
+    "variants": 3
+  },
+  {
+    "id": 85101,
+    "name": "Urocolius macrourus",
+    "chosen": "926aff32-d43e-4b7e-b1f2-be1d69a7c040",
+    "variants": 2
+  },
+  {
+    "id": 43518,
+    "name": "Milvus milvus",
+    "chosen": "aec14bd0-7666-45e2-8a30-17fdd0c79578",
+    "variants": 2
+  },
+  {
+    "id": 173220,
+    "name": "Progne subis",
+    "chosen": "ef56e107-c812-4e37-ae4d-04cdc5e9a49b",
+    "variants": 2
+  },
+  {
+    "id": 8895,
+    "name": "Apus apus",
+    "chosen": "3e6b9118-7aff-4b64-8c95-38b2ee49d922",
+    "variants": 2
+  },
+  {
+    "id": 182000,
+    "name": "Megacollybia platyphylla",
+    "chosen": "dc3ad5ba-3ca5-41fb-8740-66273b665e12",
+    "variants": 2
+  },
+  {
+    "id": 48688,
+    "name": "Puffinus puffinus",
+    "chosen": "bc4a8806-14e3-454b-8580-7063a5ea76ff",
+    "variants": 2
+  },
+  {
+    "id": 211598,
+    "name": "Accipiter nisus",
+    "chosen": "2cc4c508-2a2e-459d-bcc7-5a40c0ed8ffb",
+    "variants": 3
+  },
+  {
+    "id": 30397,
+    "name": "Buteo buteo",
+    "chosen": "ffc0b03a-9606-4d5a-9b2e-4eda2d63c85b",
+    "variants": 2
+  },
+  {
+    "id": 33610,
+    "name": "Gypaetus barbatus",
+    "chosen": "ac0cccdf-bd0d-4b4d-9a5f-570799d86ff6",
+    "variants": 2
+  },
+  {
+    "id": 8959,
+    "name": "Aegypius monachus",
+    "chosen": "6a55d529-f0b0-47f7-8bc9-ba9b3ff1241c",
+    "variants": 2
+  },
+  {
+    "id": 52810,
+    "name": "Milvus migrans",
+    "chosen": "92cf311d-e7d3-488a-84e7-afe701c161a6",
+    "variants": 3
+  },
+  {
+    "id": 5775,
+    "name": "Amoeba proteus",
+    "chosen": "7c28ac46-45a4-4ba9-8a37-ad9959bf9491",
+    "variants": 2
+  },
+  {
+    "id": 8954,
+    "name": "Falco peregrinus",
+    "chosen": "b961c530-3960-4b4c-89d8-33b48ffaeb9b",
+    "variants": 2
+  },
+  {
+    "id": 8355,
+    "name": "Xenopus laevis",
+    "chosen": "f5da128a-480f-4bb9-a3b7-83d891983f6b",
+    "variants": 2
+  },
+  {
+    "id": 171247,
+    "name": "Astrorhiza limicola",
+    "chosen": "f6d250b2-83ec-4ef1-963a-a47b8d591a6b",
+    "variants": 2
+  },
+  {
+    "id": 5691,
+    "name": "Trypanosoma brucei",
+    "chosen": "ef1c1c8e-8c10-4443-b11b-b93457666e7b",
+    "variants": 2
+  },
+  {
+    "id": 1395588,
+    "name": "Pelosina variabilis",
+    "chosen": "9e5edff0-d13d-4ed6-a59e-ac7ecf676405",
+    "variants": 2
+  },
+  {
+    "id": 505711,
+    "name": "Andalucia godoyi",
+    "chosen": "d59af56b-dc52-4f59-94d0-51e4cf3c8774",
+    "variants": 2
+  },
+  {
+    "id": 192875,
+    "name": "Capsaspora owczarzaki",
+    "chosen": "7ca79f27-b79b-4d24-8c22-c30a4c272749",
+    "variants": 2
+  },
+  {
+    "id": 37102,
+    "name": "Sphaeroeca volvox",
+    "chosen": "c0f7c885-2de9-4935-a581-4b9c5f3eab97",
+    "variants": 2
+  },
+  {
+    "id": 35669,
+    "name": "Larus argentatus",
+    "chosen": "0871b630-2dcd-4d35-b0a4-6a6551140553",
+    "variants": 2
+  },
+  {
+    "id": 173480,
+    "name": "Gemmatimonas aurantiaca",
+    "chosen": "b0382038-c378-4b31-95d5-acfe24344b64",
+    "variants": 2
+  },
+  {
+    "id": 1911,
+    "name": "Streptomyces griseus",
+    "chosen": "75804dac-2e88-4051-8f61-97490dd94cb5",
+    "variants": 2
+  },
+  {
+    "id": 1031,
+    "name": "Thiothrix nivea",
+    "chosen": "81f6d60c-6eb5-48e9-8341-d25fc933a5d8",
+    "variants": 2
+  },
+  {
+    "id": 14,
+    "name": "Dictyoglomus thermophilum",
+    "chosen": "9d0c3035-1fae-4199-a992-f78d0d2b7c97",
+    "variants": 2
+  },
+  {
+    "id": 74311,
+    "name": "Brevundimonas bacteroides",
+    "chosen": "8fbb3dd3-24ff-4e96-b41c-92b334ff4560",
+    "variants": 2
+  },
+  {
+    "id": 264691,
+    "name": "Trichormus variabilis",
+    "chosen": "80d7cf03-41fe-41eb-bf9a-fd8aa575f657",
+    "variants": 2
+  },
+  {
+    "id": 998,
+    "name": "Flexibacter flexilis",
+    "chosen": "26e24457-a72f-4dbd-abf2-da70ab77c393",
+    "variants": 2
+  },
+  {
+    "id": 28122,
+    "name": "Fibrobacter intestinalis",
+    "chosen": "4f53bdba-dc35-4919-947d-3867364f8be1",
+    "variants": 2
+  },
+  {
+    "id": 1110,
+    "name": "Heliothrix oregonensis",
+    "chosen": "0a239408-5187-46b7-a8d6-2b5c7df0341c",
+    "variants": 2
+  },
+  {
+    "id": 667126,
+    "name": "Methanocaldococcus villosus",
+    "chosen": "6fd50522-d092-4b6b-8c1e-29c9315c139d",
+    "variants": 2
+  },
+  {
+    "id": 986,
+    "name": "Flavobacterium johnsoniae",
+    "chosen": "3f957557-9edd-4ab9-a423-e00210c0c571",
+    "variants": 2
+  },
+  {
+    "id": 2275,
+    "name": "Desulfurococcus mucosus",
+    "chosen": "c6822dd5-27ed-4976-8523-8093cce6ffcc",
+    "variants": 2
+  },
+  {
+    "id": 2484562,
+    "name": "Rhagio scolopaceus",
+    "chosen": "f0af5f7f-4002-4030-9264-3cd30213a1c8",
+    "variants": 2
+  },
+  {
+    "id": 46836,
+    "name": "Pinus palustris",
+    "chosen": "858a5f65-951e-46aa-a4f7-70dc39104c3d",
+    "variants": 3
+  },
+  {
+    "id": 3382,
+    "name": "Gnetum gnemon",
+    "chosen": "8410c29b-2e41-496c-aac6-50e2e1e79947",
+    "variants": 3
+  },
+  {
+    "id": 4744,
+    "name": "Commelina communis",
+    "chosen": "743a8b79-3125-4cb3-a7dc-8d2224ea33a7",
+    "variants": 2
+  },
+  {
+    "id": 13055,
+    "name": "Chamaenerion angustifolium",
+    "chosen": "1e38ce10-12a9-4f0e-b7b3-57c77a20d670",
+    "variants": 2
+  },
+  {
+    "id": 53854,
+    "name": "Chamaecrista fasciculata",
+    "chosen": "db0cf16e-193d-4ac8-8bd1-edbf0fcdb231",
+    "variants": 2
+  },
+  {
+    "id": 332342,
+    "name": "Agave parryi",
+    "chosen": "81d817ae-4006-4823-87a2-0bb5dbf5ea71",
+    "variants": 2
+  },
+  {
+    "id": 186443,
+    "name": "Certhia americana",
+    "chosen": "0e89acf4-c77c-4359-99d2-15b5131c7664",
+    "variants": 2
+  },
+  {
+    "id": 71209,
+    "name": "Lucidina biplagiata",
+    "chosen": "d579874a-f2e2-4130-8245-ccc03bbd82a9",
+    "variants": 2
+  },
+  {
+    "id": 102178,
+    "name": "Anguis fragilis",
+    "chosen": "3dd275e2-3ae8-4e24-86f7-a5db129897ce",
+    "variants": 2
+  },
+  {
+    "id": 7824,
+    "name": "Sphyrna tiburo",
+    "chosen": "447f6c3a-0d91-4496-9947-72816ab13ced",
+    "variants": 2
+  },
+  {
+    "id": 94190,
+    "name": "Genetta genetta",
+    "chosen": "b24a25fd-6554-4cc9-ab6b-f04c9788882b",
+    "variants": 2
+  },
+  {
+    "id": 32536,
+    "name": "Acinonyx jubatus",
+    "chosen": "0f43b377-b62f-4a4c-bdf4-bd7b5c779735",
+    "variants": 5
+  },
+  {
+    "id": 68728,
+    "name": "Chrysocyon brachyurus",
+    "chosen": "1e606dbc-f881-4bd7-aaa5-01130f1fc6cc",
+    "variants": 4
+  },
+  {
+    "id": 158052,
+    "name": "Pica hudsonia",
+    "chosen": "4405e154-34c5-42df-a996-fc8329b08c34",
+    "variants": 2
+  },
+  {
+    "id": 56313,
+    "name": "Tyto alba",
+    "chosen": "088bc660-44e4-4717-b5fc-13ee15ade62b",
+    "variants": 2
+  },
+  {
+    "id": 29065,
+    "name": "Martes martes",
+    "chosen": "8685ed13-b001-423b-8896-e88f1c9da335",
+    "variants": 2
+  },
+  {
+    "id": 2175167,
+    "name": "Penion cuvierianus",
+    "chosen": "bb5018d3-6029-412c-bc2e-d8cfd7f5fb85",
+    "variants": 2
+  },
+  {
+    "id": 61476,
+    "name": "Timema cristinae",
+    "chosen": "d6e66372-a4a2-4ae4-8797-dee50d38d5e4",
+    "variants": 3
+  },
+  {
+    "id": 50001,
+    "name": "Sarracenia alata",
+    "chosen": "31d67c36-0e01-49a2-be49-523d5e775f5a",
+    "variants": 2
+  },
+  {
+    "id": 289485,
+    "name": "Sterna dougallii",
+    "chosen": "f164783d-3bab-45f3-9885-c1b382202369",
+    "variants": 2
+  }
+]
