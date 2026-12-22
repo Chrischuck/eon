@@ -1,22 +1,22 @@
 let evidence=[],visibleSites=[],siteGroup='',loadNumber=0
 const siteGroups={
- gecko:['Eublepharis','Eublepharidae','Squamata'],
- tick:['Haemaphysalis','Ixodidae'],
- pop:['Balaenoptera','Balaenopteridae','Cetacea'],
- sea:['Hydrophis','Elapidae','Squamata']
+ gecko:[['Eublepharis','genus',96736],['Eublepharidae','family',1329930],['Squamata','order',8509]],
+ tick:[['Haemaphysalis','genus',34622],['Ixodidae','family',6939]],
+ pop:[['Balaenoptera','genus',9766],['Balaenopteridae','family',9765],['Cetacea','order',9721]],
+ sea:[['Hydrophis','genus',8683],['Elapidae','family',8602],['Squamata','order',8509]]
 }
 async function loadSites(species){
  const id=++loadNumber
  evidence=[]
  if(isVirus(species))return
  if(species.id)return loadJourney(species,id)
- const names=siteGroups[species.ref]||species.line?.filter(t=>['genus','family','order'].includes(t.rank)).map(t=>t.latin)||[]
- const loaded=await Promise.all(names.map(async name=>{
+ const entries=siteGroups[species.ref]||species.line?.filter(t=>['genus','family','order'].includes(t.rank)).map(t=>[t.latin,t.rank,t.id])||[]
+ const loaded=await Promise.all(entries.map(async ([name,rank,taxId])=>{
     let chunk=fossils[name.slice(0,2)]
     if(!chunk)return
     const raw=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
     const data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-    if(data[name])return {name,sites:data[name]}
+    if(data[name])return {id:taxId,name,rank,sites:data[name]}
  }))
  if(id!==loadNumber)return
  evidence=loaded.filter(Boolean)
@@ -26,10 +26,9 @@ async function loadSites(species){
 function refreshSites(){
  visibleSites=[];siteGroup=''
  if(age>0)for(const g of evidence){
-   // Keep broad background matches out of the focal species' recent map.
-   // A user can always visit those records explicitly in the library.
-   if(current===redfoot&&!inspected&&(age<3.7||age<=22.5&&g.rank!=='genus'||age<=56&&g.rank==='order'))continue
-   if(current.id&&!inspected&&g.rank==='class'&&evidence[0]!==g)continue
+   // Universal phylogenetic rule: only show fossil dots for the currently active
+   // lineage (or a narrower descendant), never broader ancestors after divergence.
+   if(!inspected&&typeof isCurrentLineage==='function'&&!isCurrentLineage(g.id,age))continue
    const list=g.sites.filter(s=>s[2]<=age&&s[3]>=age)
    if(list.length){visibleSites=list;siteGroup=g.name;break}
  }

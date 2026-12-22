@@ -47,14 +47,14 @@ const widespreadSpreads=[
   ['Lesotho','Megazostrodon · Southern Africa',27.9,-29.6,701],
   ['Arizona','Kayenta · North America',-110.9,36.1,101]
  ]},
- {tags:['Eublepharidae'],lo:50,hi:85,group:'Eyelid geckos · Eublepharidae',sites:[
+ {tags:['Eublepharidae'],lo:50,hi:77,group:'Eyelid geckos · Eublepharidae',sites:[
   ['Western North America','Coleonyx branch · Laurasia',-112,34,101],
   ['Central & East Asia','Goniurosaurus & Eublepharis branch',96,35,601],
   ['West Africa','Hemitheconyx branch',-2,10,714]
  ]}
 ]
 function activeSpreadSites(a=age){
- if(observing||!a||sequence>=0||focusSite?.human||isVirus(current))return []
+ if(observing||!a||focusSite?.human||isVirus(current))return []
  const has=list=>list.some(n=>groups.has(n))
  const out=[]
  for(const sp of widespreadSpreads){
@@ -94,8 +94,12 @@ function routeForSpecies(){
   if(has('Gekkota','Serpentes','Squamata'))site('Dolomites','Lizard relatives','reptile',239,243)
   if(has('Gekkota')){
    site('Myanmar amber','Gecko relative','gek',97,110)
-   site('Baltic amber','Gecko relative','baltic',44,54)
-   if(!has('Eublepharidae'))site('Dominican amber','Gecko relative','island',15,20)
+   if(has('Eublepharidae')){
+    path.push({a:77,lo:72,hi:82,name:'Central Asia · Eublepharidae',group:'Eyelid geckos',point:[88,42],source:'eublepharid'})
+   }else{
+    site('Baltic amber','Gecko relative','baltic',44,54)
+    site('Dominican amber','Gecko relative','island',15,20)
+   }
   }
   if(has('Serpentes'))site('Patagonia','Hind-limbed snake','snake',93,97)
   if(has('Mammalia'))site('South Wales','Mammal relatives','morgie',198,202)
@@ -115,8 +119,7 @@ function routeForSpecies(){
   for(const [x,y,lo,hi,id] of rows){
    const a=(lo+hi)/2
    if(!a||path.some(s=>Math.abs(s.a-a)<Math.max(8,a*.17)))continue
-   if(current.ref==='gecko'&&g.name==='Squamata'&&a<120)continue
-   if(current.ref==='sea'&&g.name==='Squamata'&&a<95)continue
+   if(typeof isCurrentLineage==='function'&&!isCurrentLineage(g.id,a))continue
    path.push({a,lo,hi,id,group:g.name,name:'Fossil '+id,point:[x,y],source:'pbdb',sampled:true})
   }
  }
@@ -143,10 +146,8 @@ function buildRoute(){
  // Interpolate viewpoint, never a made-up organism position. Anchor on the
  // actual viewing date at each stop and ease between sites in slider space.
  const aim=s=>s.point||continents.locate(s.loc,s.a)
- stops=route.filter(s=>s.a<57||s.a>85).map(s=>({at:positionAt(s.a),date:s.a,aim:aim(s),site:s}))
- const atEvent=isHuman()?[-53,81]:[-57,16]
+ stops=route.map(s=>({at:positionAt(s.a),date:s.a,aim:aim(s),site:s}))
  const first=stops.at(-1)
- stops.push({at:positionAt(66,0),date:66,aim:atEvent},{at:positionAt(66,phaseEnd),date:66,aim:atEvent})
  stops.push({at:positionAt(1800),date:1800,aim:first?viewAt(first,1800):[72,15],site:first?.site})
  const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
  if(dWin)stops.push({at:dWin.startPos,date:dWin.startAge,aim:dWin.d.native.slice(0,2)})
@@ -156,8 +157,7 @@ function buildRoute(){
  // every frame can flip it as the two plates drift across opposite meridians.
  for(let i=0;i<stops.length-1;i++){
   const a=stops[i],b=stops[i+1]
-  let pivot=(a.date+b.date)/2
-  if(b.date===66&&a.date===99)pivot=74
+  const pivot=(a.date+b.date)/2
   a.mid=a.date===b.date?(a.at+b.at)/2:positionAt(pivot)
   const left=viewAt(a,pivot)[0],right=viewAt(b,pivot)[0]
   a.from=left;a.to=left+deltaAngle(left,right)
@@ -260,7 +260,7 @@ function track(){
  else if(s){
   const when=s.a===0?'Modern reference':age<s.lo-1e-9||age>s.hi+1e-9?'Nearest record':s.kind||'Fossil evidence'
   label=when+' · '+(s.a?(s.auto?interval(s):short(s.a))+' · ':'')+s.name
-  if(current.id&&visibleSites.length&&siteGroup!==s.group)label+=' · '+siteGroup+' dots'
+  if(visibleSites.length&&siteGroup&&siteGroup!==s.group&&siteGroup!==current.latin)label+=' · '+siteGroup+' dots'
  }else if(age>0)label=visibleSites.length?siteGroup+' · fossil sites':'Habitat context · location uncertain'
  else label=regional?'Reporting areas · '+current.place:current.zones?'Approximate range':'No local range'
  if(!observing)$('key').textContent=ranges?label:'Map layers'
