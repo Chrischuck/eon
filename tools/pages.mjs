@@ -68,7 +68,7 @@ for(const [file,index,key] of [['range-index.js','rangeIndex','r'],['fossil-inde
 // selected from the catalog uses the taxon-ID record files above.
 const fossils=unpack(['sites.js'],'fossils')
 const groups=unpack(['evidence.js'],'siteGroups')
-const needed=new Set(Object.values(groups).flat())
+const needed=new Set(Object.values(groups).flat().map(e=>Array.isArray(e)?e[0]:e))
 const selected={}
 for(const key of new Set([...needed].map(s=>s.slice(0,2)))){
  if(!fossils[key])continue

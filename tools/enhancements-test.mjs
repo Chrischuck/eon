@@ -262,8 +262,8 @@ try{
  assert.equal(await p.evaluate(()=>gl.getError()),0)
  console.log('PASS: Client-side PhyloPic 3D relief synthesis (Coelacanth)')
 
- // 11. Chicxulub meteor approach: premultiplied alpha + no red half-ring halo
- await p.evaluate(()=>{choose(featured[0]);seek(atPhase(1.25));snapView()})
+ // 11. Chicxulub meteor approach: premultiplied alpha + no red half-ring halo (T. rex views Yucatán directly)
+ await p.evaluate(()=>{choose(featured.find(f=>f.latin==='Tyrannosaurus rex'));seek(atPhase(1.25));snapView()})
  await p.waitForTimeout(250)
  const meteorCheck=await p.evaluate(()=>{
   const attrs=gl.getContextAttributes()
@@ -276,7 +276,17 @@ try{
  assert.equal(meteorCheck.err,0)
  assert.ok(meteorCheck.rgba[0]<15&&meteorCheck.rgba[3]<15,'Unexpected red halo pixel: '+JSON.stringify(meteorCheck.rgba))
  await p.screenshot({path:'sources/enh-meteor.png'})
- console.log('PASS: Chicxulub meteor premultiplied alpha (no red half-ring)',meteorCheck.rgba)
+ console.log('PASS: Chicxulub meteor premultiplied alpha on T. rex (no red half-ring)',meteorCheck.rgba)
+
+ // 11b. Leopard gecko stays on Asia during 66 Ma impact with fossil/spread dots kept visible
+ await p.evaluate(()=>{choose(featured[0]);seek(atPhase(4.2));snapView()})
+ await p.waitForTimeout(900)
+ const geckoImpact=await p.evaluate(()=>({lon:targetLon,lat:targetLat,dots:visibleSites.length+activeSpreadSites(age).length,err:gl.getError()}))
+ assert.ok(geckoImpact.lon>40,'Expected Leopard gecko to stay on Asia during 66 Ma impact, got '+JSON.stringify(geckoImpact))
+ assert.ok(geckoImpact.dots>0,'Expected fossil/spread dots to stay visible during 66 Ma impact, got '+JSON.stringify(geckoImpact))
+ assert.equal(geckoImpact.err,0)
+ await p.screenshot({path:'sources/enh-gecko-impact.png'})
+ console.log('PASS: Leopard gecko stays on Asia at 66 Ma with dots visible',geckoImpact)
 
  // 12. Smart common-name search ranking + virus/junk filtering
  async function searchHits(q){
@@ -384,6 +394,54 @@ try{
   assert.equal(actual,expectedForm,latin+' at '+checkAge+' Ma expected '+expectedForm+', got '+actual)
  }
  console.log('PASS: Audited clade dates verified (Horseshoe crab, Chimp, Elephant, Ginkgo, Oak, Iguana)')
+
+ // 18. Universal isCurrentLineage filter across ALL lineages (dots only for current clade or narrower)
+ await p.evaluate(()=>{choose(featured[0]);jump(4.27);snapView()})
+ await p.waitForFunction(()=>evidence.length>0)
+ await p.evaluate(()=>{jump(4.27);snapView()})
+ await p.waitForTimeout(300)
+ const gecko4=await p.evaluate(()=>({dots:visibleSites.length,group:siteGroup,key:$('key').textContent,err:gl.getError()}))
+ assert.equal(gecko4.dots,0,'Expected 0 Squamata dots on Leopard gecko at 4.27 Ma, got '+JSON.stringify(gecko4))
+ assert.equal(gecko4.err,0)
+ await p.screenshot({path:'sources/enh-gecko-4ma.png'})
+ await p.evaluate(()=>{jump(150);snapView()})
+ const gecko150=await p.evaluate(()=>({dots:visibleSites.length,group:siteGroup,focusGroup:focusSite?.group,key:$('key').textContent}))
+ assert.ok(gecko150.dots>0&&gecko150.group==='Squamata','Expected Squamata dots at 150 Ma, got '+JSON.stringify(gecko150))
+ assert.ok(gecko150.focusGroup==='Squamata'||gecko150.key.includes('Squamata dots'),'Expected Squamata context at 150 Ma, got '+JSON.stringify(gecko150))
+
+ // Sea snake: no terrestrial Elapidae/Squamata dots at 3 Ma (Hydrophis) or Squamata lizard dots at 110 Ma (Serpentes)
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='sea'));jump(3);snapView()})
+ await p.waitForFunction(()=>evidence.length>0)
+ const sea3=await p.evaluate(()=>{jump(3);return {dots:visibleSites.length,group:siteGroup}})
+ assert.ok(sea3.dots===0||sea3.group==='Hydrophis','Unexpected sea snake dots at 3 Ma: '+JSON.stringify(sea3))
+ const sea110=await p.evaluate(()=>{jump(110);return {dots:visibleSites.length,group:siteGroup}})
+ assert.ok(sea110.dots===0||sea110.group!=='Squamata','Unexpected Squamata dots on Serpentes at 110 Ma: '+JSON.stringify(sea110))
+
+ // Tiger (Panthera tigris): at 15 Ma (Felidae) never Carnivora/Mammalia; at 1 Ma (Tiger) only species
+ await p.goto(base+'?q=Panthera%20tigris&taxon=9694&age=15')
+ await p.waitForFunction(()=>ready&&current.id===9694&&!loadingJourney)
+ const tiger15=await p.evaluate(()=>{jump(15);return {dots:visibleSites.length,group:siteGroup,form:form[2]}})
+ assert.ok(tiger15.dots===0||['Felidae','Panthera','Panthera tigris'].includes(tiger15.group),'Unexpected tiger dots at 15 Ma: '+JSON.stringify(tiger15))
+ const tiger1=await p.evaluate(()=>{jump(1);return {dots:visibleSites.length,group:siteGroup,form:form[2]}})
+ assert.ok(tiger1.dots===0||tiger1.group==='Panthera tigris','Unexpected tiger dots at 1 Ma: '+JSON.stringify(tiger1))
+
+ // Green sea turtle (Chelonia mydas): at 60 Ma (Sea turtle / Cheloniidae) never broader Testudines
+ await p.goto(base+'?q=Chelonia%20mydas&taxon=8469&age=60')
+ await p.waitForFunction(()=>ready&&current.id===8469&&!loadingJourney)
+ const turtle60=await p.evaluate(()=>{jump(60);return {dots:visibleSites.length,group:siteGroup,form:form[2]}})
+ assert.ok(turtle60.dots===0||turtle60.group!=='Testudines','Unexpected Testudines dots on Chelonia mydas at 60 Ma: '+JSON.stringify(turtle60))
+ console.log('PASS: Universal isCurrentLineage dot filter (Gecko, Sea snake, Tiger, Green sea turtle)',{gecko4,gecko150,sea3,sea110,tiger15,tiger1,turtle60})
+
+ // 19. Smooth 3D portrait merge across early lineages (518 -> 410 -> 365 Ma)
+ await p.evaluate(()=>{choose(featured[0]);jump(518);snapView()})
+ await p.waitForTimeout(950)
+ await p.evaluate(()=>{jump(410);snapView()})
+ await p.waitForTimeout(950)
+ await p.evaluate(()=>{jump(365);snapView()})
+ await p.waitForSelector('#mini[data-moving] canvas',{timeout:2000})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='15',{timeout:3000})
+ assert.equal(await p.evaluate(()=>gl.getError()),0)
+ console.log('PASS: Smooth 3D merge across early lineages (518 -> 410 -> 365 Ma)')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')
