@@ -57,7 +57,7 @@ function database(){
  }
  const junkRe=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const noiseNounRe=/\b(tapeworm|lungworm|roundworm|heartworm|hookworm|fluke|flea|louse|mange|bacillus|blight|rot|rust|wilt|smut|mosaic|fern|plant|bills)\b/i
- const wantsJunkRe=/virus|phage|viroid|covid|sars|hiv|ebola|rabies|influenza|herpes|measles|polio|dengue|zika|pox|flu|retrovir|coronavir|metagenome|uncultured|endosymbiont|symbiont|\bsp\b/i
+ const wantsJunkRe=/metagenome|uncultured|endosymbiont|symbiont|\bsp\b/i
  onmessage=async({data:msg})=>{
   const isObj=msg&&typeof msg==='object'&&!('wasm' in msg)
   const q=isObj?msg.q:msg
@@ -101,15 +101,16 @@ function database(){
         }
       }
     }
-    const wantsVirus=wantsJunkRe.test(q)
+    const wantsJunk=wantsJunkRe.test(q)
     const qLower=q.toLowerCase()
     const rawHits=Array.from(matches,id=>{
       const result=rawRecord(id);result.line=[]
       for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
       result.viral=result.line.some(a=>a.id===10239)
+      result.synthetic=result.line.some(a=>a.id===28384||a.id===32630)
       return result
-    })
-    const cleanHits=wantsVirus?rawHits:rawHits.filter(r=>!r.viral&&!junkRe.test(r.latin))
+    }).filter(r=>!r.viral&&!r.synthetic)
+    const cleanHits=wantsJunk?rawHits:rawHits.filter(r=>!junkRe.test(r.latin))
     const pool=cleanHits.length?cleanHits:rawHits
     const scored=pool.map(r=>{
       const parts=r.rawParts
@@ -157,7 +158,7 @@ function database(){
 }
 let db,ready=false,total=0
 function indexSpecies(count,n,size,chunks,web){
- total=count
+ total=web?count:count-103421
  db=new Worker(web?web.worker:URL.createObjectURL(new Blob(['('+database.toString()+')()'],{type:'text/javascript'})))
  db.onmessage=({data})=>{
    if(data==='ready'){

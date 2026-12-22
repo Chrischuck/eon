@@ -253,6 +253,32 @@ function drawRange(){
  if(!observing)drawDispersals(ctx,size,px)
  if(age>0){
   if(!inDisp){
+   const spreadSites=typeof activeSpreadSites==='function'?activeSpreadSites(age):[]
+   const fossilPoints=sequence<0&&!focusSite?.human?visibleSites.map(rec=>dot(rec[0],rec[1])):[]
+   const showAreaWash=fossilPoints.length>=2||spreadSites.length>=2
+   if(showAreaWash){
+    ctx.save()
+    ctx.shadowBlur=0
+    const washRadius=24*px
+    for(const [cx,cy,z] of fossilPoints){
+     if(z<0)continue
+     const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,washRadius)
+     grad.addColorStop(0,'rgba(255,198,92,0.22)')
+     grad.addColorStop(1,'rgba(255,180,60,0)')
+     ctx.fillStyle=grad
+     ctx.beginPath();ctx.arc(cx,cy,washRadius,0,Math.PI*2);ctx.fill()
+    }
+    for(const [sx,sy] of spreadSites){
+     const [cx,cy,z]=dot(sx,sy)
+     if(z<0)continue
+     const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,washRadius*1.2)
+     grad.addColorStop(0,'rgba(255,198,92,0.24)')
+     grad.addColorStop(1,'rgba(255,180,60,0)')
+     ctx.fillStyle=grad
+     ctx.beginPath();ctx.arc(cx,cy,washRadius*1.2,0,Math.PI*2);ctx.fill()
+    }
+    ctx.restore()
+   }
    ctx.shadowColor='#f5aa39';ctx.shadowBlur=6*px;ctx.fillStyle='#ffd377';ctx.strokeStyle='#4b2d09';ctx.lineWidth=px
    if(sequence<0&&!focusSite?.human)for(let rec of visibleSites){
     const [x,y,lo,hi,id,taxon,country,formation]=rec
@@ -267,6 +293,14 @@ function drawRange(){
       ?fossilSite(rank,siteGroup,rec)
       :{a:(lo+hi)/2,point:[x,y],lo,hi,id,group:siteGroup||'Fossil',name:'PBDB '+id,kind:'Fossil record',source:'pbdb',auto:true}
      inspected=site;setFollowing(false);panTo(x,y);jump(site.a)
+    }})
+   }
+   for(const [sx,sy,name,sub,grp] of spreadSites){
+    const [cx,cy,z]=dot(sx,sy)
+    if(z<0)continue
+    ctx.beginPath();ctx.arc(cx,cy,4.8*px,0,7);ctx.stroke();ctx.fill()
+    registerHit({x:cx,y:cy,r:12*px,kind:'spread',title:name,sub:sub||grp,action:()=>{
+     setFollowing(false);panTo(sx,sy);$('key').textContent=grp+' · '+name
     }})
    }
    drawFocus(ctx,size,px)

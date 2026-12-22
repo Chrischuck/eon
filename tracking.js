@@ -14,6 +14,58 @@ Object.assign(refs,{
  rhynie:['Smithsonian · Early arachnids','https://repository.si.edu/server/api/core/bitstreams/4ea1a025-8df6-4e93-90c8-0bd19d351a6b/content#page=2'],
  pbdb:['Paleobiology Database · VertNet','https://ipt.vertnet.org/resource?r=pbdb_paleo']
 })
+// Widespread ancient fossil spreads shown as soft multi-site area washes
+// instead of isolating a single jumping dot. Every entry uses verified
+// plate IDs from motion.js so sites drift accurately with the continents.
+const widespreadSpreads=[
+ {tags:['Animalia','Metazoa'],lo:540,hi:570,group:'Ediacaran animals',sites:[
+  ['Nilpena','Ediacaran seafloor · Australia',138.1,-30.84,801],
+  ['Mistaken Point','Ediacaran deep sea · Newfoundland',-53.2,46.6,101],
+  ['White Sea','Ediacaran mats · Russia',39.9,65.5,302],
+  ['Nama Group','Ediacaran reefs · Namibia',17.0,-26.5,701]
+ ]},
+ {tags:['Vertebrata'],lo:505,hi:525,group:'Early vertebrates',sites:[
+  ['Chengjiang','Cambrian chordates · China',102.98,24.67,6024],
+  ['Burgess Shale','Metaspriggina · Canada',-116.48,51.43,154],
+  ['Sirius Passet','Early chordates · Greenland',-44.8,82.8,102]
+ ]},
+ {tags:['Tetrapoda'],lo:358,hi:380,group:'Early tetrapods',sites:[
+  ['Ellesmere Island','Tiktaalik · Arctic Canada',-86.25,77.17,122],
+  ['East Greenland','Acanthostega & Ichthyostega',-23.5,73.2,102],
+  ['Latvia','Ventastega · Baltica',22.2,56.5,302],
+  ['Pennsylvania','Hynerpeton · Appalachia',-77.7,41.3,101],
+  ['New South Wales','Metaxygnathus · Gondwana',149.2,-33.4,801]
+ ]},
+ {tags:['Amniota','Reptilia','Mammalia','Aves'],lo:300,hi:324,group:'Early amniotes',sites:[
+  ['Joggins','Hylonomus · Nova Scotia',-64.45,45.7,108],
+  ['Ohio','Early amniotes · Linton',-80.7,40.6,101],
+  ['Czechia','Nýřany · Variscan Europe',13.2,49.7,307]
+ ]},
+ {tags:['Mammalia'],lo:190,hi:215,group:'Early mammals',sites:[
+  ['South Wales','Morganucodon · UK',-3.4,51.45,315],
+  ['Yunnan','Hadrocodium · China',102.1,25.2,6024],
+  ['Lesotho','Megazostrodon · Southern Africa',27.9,-29.6,701],
+  ['Arizona','Kayenta · North America',-110.9,36.1,101]
+ ]},
+ {tags:['Eublepharidae'],lo:50,hi:85,group:'Eyelid geckos · Eublepharidae',sites:[
+  ['Western North America','Coleonyx branch · Laurasia',-112,34,101],
+  ['Central & East Asia','Goniurosaurus & Eublepharis branch',96,35,601],
+  ['West Africa','Hemitheconyx branch',-2,10,714]
+ ]}
+]
+function activeSpreadSites(a=age){
+ if(observing||!a||sequence>=0||focusSite?.human||isVirus(current))return []
+ const has=list=>list.some(n=>groups.has(n))
+ const out=[]
+ for(const sp of widespreadSpreads){
+  if(a<sp.lo||a>sp.hi||!has(sp.tags))continue
+  for(const [name,sub,x,y,plateId] of sp.sites){
+   const pt=continents.locate([x,y,plateId,0,x,y],Math.min(1800,a))
+   out.push([pt[0],pt[1],name,sub,sp.group])
+  }
+ }
+ return out
+}
 let following=true,route=[],focusSite=null,panGoal=null
 function panTo(x,y){stopSpin();panGoal=[x,y];viewTime=0;paint()}
 function routeForSpecies(){
@@ -43,7 +95,7 @@ function routeForSpecies(){
   if(has('Gekkota')){
    site('Myanmar amber','Gecko relative','gek',97,110)
    site('Baltic amber','Gecko relative','baltic',44,54)
-   site('Dominican amber','Gecko relative','island',15,20)
+   if(!has('Eublepharidae'))site('Dominican amber','Gecko relative','island',15,20)
   }
   if(has('Serpentes'))site('Patagonia','Hind-limbed snake','snake',93,97)
   if(has('Mammalia'))site('South Wales','Mammal relatives','morgie',198,202)
@@ -55,18 +107,29 @@ function routeForSpecies(){
  for(const event of steps)if(event[7]?.auto)path.push(event[7])
  if(isHuman())path.push(...humanStops.map(e=>e[7]))
  if(current.aim)path.push({a:0,lo:0,hi:0,name:current.place,group:title(current),point:current.aim,source:current.ref})
- // Space out PBDB reference sites. Use the closest available group first.
+ // Space out PBDB reference sites, preferring time precision + geographic coherence.
+ const homeAim=current.aim||[25,15]
+ const distDeg=(a,b)=>typeof greatCircleDeg==='function'?greatCircleDeg(a,b):Math.hypot(deltaAngle(a[0],b[0]),a[1]-b[1])
  if(!current.id)for(const g of evidence){
-  const rows=[...g.sites].sort((a,b)=>(a[3]-a[2])-(b[3]-b[2]))
+  const rows=[...g.sites].sort((a,b)=>((a[3]-a[2])+0.16*distDeg(a,homeAim))-((b[3]-b[2])+0.16*distDeg(b,homeAim)))
   for(const [x,y,lo,hi,id] of rows){
    const a=(lo+hi)/2
    if(!a||path.some(s=>Math.abs(s.a-a)<Math.max(8,a*.17)))continue
    if(current.ref==='gecko'&&g.name==='Squamata'&&a<120)continue
    if(current.ref==='sea'&&g.name==='Squamata'&&a<95)continue
-   path.push({a,lo,hi,id,group:g.name,name:'Fossil '+id,point:[x,y],source:'pbdb'})
+   path.push({a,lo,hi,id,group:g.name,name:'Fossil '+id,point:[x,y],source:'pbdb',sampled:true})
   }
  }
- route=path.sort((a,b)=>a.a-b.a)
+ const sorted=path.sort((a,b)=>a.a-b.a)
+ const ptOf=s=>s.point||continents.locate(s.loc,Math.min(1800,s.a))
+ // Filter sampled PBDB stops that cause severe geographic hairpin detours for the camera.
+ route=sorted.filter((s,i)=>{
+  if(!s.sampled||i===0||i===sorted.length-1)return true
+  const prev=sorted[i-1],next=sorted[i+1]
+  const pPrev=ptOf(prev),pCur=ptOf(s),pNext=ptOf(next)
+  const detour=distDeg(pPrev,pCur)+distDeg(pCur,pNext)-distDeg(pPrev,pNext)
+  return detour<=75
+ })
  buildRoute()
 }
 const earlyHabitat=a=>smooth(1800,1950,a)

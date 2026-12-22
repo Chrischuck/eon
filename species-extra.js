@@ -151,8 +151,8 @@ events.push(
  [0.000034,'Everglades breach · 1992','South Florida','Imported by airplane for the exotic pet trade, Burmese pythons established a breeding population in the Everglades after Hurricane Andrew.','dorcas',94,'Pythonidae'],
  // Cane toad
  [290,'Stem amphibians','Permian wetlands','Stout four-legged temnospondyls like Eryops dominated Paleozoic swamps long before modern frogs appeared.','canetoad',80,'Amphibia'],
- [165,'Early frogs','Jurassic leaps','Modern hopping frogs diversified in Mesozoic wetlands with elongated hind limbs and fused spine bones.','canetoad',81,'Anura'],
- [18,'South American toads','Miocene Bufonidae','Heavy-bodied warty toads with defensive parotoid poison glands spread throughout the Neotropics.','canetoad',95,'Bufonidae'],
+ [200,'Early frogs','Early Jurassic leaps','Crown frogs and toads diversified around 200 Ma with elongated hind limbs and fused spine bones.','canetoad',81,'Anura'],
+ [55,'South American toads','Paleogene Bufonidae · South America','Heavy-bodied warty toads with defensive parotoid poison glands originated near the Paleocene–Eocene boundary in South America.','canetoad',95,'Bufonidae'],
  [0.000091,'Australia release · 1935','Queensland','After intentional ship and air transport via Puerto Rico and Hawaiʻi, 102 cane toads were released in Gordonvale in 1935.','canetoad',95,'Bufonidae'],
  // Great white shark
  [420,'Early sharks','Silurian–Devonian seas','Cartilaginous skeletons and flexible jaws launched one of Earth’s most enduring vertebrate lineages.','shark',79,'Chondrichthyes'],
