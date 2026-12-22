@@ -1,0 +1,17 @@
+name: Portrait integrity
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check taxonomy, dates and portrait coverage
+        run: node tools/portrait-audit.mjs
