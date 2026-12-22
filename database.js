@@ -30,11 +30,34 @@ function database(){
    }
    return true
  }
- function record(id){
+ function rawRecord(id){
    let start=offset[id]+65536+9*n
-   const [latin,common]=decoder.decode(buf.subarray(start,buf.indexOf(0,start))).split('|')
-   return {id:original?original.getUint32(id*4,true):id,latin,common,rank:['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade'][rank[id]]}
+   const rawParts=decoder.decode(buf.subarray(start,buf.indexOf(0,start))).split('|')
+   const [latin,common]=rawParts
+   return {id:original?original.getUint32(id*4,true):id,latin,common,rank:['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade'][rank[id]],rawParts}
  }
+ function record(id){
+   const r=rawRecord(id)
+   delete r.rawParts
+   return r
+ }
+ const normKey=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'')
+ const aliases={
+   chelonoidiscarbonaria:50047,geochelonecarbonaria:50047,testudocarbonaria:50047,
+   dog:9612,dogs:9612,domesticdog:9612,puppy:9612,
+   orca:9733,killerwhale:9733,
+   chimp:9598,chimpanzee:9598,
+   gorilla:9593,
+   panda:9646,giantpanda:9646,
+   polarbear:29073,
+   grizzly:9644,grizzlybear:9644,
+   honeybee:7460,
+   baldeagle:52644,
+   goldeneagle:8962
+ }
+ const junkRe=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
+ const noiseNounRe=/\b(tapeworm|lungworm|roundworm|heartworm|hookworm|fluke|flea|louse|mange|bacillus|blight|rot|rust|wilt|smut|mosaic|fern|plant|bills)\b/i
+ const wantsJunkRe=/virus|phage|viroid|covid|sars|hiv|ebola|rabies|influenza|herpes|measles|polio|dengue|zika|pox|flu|retrovir|coronavir|metagenome|uncultured|endosymbiont|symbiont|\bsp\b/i
  onmessage=async({data:msg})=>{
   const isObj=msg&&typeof msg==='object'&&!('wasm' in msg)
   const q=isObj?msg.q:msg
@@ -52,7 +75,7 @@ function database(){
    postMessage('ready')
   }else{
     const request=++latest
-    const key=q.toLowerCase().replace(/[ _'’‐‑–-]/g,'').replace(/^redfoottortoise/,'redfootedtortoise')
+    const key=normKey(q).replace(/^redfoottortoise/,'redfootedtortoise')
     if(!key){postMessage({q,channel,hits:[]});return}
     if(prefixes){
       try{
@@ -68,16 +91,67 @@ function database(){
     const query=new TextEncoder().encode(key.slice(0,100))
     buf.set(query,2048)
     const ids=new Uint32Array(buf.buffer,4096,core.search(n,query.length))
-    const aliases={chelonoidiscarbonaria:50047,geochelonecarbonaria:50047,testudocarbonaria:50047}
     const matches=new Set(ids)
-    if(!prefixes&&Object.hasOwn(aliases,key))matches.add(aliases[key])
-    const hits=Array.from(matches,id=>{
-      const result=record(id);result.line=[]
+    if(Object.hasOwn(aliases,key)){
+      const targetId=aliases[key]
+      if(!prefixes){if(targetId<n)matches.add(targetId)}
+      else if(original){
+        for(let i=2;i<n;i++){
+          if(original.getUint32(i*4,true)===targetId){matches.add(i);break}
+        }
+      }
+    }
+    const wantsVirus=wantsJunkRe.test(q)
+    const qLower=q.toLowerCase()
+    const rawHits=Array.from(matches,id=>{
+      const result=rawRecord(id);result.line=[]
       for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
       result.viral=result.line.some(a=>a.id===10239)
       return result
-    }).sort((a,b)=>Number(a.viral)-Number(b.viral))
-    postMessage({q,channel,hits:hits.slice(0,20)})
+    })
+    const cleanHits=wantsVirus?rawHits:rawHits.filter(r=>!r.viral&&!junkRe.test(r.latin))
+    const pool=cleanHits.length?cleanHits:rawHits
+    const scored=pool.map(r=>{
+      const parts=r.rawParts
+      const normLatin=normKey(parts[0])
+      const commons=parts.slice(1)
+      let score=0
+      if(Object.hasOwn(aliases,key)&&aliases[key]===r.id)score+=1100
+      // Alias match quality
+      let bestMatch=0
+      if(normLatin===key)bestMatch=Math.max(bestMatch,1000)
+      else if(normLatin.startsWith(key))bestMatch=Math.max(bestMatch,420)
+      for(const c of commons){
+        const nc=normKey(c)
+        if(nc===key){bestMatch=Math.max(bestMatch,1050);continue}
+        if(nc.startsWith(key))bestMatch=Math.max(bestMatch,260)
+        const words=c.toLowerCase().split(/[ _'’‐‑–-]+/).filter(Boolean)
+        for(let w=1;w<words.length;w++){
+          const suf=words.slice(w).join('')
+          if(suf===key)bestMatch=Math.max(bestMatch,700)
+          else if(suf.startsWith(key))bestMatch=Math.max(bestMatch,220)
+        }
+        if(words[0]?.startsWith(key))bestMatch=Math.max(bestMatch,260)
+      }
+      score+=bestMatch
+      // Biological prominence
+      if(commons.length)score+=180
+      if(r.line.some(a=>a.id===33208))score+=60
+      if(r.line.some(a=>a.id===7742))score+=50
+      if(r.line.some(a=>a.id===33090))score+=25
+      score+=r.id<100000?50:r.id<500000?20:0
+      const displayName=r.common||r.latin
+      score-=Math.min(40,displayName.length)*0.5
+      if(commons.some(c=>noiseNounRe.test(c))){
+        const m=commons.join(' ').match(noiseNounRe)
+        if(!m||!qLower.includes(m[1].toLowerCase()))score-=280
+      }
+      if(/\b(?:sp|cf|aff)\.|[0-9]/i.test(r.latin))score-=350
+      return {r,score}
+    })
+    scored.sort((a,b)=>b.score-a.score||a.r.id-b.r.id)
+    const hits=scored.slice(0,20).map(({r})=>{delete r.rawParts;return r})
+    postMessage({q,channel,hits})
   }
  }
 }

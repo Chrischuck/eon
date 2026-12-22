@@ -92,6 +92,7 @@ function renderMarkers(){
   btn.ariaLabel=btn.title
   bindMarker(btn,event[0]);markers.append(btn)
   if(event[7])btn.classList.add('recent')
+  if(event[7]?.sampled)btn.classList.add('sampled')
  }
  const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
  if(dWin)for(const leg of dWin.d.legs){
@@ -147,13 +148,18 @@ function update(a,p=phaseAtAge(a)){
  $('play').ariaLabel=playing?'Pause timeline':'Play timeline'
  refreshSites()
  showForm()
- const nearest=(age?steps.slice(0,-1):steps).reduce((e,n)=>Math.abs(n[0]-age)<Math.abs(e[0]-age)?n:e)
- const nearby=nearest[7]?.auto?covers(nearest[7],age):(!!nearest[7]?.human&&age<=55&&age>=.006)||Math.abs(age-nearest[0])<=Math.max(.001,nearest[0]*.025)
+ const curatedSteps=(age?steps.slice(0,-1):steps).filter(e=>!e[7]?.sampled)
+ const exactSampled=age?steps.find(e=>e[7]?.sampled&&Math.abs(e[0]-age)<1e-5):null
+ const nearest=exactSampled||(curatedSteps.length?curatedSteps:steps).reduce((e,n)=>Math.abs(n[0]-age)<Math.abs(e[0]-age)?n:e)
+ const nearby=exactSampled?true:nearest[7]?.auto?covers(nearest[7],age):nearest[7]?.human?(age<=55&&age>=.006)||Math.abs(age-nearest[0])<=Math.max(.001,nearest[0]*.025):Math.abs(age-nearest[0])<=Math.max(.001,nearest[0]*.025)||Math.abs(positionAt(nearest[0])-cursor)<=0.010
  const site=focusSite
  const localEvent=site&&!site.human&&!site.auto&&site.a!==0&&covers(site,age)
- const background=localEvent
-   ?[site.a,site.group,site.name,'A record of '+site.group.toLowerCase()+' dates to about '+formatAge(site.a)+'. This is evidence for a related group.',site.source]
-   :[form[0],form[2],form[4]||'Representative body plan',form[3],site?.source||'life']
+ const milestoneAtSite=localEvent?steps.find(e=>e[0]>0&&e[0]>=site.lo-1&&e[0]<=site.hi+1):null
+ const background=milestoneAtSite
+   ?milestoneAtSite
+   :localEvent
+     ?[site.a,site.group,site.name,'A record of '+site.group.toLowerCase()+' dates to about '+formatAge(site.a)+'. This is evidence for a related group.',site.source]
+     :[form[0],form[2],form[4]||'Representative body plan',form[3],site?.source||'life']
  if(age>0&&form[1]==null&&!localEvent){
   background[0]=age;background[1]=title(current)
   background[2]='Gap in the illustrated record'
@@ -180,11 +186,14 @@ function update(a,p=phaseAtAge(a)){
  else if(!age)$('label').innerHTML=icon('pin')+esc(current.place||'Range unavailable')
  else if(p>=0)$('label').textContent=phaseTitle(p)+' · 66 Ma'
  else if(active===background&&current===redfoot&&age<3.7)$('label').textContent='Modern comparison · South America'
- else if(active===background)$('label').textContent=localEvent?'Related record · '+short(site.a):'Lineage view · '+short(age)
+ else if(active===background&&!milestoneAtSite)$('label').textContent=localEvent?'Related record · '+short(site.a):'Lineage view · '+short(age)
  else $('label').textContent=(extinction(active[0])?'Mass extinction':here?'Milestone':'Nearby milestone')+' · '+short(active[0])
  const afterExt=current.extinct&&age<current.extinct.ageMa-1e-7
  if(dCam&&!afterExt&&age>0){
   const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread'}[dCam.leg.mode]||'Dispersal'):'Native origin'
+  $('name').textContent=title(current)
+  $('latin').textContent=dCam.leg?dCam.leg.label:current.latin
+  $('specimen').hidden=true
   $('label').textContent=dCam.leg?modeName+' · '+formatDispersalYear(dCam.win.d,dCam.leg.start)+'–'+formatDispersalYear(dCam.win.d,dCam.leg.end):'Native origin · '+dCam.win.d.native[2]
   $('description').textContent=dCam.leg?dCam.leg.note:dCam.win.d.subtitle+'. Scrub forward or press Play to follow the path.'
  }else{
@@ -206,7 +215,17 @@ function playback(now){
   const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
   const scale=dWin?dWin.deepScale:isHuman()?humanScale:1
   const inD=dWin&&cursor>=dWin.startPos-1e-7&&cursor<=dWin.endPos
-  const speed=(inD?(dWin.endPos-dWin.startPos)/14:sequence>=0?expansion*scale/phaseEnd:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106)*playSpeed
+  let pace=1
+  if(!inD&&sequence<0&&!(isHuman()&&cursor>=familyStart)){
+   let minD=Infinity
+   for(const ev of steps){
+    if(!ev[0]||ev[7]?.sampled)continue
+    const d=Math.abs(positionAt(ev[0])-cursor)
+    if(d<minD)minD=d
+   }
+   pace=0.35+0.65*smooth(0.008,0.022,minD)
+  }
+  const speed=(inD?(dWin.endPos-dWin.startPos)/14:sequence>=0?expansion*scale/phaseEnd:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106)*playSpeed*pace
   const next=cursor+elapsed*speed
   // Stop automatically at an extinct species' final year — never play past extinction!
   if(current.extinct){

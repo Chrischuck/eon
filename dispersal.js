@@ -13,13 +13,13 @@ const dispersals={
   native:[121,23.5,'Island SE Asia & Taiwan','Ancestral origin'],
   legs:[
    {from:[121,23.5],to:[149,-3],start:-1300,end:-1100,mode:'canoe',label:'Lapita sailing · Bismarck Archipelago',note:'Austronesian voyagers carried Pacific rats aboard outrigger and double-hulled canoes into Near Oceania (~1300 BCE).'},
-   {from:[149,-3],to:[178,-18],start:-1050,end:-880,mode:'canoe',label:'Remote Oceania · Fiji',note:'Open-ocean voyages crossed hundreds of kilometers to establish settlements in Fiji (~900 BCE).'},
-   {from:[178,-18],to:[-172,-13.8],start:-880,end:-720,mode:'canoe',label:'Tonga & Samoa',note:'Early Polynesian societies formed in Tonga and Samoa, bringing Rattus exulans as a food source and stowaway.'},
-   {from:[-172,-13.8],to:[-149.5,-17.6],start:800,end:950,mode:'canoe',label:'Central Polynesia · Society Islands',note:'A remarkable renewed wave of long-distance voyaging carried canoes into Tahiti and the Society Islands.'},
-   {from:[-149.5,-17.6],to:[-140,-9],start:920,end:1050,mode:'canoe',label:'Marquesas Islands',note:'Voyagers linked the Marquesas and Society archipelagos across equatorial winds.'},
-   {from:[-140,-9],to:[-156,20.7],start:1000,end:1150,mode:'canoe',label:'Hawaiʻi',note:'Sailing north across the doldrums, Polynesian canoes introduced Rattus exulans to the Hawaiian Islands.'},
-   {from:[-149.5,-17.6],to:[-109.3,-27.1],start:1100,end:1220,mode:'canoe',label:'Rapa Nui (Easter Island)',note:'One of Earth’s most remote inhabited islands received Pacific rats during Polynesian settlement.'},
-   {from:[-149.5,-17.6],to:[174.5,-36.8],start:1200,end:1300,mode:'canoe',label:'Aotearoa (New Zealand)',note:'Polynesian settlers reached Aotearoa (~1280 CE), where kiore (Rattus exulans) became deeply interwoven with ecology and culture.'}
+   {from:[149,-3],to:[178,-18],start:-1060,end:-880,mode:'canoe',label:'Remote Oceania · Fiji',note:'Open-ocean voyages crossed hundreds of kilometers to establish settlements in Fiji (~900 BCE).'},
+   {from:[178,-18],to:[-172,-13.8],start:-840,end:-680,mode:'canoe',label:'Tonga & Samoa',note:'Early Polynesian societies formed in Tonga and Samoa, bringing Rattus exulans as a food source and stowaway.'},
+   {from:[-172,-13.8],to:[-149.5,-17.6],start:780,end:920,mode:'canoe',label:'Central Polynesia · Society Islands',note:'A remarkable renewed wave of long-distance voyaging carried canoes into Tahiti and the Society Islands.'},
+   {from:[-149.5,-17.6],to:[-140,-9],start:940,end:1040,mode:'canoe',label:'Marquesas Islands',note:'Voyagers linked the Marquesas and Society archipelagos across equatorial winds.'},
+   {from:[-140,-9],to:[-156,20.7],start:1060,end:1150,mode:'canoe',label:'Hawaiʻi',note:'Sailing north across the doldrums, Polynesian canoes introduced Rattus exulans to the Hawaiian Islands.'},
+   {from:[-149.5,-17.6],to:[-109.3,-27.1],start:1170,end:1240,mode:'canoe',label:'Rapa Nui (Easter Island)',note:'One of Earth’s most remote inhabited islands received Pacific rats during Polynesian settlement.'},
+   {from:[-149.5,-17.6],to:[174.5,-36.8],start:1260,end:1330,mode:'canoe',label:'Aotearoa (New Zealand)',note:'Polynesian settlers reached Aotearoa (~1280 CE), where kiore (Rattus exulans) became deeply interwoven with ecology and culture.'}
   ]
  },
  python:{
@@ -28,7 +28,7 @@ const dispersals={
   startYear:1975,endYear:2026,source:'python',
   native:[100.5,13.75,'Southeast Asia','Native range'],
   legs:[
-   {from:[100.5,13.75],to:[-80.29,25.79],start:1979,end:1992,mode:'plane',label:'Exotic pet trade · Bangkok → Miami',note:'Tens of thousands of juvenile Burmese pythons were flown from Southeast Asia into Miami International Airport for the U.S. pet trade.'},
+   {from:[100.5,13.75],to:[-80.29,25.79],start:1979,end:1991,mode:'plane',label:'Exotic pet trade · Bangkok → Miami',note:'Tens of thousands of juvenile Burmese pythons were flown from Southeast Asia into Miami International Airport for the U.S. pet trade.'},
    {from:[-80.29,25.79],to:[-80.52,25.47],start:1992,end:1994,mode:'land',label:'Hurricane Andrew · 1992',note:'Hurricane Andrew destroyed a reptile breeding facility near Homestead, releasing snakes alongside ongoing pet releases.'},
    {from:[-80.52,25.47],to:[-80.93,25.32],start:1995,end:2003,mode:'land',label:'Everglades National Park · 2000',note:'By 2000, a self-sustaining breeding population was confirmed across Everglades marshes.'},
    {from:[-80.93,25.32],to:[-81.1,26.15],start:2004,end:2015,mode:'land',label:'Big Cypress & north spread',note:'Pythons expanded northward across Broward, Collier and Palm Beach wetlands, coinciding with steep drops in small mammal sightings.'},
@@ -44,7 +44,7 @@ const dispersals={
    {from:[-53,4],to:[-66.1,18.4],start:1920,end:1924,mode:'ship',label:'Shipped to Puerto Rico · 1920',note:'Cane toads were transported by ship from Barbados and northern South America to Puerto Rico to eat sugarcane beetles.'},
    {from:[-66.1,18.4],to:[-157.8,21.3],start:1932,end:1933,mode:'ship',label:'Puerto Rico → Hawaiʻi · 1932',note:'148 toads traveled by sea and rail to Oʻahu in 1932 to protect Hawaiian sugarcane plantations.'},
    {from:[-157.8,21.3],to:[145.78,-17.09],start:1935,end:1936,mode:'plane',label:'Hawaiʻi → Queensland · 1935',note:'102 Hawaiian toads were transported to Gordonvale, Queensland in 1935 and released directly into cane fields.'},
-   {from:[145.78,-17.09],to:[139.5,-17.8],start:1945,end:1985,mode:'land',label:'Crossing Queensland',note:'Finding abundant food and few predators immune to their toxins, cane toads expanded steadily across northern Queensland.'},
+   {from:[145.78,-17.09],to:[139.5,-17.8],start:1945,end:1984,mode:'land',label:'Crossing Queensland',note:'Finding abundant food and few predators immune to their toxins, cane toads expanded steadily across northern Queensland.'},
    {from:[139.5,-17.8],to:[132.5,-12.8],start:1985,end:2002,mode:'land',label:'Kakadu & Northern Territory · 2001',note:'Longer-legged "invasion front" toads accelerated to roughly 50 km per year across tropical savannas.'},
    {from:[132.5,-12.8],to:[124.5,-16.5],start:2003,end:2026,mode:'land',label:'Kimberley, Western Australia',note:'Over 90 years after release, cane toads occupy more than 1.2 million km² across northern Australia.'}
   ]
@@ -55,9 +55,9 @@ const dispersals={
   startYear:1885,endYear:2026,source:'tick',
   native:[127,36.5,'East Asia','Native range'],
   legs:[
-   {from:[127,36.5],to:[151,-30],start:1888,end:1905,mode:'ship',label:'Cattle ships → Australia',note:'Likely transported on imported cattle, Asian longhorned ticks became established along coastal eastern Australia.'},
-   {from:[151,-30],to:[174.8,-36.8],start:1898,end:1915,mode:'ship',label:'New Zealand establishment',note:'Sea transport across the Tasman carried ticks onto North Island pastures around the turn of the 20th century.'},
-   {from:[127,36.5],to:[-74.8,40.5],start:2010,end:2017,mode:'plane',label:'U.S. detection · New Jersey 2017',note:'First recognized in New Jersey in 2017 (exact arrival date and pathway unknown — global air/sea trade or pets suspected).'},
+   {from:[127,36.5],to:[151,-30],start:1888,end:1904,mode:'ship',label:'Cattle ships → Australia',note:'Likely transported on imported cattle, Asian longhorned ticks became established along coastal eastern Australia.'},
+   {from:[151,-30],to:[174.8,-36.8],start:1908,end:1924,mode:'ship',label:'New Zealand establishment',note:'Sea transport across the Tasman carried ticks onto North Island pastures around the turn of the 20th century.'},
+   {from:[127,36.5],to:[-74.8,40.5],start:2008,end:2016,mode:'plane',label:'U.S. detection · New Jersey 2017',note:'First recognized in New Jersey in 2017 (exact arrival date and pathway unknown — global air/sea trade or pets suspected).'},
    {from:[-74.8,40.5],to:[-82.5,37.8],start:2017,end:2026,mode:'land',label:'Eastern U.S. spread',note:'Parthenogenetic females can establish new populations without a mate, speeding detection across more than 20 states.'}
   ]
  },
@@ -67,8 +67,8 @@ const dispersals={
   startYear:1590,endYear:1681,source:'mauritius',
   native:[57.55,-20.28,'Mauritius','Endemic island'],
   legs:[
-   {from:[4.9,52.37],to:[18.4,-33.9],start:1597,end:1598,mode:'ship',label:'Dutch East Indies voyage · 1598',note:'Admiral Jacob van Neck’s fleet rounded southern Africa en route to the Spice Islands.'},
-   {from:[18.4,-33.9],to:[57.55,-20.28],start:1598,end:1600,mode:'ship',label:'Landfall on Mauritius · 1598',note:'Dutch sailors arrived with pigs, rats and macaques — predators the fearless, ground-nesting dodo had never encountered.'},
+   {from:[4.9,52.37],to:[18.4,-33.9],start:1595,end:1597,mode:'ship',label:'Dutch East Indies voyage · 1598',note:'Admiral Jacob van Neck’s fleet rounded southern Africa en route to the Spice Islands.'},
+   {from:[18.4,-33.9],to:[57.55,-20.28],start:1598,end:1601,mode:'ship',label:'Landfall on Mauritius · 1598',note:'Dutch sailors arrived with pigs, rats and macaques — predators the fearless, ground-nesting dodo had never encountered.'},
    {from:[57.55,-20.28],to:[57.7,-20.4],start:1638,end:1681,mode:'land',label:'Rapid decline → ~1681 CE',note:'Habitat clearing, hunting and invasive egg-predators drove the dodo to extinction within roughly 83 years of first contact.'}
   ]
  },
@@ -78,11 +78,11 @@ const dispersals={
   startYear:1840,endYear:2026,source:'monarch',
   native:[-100.3,19.6,'Central Mexico & N. America','Core migratory cycle'],
   legs:[
-   {from:[-100.3,19.6],to:[-79,43.7],start:1840,end:1870,mode:'wing',label:'Annual migration corridor',note:'Each spring and autumn, multi-generational monarch relays fly up to 4,800 km between Michoacán fir forests and southern Canada.'},
-   {from:[-122.4,37.7],to:[-157.8,21.3],start:1842,end:1855,mode:'ship',label:'California → Hawaiʻi · 1840s',note:'Monarchs colonized Hawaiʻi shortly after milkweed plants were introduced on 19th-century sailing ships.'},
-   {from:[-157.8,21.3],to:[-172,-13.8],start:1855,end:1868,mode:'ship',label:'Samoa & Tonga · 1860s',note:'Wind-assisted flights and shipborne milkweed fueled island-hopping across the tropical Pacific.'},
+   {from:[-122.4,37.7],to:[-157.8,21.3],start:1840,end:1852,mode:'ship',label:'California → Hawaiʻi · 1840s',note:'Monarchs colonized Hawaiʻi shortly after milkweed plants were introduced on 19th-century sailing ships.'},
+   {from:[-157.8,21.3],to:[-172,-13.8],start:1855,end:1867,mode:'ship',label:'Samoa & Tonga · 1860s',note:'Wind-assisted flights and shipborne milkweed fueled island-hopping across the tropical Pacific.'},
    {from:[-172,-13.8],to:[151.2,-33.8],start:1869,end:1873,mode:'wing',label:'Australia · 1871',note:'First recorded in Australia in 1871; thriving where ornamental milkweeds had already spread.'},
-   {from:[151.2,-33.8],to:[174.7,-36.8],start:1873,end:1877,mode:'wing',label:'New Zealand · 1873',note:'Monarchs quickly crossed the Tasman Sea, becoming established across New Zealand’s North and South Islands.'}
+   {from:[151.2,-33.8],to:[174.7,-36.8],start:1874,end:1880,mode:'wing',label:'New Zealand · 1873',note:'Monarchs quickly crossed the Tasman Sea, becoming established across New Zealand’s North and South Islands.'},
+   {from:[-100.3,19.6],to:[-79,43.7],start:1890,end:2026,mode:'wing',label:'Annual migration corridor',note:'Each spring and autumn, multi-generational monarch relays fly up to 4,800 km between Michoacán fir forests and southern Canada.'}
   ]
  },
  redfoot:{
@@ -132,7 +132,8 @@ function buildRegionalDispersal(species,record){
  const span=350/picks.length
  const legs=picks.map((dest,i)=>{
   const s=Math.round(1660+i*span)
-  const e=Math.min(2024,Math.round(s+Math.max(18,span*0.82)))
+  const nextS=i+1<picks.length?Math.round(1660+(i+1)*span):2026
+  const e=Math.min(2024,nextS-2,Math.round(s+Math.max(18,span*0.82)))
   const mode=dest.dist<=22?'land':(s>=1950&&dest.dist>30?'plane':'ship')
   return {
    from:homeCenter,to:dest.pt,start:s,end:e,mode,
@@ -204,9 +205,9 @@ function slerpGeo(a,b,t){
 }
 
 function dispersalZoomFor(leg){
- if(!leg)return 1.38
+ if(!leg)return 1.32
  const deg=greatCircleDeg(leg.from,leg.to)
- return deg<18?2.25:deg<55?1.68:1.34
+ return deg<18?1.95:deg<55?1.55:1.30
 }
 
 // Compute continuous camera aim + automatic zoom-in along the dispersal path

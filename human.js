@@ -5,6 +5,8 @@ const humanSpecies=smithsonian+'evidence/human-fossils/species'
 Object.assign(refs,{
  people:['Smithsonian · Human fossil species',humanSpecies],
  primate:['Smithsonian · Early primates','https://www.smithsonianmag.com/smart-news/the-earliest-known-primate-weighed-less-than-a-golf-ball-94540996/'],
+ afrasia:['Chaimanee et al. · Asian anthropoids','https://www.pnas.org/doi/10.1073/pnas.1200644109'],
+ fayum:['Simons et al. · Aegyptopithecus','https://www.pnas.org/doi/10.1073/pnas.0703129104'],
  ape:['Nature · Rusinga Island','https://www.nature.com/articles/221628a0'],
  tracks:['Smithsonian · Laetoli footprints',smithsonian+'evidence/behavior/footprints/laetoli-footprint-trails'],
  lucy:['Smithsonian · AL 288-1',smithsonian+'evidence/human-fossils/fossils/al-288-1'],
@@ -39,8 +41,10 @@ function speciesStop(a,taxon,start,end,place,x,y,tile,desc){
  const item=humanStop(a,taxon,place,x,y,tile,desc,ref,'Hominin record')
  branches.push({taxon,start,end,item})
 }
-humanStop(55,'Life in the trees','Hubei, China',111,30,40,'Archicebus was a tiny primate with feet adapted to moving along branches. It belonged to the tarsier side of the primate tree.','primate','Primate relative')
-humanStop(18,'Miocene apes','Rusinga Island, Kenya',34.15,-.4,41,'Fossil apes lived in East African forests. Their skeletons combine traits associated with monkeys and apes, including a long flexible trunk and no external tail.','ape','Ape relatives')
+humanStop(55,'Life in the trees','Hubei, China',111,30,40,'Archicebus was a tiny early primate from the warm Eocene forests of Asia. Early monkey-and-ape ancestors also first evolved in Asia before later dispersing westward.','primate','Primate relative')
+humanStop(38,'Asian anthropoids','Pondaung, Myanmar',94.7,21.7,103,'Early monkey-and-ape ancestors such as Afrasia lived in Southeast Asia around 38 million years ago, just before relatives crossed the narrowing Tethys Sea into North Africa by island-hopping or rafting.','afrasia','Anthropoid relative')
+humanStop(30,'Arrival in Africa','Fayum Depression, Egypt',30.6,29.6,103,'After crossing the Tethys Sea into Afro-Arabia, early anthropoids flourished in North African coastal forests. Aegyptopithecus lived here around 30 Ma, just before Old World monkeys and apes split.','fayum','African catarrhine')
+humanStop(18,'Miocene apes','Rusinga Island, Kenya',34.15,-.4,41,'Descended from earlier African anthropoids, fossil apes such as Proconsul lived in East African forests. Their skeletons combine monkey- and ape-like traits, including a long flexible trunk and no external tail.','ape','Ape relatives')
 speciesStop(6.5,'Sahelanthropus tchadensis',7,6,'Toros-Menalla, Chad',17.5,16.25,42,'A small braincase sits behind a massive brow. The position of the opening under the skull may reflect upright posture. Its position on the human branch remains debated.')
 speciesStop(6,'Orrorin tugenensis',6.2,5.8,'Tugen Hills, Kenya',35.8,.8,42,'Thigh bones show features associated with loading the hip while walking upright. Arm bones point to continued climbing. The portrait represents a contemporary relative.')
 speciesStop(5.5,'Ardipithecus kadabba',5.8,5.2,'Middle Awash, Ethiopia',40.5,10.3,43,'Teeth record changes in how the canines wore against other teeth. A toe bone is consistent with pushing off while walking. The image represents a later relative.')
