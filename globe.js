@@ -51,7 +51,10 @@ vec3 bolide(vec2 d,vec2 point,vec2 direction,float left){
 void main(){
  vec2 d=(uv-.5)*2.32/z;
  float r=length(d);
- vec3 rim= mix(vec3(.27,.67,.99),vec3(1.,.49,.18),smoothstep(2000.,3500.,t));
+ // Antialias the surface itself. Only the meteor emits light beyond it.
+ float edge=.6*fwidth(r);
+ float coverage=1.-smoothstep(1.-edge,1.+edge,r);
+ vec3 airColor=mix(vec3(.72,.77,.8),vec3(.87,.55,.31),smoothstep(2000.,3500.,t));
  float dl=craterLL.x-aim.x,ca=cos(craterLL.y),sa=sin(craterLL.y);
  vec3 site=camera(vec3(sin(dl)*ca,sa,cos(dl)*ca));
  vec3 east=camera(vec3(cos(dl),0.,-sin(dl)));
@@ -62,18 +65,17 @@ void main(){
  float peak=exp(-max(0.,elapsed)*2.9)*step(0.,elapsed);
  float cold=exp(-abs(t-444.)/2.8);
  float warm=max(exp(-abs(t-252.)/2.),exp(-abs(t-201.)/1.8));
- rim=mix(rim,vec3(.68,.88,1.),cold);
- rim=mix(rim,vec3(.94,.47,.19),warm*.75);
- rim=mix(rim,vec3(.76,.52,.35),haze);
+ airColor=mix(airColor,vec3(.81,.88,.93),cold);
+ airColor=mix(airColor,vec3(.94,.47,.19),warm*.75);
+ airColor=mix(airColor,vec3(.76,.52,.35),haze);
  vec3 fire=vec3(0.);
  if(seq>=0.&&elapsed<.04&&site.z>0.){
   float left=max(0.,-elapsed);
   fire=bolide(d,site.xy+path.xy*(left*.32-left*left*.008),normalize(path.xy),left)*smoothstep(0.,.42,seq)*smoothstep(-.04,.0,-elapsed);
  }
- if(r>1.){float air=(.5*exp(-115.*(r-1.))+.14*exp(-22.*(r-1.)))*(1.+.35*d.y);
-  float alpha=clamp(air+max(fire.r,max(fire.g,fire.b))+.000001,0.,1.);
-  outColor=vec4((rim*air+fire)/alpha,alpha);return;}
- vec3 v=vec3(d,sqrt(max(0.,1.-r*r)));
+ float alpha=min(1.,coverage+max(fire.r,max(fire.g,fire.b)));
+ if(coverage==0.){outColor=vec4(fire/max(alpha,.000001),alpha);return;}
+ vec3 v=vec3(d/max(r,1.),sqrt(max(0.,1.-r*r)));
  float y=v.y*cos(aim.y)+v.z*sin(aim.y),zz=v.z*cos(aim.y)-v.y*sin(aim.y);
  vec2 ll=vec2(atan(v.x,zz)+aim.x,asin(clamp(y,-1.,1.)));
  vec2 p=vec2(fract(.5+ll.x/6.283185),.5-ll.y/3.141593);
@@ -133,7 +135,9 @@ void main(){
  c+=showGrid*.105*(1.-smoothstep(.0,.0045,min(g.x,g.y)));
  float light=dot(v,normalize(vec3(-.42,.58,.87)));
  c*=.33+.84*smoothstep(-.35,.9,light);
- c+=rim*(.48*pow(r,10.)+.6*pow(r,90.))*(.76+.38*d.y);
+ // A soft veil on the sunlit surface leaves the night side in shadow.
+ float scatter=.13*smoothstep(.32,.96,r)*smoothstep(.0,.75,light);
+ c=mix(c,airColor,scatter);
  c=mix(c,c*vec3(.78,.94,1.2)+.15*smoothstep(.69,.92,abs(y)),cold);
  c=mix(c,c*vec3(1.17,.87,.74)+vec3(.08,.025,.0),warm);
  c=mix(c,c*vec3(.67,.98,.79),exp(-abs(t-372.)/2.));
@@ -150,7 +154,7 @@ void main(){
    c+=vec3(1.,.49,.12)*(ring+2.*exp(-arc*12.)*exp(-elapsed*.6));
    c+=vec3(1.,.83,.52)*peak*.37;
  }
- outColor=vec4(c+fire,1.);
+ outColor=vec4((c*coverage+fire)/alpha,alpha);
 }`))
 gl.linkProgram(prog);gl.useProgram(prog)
 const uniform=name=>gl.getUniformLocation(prog,name)
