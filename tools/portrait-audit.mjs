@@ -42,7 +42,7 @@ for(const [k,ref] of Object.entries(comparisonTaxa)){
 }
 const scope=new Set(formRules.map(r=>r[0]))
 for(const [id,old,young,tile] of formRules){
- assert.ok(label(id)&&old>=young&&young>=0&&old<=3800&&Number.isInteger(tile)&&tile>=0&&tile<72)
+ assert.ok(label(id)&&old>=young&&young>=0&&old<=3800&&Number.isInteger(tile)&&tile>=0&&tile<104)
 }
 const illustratedPaths=new Map(Object.keys(silhouettes).map(k=>['p'+k,new Set(path(+k))]))
 const counts={species:0,genus:0,family:0,group:0,gap:0,viral:0}
@@ -56,8 +56,8 @@ function verifyHistory(ids){
   const [start,tile]=stage
   if(tile==null)continue
   assert.ok(formRules.some(r=>ids.includes(r[0])&&r[3]===tile&&start<=r[1]&&(!r[2]||start>r[2])))
-  if([2,17,23,28,29,30,31,63].includes(tile))assert.ok(ids.includes(8509),'Squamate illustration outside Squamata')
-  if([57,58,59,60,61].includes(tile))assert.ok(ids.includes(8459),'Turtle illustration outside Testudines')
+  if([2,17,23,28,29,30,31,63,84].includes(tile))assert.ok(ids.includes(8504)||ids.includes(8509),'Lepidosaur illustration outside Lepidosauria')
+  if([56,57,58,59,60,61].includes(tile))assert.ok(ids.includes(8459),'Turtle illustration outside Testudines')
   if(tile===37)assert.ok(ids.includes(7041),'Beetle outside Coleoptera')
   if(tile===35)assert.ok(ids.includes(5340),'Mushroom outside approved genus')
   if(tile===22)assert.ok(ids.includes(6939),'Hard tick outside Ixodidae')
@@ -65,7 +65,7 @@ function verifyHistory(ids){
  }
  for(const a of [66,50,10,1,.381492,0]){
   assert.ok(![2,16,24].includes(at(a))||at(a)===24&&a>50,'Early form persisted into recent history')
-  if(ids.includes(8459))assert.ok([57,58,59,60,61].includes(at(a)))
+  if(ids.includes(8459))assert.ok([56,57,58,59,60,61].includes(at(a)))
   if(ids.includes(8487)&&a<=50)assert.ok([58,59].includes(at(a)))
  }
  timelines.set(key,history)
@@ -78,6 +78,10 @@ for(let k=1;k<n;k++){
  const history=verifyHistory(ids)
  const genus=ids.find(i=>ranks[i]===2),family=ids.find(i=>ranks[i]===3)
  const [kind,tile]=presentMatch(k,ids,genus,family,history.at(-1))
+ if(ids.includes(33208)){
+  assert.ok(history.every(st=>st[1]!=null),'Animal history gap at '+k+' '+label(k))
+  assert.notEqual(kind,'gap','Animal present gap at '+k+' '+label(k))
+ }
  counts[kind]++
  if(kind==='species')assert.ok(tile===namedArt.get(k)||tile==='p'+k)
  if(kind==='genus'||kind==='family')assert.ok(illustratedPaths.get(tile).has(kind==='genus'?genus:family),'Comparison escaped its shared rank at '+k)
