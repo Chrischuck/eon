@@ -125,7 +125,7 @@ async function loadJourney(species,version){
    const group=evidence[0]
    species.desc='Closest fossil match · '+group.name+' ('+group.rank+'). Explore '+extraSteps.length+' sampled records on the timeline. Broader relatives can represent other branches.'
   }
-  steps=fillSteps(species);routeForSpecies();renderMarkers()
+  steps=fillSteps(species);routeForSpecies();resizeTicks();renderMarkers()
   if(!observing)update(age,sequence)
  }catch(error){
   if(version===loadNumber)$('records').title='Some records could not load. Reconnect and retry.'
@@ -149,9 +149,25 @@ function drawRegions(ctx,px,dot){
  ctx.restore()
 }
 const pbdbLink=id=>'<a target="_blank" rel="noopener" href="https://paleobiodb.org/classic/basicCollectionSearch?occurrence_no='+id+'">PBDB '+id+' ↗</a>'
+function clickableTaxonomyHTML(s){
+ const raw=s.line?.map(l=>l.latin).reverse()||(s.tags||'').split(' ').filter(Boolean)
+ const chips=raw.map(name=>'<button class="taxChip" data-tax="'+esc(name)+'">'+esc(name)+'</button>').join(' › ')
+ return '<div class="taxTrail">'+chips+' › <strong>'+esc(s.latin)+'</strong></div>'
+}
+function bindTaxonomyChips(root){
+ root.querySelectorAll('.taxChip').forEach(btn=>{
+  btn.onclick=()=>{
+   panel.close()
+   query.value=btn.dataset.tax
+   query.focus()
+   hits.hidden=false
+   lookup()
+  }
+ })
+}
 function taxonomy(){
- const tree=current.line?.map(t=>t.latin).reverse()||current.tags.split(' ')
- inside.insertAdjacentHTML('beforeend','<h3>Classification</h3><p>'+esc([...tree,current.latin].join(' › '))+'</p><p><a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+Number(current.id)+'">NCBI Taxonomy · '+Number(current.id)+' ↗</a></p>')
+ inside.insertAdjacentHTML('beforeend','<h3>Classification</h3>'+clickableTaxonomyHTML(current)+'<p><a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+Number(current.id)+'">NCBI Taxonomy · '+Number(current.id)+' ↗</a></p>')
+ bindTaxonomyChips(inside)
 }
 function recordsPanel(){
  openPanel('Species records','<p>'+esc(title(current))+' · '+esc(current.latin)+'</p>')
@@ -220,20 +236,34 @@ function startAge(){
 $('startAt').onclick=()=>{
  openPanel('Start playback','<p>Choose where Play begins from the present. You can always scrub further back.</p>')
  const animal=suggestedStart()===538.8
- for(const [value,name,description] of [
+ const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+ const startChoices=[
   ['auto','Automatic',animal?'Cambrian radiation for animals · 538.8 Ma':'Full history for this lineage · 3.8 Ga'],
+  ...(dWin?[['dispersal','Recent dispersal & spread',dWin.d.subtitle]]:[]),
+  ...(isHuman()?[[0.3,'Human dispersals','Homo sapiens expansion out of Africa · 300 ka']]:[]),
   [3800,'Full history','Early seas and microbial life · 3.8 Ga'],
   [635,'Ediacaran','Before the Cambrian radiation · 635 Ma'],
   [538.8,'Cambrian radiation','Many animal body plans appear in the fossil record · 538.8 Ma'],
   [66,'Chicxulub and recovery','From the incoming asteroid · 66 Ma']
- ]){
+ ]
+ for(const [value,name,description] of startChoices){
   const selected=String(value)===startPreference
   row(inside,name,description,()=>{
+   panel.close()
+   if(value==='dispersal'&&dWin){jump(dWin.startAge);return}
    startPreference=String(value)
    try{localStorage.eonStart=startPreference}catch{}
-   panel.close()
    if(startAge()===66){playing=false;seek(atPhase(0))}else jump(startAge())
   },selected?'✓':'').classList.toggle('active',selected)
+ }
+ inside.insertAdjacentHTML('beforeend','<h3>Playback speed</h3><div class="speedRow"></div>')
+ const srow=inside.querySelector('.speedRow')
+ for(const sp of [0.5,1,2,4]){
+  const b=document.createElement('button')
+  b.className='pillBtn'+(playSpeed===sp?' primary':'')
+  b.textContent=sp+'×'
+  b.onclick=()=>{playSpeed=sp;updateSpeedUI();panel.close()}
+  srow.append(b)
  }
  inside.insertAdjacentHTML('beforeend','<p>Animals diversified over millions of years. Multicellular life is older, and different groups diversified at different times.</p>'+link('chart')+' · '+link('cambrian'))
 }

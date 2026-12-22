@@ -14,7 +14,8 @@ Object.assign(refs,{
  rhynie:['Smithsonian · Early arachnids','https://repository.si.edu/server/api/core/bitstreams/4ea1a025-8df6-4e93-90c8-0bd19d351a6b/content#page=2'],
  pbdb:['Paleobiology Database · VertNet','https://ipt.vertnet.org/resource?r=pbdb_paleo']
 })
-let following=true,route=[],focusSite=null
+let following=true,route=[],focusSite=null,panGoal=null
+function panTo(x,y){stopSpin();panGoal=[x,y];viewTime=0;paint()}
 function routeForSpecies(){
  const has=(...names)=>names.some(n=>groups.has(n))
  const path=[]
@@ -71,7 +72,7 @@ function routeForSpecies(){
 const earlyHabitat=a=>smooth(1800,1950,a)
 const deltaAngle=(x,y)=>((y-x+540)%360+360)%360-180
 const coord=s=>s.point||continents.locate(s.loc,age)
-let stops=[],targetLon=71,targetLat=30,viewTime=0
+let stops=[],targetLon=71,targetLat=30,targetZoom=1,manualZoom=false,viewTime=0
 function viewAt(stop,date){
  return stop.site?.loc?continents.locate(stop.site.loc,Math.min(1800,date)):stop.aim
 }
@@ -84,6 +85,8 @@ function buildRoute(){
  const first=stops.at(-1)
  stops.push({at:positionAt(66,0),date:66,aim:atEvent},{at:positionAt(66,phaseEnd),date:66,aim:atEvent})
  stops.push({at:positionAt(1800),date:1800,aim:first?viewAt(first,1800):[72,15],site:first?.site})
+ const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
+ if(dWin)stops.push({at:dWin.startPos,date:dWin.startAge,aim:dWin.d.native.slice(0,2)})
  if(!current.aim)stops.push({at:1,date:0,aim:stops[0]?.aim||[25,15]})
  stops.sort((a,b)=>a.at-b.at)
  // Choose the turn direction once per leg. Recomputing the shortest turn
@@ -133,20 +136,28 @@ function historyAim(){
  return recent[best].slice(0,2)
 }
 function snapView(){
- if(following){lon=targetLon;lat=targetLat}
+ if(following){
+  lon=targetLon;lat=targetLat
+  if(!manualZoom)zoom=targetZoom
+ }
  paint()
 }
 function easeView(now){
- if(!following){viewTime=0;return}
- const dx=deltaAngle(lon,targetLon),dy=targetLat-lat
+ const goal=following?[targetLon,targetLat]:panGoal
+ if(!goal){viewTime=0;return}
+ const dx=deltaAngle(lon,goal[0]),dy=goal[1]-lat
+ const dz=following&&!manualZoom?targetZoom-zoom:0
  const dist=Math.hypot(dx,dy)
- if(dist<.035||reduced.matches){
-   lon=targetLon;lat=targetLat;viewTime=0;return
+ if(dist<.035&&Math.abs(dz)<.004||reduced.matches){
+  lon=goal[0];lat=goal[1]
+  if(following&&!manualZoom)zoom=targetZoom
+  viewTime=0;if(!following)panGoal=null;return
  }
  const dt=viewTime?Math.min(now-viewTime,50):16
  viewTime=now
- const f=Math.min(1-Math.exp(-dt/138),.142*dt/dist)
+ const f=Math.min(1-Math.exp(-dt/138),.142*dt/Math.max(dist,.001))
  lon+=dx*f;lat+=dy*f
+ if(following&&!manualZoom)zoom+=dz*Math.min(1,1-Math.exp(-dt/180))
  paint()
 }
 function setFollowing(enabled){
@@ -154,12 +165,20 @@ function setFollowing(enabled){
  following=enabled
  $('tracking').setAttribute('aria-pressed',String(enabled))
  $('tracking').querySelector('span').textContent=enabled?'Following':'Follow'
- if(enabled){ranges=true;zoom=1;track();paint()}
+ if(enabled){ranges=true;manualZoom=false;track();paint()}
 }
 $('tracking').onclick=()=>setFollowing(!following)
 function track(){
  focusSite=null
- if(isVirus(current)){$('key').textContent='Classification only';return}
+ if(isVirus(current)){$('key').textContent='Classification only';targetZoom=1;return}
+ const dCam=typeof dispersalCamera==='function'?dispersalCamera(age):null
+ if(dCam){
+  focusSite={a:age,lo:age,hi:age,point:dCam.aim,name:dCam.leg?dCam.leg.label:dCam.win.d.native[2],group:title(current),source:dCam.win.d.source,dispersal:true}
+  if(following){[targetLon,targetLat]=dCam.aim;targetZoom=dCam.zoom}
+  const modeName=dCam.leg?({canoe:'Canoe',plane:'Air cargo',ship:'Ship',wing:'Flight',land:'Spread'}[dCam.leg.mode]||'Dispersal'):'Origin'
+  if(!observing)$('key').textContent=ranges?modeName+' · '+formatDispersalYear(dCam.win.d,dCam.year)+' · '+focusSite.name:'Map layers'
+  return
+ }
  if(age>0&&age<1800&&route.length){
    const distance=s=>Math.abs(s.a-age)
    focusSite=route.reduce((best,s)=>distance(s)<distance(best)?s:best)
@@ -170,6 +189,7 @@ function track(){
  if(following){
   const aim=populationMode()?current.aim:observing?historyAim():cameraAt(cursor)
   ;[targetLon,targetLat]=aim||[25,15]
+  targetZoom=isHuman()&&!observing&&age>0&&age<=0.3?1.52+0.34*smooth(0.3,0.022,age):1
  }
  const s=focusSite
  let label
@@ -200,16 +220,18 @@ function drawFocus(ctx,size,px){
  const s=focusSite
  if(!s)return
  if(s.human){
-   ctx.save()
-   for(const entry of humanStops){
-    const mark=entry[7]
-    if(mark===s||Math.abs(mark.a-s.a)>Math.max(.01,s.a*.11)||age<=.3)continue
-    engine.project(...mark.point,lon,lat)
-    if(proj[2]<=0)continue
-    ctx.beginPath();ctx.arc(size/2+proj[0]*size*zoom/2.32,size/2+proj[1]*size*zoom/2.32,3*px,0,7)
-    ctx.fillStyle='#ffe0a4';ctx.fill()
-   }
-   ctx.restore()
+  ctx.save()
+  for(const entry of humanStops){
+   const mark=entry[7]
+   if(mark===s||Math.abs(mark.a-s.a)>Math.max(.01,s.a*.11)||age<=.3)continue
+   engine.project(...mark.point,lon,lat)
+   if(proj[2]<=0)continue
+   const mx=size/2+proj[0]*size*zoom/2.32,my=size/2+proj[1]*size*zoom/2.32
+   ctx.beginPath();ctx.arc(mx,my,3*px,0,7)
+   ctx.fillStyle='#ffe0a4';ctx.fill()
+   if(typeof registerHit==='function')registerHit({x:mx,y:my,r:10*px,kind:'human',title:entry[1],sub:entry[2]+' · '+short(entry[0]),action:()=>visitHuman(entry)})
+  }
+  ctx.restore()
  }
  const [x,y]=coord(s)
  engine.project(x,y,lon,lat)
@@ -220,7 +242,8 @@ function drawFocus(ctx,size,px){
  const angle=Math.atan2(dy,dx)
  if(hidden){dx=Math.cos(angle)*limit;dy=Math.sin(angle)*limit}
  const gap=age<s.lo-1e-9||age>s.hi+1e-9
- ctx.save();ctx.translate(size/2+dx,size/2+dy);ctx.scale(px,px)
+ const sx=size/2+dx,sy=size/2+dy
+ ctx.save();ctx.translate(sx,sy);ctx.scale(px,px)
  ctx.shadowBlur=0
  const halo=ctx.createRadialGradient(0,0,0,0,0,37)
  halo.addColorStop(0,'#ffb33999');halo.addColorStop(1,'#ffa01c00')
@@ -233,4 +256,7 @@ function drawFocus(ctx,size,px){
   ctx.setLineDash([]);ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.strokeStyle='#a46222';ctx.stroke()
  }
  ctx.restore()
+ if(typeof registerHit==='function'){
+  registerHit({x:sx,y:sy,r:18*px,kind:hidden?'arrow':'focus',title:hidden?'Fly to '+s.name:s.name,sub:(s.group?s.group+' · ':'')+(s.a?(s.auto?interval(s):short(s.a)):'Modern reference'),action:()=>center()})
+ }
 }

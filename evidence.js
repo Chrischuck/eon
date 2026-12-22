@@ -114,10 +114,10 @@ function observationControl(parent){
 }
 function setHistory(enabled){
  observing=enabled;playing=false;center();resizeTicks()
- $('markers').hidden=enabled
- $('bands').classList.toggle('modern',enabled)
+ $('markers').hidden=!!enabled
+ $('bands').classList.toggle('modern',!!enabled)
  $('milestones').innerHTML=enabled?icon('list')+'Deep time':icon('list')+'Milestones'
- if(enabled){ranges=true;showYear(populationMode()?populationData()[0][0]:2026)}else jump(0)
+ if(enabled){ranges=true;showYear(populationMode()?populationData()[0][0]:2026)}else jump(current.extinct?current.extinct.ageMa:0)
 }
 function showYear(y){
  if(populationMode()){showPopulation(y);return}

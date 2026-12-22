@@ -26,6 +26,19 @@ const atPhase=p=>before+expansion*p/phaseEnd
 const phaseAtAge=a=>a>=recoveryAge&&a<=66+16/secondsPerYear/1e6?sampleKnots((66-a)*1e6,1):-1
 function positionAt(a,p=phaseAtAge(a)){
  if(isHuman()&&a<=55)return humanPosition(a)
+ const win=typeof dispersalWindow==='function'?dispersalWindow():null
+ if(win){
+  if(p<0&&a<=win.startAge&&a>=win.endAge){
+   const f=(win.startAge-a)/Math.max(1e-9,win.startAge-win.endAge)
+   return interpolate(win.startPos,win.endPos,clamp01(f))
+  }
+  if(p<0&&a<win.endAge){
+   return interpolate(win.endPos,1,clamp01((win.endAge-a)/Math.max(1e-9,win.endAge)))
+  }
+  const s=win.deepScale
+  if(p>=0)return s*atPhase(p)
+  return s*(a>66?geo(a)*(1-expansion):after+(1-after)*(1-Math.cbrt(a/recoveryAge)))
+ }
  const scale=isHuman()?humanScale:1
  if(p>=0)return scale*atPhase(p)
  return scale*(a>66?geo(a)*(1-expansion):after+(1-after)*(1-Math.cbrt(a/recoveryAge)))
@@ -36,6 +49,19 @@ function seek(x){
  if(isHuman()){
   if(x>=familyStart){update(humanAge(x),-1);return}
   x/=humanScale
+ }else{
+  const win=typeof dispersalWindow==='function'?dispersalWindow():null
+  if(win){
+   if(x>=win.startPos&&x<=win.endPos){
+    const f=(x-win.startPos)/Math.max(1e-9,win.endPos-win.startPos)
+    update(interpolate(win.startAge,win.endAge,f),-1);return
+   }
+   if(x>win.endPos){
+    const f=(x-win.endPos)/Math.max(1e-9,1-win.endPos)
+    update(interpolate(win.endAge,0,f),-1);return
+   }
+   x/=win.deepScale
+  }
  }
  if(x<before)update(engine.ageAt(x/(1-expansion)),-1)
  else if(x<=after){

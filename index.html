@@ -12,7 +12,8 @@
 <div id="finder"><div id="field"><i data-i="search"></i><input id="query" autocomplete="off" placeholder="Search any species" aria-label="Search the species catalog"><kbd>/</kbd></div><div id="hits" hidden></div></div>
 <nav><button id="compare" title="Compare lineages"><i data-i="compare"></i><span>Compare</span></button><button id="book" aria-label="Saved species" title="Saved species"><i data-i="book"></i></button><button id="info" title="Atlas guide" aria-label="Atlas guide"><i data-i="info"></i></button></nav></header>
 <main>
-<div id="globe"><canvas id="planet"></canvas><canvas id="pins" aria-label="Interactive Earth. Drag to rotate and scroll to zoom."></canvas></div>
+<div id="globe"><canvas id="planet"></canvas><canvas id="pins" aria-label="Interactive Earth. Drag to rotate and scroll to zoom."></canvas><div id="globeTip" hidden></div></div>
+<div id="compareBar" hidden></div>
 <article>
 <div id="breadcrumb"></div>
 <h1 id="name"></h1><div id="latin"></div>
@@ -25,15 +26,15 @@
 <button id="tracking" title="Follow lineage" aria-pressed="true"><i data-i="target"></i><span>Following</span></button>
 <button id="key"></button>
 </main>
-<button id="life" aria-label="Explore organism stages"><span id="mini"></span><span id="formName"></span><span id="formKind"></span></button>
+<button id="life" aria-label="Open Evolution Studio"><span id="mini"></span><span id="formName"></span><span id="formKind"></span><span class="morphTrack" hidden><i id="morphBar"></i></span></button>
 <footer>
-<div id="foothead"><div id="transport"><button id="prev" aria-label="Previous milestone"><i data-i="prev"></i></button><button id="play" aria-label="Play timeline"></button><button id="next" aria-label="Next milestone"><i data-i="next"></i></button></div>
+<div id="foothead"><div id="transport"><button id="prev" aria-label="Previous milestone"><i data-i="prev"></i></button><button id="play" aria-label="Play timeline"></button><button id="next" aria-label="Next milestone"><i data-i="next"></i></button><button id="speed" aria-label="Playback speed" title="Playback speed ([ / ])">1×</button></div>
 <div id="clock"><strong id="date"></strong><span id="period"></span></div>
 <div id="timelineTools"><button id="startAt" aria-label="Choose timeline start">Start ▾</button><button id="milestones"><i data-i="list"></i>Milestones</button></div></div>
-<div id="rail"><div id="bands"></div><div id="window66" aria-hidden="true"></div><div id="ticks"></div><div id="markers"></div><input type="range" min="0" max="10000" step="0.1" value="10000" id="time" aria-label="Evolutionary time"><div id="pointer"></div></div>
+<div id="rail"><div id="bands"></div><div id="dispersalZone" hidden></div><div id="extinctZone" hidden></div><div id="window66" aria-hidden="true"></div><div id="ticks"></div><div id="markers"></div><div id="railTip" hidden></div><input type="range" min="0" max="10000" step="0.1" value="10000" id="time" aria-label="Evolutionary time"><div id="pointer"></div></div>
 </footer>
 <dialog id="panel"><div class="panelhead"><h2></h2><button id="close" aria-label="Close panel"><i data-i="close"></i></button></div><section id="inside"></section></dialog>
-<script src="bundle.js"></script><script src="motion.js"></script><script src="data.js"></script><script src="database.js"></script><script src="continents.js"></script><script src="terrain-tiles.js"></script><script src="terrain-south.js"></script><script src="detail.js"></script><script src="globe.js"></script><script src="observations.js"></script><script src="sites.js"></script><script src="evidence.js"></script><script src="impact.js"></script><script src="localities.js"></script><script src="silhouettes.js"></script><script src="form-index.js"></script><script src="form-rules.js"></script><script src="lineage.js"></script><script src="tracking.js"></script><script src="human.js"></script><script src="specimens.js"></script><script src="human-directory.js"></script><script src="fossil-index.js"></script><script src="range-index.js"></script><script src="regions.js"></script><script src="journeys.js"></script><script src="portrait-geometry.js"></script><script src="portrait.js"></script><script src="main.js"></script>
+<script src="bundle.js"></script><script src="motion.js"></script><script src="data.js"></script><script src="database.js"></script><script src="continents.js"></script><script src="terrain-tiles.js"></script><script src="terrain-south.js"></script><script src="detail.js"></script><script src="globe.js"></script><script src="observations.js"></script><script src="sites.js"></script><script src="evidence.js"></script><script src="impact.js"></script><script src="localities.js"></script><script src="silhouettes.js"></script><script src="form-index.js"></script><script src="form-rules.js"></script><script src="lineage.js"></script><script src="tracking.js"></script><script src="human.js"></script><script src="specimens.js"></script><script src="human-directory.js"></script><script src="fossil-index.js"></script><script src="range-index.js"></script><script src="regions.js"></script><script src="journeys.js"></script><script src="species-extra.js"></script><script src="traits.js"></script><script src="dispersal.js"></script><script src="climate.js"></script><script src="compare.js"></script><script src="portrait-geometry.js"></script><script src="portrait.js"></script><script src="main.js"></script>
 <script src="catalog.js"></script><script src="catalog-names-0.js"></script><script src="catalog-names-1.js"></script>
 <script>setTimeout(()=>indexSpecies(...speciesData),0)</script>
 </body></html>
