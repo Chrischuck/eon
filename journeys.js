@@ -1,6 +1,79 @@
 // Index keys are NCBI identifiers, never a substring of a host's name.
 const isVirus=s=>!!(s.viral||s.line?.some(a=>a.id===10239))
-const foldName=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'').replace(/^redfoottortoise/,'redfootedtortoise')
+const foldName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^redfoottortoise/,'redfootedtortoise')
+const foldWords=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+function damerau(a,b,maxD=3){
+ const la=a.length,lb=b.length
+ if(Math.abs(la-lb)>maxD)return maxD+1
+ if(a===b)return 0
+ const prev2=new Int32Array(lb+1),prev=new Int32Array(lb+1),cur=new Int32Array(lb+1)
+ for(let j=0;j<=lb;j++)prev[j]=j
+ for(let i=1;i<=la;i++){
+  cur[0]=i
+  let rowMin=i
+  for(let j=1;j<=lb;j++){
+   const cost=a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1
+   let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost)
+   if(i>1&&j>1&&a.charCodeAt(i-1)===b.charCodeAt(j-2)&&a.charCodeAt(i-2)===b.charCodeAt(j-1)){
+    v=Math.min(v,prev2[j-2]+cost)
+   }
+   cur[j]=v
+   if(v<rowMin)rowMin=v
+  }
+  if(rowMin>maxD)return maxD+1
+  prev2.set(prev);prev.set(cur)
+ }
+ return prev[lb]
+}
+function fuzzyScore(rawQuery,targets){
+ const qKey=foldName(rawQuery),qWords=foldWords(rawQuery)
+ if(!qKey)return {score:1,exact:true}
+ let bestScore=0,bestExact=false
+ for(const raw of targets){
+  if(!raw)continue
+  const tKey=foldName(raw)
+  if(!tKey)continue
+  const tWords=foldWords(raw)
+  let s=0,exact=false
+  if(tKey===qKey){s=1000;exact=true}
+  else if(tKey.startsWith(qKey)){s=860;exact=true}
+  else if(tWords.some(w=>w.startsWith(qKey))){s=780;exact=true}
+  else if(tKey.includes(qKey)){s=700;exact=true}
+  else if(qWords.length>1&&qWords.every(qw=>tKey.includes(qw)||tWords.some(tw=>tw.startsWith(qw)))){s=680;exact=true}
+  else if(qKey.length>=4){
+   let matched=true,edits=0
+   for(const qw of qWords){
+    if(qw.length<3){if(!tWords.some(tw=>tw.startsWith(qw))){matched=false;break};continue}
+    const maxD=qw.length<=4?1:qw.length<=8?2:3
+    let bd=maxD+1
+    for(const tw of tWords){
+     if(tw.startsWith(qw)||tw.includes(qw)){bd=0;break}
+     const d1=damerau(qw,tw,maxD)
+     const d2=tw.length>qw.length?damerau(qw,tw.slice(0,Math.min(tw.length,qw.length+1)),maxD):d1
+     const d=Math.min(d1,d2)
+     if(d<bd)bd=d
+    }
+    if(bd>maxD){matched=false;break}
+    edits+=bd
+   }
+   if(matched)s=Math.max(s,600-edits*75)
+   {
+    const maxD=qKey.length<=5?1:qKey.length<=9?2:3
+    let bd=damerau(qKey,tKey,maxD)
+    if(tKey.length>qKey.length)bd=Math.min(bd,damerau(qKey,tKey.slice(0,qKey.length+1),maxD))
+    for(const tw of tWords){
+     if(tw.length>=3){
+      bd=Math.min(bd,damerau(qKey,tw,maxD))
+      if(tw.length>qKey.length)bd=Math.min(bd,damerau(qKey,tw.slice(0,qKey.length+1),maxD))
+     }
+    }
+    if(bd<=maxD)s=Math.max(s,540-bd*80)
+   }
+  }
+  if(s>bestScore||(s===bestScore&&exact&&!bestExact)){bestScore=s;bestExact=exact}
+ }
+ return {score:bestScore,exact:bestExact}
+}
 Object.assign(refs,{
  nasaMap:['NASA Earth Observatory · Blue Marble Next Generation','https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/'],
  andes:['Red-footed tortoises in Colombia · Molecular Ecology','https://pubmed.ncbi.nlm.nih.gov/37340598/'],

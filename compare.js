@@ -195,9 +195,13 @@ function openComparePicker(){
  const input=$('compareSearch'),list=$('compareList')
  function render(catalogHits=[]){
   list.replaceChildren()
-  const q=foldName(input.value)
+  const rawQ=input.value.trim()
   const local=[...new Map([...featured,...saved].map(f=>[f.latin,f])).values()]
-   .filter(f=>f.latin!==current.latin&&!isVirus(f)&&(!q||foldName(title(f)+' '+f.latin).includes(q)))
+   .filter(f=>f.latin!==current.latin&&!isVirus(f))
+   .map(f=>({f,...(rawQ?fuzzyScore(rawQ,[title(f),f.latin,f.place||'']):{score:1000,exact:true})}))
+   .filter(x=>x.score>0)
+   .sort((a,b)=>b.score-a.score)
+   .map(x=>x.f)
   for(const s of local)row(list,title(s),s.latin,()=>showComparison(s),'→')
   const extra=catalogHits.filter(r=>!isVirus(r)&&r.latin!==current.latin&&!local.some(f=>f.latin===r.latin))
   if(extra.length){

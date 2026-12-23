@@ -56,7 +56,7 @@ export function splitCatalog(write){
   }
   cellCache.set(id,ok);return ok
  }
- const norm=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'')
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
  const rawParts=id=>record(id).subarray(0,-1).toString('utf8').split('|')
  const aliases=id=>{
   const parts=rawParts(id)
@@ -65,7 +65,7 @@ export function splitCatalog(write){
    const p=norm(parts[i])
    if(p)out.push(p)
    if(i>0){
-    const words=parts[i].toLowerCase().split(/[ _'’‐‑–-]+/).filter(Boolean)
+    const words=parts[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
     for(let w=1;w<words.length;w++){
      if(words[w].length>=3)out.push(words.slice(w).join(''))
     }

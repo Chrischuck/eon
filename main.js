@@ -341,16 +341,76 @@ $('reset').onclick=center;$('home').onclick=()=>choose(featured[0])
 function row(parent,name,desc,click,right=''){
  let b=document.createElement('button');b.className='row';b.innerHTML='<span>'+esc(name)+(desc?'<small>'+esc(desc)+'</small>':'')+'</span><span>'+esc(right)+'</span>';b.onclick=click;parent.append(b);return b
 }
+function featuredSynonyms(s){
+ if(s===human)return ['humans','humanity','hominins']
+ if(s===redfoot)return ['redfoot tortoise','Geochelone carbonaria','Chelonoidis carbonaria','Testudo carbonaria']
+ if(s.ref==='trex')return ['t-rex','trex','tyrannosaur']
+ if(s.ref==='darwinsfinch')return ["darwin's finch",'galapagos finch']
+ if(s.ref==='smilodon')return ['sabertooth','sabretooth','saber tooth tiger']
+ if(s.ref==='orca')return ['killer whale']
+ if(s.ref==='pupfish')return ['devils hole','pupfish','death valley pupfish']
+ if(s.ref==='happyface')return ['hawaiian spider','happy face spider']
+ return []
+}
 function showHits(results=[]){
  const term=query.value.trim().toLowerCase()
- const key=foldName(term)
- let curated=featured.filter(s=>[s.common,s.latin,...(s===human?['humans','humanity','hominins']:[]),...(s===redfoot?['redfoot tortoise','Geochelone carbonaria','Chelonoidis carbonaria','Testudo carbonaria']:[])].some(n=>foldName(n).includes(key)))
- hits.innerHTML='<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>'
- for(let s of curated)row(hits,title(s),s.latin,()=>choose(s),'↗')
+ const exactCurated=[],fuzzyCurated=[]
+ if(!term){
+  for(const s of featured)exactCurated.push({s,score:1000})
+ }else{
+  for(const s of featured){
+   const direct=fuzzyScore(term,[s.common,s.latin,...featuredSynonyms(s)])
+   const place=foldName(term).length>=5?fuzzyScore(term,[s.place||'']):{score:0,exact:false}
+   const pScore=place.score?Math.max(1,place.score-120):0
+   const bestScore=Math.max(direct.score,pScore)
+   const isExact=direct.score>=pScore?direct.exact:place.exact
+   if(bestScore>0){
+    if(isExact)exactCurated.push({s,score:bestScore})
+    else fuzzyCurated.push({s,score:bestScore})
+   }
+  }
+  exactCurated.sort((a,b)=>b.score-a.score)
+  fuzzyCurated.sort((a,b)=>b.score-a.score)
+ }
+ const curatedExact=exactCurated.map(x=>x.s)
+ const taxa=results.filter(r=>!isVirus(r)&&!curatedExact.some(f=>f.latin===r.latin))
+ const exactTaxa=taxa.filter(r=>!r.fuzzy)
+ const fuzzyTaxa=taxa.filter(r=>r.fuzzy)
+ const hasStrongExact=(curatedExact.length+exactTaxa.length)>=3
+ const showFuzzyFeatured=term&&fuzzyCurated.length
+  ?(hasStrongExact?[]:(curatedExact.length?fuzzyCurated.filter(x=>x.score>=460).slice(0,3):fuzzyCurated.slice(0,6)))
+  :[]
+ const shownSet=new Set([...curatedExact,...showFuzzyFeatured.map(x=>x.s)].map(x=>x.latin))
+ hits.innerHTML=''
+ if(curatedExact.length){
+  hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>')
+  for(const s of curatedExact)row(hits,title(s),s.latin,()=>choose(s),'↗')
+ }
  if(term.length>=3)humanSearch(term)
- const taxa=results.filter(r=>!isVirus(r)&&!curated.some(f=>f.latin===r.latin))
- if(taxa.length&&hits.children.length>1)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
- for(let s of taxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),'')
+ if(exactTaxa.length){
+  if(hits.children.length>0)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
+  for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),'')
+ }
+ if(showFuzzyFeatured.length){
+  hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(curatedExact.length||exactTaxa.length?'Suggested':'Did you mean')+'</div>')
+  for(const {s} of showFuzzyFeatured)row(hits,title(s),s.latin,()=>choose(s),'↗')
+ }
+ const shownFuzzyTaxa=fuzzyTaxa.filter(r=>!shownSet.has(r.latin))
+ if(shownFuzzyTaxa.length){
+  hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(showFuzzyFeatured.length||curatedExact.length||exactTaxa.length?'Suggested from catalog':'Did you mean')+'</div>')
+  for(const s of shownFuzzyTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),'')
+ }
+ if(term.length>=4&&!hasStrongExact&&typeof catalogDiscover!=='undefined'){
+  const discMatches=catalogDiscover
+   .filter(item=>!shownSet.has(item.latin)&&!taxa.some(t=>t.latin===item.latin))
+   .map(item=>({item,...fuzzyScore(term,[item.common,item.latin])}))
+   .filter(x=>x.score>=(curatedExact.length||exactTaxa.length?680:400))
+   .sort((a,b)=>b.score-a.score).slice(0,4)
+  if(discMatches.length){
+   hits.insertAdjacentHTML('beforeend','<div class="subhead">Suggested</div>')
+   for(const {item} of discMatches)row(hits,item.common,item.latin,()=>{query.value=item.latin;lookup();pendingSearch=item.latin},'→')
+  }
+ }
  if(!term&&typeof catalogDiscover!=='undefined'){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">Explore the catalog</div>')
   for(const item of catalogDiscover){
@@ -361,7 +421,7 @@ function showHits(results=[]){
    choose(pick)
   },'🎲')
  }
- statusText.textContent=ready?(term&&hits.children.length===1?'No results. Try a scientific name.':total.toLocaleString('en-US')+' species records · NCBI'):'Loading local index…'
+ statusText.textContent=ready?(term&&!hits.querySelector('button')?'No results. Try another spelling or scientific name.':total.toLocaleString('en-US')+' species records · NCBI'):'Loading local index…'
  statusText.style.padding='8px';hits.append(statusText)
 }
 function lookup(keep=false){

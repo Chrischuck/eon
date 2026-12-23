@@ -41,7 +41,41 @@ function database(){
    delete r.rawParts
    return r
  }
- const normKey=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'')
+ const normKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+ function damerau(a,b,maxD=3){
+   const la=a.length,lb=b.length
+   if(Math.abs(la-lb)>maxD)return maxD+1
+   if(a===b)return 0
+   const prev2=new Int32Array(lb+1),prev=new Int32Array(lb+1),cur=new Int32Array(lb+1)
+   for(let j=0;j<=lb;j++)prev[j]=j
+   for(let i=1;i<=la;i++){
+     cur[0]=i;let rowMin=i
+     for(let j=1;j<=lb;j++){
+       const cost=a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1
+       let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost)
+       if(i>1&&j>1&&a.charCodeAt(i-1)===b.charCodeAt(j-2)&&a.charCodeAt(i-2)===b.charCodeAt(j-1))v=Math.min(v,prev2[j-2]+cost)
+       cur[j]=v;if(v<rowMin)rowMin=v
+     }
+     if(rowMin>maxD)return maxD+1
+     prev2.set(prev);prev.set(cur)
+   }
+   return prev[lb]
+ }
+ function fuzzyProbes(key){
+   const out=[],seen=new Set([key])
+   const push=s=>{if(s&&s.length>=3&&!seen.has(s)&&out.length<10){seen.add(s);out.push(s)}}
+   push(key.replace(/(.)\1+/g,'$1'))
+   for(const [a,b] of [['ph','f'],['f','ph'],['qu','gu'],['k','c'],['c','k'],['y','i'],['i','y'],['ae','ea'],['ea','ae'],['ch','sh']]){
+     if(key.includes(a))push(key.replace(a,b))
+   }
+   for(let i=0;i<Math.min(3,key.length-1);i++){
+     push(key.slice(0,i)+key[i+1]+key[i]+key.slice(i+2))
+   }
+   for(let len=Math.min(key.length-1,Math.max(5,key.length-1));len>=3;len--){
+     push(key.slice(0,len))
+   }
+   return out
+ }
  const aliases={
    chelonoidiscarbonaria:50047,geochelonecarbonaria:50047,testudocarbonaria:50047,
    dog:9612,dogs:9612,domesticdog:9612,puppy:9612,
@@ -114,25 +148,107 @@ function database(){
     buf.set(query,2048)
     const ids=new Uint32Array(buf.buffer,4096,core.search(n,query.length))
     const matches=new Set(ids)
+    const exactAliasIds=new Set()
+    const fuzzyAliasIds=new Set()
     if(Object.hasOwn(aliases,key)){
-      const targetId=aliases[key]
-      if(!prefixes){if(targetId<n)matches.add(targetId)}
-      else if(original){
-        for(let i=2;i<n;i++){
-          if(original.getUint32(i*4,true)===targetId){matches.add(i);break}
+      exactAliasIds.add(aliases[key])
+    }else if(key.length>=4&&!/virus|viridae|phage/i.test(key)){
+      const aMax=key.length<=5?1:key.length<=9?2:3
+      for(const [ak,tid] of Object.entries(aliases)){
+        if(damerau(key,ak,aMax)<=aMax)fuzzyAliasIds.add(tid)
+      }
+    }
+    const addTargetIds=targetSet=>{
+      for(const targetId of targetSet){
+        if(!prefixes){if(targetId<n)matches.add(targetId)}
+        else if(original){
+          for(let i=2;i<n;i++){
+            if(original.getUint32(i*4,true)===targetId){matches.add(i);break}
+          }
         }
       }
     }
+    addTargetIds(exactAliasIds)
+    addTargetIds(fuzzyAliasIds)
     const wantsJunk=wantsJunkRe.test(q)
     const qLower=q.toLowerCase()
-    const rawHits=Array.from(matches,id=>{
+    const readRec=id=>{
       const result=rawRecord(id);result.line=[]
       for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
       result.cellular=result.line.some(a=>a.id===131567)
       result.viral=result.line.some(a=>a.id===10239)
       result.synthetic=result.line.some(a=>a.id===28384||a.id===32630)
       return result
-    }).filter(r=>r.cellular&&!r.viral&&!r.synthetic)
+    }
+    const rawById=new Map()
+    for(const id of matches){
+      const r=readRec(id)
+      if(r.cellular&&!r.viral&&!r.synthetic)rawById.set(r.id,r)
+    }
+    // Check fuzzy probes when exact cellular hits are scarce (never for virus/phage terms)
+    let cleanCount=0
+    for(const r of rawById.values())if(wantsJunk||!junkRe.test(r.latin))cleanCount++
+    if(cleanCount<4&&key.length>=4&&!/virus|viridae|phage/i.test(key)){
+      const maxD=key.length<=5?1:key.length<=9?2:3
+      const probes=fuzzyProbes(key)
+      const loadedPart=loaded
+      const runProbes=()=>{
+        const enc=new TextEncoder()
+        let added=0
+        for(const pr of probes){
+          if(rawById.size>=40)break
+          if(prefixes){
+            let pfx=pr.slice(0,1)
+            if(!Object.hasOwn(prefixes,pfx))continue
+            while(pfx.length<pr.length&&Object.hasOwn(prefixes,pr.slice(0,pfx.length+1)))pfx=pr.slice(0,pfx.length+1)
+            if(prefixes[pfx]!==loaded)continue
+          }
+          const pb=enc.encode(pr.slice(0,100))
+          buf.set(pb,2048)
+          const pids=new Uint32Array(buf.buffer,4096,core.search(n,pb.length))
+          for(const pid of pids){
+            const r=readRec(pid)
+            if(!r.cellular||r.viral||r.synthetic||rawById.has(r.id))continue
+            const nl=normKey(r.rawParts[0])
+            let bd=Math.min(damerau(key,nl,maxD),nl.length>key.length?damerau(key,nl.slice(0,key.length+1),maxD):maxD+1)
+            for(const c of r.rawParts.slice(1)){
+              const nc=normKey(c)
+              bd=Math.min(bd,damerau(key,nc,maxD),nc.length>key.length?damerau(key,nc.slice(0,key.length+1),maxD):maxD+1)
+              for(const w of c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/)){
+                if(w.length>=3)bd=Math.min(bd,damerau(key,w,maxD),w.length>key.length?damerau(key,w.slice(0,key.length+1),maxD):maxD+1)
+              }
+            }
+            if(bd<=maxD){
+              r.fuzzy=true;r.fuzzyDist=bd
+              rawById.set(r.id,r);added++
+              if(rawById.size>=40)break
+            }
+          }
+        }
+        return added
+      }
+      runProbes()
+      if(prefixes&&rawById.size<4){
+        const tried=new Set([loadedPart])
+        let extraLoads=0
+        for(const pr of probes){
+          if(extraLoads>=2||rawById.size>=4)break
+          let pfx=pr.slice(0,1)
+          if(!Object.hasOwn(prefixes,pfx))continue
+          while(pfx.length<pr.length&&Object.hasOwn(prefixes,pr.slice(0,pfx.length+1)))pfx=pr.slice(0,pfx.length+1)
+          const part=prefixes[pfx]
+          if(tried.has(part))continue
+          tried.add(part);extraLoads++
+          try{
+            if(!await loadPrefix(pr,request)||request!==latest)break
+            addTargetIds(fuzzyAliasIds)
+            runProbes()
+          }catch{}
+        }
+        if(request!==latest)return
+      }
+    }
+    const rawHits=Array.from(rawById.values())
     const cleanHits=wantsJunk?rawHits:rawHits.filter(r=>!junkRe.test(r.latin))
     const pool=cleanHits.length?cleanHits:rawHits
     const scored=pool.map(r=>{
@@ -140,7 +256,8 @@ function database(){
       const normLatin=normKey(parts[0])
       const commons=parts.slice(1)
       let score=0
-      if(Object.hasOwn(aliases,key)&&aliases[key]===r.id)score+=1100
+      if(exactAliasIds.has(r.id))score+=1100
+      else if(fuzzyAliasIds.has(r.id)){score+=650;r.fuzzy=true}
       // Alias match quality
       let bestMatch=0
       if(normLatin===key)bestMatch=Math.max(bestMatch,1000)
@@ -149,13 +266,17 @@ function database(){
         const nc=normKey(c)
         if(nc===key){bestMatch=Math.max(bestMatch,1050);continue}
         if(nc.startsWith(key))bestMatch=Math.max(bestMatch,260)
-        const words=c.toLowerCase().split(/[ _'’‐‑–-]+/).filter(Boolean)
+        const words=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
         for(let w=1;w<words.length;w++){
           const suf=words.slice(w).join('')
           if(suf===key)bestMatch=Math.max(bestMatch,700)
           else if(suf.startsWith(key))bestMatch=Math.max(bestMatch,220)
         }
         if(words[0]?.startsWith(key))bestMatch=Math.max(bestMatch,260)
+      }
+      if(!bestMatch&&r.fuzzy){
+        const d=r.fuzzyDist??1
+        bestMatch=Math.max(120,620-d*150)
       }
       score+=bestMatch
       // Biological prominence

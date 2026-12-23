@@ -299,7 +299,7 @@ try{
  async function searchHits(q){
   await p.fill('#query',q)
   await p.waitForFunction(q=>query.value.trim()===q&&!statusText.textContent.startsWith('Searching'),q)
-  await p.waitForTimeout(260)
+  await p.waitForTimeout(450)
   return p.evaluate(()=>Array.from(hits.querySelectorAll('button.row')).map(b=>({
    name:b.querySelector('span')?.firstChild?.textContent||'',
    sub:b.querySelector('small')?.textContent||'',
@@ -684,6 +684,53 @@ try{
  const macLabel=await p.evaluate(()=>{jump(0.045);snapView();return $('label').textContent})
  assert.match(macLabel,/Ancient lake & river swim/i)
  console.log('PASS: Devil\'s Hole pupfish & dynamic ancient drying lakes (Lake Manly wet 45 ka -> dried 5.5 ka, Cyprinodon macularius inherits journey)',{dryCheck,zoom45:pupWet.zoom})
+
+ // 26. Typo-tolerant & diacritic-insensitive fuzzy search & suggestions
+ await p.evaluate(()=>choose(featured[0]))
+ const gExact=await searchHits('galapagos')
+ assert.ok(gExact.slice(0,4).some(h=>/marine iguana/i.test(h.name)),'galapagos missing marine iguana: '+JSON.stringify(gExact.slice(0,5)))
+ assert.ok(gExact.slice(0,4).some(h=>/giant tortoise/i.test(h.name)),'galapagos missing giant tortoise: '+JSON.stringify(gExact.slice(0,5)))
+ assert.ok(gExact.slice(0,4).some(h=>/penguin/i.test(h.name)),'galapagos missing penguin: '+JSON.stringify(gExact.slice(0,5)))
+ assert.ok(gExact.slice(0,4).some(h=>/ground finch/i.test(h.name)),'galapagos missing finch: '+JSON.stringify(gExact.slice(0,5)))
+
+ const gTypo1=await searchHits('galapgos')
+ assert.ok(gTypo1.slice(0,4).some(h=>/Galápagos/i.test(h.name)),'galapgos missing suggestion: '+JSON.stringify(gTypo1.slice(0,5)))
+ await p.focus('#query')
+ await p.waitForTimeout(150)
+ await p.screenshot({path:'sources/enh-fuzzy-search.png'})
+
+ const gTypo2=await searchHits('galapogos')
+ assert.ok(gTypo2.slice(0,4).some(h=>/Galápagos/i.test(h.name)),'galapogos missing suggestion: '+JSON.stringify(gTypo2.slice(0,5)))
+
+ const haw=await searchHits('hawaiin')
+ assert.ok(haw.slice(0,5).some(h=>/Hawaiian/i.test(h.name)),'hawaiin missing Hawaiian suggestion: '+JSON.stringify(haw.slice(0,5)))
+
+ const peng=await searchHits('penquin')
+ assert.ok(peng.slice(0,5).some(h=>/penguin/i.test(h.name)),'penquin missing penguin suggestion: '+JSON.stringify(peng.slice(0,5)))
+
+ const chimp=await searchHits('chimpanze')
+ assert.ok(chimp.slice(0,5).some(h=>/Pan troglodytes/i.test(h.sub)||/chimpanzee/i.test(h.name)),'chimpanze missing Pan troglodytes: '+JSON.stringify(chimp.slice(0,5)))
+
+ const plat=await searchHits('platipus')
+ assert.ok(plat.slice(0,5).some(h=>/Platypus/i.test(h.name)||/Ornithorhynchus/i.test(h.sub)),'platipus missing platypus: '+JSON.stringify(plat.slice(0,5)))
+
+ const pupf=await searchHits('pupfsh')
+ assert.ok(pupf.slice(0,5).some(h=>/pupfish/i.test(h.name)),'pupfsh missing pupfish: '+JSON.stringify(pupf.slice(0,5)))
+
+ const oahu=await searchHits('oahu')
+ assert.ok(oahu.slice(0,4).some(h=>/tree snail/i.test(h.name)),'oahu missing Oʻahu tree snail: '+JSON.stringify(oahu.slice(0,5)))
+
+ const iiwiH=await searchHits('iiwi')
+ assert.ok(iiwiH.slice(0,4).some(h=>/Drepanis coccinea/i.test(h.sub)),'iiwi missing ʻIʻiwi: '+JSON.stringify(iiwiH.slice(0,5)))
+
+ // Verify viruses still return 0 hits even with fuzzy fallback active
+ for(const vq of ['coronavirus','adenovirus']){
+  const vhits=await searchHits(vq)
+  assert.equal(vhits.length,0,'Expected 0 virus hits for '+vq+', got '+JSON.stringify(vhits))
+ }
+ const hivHits2=await searchHits('hiv')
+ assert.ok(hivHits2.every(h=>!/hiv-\d|\bvector\b|virus/i.test(h.name)),'Unexpected HIV/vector hit: '+JSON.stringify(hivHits2))
+ console.log('PASS: Typo-tolerant & diacritic-insensitive fuzzy search (galapagos, galapgos, galapogos, hawaiin, penquin, chimpanze, platipus, pupfsh, oahu, iiwi; zero viruses)')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')
