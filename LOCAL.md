@@ -6,7 +6,7 @@ After packaging, open **previews/Red-footed tortoise.html** for a second entry i
 
 **Start** sets the playback point and jumps there immediately. The automatic option starts animal journeys at the [Cambrian boundary](https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf), 538.8 Ma. This highlights the [diversification of animal body plans](https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins). Other cellular lineages start at the full viewing boundary. Choose Full history, Ediacaran, Cambrian radiation or Chicxulub and recovery to override it. Scrubbing always reaches the full history. The app stores the preference locally when the browser permits it.
 
-Choose **Museum plates** in the search menu to browse species with their own illustration. The split edition reads individual local images as needed. The portable edition includes them all.
+Choose **Museum plates** in the search menu to browse species with their own illustration. The split edition loads individual files and small collection packs on demand. The portable edition includes every image and can take longer to open. Use the split edition when device memory is limited. See [museum batches](docs/museum-batches.md) for offline generation and validation.
 
 Search by scientific name or an indexed common name. Drag the globe, scroll or pinch to zoom and use the arrow buttons to move between milestones. Select **Milestones** and **Big Five extinctions** for the five major crises. The copper stretch of the timeline covers approach, impact, winter and recovery. Start at its left edge and press Play, or scrub in either direction. Reduced motion suppresses the incoming fireball and flash.
 

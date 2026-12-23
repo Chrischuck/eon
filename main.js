@@ -385,7 +385,7 @@ function showHits(results=[]){
   :[]
  const shownSet=new Set([...curatedExact,...showFuzzyFeatured.map(x=>x.s)].map(x=>x.latin))
  hits.innerHTML=''
- if(!term)row(hits,'Museum plates',museumList.length+' illustrated species',openMuseum,'↗').id='browsePlates'
+ if(!term)row(hits,'Museum plates',museumList.length.toLocaleString('en-US')+' illustrated species',openMuseum,'↗').id='browsePlates'
  if(curatedExact.length){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>')
   for(const s of curatedExact)row(hits,title(s),s.latin,()=>choose(s),'↗')
@@ -394,6 +394,17 @@ function showHits(results=[]){
  if(exactTaxa.length){
   if(hits.children.length>0)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
   for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),museumPortraits[s.id]?'Plate':'')
+ }
+ // Preserve keyboard ordering for all featured results. A group such as
+ // pufferfish can have more illustrations than fit into 20 suggestions.
+ if(results.length&&term.length>=3&&hits.querySelector('button.row')){
+  const word=foldName(term)
+  const matches=word?paintedCatalog().filter(p=>matchesPlate(p,word)).length:0
+  if(matches>=4){
+   const browse=row(hits,'Browse '+matches.toLocaleString('en-US')+' museum plates','',()=>openMuseum(term),'↗')
+   browse.id='matchingPlates'
+   hits.querySelectorAll('button.row')[Math.max(curatedExact.length-1,0)].after(browse)
+  }
  }
  if(showFuzzyFeatured.length){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(curatedExact.length||exactTaxa.length?'Suggested':'Did you mean')+'</div>')
@@ -516,7 +527,7 @@ const link=k=>'<a href="'+refs[k][1]+'" target="_blank" rel="noopener">'+refs[k]
 $('more').onclick=()=>{
  let [a,name,kind,desc,source,id]=active
  if(isVirus(current)){openPanel('Virus classification','<p>'+esc(desc)+'</p>'+link('ictv'));taxonomy();return}
- openPanel('Evidence','<div class="subhead">'+esc(stopDate(active)+' · '+name)+'</div>'+(id!=null?'<div class="art"></div><small>AI illustration · representative only</small>':'')+'<p>'+esc(desc)+'</p><p>'+link(source)+'</p>')
+ openPanel('Evidence','<div class="subhead">'+esc(stopDate(active)+' · '+name)+'</div>'+(id!=null?'<div class="art"></div><small>'+museumMedium(museumSources.get(id))+' · representative only</small>':'')+'<p>'+esc(desc)+'</p><p>'+link(source)+'</p>')
  if(id!=null)sprite(inside.querySelector('.art'),id)
  if(form[6])inside.insertAdjacentHTML('beforeend',museumNote(form))
  if(typeof form[1]==='string')inside.insertAdjacentHTML('beforeend','<h3>'+esc(form[4])+'</h3><p>'+esc(form[3])+'</p>'+portraitCredit(form[1]))

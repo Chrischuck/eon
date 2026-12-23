@@ -5,7 +5,7 @@ A useful contribution can be as small as a corrected date or a clearer label. Re
 ## Choose a starting point
 
 - [Suggest a species or milestone](https://github.com/Chrischuck/eon/issues/new?template=species.md) for a new journey or a missing part of an existing one.
-- [Suggest or correct a museum plate](https://github.com/Chrischuck/eon/issues/new?template=plate.md). An ID, screenshot and one diagnostic feature can help many related species.
+- [Suggest or correct a museum plate](https://github.com/Chrischuck/eon/issues/new?template=plate.md). An ID, screenshot and one diagnostic feature can help many related species. For larger contributions, [plan and review a batch](docs/museum-batches.md).
 - [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) for a disputed identification, misleading portrait, age range or geographic error.
 - For code or data changes, open a pull request with a short explanation and links to the evidence.
 

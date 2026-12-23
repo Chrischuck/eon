@@ -289,7 +289,8 @@ function showForm(){
   setMorphBar(w,canMorph&&w>0.01&&w<0.99)
  }
  $('life').dataset.match=next[6]?.kind||'historical'
- $('life').title='Open Evolution Studio · '+next[3]
+ const credit=museumPortraits[next[6]?.source]?.[5]?.[0]
+ $('life').title='Open Evolution Studio · '+next[3]+(credit?' · '+museumAttribution(credit):'')
  $('life').ariaLabel='Open Evolution Studio · '+(next[6]?.latin||$('formName').textContent)+' · '+$('formKind').textContent
 }
 

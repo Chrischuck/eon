@@ -1,6 +1,7 @@
 function database(){
  let core,n,buf,offset,parents,rank,decoder=new TextDecoder()
- let prefixes,original,loaded,latest=0,artNames={},artKeys=[]
+ let prefixes,original,loaded,latest=0,artNames={}
+ const localIds=new Map(),artKeys=new Map()
  function allocate(count,bytes){
    n=count
    const pages=Math.ceil((65536+bytes)/65536)
@@ -26,6 +27,8 @@ function database(){
      allocate(count,end-4)
      buf.set(new Uint8Array(data,4,end-4),65536)
      original=new DataView(data,end)
+     localIds.clear()
+     for(let i=2;i<count;i++)if(rank[i]===1)localIds.set(original.getUint32(i*4,true),i)
      loaded=part
    }
    return true
@@ -38,10 +41,10 @@ function database(){
  }
  function readSpecies(id){
    const result=rawRecord(id);result.line=[]
-   const display=artNames[result.id]
-   if(display&&!result.rawParts.includes(display)){
-     result.rawParts.push(display)
-     result.common||=display
+   const plate=artNames[result.id]
+   if(plate){
+     if(plate[0])result.common=plate[0]
+     for(const name of plate)if(name&&!result.rawParts.includes(name))result.rawParts.push(name)
    }
    for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
    result.cellular=result.line.some(a=>a.id===131567)
@@ -51,8 +54,7 @@ function database(){
  }
  function localId(taxon){
    if(!prefixes)return taxon>=2&&taxon<n?taxon:0
-   if(original)for(let i=2;i<n;i++)if(original.getUint32(i*4,true)===taxon)return i
-   return 0
+   return localIds.get(taxon)||0
  }
  function record(id){
    const r=rawRecord(id)
@@ -95,6 +97,7 @@ function database(){
    return out
  }
  const aliases={
+   tetraodonnigroviridis:2608428,tetraodonbiocellatus:3354403,deathstalker:6883,deathstalkerscorpion:6883,
    chelonoidiscarbonaria:50047,geochelonecarbonaria:50047,testudocarbonaria:50047,
    dog:9612,dogs:9612,domesticdog:9612,puppy:9612,
    orca:9733,killerwhale:9733,
@@ -139,7 +142,19 @@ function database(){
   if(typeof q!=='string'){
    core=(await WebAssembly.instantiate(q.wasm,{env:{abort(){throw Error('WASM')}}})).instance.exports
    artNames=q.artNames||{}
-   artKeys=Object.entries(artNames).map(([id,value])=>[+id,normKey(value)])
+   artKeys.clear()
+   for(const [id,names] of Object.entries(artNames)){
+    const keys=new Set()
+    for(const name of names){
+     const words=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+     for(let i=0;i<words.length;i++)if(!i||words[i].length>=3)keys.add(words.slice(i).join(''))
+    }
+    for(const term of keys){
+     const prefix=term.slice(0,3)
+     if(!artKeys.has(prefix))artKeys.set(prefix,[])
+     artKeys.get(prefix).push([+id,term])
+    }
+   }
    prefixes=q.prefixes
    if(prefixes){postMessage('ready');return}
    allocate(q.n,q.n*9+q.size)
@@ -193,7 +208,11 @@ function database(){
         if(id)matches.add(id)
       }
     }
-    if(key.length>=3)addTargetIds(artKeys.filter(([,term])=>term.startsWith(key)).map(([id])=>id))
+    if(key.length>=3)for(const [target,term] of artKeys.get(key.slice(0,3))||[]){
+      if(!term.startsWith(key))continue
+      const id=localId(target)
+      if(id)matches.add(id)
+    }
     addTargetIds(exactAliasIds)
     addTargetIds(fuzzyAliasIds)
     const wantsJunk=wantsJunkRe.test(q)
@@ -297,6 +316,7 @@ function database(){
         bestMatch=Math.max(120,620-d*150)
       }
       score+=bestMatch
+      if(bestMatch>=700&&artNames[r.id])score+=65
       // Biological prominence
       if(commons.length)score+=180
       if(r.line.some(a=>a.id===33208))score+=60
@@ -317,6 +337,15 @@ function database(){
     postMessage({q,channel,hits})
   }
  }
+}
+// Pages uses this same function to generate the prefix shards.
+function museumSearchNames(portraits){
+ const names={}
+ for(const [id,[tile,latin,display,,aliases=[]]] of Object.entries(portraits)){
+  const label=display!==latin?display:''
+  if(label||aliases.length)names[id]=[label,...aliases]
+ }
+ return names
 }
 let db,ready=false,total=0
 function indexSpecies(count,n,size,chunks,web){
@@ -345,9 +374,6 @@ function indexSpecies(count,n,size,chunks,web){
    }
  }
  db.onerror=e=>{console.error(e.message,e.lineno);statusText.textContent='Index unavailable · curated journeys still work'}
- const artNames={}
- for(const [id,[tile,latin,display]] of Object.entries(museumPortraits)){
-  if(tile>=museumOffset&&display!==latin)artNames[id]=display
- }
+ const artNames=museumSearchNames(museumPortraits)
  db.postMessage({n,size,chunks,wasm,prefixes:web?.prefixes,artNames})
 }

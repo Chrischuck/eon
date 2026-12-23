@@ -1,0 +1,61 @@
+// Build a small, inspectable crosswalk from a public NCBI names.dmp.
+// No guesses from related names. Accept a documented synonym only when it
+// identifies a single stable taxon in this snapshot and its epithet agrees.
+import fs from 'node:fs'
+import path from 'node:path'
+import {createInterface} from 'node:readline'
+import assert from 'node:assert/strict'
+import {matches} from './museum-match.mjs'
+import {albums,albumIndex} from './museum-albums.mjs'
+import {taxonomy} from './taxonomy.mjs'
+
+const [, ,names,base]=process.argv
+assert.ok(names&&base,'Usage: node tools/museum-synonyms.mjs names.dmp input-directory > links.tsv')
+const {ranks,path:chain,label}=taxonomy()
+const candidates=new Map(),albumsById=new Map()
+const routes={bird:'huashu',sea:'sea',arcadia:'arcadia'}
+const birdData=JSON.parse(fs.readFileSync(path.join(base,routes.bird,'data/species.json'),'utf8'))
+const birds=new Map(birdData.species.map(r=>[r.scientificName,r]))
+for(const album of albums){
+ for(const row of albumIndex(album).values())albumsById.set(row.id,album)
+ const result=matches(album,path.join(base,routes[album]),{useLinks:false})
+ for(const {name,why} of result.skipped){
+  if(why==='no species in branch'&&!candidates.has(name))candidates.set(name,{album,synonyms:[],conflict:false})
+ }
+}
+const lines=createInterface({input:fs.createReadStream(names),crlfDelay:Infinity})
+for await(const line of lines){
+ const [key,name,,type]=line.split('\t|\t')
+ const target=candidates.get(name)
+ if(!target)continue
+ if(type==='synonym\t|')target.synonyms.push(Number(key))
+ if(type==='scientific name\t|'||type==='includes\t|')target.conflict=true
+}
+const sameRoot=name=>name.split(' ')[1].replace(/(us|um|a|is|e)$/,'')
+const choices=new Map()
+for(const [alternate,{album,synonyms,conflict}] of candidates){
+ if(conflict||synonyms.length!==1)continue
+ const id=synonyms[0]
+ if(ranks[id]!==1||albumsById.has(id)&&albumsById.get(id)!==album)continue
+ const local=label(id)
+ if(!/^[A-Z][a-z]+ [a-z]+$/.test(local)||local===alternate||sameRoot(local)!==sameRoot(alternate))continue
+ const ids=chain(id)
+ if(!ids.includes(131567)||ids.includes(10239))continue
+ if(album==='bird'){
+  const bird=birds.get(alternate)
+  if(!bird||bird.taxonConcept!=='same'||!ids.includes(8782)||!ids.map(label).includes(bird.taxonomy.family))continue
+ }else if(album==='sea'){
+  if(ids.includes(8782)||![33208,2763,2870,33090].some(k=>ids.includes(k)))continue
+ }else if(!ids.includes(2759))continue
+ // Hold collisions within a collection. Prefer Arcadia over Sea Album for
+ // a shared species only when both are still unpublished.
+ const old=choices.get(id)
+ if(!old)choices.set(id,{album,local,alternate})
+ else if(old.album===album)old.ambiguous=true
+}
+const direct=new Map()
+for(const album of albums)for(const row of matches(album,path.join(base,routes[album]),{useLinks:false}).rows)direct.set(row.id,album)
+for(const [id,{album,local,alternate,ambiguous}] of [...choices].sort((a,b)=>a[0]-b[0])){
+ if(ambiguous||direct.has(id))continue
+ console.log([album,id,local,alternate].join('\t'))
+}

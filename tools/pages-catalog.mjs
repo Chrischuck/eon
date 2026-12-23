@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync, gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 
-export function splitCatalog(write,portraits={}){
+export function splitCatalog(write,artNames={}){
  const read=file=>readFileSync(file,'utf8')
  const unzip=code=>gunzipSync(Buffer.from(code,'base64'))
  const [count,n,size,chunks]=JSON.parse(read('catalog.js').slice('const speciesData='.length).trim().slice(0,-1))
@@ -58,8 +58,13 @@ export function splitCatalog(write,portraits={}){
  }
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
  // Include new museum names in the same prefix shards as scientific names.
- for(const [id,[tile,latin,display]] of Object.entries(portraits)){
-  if(tile>=10000000&&display!==latin)(extraAliases[id]??=[]).push(norm(display))
+ for(const [id,names] of Object.entries(artNames)){
+  const keys=new Set(extraAliases[id]||[])
+  for(const name of names){
+   const words=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+   for(let i=0;i<words.length;i++)if(!i||words[i].length>=3)keys.add(words.slice(i).join(''))
+  }
+  if(keys.size)extraAliases[id]=[...keys]
  }
  const rawParts=id=>record(id).subarray(0,-1).toString('utf8').split('|')
  const aliases=id=>{

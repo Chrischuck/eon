@@ -55,13 +55,15 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
 
 <img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. The gallery includes only species with their own AI illustration. All **2,715,247 searchable records** have a painted example. For over 1.28 million entries, the example belongs to the same family or a closer branch.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **14,002 species have their own plate.** Try the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883), compare [pufferfish](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish) or browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies). Search by common name, scientific name or NCBI ID in the gallery.
+
+Every searchable record has a painted example. Over 1.4 million have one from the same family or closer. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) cover the three imported collections.
 
 Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20simulans&taxon=7240). Its card says **Genus example**. Open the card to see the name of the painted relative, *Drosophila melanogaster*, and the branch they share. Some comparisons are much broader, even at domain level. A shared branch alone cannot tell us what a species looked like.
 
-<a href="https://chrischuck.github.io/eon/?view=museum"><img src="docs/images/museum.png" width="445" alt="Eon’s museum gallery with twelve illustrations, including a leopard gecko, kingfisher, red-footed tortoise and humpback whale"></a>
+<a href="https://chrischuck.github.io/eon/?view=museum"><img src="docs/images/museum.png" width="445" alt="Eon’s museum gallery with twelve illustrations, including a leopard gecko, deathstalker scorpion, pea puffer and red-footed tortoise"></a>
 
-[Check the latest coverage counts](portrait-coverage.json) or [help improve a museum plate](docs/portraits.md).
+[See coverage by group](portrait-coverage.json) · [Improve a plate](docs/portraits.md) · [Generate and review a batch](docs/museum-batches.md)
 
 ## Coverage and sources
 

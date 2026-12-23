@@ -1,0 +1,116 @@
+// Resize an open collection into stable, taxon-keyed file:// data packs.
+// The importer never evaluates third-party scripts or downloads anything.
+import fs from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
+import assert from 'node:assert/strict'
+import {matches} from './museum-match.mjs'
+import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
+import {readPaintings} from './museum-art.mjs'
+
+const [, ,album,dir,mode]=process.argv
+assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea source-folder [--preview|--check|--extend]')
+const {rows,reasons,skipped}=matches(album,dir)
+const previous=albumIndex(album)
+const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&fs.existsSync(path.join(dir,r.file)))
+assert.equal(new Set(rows.map(r=>r.id)).size,rows.length,'Two source images claim the same species')
+console.log({album,eligible:rows.length,available:selected.length,previous:previous.size,reasons})
+if(mode==='--preview')process.exit(0)
+if(!selected.length&&mode==='--extend'&&previous.size){
+ console.log('No new images to import')
+ process.exit(0)
+}
+assert.ok(selected.length,'No files found in '+dir)
+const seen=new Set(Object.values(readPaintings()).map(data=>sha(Buffer.from(data,'base64'))))
+for(const other of albums)if(other!==album)for(const row of albumIndex(other).values())seen.add(row.hash)
+const target=root+'/'+album
+fs.mkdirSync(root,{recursive:true})
+const work=fs.mkdtempSync(root+'/.build-'+album+'-')
+const issues=[],prepared=new Map()
+let count=0,totalBytes=0
+async function encode(row){
+ const file=path.join(dir,row.file)
+ const input=sharp(file,{limitInputPixels:4096*4096})
+ const {format,width,height,hasAlpha,pages}=await input.metadata()
+ assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
+ const background='#00000000'
+ const {data,info}=await input.toColourspace('srgb')
+  .resize(288,288,{fit:'contain',background})
+  .extend({left:16,right:16,top:16,bottom:16,background})
+  .raw().toBuffer({resolveWithObject:true})
+ const {channels}=info
+ assert.equal(channels,4)
+ let visible=0
+ for(let i=3;i<data.length;i+=4)if(data[i]>=96)visible++
+ assert.ok(visible>0.005*320*320&&visible<0.78*320*320,'Empty or opaque artwork')
+ const bytes=await sharp(data,{raw:{channels,width:320,height:320}})
+  .webp({quality:85,alphaQuality:92,effort:4}).toBuffer()
+ fs.writeFileSync(work+'/'+row.id+'.webp',bytes,{flag:'wx'})
+ totalBytes+=bytes.length
+ prepared.set(row.id,{...row,hash:sha(bytes)})
+}
+const queue=selected.values()
+try{
+ if(mode==='--extend'&&previous.size){
+  const byId=new Map(rows.map(row=>[row.id,row]))
+  for(const pack of readPacks())if(pack.album===album)for(const [key,encoded] of Object.entries(pack.images)){
+   const old=previous.get(+key),row=byId.get(+key)
+   assert.ok(old&&row&&old.latin===row.latin&&old.slug===row.slug&&old.display===row.display,'Metadata changed. Review '+key)
+   const bytes=Buffer.from(encoded,'base64')
+   fs.writeFileSync(work+'/'+key+'.webp',bytes,{flag:'wx'})
+   prepared.set(+key,old)
+   totalBytes+=bytes.length
+  }
+ }
+ await Promise.all(Array.from({length:5},async()=>{
+  for(const row of queue){
+   try{await encode(row)}
+   catch(e){issues.push({name:row.latin,why:e.message})}
+   if(++count%1000===0)console.log('Checked',count,'of',selected.length)
+  }
+ }))
+ const buckets=new Map(),lines=[]
+ for(const [id,row] of [...prepared].sort((a,b)=>a[0]-b[0])){
+  if(seen.has(row.hash)){
+   issues.push({name:row.latin,why:'repeated image'})
+   continue
+  }
+  seen.add(row.hash)
+  if(!buckets.has(part(id)))buckets.set(part(id),[])
+  buckets.get(part(id)).push(id)
+  lines.push([id,row.latin,row.display,row.slug,row.hash].join('\t'))
+  previous.delete(id)
+ }
+ const report='sources/'+album+'-import.json'
+ fs.mkdirSync('sources',{recursive:true})
+ fs.writeFileSync(report,JSON.stringify({reasons,issues,skipped},null,2)+'\n')
+ console.log({included:lines.length,issues:issues.length,totalBytes,report})
+ assert.ok(lines.length&&previous.size===0,'Would drop '+previous.size+' published plates. Check source files and review '+report)
+ function save(name,value){
+  if(mode==='--check'){
+   assert.ok(fs.readFileSync(target+'/'+name,'utf8')===value,'Import differs in '+name)
+  }else fs.writeFileSync(work+'/'+name,value)
+ }
+ for(const [key,ids] of buckets){
+  const images={}
+  for(const id of ids){
+   const file=work+'/'+id+'.webp'
+   images[id]=fs.readFileSync(file).toString('base64')
+   fs.unlinkSync(file)
+  }
+  save(key+'.js',serialize(images))
+ }
+ save('manifest.tsv',lines.join('\n')+'\n')
+ // Quarantined duplicates are never included in the published packs.
+ for(const item of fs.readdirSync(work))if(item.endsWith('.webp'))fs.unlinkSync(work+'/'+item)
+ if(mode!=='--check'){
+  const prior=work+'.prior'
+  if(fs.existsSync(target))fs.renameSync(target,prior)
+  try{fs.renameSync(work,target)}
+  catch(error){if(fs.existsSync(prior))fs.renameSync(prior,target);throw error}
+  if(fs.existsSync(prior))fs.rmSync(prior,{recursive:true})
+ }
+}finally{
+ fs.rmSync(work,{force:true,recursive:true})
+}

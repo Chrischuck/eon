@@ -1,10 +1,25 @@
 // Browse only species with a dedicated painting. Fetch visible thumbnails
 // on demand, then use the normal search worker for the full lineage.
-const museumList=Object.entries(museumPortraits).map(([key,[tile,latin,display,category,aliases=[]]])=>
- ({id:+key,tile,latin,display,category,aliases}))
+const museumList=Object.entries(museumPortraits).map(([key,[tile,latin,display,category,aliases=[],credit]])=>
+ ({id:+key,tile,latin,display,category,aliases,credit}))
 // A cross-section for the unfiltered shelf. Keep group and name searches alphabetical.
-const museumHighlights=[481883,36245,50047,9773,44386,103715,13037,4232,61452,6645,197464,9785]
+const museumHighlights=[481883,6883,1220767,50047,44386,8832,13037,4232,9773,61452,6645,103715]
+let museumSorted
 let requestedPlate=null
+
+function paintedCatalog(){
+ if(museumSorted)return museumSorted
+ const favorites=new Map(featured.map(f=>[f.id||featuredTaxon[f.ref],f]))
+ return museumSorted=museumList.map(p=>{
+  const display=favorites.get(p.id)?.common||p.display
+  const names=[display,p.latin,p.display,...p.aliases].map(foldName)
+  return {...p,display,names}
+ }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
+}
+function matchesPlate(p,term){
+ if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
+ return !term||p.names.some(n=>n.includes(term))||String(p.id)===term
+}
 
 function finishMuseumSelection(data){
  if(!requestedPlate||requestedPlate.latin!==data.q||!panel.open||!$('plateGrid'))return
@@ -19,29 +34,31 @@ function openMuseum(initial=''){
  hits.hidden=true;query.blur();pendingSearch='';clearTimeout(timer)
  const groups=[...new Set(museumList.map(p=>p.category))].sort()
  openPanel('Museum plates',
-  '<p>Choose a species to explore its lineage. Plates are AI illustrations.</p>'+
+  '<p>Choose a species to explore its lineage. Most plates are AI illustrations.</p>'+
   '<div class="plateFilters"><input type="search" id="plateQuery" aria-label="Search museum plates" placeholder="Common or scientific name" autocomplete="off">'+
   '<select id="plateGroup" aria-label="Filter by group"><option value="">All groups</option>'+
   groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div>'+
   '<div class="platePages"><small role="status" id="plateStatus"></small><button id="platePrev" aria-label="Previous plates">←</button>'+
-  '<button id="plateNext" aria-label="Next plates">→</button></div><div id="plateGrid"></div>')
+  '<button id="plateNext" aria-label="Next plates">→</button></div><div id="plateGrid"></div>'+
+  '<form id="plateJump" hidden><label>Page <input type="number" min="1" step="1" required inputmode="numeric" aria-label="Museum page"></label><span></span><button>Go →</button></form>'+
+  '<div id="plateCredits"></div><div id="plateMissing" hidden><p>No plate matches these filters. In the full catalog, species without their own plate show a labeled relative.</p>'+
+  '<button id="plateSearchAll">Search all species →</button></div>')
+ $('inside').append($('museumLicenses').content.cloneNode(true))
  const grid=$('plateGrid'),filter=$('plateQuery'),group=$('plateGroup')
  if(typeof initial==='string')filter.value=initial
  const prev=$('platePrev'),next=$('plateNext'),status=$('plateStatus')
  const source=form?.[6]?.source
  const priority=new Map([source,...museumHighlights.filter(id=>id!==source)].map((id,i)=>[id,i]))
  const favorites=new Map(featured.map(f=>[f.id||featuredTaxon[f.ref],f]))
- const list=museumList.map(p=>{
-  const display=favorites.get(p.id)?.common||p.display
-  const names=[display,p.latin,p.display,...p.aliases].map(foldName)
-  return {...p,display,names}
- }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
+ const list=paintedCatalog()
  const observer=new IntersectionObserver(changes=>{
   for(const {target,isIntersecting} of changes)if(isIntersecting&&target.isConnected){
    sprite(target,Number(target.dataset.art))
    observer.unobserve(target)
   }
  },{root:panel,rootMargin:'80px'})
+ const jump=$('plateJump'),number=jump.querySelector('input')
+ jump.onsubmit=e=>{e.preventDefault();render(number.valueAsNumber-1);(prev.disabled?next:prev).focus({preventScroll:true})}
  let page=0
  const size=12
  function select(plate){
@@ -56,12 +73,18 @@ function openMuseum(initial=''){
   observer.disconnect();grid.replaceChildren();requestedPlate=null
   const term=foldName(filter.value)
   const filtered=list.filter(p=>(!group.value||p.category===group.value)&&
-   (!term||p.names.some(n=>n.includes(term))||String(p.id)===term))
+   matchesPlate(p,term))
   if(!term&&!group.value)filtered.sort((a,b)=>(priority.get(a.id)??99)-(priority.get(b.id)??99))
   page=Math.max(0,Math.min(n,Math.ceil(filtered.length/size)-1))
   const first=page*size,items=filtered.slice(first,first+size)
   prev.disabled=!page;next.disabled=first+size>=filtered.length
-  status.textContent=items.length?(first+1)+'–'+(first+items.length)+' of '+filtered.length+' plates':'No matching plates'
+  const pages=Math.ceil(filtered.length/size)
+  jump.hidden=pages<3
+  number.max=String(pages||1);number.value=String(page+1)
+  jump.querySelector('span').textContent='of '+pages.toLocaleString('en-US')
+  status.textContent=items.length?(first+1).toLocaleString('en-US')+'–'+(first+items.length).toLocaleString('en-US')+' of '+filtered.length.toLocaleString('en-US')+' plates':'No matching plates'
+  $('plateMissing').hidden=!!items.length||!term
+  $('plateCredits').innerHTML=[...new Set(items.filter(p=>p.credit).map(p=>p.credit[0]))].map(a=>museumCredit([a],true)).join('')
   for(const p of items){
    const button=document.createElement('button')
    button.className='plateChoice';button.dataset.taxon=p.id
@@ -72,11 +95,25 @@ function openMuseum(initial=''){
    const detail=document.createElement('small')
    detail.textContent=p.latin===p.display?p.category:p.latin
    button.append(art,name,detail)
+   if(p.credit){
+    const source=document.createElement('span')
+    source.className='plateOrigin'
+    source.textContent=museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
+    button.append(source)
+   }
    button.onclick=()=>select(p)
    grid.append(button)
    observer.observe(art)
   }
   panel.scrollTop=0
+ }
+ $('plateSearchAll').onclick=()=>{
+  const text=filter.value.trim()
+  panel.close()
+  query.value=text;query.focus();hits.hidden=false;lookup()
+ }
+ filter.onkeydown=e=>{
+  if(e.key==='Enter'&&grid.childElementCount===1){e.preventDefault();grid.firstElementChild.click()}
  }
  filter.oninput=group.onchange=()=>render()
  prev.onclick=()=>render(page-1);next.onclick=()=>render(page+1)

@@ -30,24 +30,70 @@ function describeHistorical(stage){
 }
 function museumURL(tile){
  const id=tile-museumOffset
+ const plate=museumPortraits[id]
+ if(!plate)return ''
  if(window.eonWeb)return eonWeb.base+'assets/museum/'+id+'.webp'
- const local=()=>'data:image/webp;base64,'+museumLocal[id]
+ const local=()=>museumLocal[id]?'data:image/webp;base64,'+museumLocal[id]:''
  if(museumLocal[id])return local()
- if(!museumPortraits[id])return ''
- if(!museumPending.has(id)){
+ const album=plate[5]?.[0],part=id%128
+ if(album){
+  // In a single-file copy the packs are inert JSON. Parse only the packs
+  // actually viewed, without an additional request or a giant JS literal.
+  const pack=document.getElementById('album-'+album+'-'+part)
+  if(pack){
+   Object.assign(museumLocal,JSON.parse(pack.textContent))
+   pack.remove()
+   return local()
+  }
+ }
+ const src='assets/museum/'+(album?'albums/'+album+'/'+part:'paintings/'+id)+'.js'
+ if(!museumPending.has(src)){
   const promise=new Promise(resolve=>{
    const script=document.createElement('script')
-   script.src='assets/museum/paintings/'+id+'.js'
+   script.src=src
    script.onload=script.onerror=()=>{
     script.remove()
-    museumPending.delete(id)
-    resolve(museumLocal[id]?local():'')
+    museumPending.delete(src)
+    resolve()
    }
    document.head.append(script)
   })
-  museumPending.set(id,promise)
+  museumPending.set(src,promise)
  }
- return museumPending.get(id)
+ return museumPending.get(src).then(local)
+}
+
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science'}
+function museumMedium(id){
+ return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
+}
+function museumAttribution(album){
+ if(!album)return ''
+ const name=museumAlbums[album]+(album==='bird'?' by Huashu':'')
+ return name+' · '+(album==='arcadia'?'CC0':'CC BY 4.0')
+}
+function museumCredit(credit,summary=false){
+ if(!credit)return ''
+ const [album,slug,alternate]=credit
+ const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
+ const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='arcadia'){
+  const from=link('https://arcadia-science.github.io/organism-illustration-library/','Arcadia Science')
+  const license=link('https://creativecommons.org/publicdomain/zero/1.0/','CC0')
+  return '<small class="plateCredit">'+also+from+' · '+license+' · Resized for Eon</small>'
+ }
+ const license=link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')
+ const species=slug&&slug!=='-'&&!summary
+ if(album==='bird'){
+  const from=link('https://birdalbum.com/'+(species?'birds/'+slug+'/':'developers/'),'Bird Album')
+  const repo=link('https://github.com/alchaincyf/huashu-bird-sticker','huashu-bird-sticker')
+  const names=link('https://doi.org/10.2173/avilist.v2026','AviList v2026')
+  return '<small class="plateCredit">'+also+from+' by Huashu · '+repo+' · '+license+' · Resized for Eon'+
+   (summary?'':'<br>Names from the AviList Core Team · '+names+' · CC BY 4.0')+'</small>'
+ }
+ const from=link('https://seaalbum.com/en/'+(species?'species/'+slug+'/':'illustrations/'),'Sea Album (seaalbum.com)')
+ return '<small class="plateCredit">'+also+from+' · '+license+' · Resized for Eon'+
+  (summary?'':'<br>Names via Sea Album and '+link('https://www.marinespecies.org/','WoRMS')+' · CC BY 4.0')+'</small>'
 }
 
 // Both the WASM worker and the full-catalog audit supply leaf-first paths.
@@ -56,6 +102,10 @@ function presentMatch(id,ids){
  const has=k=>ids instanceof Set?ids.has(k):ids.includes(k)
  if(has(10239)||!has(131567))return ['gap',null]
  if(namedArt.has(id))return ['species',namedArt.get(id),id,id]
+ if(museumSynonyms[id]){
+  const [source]=museumSynonyms[id]
+  return ['synonym',namedArt.get(source),id,source]
+ }
  for(const shared of ids){
   const entry=museumBranches[shared]
   if(!entry)continue
@@ -74,6 +124,11 @@ function museumStage(s,id,ids){
  const branch=museumBranches[shared]
  const label=exact?(s.common?title(s):painted[2]):painted[2]
  const plate={kind,shared,source,latin:painted[1],label,microbe:ids.has(2)||ids.has(2157)}
+ if(kind==='synonym'){
+  plate.note=s.latin+' is an older name for '+painted[1]+'. This plate shows the same species.'
+  plate.reference=museumSynonyms[id][1]
+  return [0,tile,label,plate.note,'Species synonym',id,plate]
+ }
  if(exact){
   const desc=s.desc||'An illustration of '+painted[1]+'. Individuals, life stages and markings can vary.'
   return [s.extinct?.ageMa||0,tile,label,desc,s.extinct?'Last known form':'Selected species',id,plate]
@@ -94,9 +149,11 @@ function museumNote(stage){
  const name=plate.latin
  const role=plate.kind==='species'?'Species plate':stage[4]
  const color=plate.microbe?' Cell colors are illustrative.':''
+ const field=plate.kind==='species'&&museumPortraits[id]?.[6]
+ const reference=field?' <a class="synonymLink" target="_blank" rel="noopener noreferrer" href="'+esc(field[1])+'">Species reference ↗</a>':plate.reference?' <a class="synonymLink" target="_blank" rel="noopener" href="'+esc(plate.reference)+'">Name history ↗</a>':''
  const text=plate.kind==='species'
-  ?'An artist’s interpretation of the selected species. Colors and proportions are illustrative.'
+  ?(field?.[0]||'An artist’s interpretation of the selected species. Colors and proportions are illustrative.')
   :plate.note+color
- return '<aside class="museumNote"><div>'+esc(role)+' · AI illustration</div>'+
-  '<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id+'">'+esc(name)+' ↗</a><p>'+esc(text)+'</p></aside>'
+ return '<aside class="museumNote"><div>'+esc(role)+' · '+museumMedium(id)+'</div>'+
+  '<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id+'">'+esc(name)+' ↗</a><p>'+esc(text)+reference+'</p>'+museumCredit(museumPortraits[id]?.[5])+'</aside>'
 }

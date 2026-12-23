@@ -7,6 +7,7 @@ import {gzipSync,gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {readPaintings} from './museum-art.mjs'
+import {albums,root as albumRoot,readPacks} from './museum-albums.mjs'
 import {splitCatalog} from './pages-catalog.mjs'
 
 const read=name=>fs.readFileSync(name,'utf8')
@@ -19,6 +20,10 @@ const assets=[...fonts,'cloud.png','blue-marble.jpg','core.wasm',...sheets.map(s
 const paintings=readPaintings()
 const hash=createHash('sha256')
 hash.update(json(paintings))
+for(const album of albums){
+ const manifest=albumRoot+'/'+album+'/manifest.tsv'
+ if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
+}
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
  'tools/pages.mjs','tools/pages-catalog.mjs','tools/pages-sw.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
@@ -29,7 +34,13 @@ const write=(file,data)=>fs.writeFileSync(out+file,data)
 const unpack=(names,value)=>vm.runInNewContext(names.map(read).join('\n')+'\n;'+value)
 const bytes=code=>Buffer.from(code,'base64')
 
-const catalog=splitCatalog(write,unpack(['museum-index.js'],'museumPortraits'))
+const museum=unpack(['museum-index.js'],'({museumPortraits,museumBranches,museumSynonyms,museumClades})')
+write('museum.bin',gzipSync(json(museum),{level:9}))
+const artNames=unpack(['database.js'],'museumSearchNames')(museum.museumPortraits)
+const catalog=splitCatalog(write,artNames)
+for(const {images} of readPacks()){
+ for(const [id,encoded] of Object.entries(images))write('assets/museum/'+id+'.webp',bytes(encoded))
+}
 write('worker.js',read('database.js')+'\ndatabase()\n')
 for(const [id,encoded] of Object.entries(paintings))write('assets/museum/'+id+'.webp',bytes(encoded))
 for(const name of fonts)write('assets/'+name,fs.readFileSync('assets/'+name))
@@ -101,6 +112,7 @@ function webAssets(base,areas){
 }
 const runtime=[
  'const bodySurfaces=[]',
+ 'const {'+Object.keys(museum).join(',')+'}=window.eonMuseum',
  'window.eonWeb=('+webAssets.toString()+')('+json(base)+','+json(areas)+')',
  'const textures='+json([base+'earth.webp',base+'assets/cloud.png']),
  'const wasm=Uint8Array.from(atob("'+fs.readFileSync('assets/core.wasm').toString('base64')+'"),c=>c.charCodeAt(0))',
@@ -109,7 +121,7 @@ const runtime=[
  'const silhouettes='+json(silhouettes),
  ...Object.entries(indexes).map(([name,meta])=>'const '+name+'='+json(meta))
 ]
-const replaced=new Set(['bundle.js','terrain-tiles.js','terrain-south.js','motion.js','sites.js','silhouettes.js',
+const replaced=new Set(['museum-index.js','bundle.js','terrain-tiles.js','terrain-south.js','motion.js','sites.js','silhouettes.js',
  'portrait-geometry.js','fossil-index.js','range-index.js','catalog.js','catalog-names-0.js','catalog-names-1.js'])
 for(const name of scripts)if(!replaced.has(name))runtime.push(read(name))
 runtime.push('indexSpecies('+catalog.count+',0,0,null,'+json({worker:base+'worker.js',prefixes:catalog.prefixes})+')')
@@ -118,7 +130,7 @@ new vm.Script(app)
 write('app.js',app)
 write('plates.bin',gzipSync(json(unpack(['motion.js'],'plateData'))))
 
-const core=['app.js','style.css','plates.bin','worker.js','earth.webp','assets/cloud.png',
+const core=['app.js','style.css','plates.bin','museum.bin','worker.js','earth.webp','assets/cloud.png',
  'assets/manrope.woff2','assets/display.woff2','art/0.webp','relief/0.bin']
 const html=input.slice(0,input.indexOf('<script src=')).replace('href="style.css"','href="'+base+'style.css"')
  .replace('</head>',`<link rel="preload" as="script" href="${base}app.js">
@@ -126,10 +138,15 @@ const html=input.slice(0,input.indexOf('<script src=')).replace('href="style.css
 <link rel="preload" as="image" href="${base}assets/cloud.png">
 </head>`)+`<script>
 const base=${json(base)}
+async function table(file){
+ const res=await fetch(base+file)
+ if(!res.ok)throw Error('Unable to load '+file)
+ return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json()
+}
 async function start(){
- const res=await fetch(base+'plates.bin')
- if(!res.ok)throw Error('Unable to load plate motion')
- window.plateData=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json()
+ const [motion,museum]=await Promise.all([table('plates.bin'),table('museum.bin')])
+ window.plateData=motion
+ window.eonMuseum=museum
  const script=document.createElement('script')
  script.src=base+'app.js'
  script.onerror=failed

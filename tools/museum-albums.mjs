@@ -1,0 +1,72 @@
+// Checked, independently loadable packs for open illustration collections.
+// No network or image dependencies in the integrity audit. A pack is inert
+// JSON with one canonical script wrapper for direct file:// use.
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+
+export const albums=['bird','arcadia','sea']
+export function checkSlug(album,slug){
+ // Sea Album preserves an optional parenthesized subgenus in its URLs.
+ if(album==='sea'&&/^[a-z]+-\([a-z]+\)-[a-z][a-z-]*$/.test(slug))return
+ assert.match(slug,/^(?:[a-z0-9]+(?:-[a-z0-9]+)*|-)$/)
+}
+export function nameLinks(){
+ const file='assets/museum/album-names.tsv'
+ const rows=new Map()
+ if(!fs.existsSync(file))return rows
+ for(const line of fs.readFileSync(file,'utf8').trim().split(/\r?\n/)){
+  const [album,id,latin,alternate,...more]=line.split('\t')
+  assert.ok(!more.length&&albums.includes(album)&&!rows.has(+id)&&latin!==alternate,'Invalid synonym '+id)
+  assert.match(id,/^[1-9]\d{0,6}$/)
+  for(const name of [latin,alternate])assert.match(name,/^[A-Z][a-z]+ [a-z]+$/)
+  rows.set(+id,{album,latin,alternate})
+ }
+ return rows
+}
+export const root='assets/museum/albums'
+export const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
+export const part=id=>Number(id)%128
+export const serialize=images=>'Object.assign(museumLocal,'+JSON.stringify(images)+');\n'
+export function albumIndex(album){
+ assert.ok(albums.includes(album))
+ const file=root+'/'+album+'/manifest.tsv'
+ const rows=new Map()
+ if(!fs.existsSync(file))return rows
+ for(const line of fs.readFileSync(file,'utf8').trimEnd().split(/\r?\n/)){
+  const [id,latin,display,slug,hash,...extra]=line.split('\t')
+  assert.match(id,/^[1-9]\d{0,6}$/)
+  assert.ok(!extra.length&&!rows.has(+id)&&display&&display.length<=80&&!/[\\<>\u0000-\u001f]/.test(display),'Invalid album entry '+id)
+  assert.match(latin,/^[A-Z][a-z]+ [a-z][a-z-]+$/)
+  checkSlug(album,slug)
+  assert.match(hash,/^[a-f0-9]{64}$/)
+  rows.set(+id,{album,id:+id,latin,display,slug,hash})
+ }
+ return rows
+}
+export function *readPacks(){
+ const seen=new Set(),ids=new Set()
+ for(const album of albums){
+  const dir=root+'/'+album
+  if(!fs.existsSync(dir))continue
+  const pending=albumIndex(album)
+  const files=fs.readdirSync(dir).filter(f=>!f.startsWith('.')&&f!=='manifest.tsv').sort()
+  for(const file of files){
+   const bucket=parseInt(file,10)
+   assert.ok(bucket>=0&&bucket<128&&file===bucket+'.js','Unexpected pack '+file)
+   const text=fs.readFileSync(dir+'/'+file,'utf8')
+   const images=JSON.parse(text.slice('Object.assign(museumLocal,'.length,-3))
+   assert.ok(Object.keys(images).length&&text===serialize(images),'Invalid pack '+file)
+   for(const [key,value] of Object.entries(images)){
+    const row=pending.get(+key)
+    assert.ok(row&&key===String(row.id)&&bucket===part(key)&&!ids.has(+key),'Wrong image in pack '+key)
+    const bytes=Buffer.from(value,'base64')
+    assert.ok(value===bytes.toString('base64')&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.readUInt32LE(4)===bytes.length-8&&bytes.toString('ascii',8,12)==='WEBP'&&sha(bytes)===row.hash,'Corrupt image '+key)
+    assert.ok(!seen.has(row.hash),'Repeated illustration '+key)
+    seen.add(row.hash);ids.add(row.id);pending.delete(row.id)
+   }
+   yield {album,bucket,images}
+  }
+  assert.equal(pending.size,0,'Missing '+pending.size+' images from '+album)
+ }
+}

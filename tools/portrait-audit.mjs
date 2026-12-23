@@ -4,7 +4,8 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import {taxonomy} from './taxonomy.mjs'
-import {compileMuseum,ownOnly} from './museum-index.mjs'
+import {binomial} from './museum-plan.mjs'
+import {compileMuseum,ownOnly,museumCategory} from './museum-index.mjs'
 import assert from 'node:assert/strict'
 const read=f=>fs.readFileSync(f,'utf8')
 const catalog=taxonomy()
@@ -12,8 +13,8 @@ const {total,n,ranks,path,label}=catalog
 assert.ok(compileMuseum(catalog)===read('museum-index.js'),'Regenerate with node tools/museum-index.mjs')
 const ctx=vm.createContext({})
 vm.runInContext(['silhouettes','form-index','form-rules','museum-index','museum'].map(f=>read(f+'.js')).join('\n')+
- '\nthis.api={historyFor,presentMatch,formRules,silhouettes,namedArt,comparisonTaxa,featuredAncestors,museumBranches,museumPortraits}',ctx)
-const {historyFor,presentMatch,formRules,silhouettes,namedArt,comparisonTaxa,featuredAncestors,museumBranches,museumPortraits}=ctx.api
+ '\nthis.api={historyFor,presentMatch,formRules,silhouettes,namedArt,comparisonTaxa,featuredAncestors,museumBranches,museumPortraits,museumSynonyms}',ctx)
+const {historyFor,presentMatch,formRules,silhouettes,namedArt,comparisonTaxa,featuredAncestors,museumBranches,museumPortraits,museumSynonyms}=ctx.api
 const tileCount=JSON.parse(read('portrait-geometry.js').slice('const bodySurfaces='.length).trim().slice(0,-1)).length
 const validTile=tile=>Number.isInteger(tile)&&(
  tile>=0&&tile<tileCount||tile>=10000000&&museumPortraits[tile-10000000]?.[0]===tile)
@@ -59,9 +60,9 @@ for(const [id,old,young,tile] of formRules){
 }
 // Regression cases where an illustrative relative was easily mistaken for
 // something with a different body plan. Keep an eligible plate in each branch.
-const protectedGroups=[8459,8487,8570,7540,7553,6939,6050,27932]
+const protectedGroups=[8459,8487,8570,7540,7553,6939,6050,27932,6855,31031]
 for(const group of protectedGroups)assert.ok(museumBranches[group],'Lost the last example of '+label(group))
-const counts={species:0,genus:0,family:0,order:0,group:0,gap:0,viral:0,nonCellular:0}
+const counts={species:0,synonym:0,genus:0,family:0,order:0,group:0,gap:0,viral:0,nonCellular:0}
 const missing=new Map(),timelines=new Map()
 let painted=0
 const plates=new Set(namedArt.values()),broad={}
@@ -95,6 +96,7 @@ function verifyHistory(ids){
  timelines.set(key,history)
  return history
 }
+const collections={},coverageByGroup={},backlog={binomials:0,otherNames:0}
 for(let k=1;k<n;k++){
  if(ranks[k]!==1)continue
  const ids=path(k)
@@ -106,10 +108,27 @@ for(let k=1;k<n;k++){
  assert.ok(history.every(st=>st[1]!=null),'Cellular history gap at '+k+' '+label(k))
  assert.notEqual(kind,'gap','Cellular present gap at '+k+' '+label(k))
  counts[kind]++
+ const group=museumCategory(ids)||'Other cellular records'
+ const coverage=coverageByGroup[group]??={records:0,species:0,synonyms:0,binomialsWaiting:0,otherNamesWaiting:0}
+ coverage.records++
+ if(kind==='species'){
+  const plate=museumPortraits[k]
+  assert.equal(group,plate[3])
+  const album=plate[5]?.[0]||(tile<10000000?'atlas':'eon')
+  collections[album]=(collections[album]||0)+1
+  coverage.species++
+ }else if(kind==='synonym')coverage.synonyms++
+ else{
+  const type=binomial.test(label(k))?'binomials':'otherNames'
+  backlog[type]++
+  coverage[type+'Waiting']++
+ }
  assert.ok(plates.has(tile),'Missing painting at '+k)
  painted++
  if(namedArt.has(k)){
   assert.ok(kind==='species'&&source===k&&shared===k&&tile===namedArt.get(k),'Wrong species painting '+k)
+ }else if(museumSynonyms[k]){
+  assert.ok(kind==='synonym'&&source===museumSynonyms[k][0]&&shared===k&&tile===namedArt.get(source),'Incorrect reviewed synonym '+k)
  }else{
   assert.notEqual(kind,'species')
   assert.equal(shared,ids.find(id=>eligible.has(id)),'A closer branch was skipped for '+k)
@@ -126,7 +145,9 @@ for(let k=1;k<n;k++){
 
 }
 assert.equal(Object.values(counts).reduce((s,n)=>s+n),total)
-const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,modernPortraits:counts,broaderExamples:broad,
+assert.equal(Object.values(collections).reduce((sum,n)=>sum+n,0),counts.species)
+assert.equal(counts.species+counts.synonym+backlog.binomials+backlog.otherNames,painted)
+const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,modernPortraits:counts,broaderExamples:broad,collections,backlog,coverageByGroup,
  largestFamiliesWithoutClosePlates:[...missing].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,count])=>({id,family:label(id),count}))}
 const content=JSON.stringify(report,null,2)+'\n'
 if(process.argv.includes('--write'))fs.writeFileSync('portrait-coverage.json',content)

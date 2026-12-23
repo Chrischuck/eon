@@ -9,13 +9,14 @@ For example, select [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=
 ## Reading a plate
 
 - **Selected species** means the illustration is assigned to the selected taxon ID. Exact identity in this index still allows uncertainty about anatomy, sex, coloration, life stage and posture.
+- **Species synonym** appears when a separate older name links to a reviewed plate for the same species. **Name history** opens the supporting reference.
 - **Genus, family or order example** means the named organism shares that branch. Eon also uses intermediate branches, such as a subfamily, and names the more specific shared branch in the explanation.
 - **Broader examples** can share only a class, phylum, larger clade or domain. They often look very different from the selection. Cell colors are illustrative.
 - **Historical comparisons** use [dated windows](../form-rules.js) and [journey evidence](sources.md). A living species can illustrate an older group. The date belongs to the group or evidence, and the illustration does not establish direct ancestry or presence at the mapped site. Transitions between paintings are illustrative.
 
 The [coverage report](../portrait-coverage.json) counts catalog entries, including provisional records. Check `modernPortraits.species` for the number with a dedicated plate. `painted` counts every cellular record with a painting of any kind. `broaderExamples` breaks down the broadest matches. Viruses and other noncellular records are excluded from the cellular search and never inherit a host’s artwork.
 
-The plates are AI illustrations. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.
+Most plates are AI illustrations. Arcadia Science supplies scientific illustrations. See the [source and license guide](sources.md#museum-illustration-credits). When a field note is available, open **Species reference** in Evolution Studio to compare the markings with the source. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.
 
 ## Examples for visual review
 
@@ -23,6 +24,8 @@ These references are useful for checking particular features. They do not certif
 
 | Plate | What to check | Reference |
 | --- | --- | --- |
+| [Deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) | Narrow pincers and the often dark fifth tail segment | [Published field characters](https://www.sciencedirect.com/science/article/pii/S2214750018306887) |
+| [Tiger puffer](https://chrischuck.github.io/eon/?view=museum&filter=31033) | The outlined blotch just behind the pectoral fin | [FishBase](https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=156A&genusname=Takifugu&speciesname=rubripes) |
 | [Asian longhorned tick](https://chrischuck.github.io/eon/?view=museum&filter=44386) | Body outline and leg placement | [CDC](https://wwwnc.cdc.gov/eid/article/25/9/19-0088_article) |
 | [Beluga whale](https://chrischuck.github.io/eon/?view=museum&filter=9749) | Rounded forehead and low ridge along the back | [NOAA Fisheries](https://www.fisheries.noaa.gov/species/beluga-whale) |
 | [Red abalone](https://chrischuck.github.io/eon/?view=museum&filter=6454) | Shape and number of open shell holes | [California Department of Fish and Wildlife](https://wildlife.ca.gov/Conservation/Marine/Invertebrates/Abalone/Abalone-ID) |
@@ -37,9 +40,9 @@ These references are useful for checking particular features. They do not certif
 
 ## How Eon chooses a relative
 
-The [compiler](../tools/museum-index.mjs) reads the same parent IDs used in the offline search. It indexes each eligible painting under the branches above it within its domain. The human plate and designated extinct species are reserved for their own entries. A preference can break ties within a branch after the compiler verifies membership. Other ties use the lowest eligible taxon ID.
+The [compiler](../tools/museum-index.mjs) reads the same parent IDs used in the offline search. It indexes each eligible painting under the branches above it within its domain. The human plate and designated extinct species are reserved for their own entries. A preference can break ties within a branch after the compiler verifies membership. Within the same branch, other ties favor the original atlas, then Eon’s individual paintings, then imported collections. Within a tier, the lowest eligible taxon ID wins.
 
-At selection time the [resolver](../museum.js) checks the species ID first, then walks from the nearest shared branch outward. The first branch with an eligible painting wins. This measures proximity in the packaged classification. It cannot establish genetic distance, divergence time or visual resemblance. A new plate can improve many entries automatically. It changes no dates, fossils, population data or ranges.
+At selection time the [resolver](../museum.js) checks the species ID and any [reviewed synonym](../assets/museum/synonyms.tsv), then walks from the nearest shared branch outward. The first branch with an eligible painting wins. This measures proximity in the packaged classification. It cannot establish genetic distance, divergence time or visual resemblance. A new plate can improve many entries automatically. It changes no dates, fossils, population data or ranges.
 
 ## Find species that would improve coverage
 
@@ -55,8 +58,10 @@ The lists are tab-separated. Each row gives the number of entries lacking an exa
 
 ## Add a species painting
 
+For a series, use the [batch guide](museum-batches.md). It covers candidate selection, local rendering, partial approvals, reusable open collections and resume behavior. For a single existing painting, follow the steps below.
+
 1. Check the scientific name and taxon ID against Eon’s catalog. Record the references and traits you reviewed in your pull request. A [plate issue](https://github.com/Chrischuck/eon/issues/new?template=plate.md) is welcome even without artwork.
-2. Prepare a square transparent PNG. A single subject or an evenly spaced square grid works. Each cell must be at least 192 pixels wide. Leave space between specimens. Keep diagnostic features, including toes, antennae and fins, inside the frame. The current interface labels imported art as AI illustration. For other artwork, include credit, license and provenance and update the displayed attribution before merging.
+2. Prepare a square transparent PNG. A single subject or an evenly spaced square grid works. Each cell must be at least 192 pixels wide. Leave space between specimens. Keep diagnostic features, including toes, antennae and fins, inside the frame. The single-sheet importer labels the artwork as AI illustration. For other artwork, include credit, license and provenance and update the displayed attribution before merging.
 3. In `sources/labels.tsv`, write one line per cell in reading order, with no header. Use the numeric taxon ID, exact scientific name and display name separated by tabs. Repeat the scientific name in the last field when there is no suitable common name. A line containing only `-` skips a cell.
 4. With the repository’s `sharp` dependency installed, run the importer once, then rebuild the index and review the coverage change.
 
@@ -72,6 +77,8 @@ node tools/package.mjs
 The importer adds one WebP in a small local script under [paintings](../assets/museum/paintings/) and a row in [plates.tsv](../assets/museum/plates.tsv) for each species. Existing IDs and duplicate images are rejected. The original sheets keep their [tile numbers](../form-rules.js). Stage the new scripts, registry, generated index and coverage report together. Keep source sheets and the generated `Eon.html` out of Git.
 
 5. Open `index.html?view=museum` or use **Museum plates** in the search field. Check the crop and identifying traits on a dark background. Select a close relative, inspect the relationship label and scrub through the relevant dates. Inspect every cell of a batch. Correct or withhold any questionable painting.
+
+Optional [common names](../assets/museum/aliases.tsv) take the ID followed by one or more tab-separated aliases. Optional [field notes](../assets/museum/field-notes.tsv) take an ID, a short description of a visible feature and an HTTPS reference, separated by tabs. The source should support the feature independently. A note appears only when the selected species has its own plate. Run the compiler and coverage checks after editing either file.
 
 ## Verify an existing source sheet
 

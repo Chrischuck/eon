@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
+import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
 
 const read=file=>readFileSync(file,'utf8')
 const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
@@ -32,38 +33,113 @@ const preferences=[
  [6893,45920],[32443,8168],[28738,69136],[730330,1387109],[6231,6239],[6157,79327],[6381,6398],[10190,10195],[6101,6131],
  [6142,6145],[215450,1051067],[7588,7604],[6658,35525],[6040,252964]
 ]
+// These names describe the whole clade. They are search terms, never
+// display names or evidence that an illustration depicts another species.
+const cladeNames=new Map([
+ [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
+ [6855,['scorpion','scorpions']],[6893,['spiders']],[6935,['ticks']],
+ [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
+ [8555,['monitor lizards']],[40248,['chameleons']],[66056,['skinks']],
+ [30458,['owls']],[9223,['parrots']],[9231,['penguins']],[9242,['hummingbirds']],
+ [57380,['hornbills']],[57381,['toucans']],[8937,['kingfishers']],
+ [9632,['bears']],[9681,['cats']],[9397,['bats']],[9709,['seals']],
+ [37572,['butterflies','butterfly']],[7041,['beetles']],[6638,['octopuses']],
+ [4747,['orchids']],[9443,['primates']],[8342,['frogs']],[8292,['amphibians']]
+])
 const ranksText=['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
+
+const groups=[[40674,'Mammals'],[8782,'Birds'],[8457,'Reptiles'],[8292,'Amphibians'],
+  [7742,'Fishes'],[50557,'Insects'],[6854,'Arachnids'],[6447,'Mollusks'],[33208,'Other animals'],
+  [33090,'Plants'],[4751,'Fungi'],[2,'Bacteria'],[2157,'Archaea'],[2759,'Other eukaryotes']]
+export const museumCategory=ids=>groups.find(([key])=>ids.includes(key))?.[1]
 
 export function compileMuseum({ranks,record,label,path}){
  const atlas=runInNewContext(read('form-rules.js')+'\n;namedArt')
- const portraits={},branches={},seen=new Set()
- const groups=[[40674,'Mammals'],[8782,'Birds'],[8457,'Reptiles'],[8292,'Amphibians'],
-  [7742,'Fishes'],[50557,'Insects'],[6854,'Arachnids'],[6447,'Mollusks'],[33208,'Other animals'],
-  [33090,'Plants'],[4751,'Fungi'],[2,'Bacteria'],[2157,'Archaea'],[2759,'Other eukaryotes']]
- function add(id,tile,latin,display){
+ const portraits={},branches={},synonyms={},seen=new Set()
+ const otherNames=new Map()
+ for(const line of read('assets/museum/aliases.tsv').trim().split(/\r?\n/)){
+  const [key,...names]=line.split('\t')
+  assert.ok(!otherNames.has(+key)&&names.length&&names.every(n=>n&&n.length<=80&&!/[<>]/.test(n)),'Malformed name list '+key)
+  otherNames.set(+key,names)
+ }
+ for(const line of read('assets/museum/synonyms.tsv').trim().split(/\r?\n/)){
+  const [old,former,key,accepted,source,...extra]=line.split('\t')
+  assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
+  assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+$/)
+  assert.ok(path(+old).some(k=>ranks[k]===3&&path(+key).includes(k)),'Synonym outside family '+former)
+  synonyms[old]=[+key,source]
+  otherNames.set(+key,[...otherNames.get(+key)||[],former])
+ }
+ function add(id,tile,latin,display,credit){
   assert.ok(Number.isInteger(id)&&ranks[id]===1&&path(id).includes(131567),'Not a cellular species: '+id)
   assert.equal(label(id),latin,'Unexpected scientific name at '+id)
   assert.ok(!portraits[id]&&!seen.has(tile),'Duplicate species or painting: '+id+' / '+tile)
   assert.ok(display&&display.length<=80&&!/[<>]/.test(display),'Invalid name: '+id)
   seen.add(tile)
   const ids=path(id)
-  const category=groups.find(([key])=>ids.includes(key))?.[1]
+  const category=museumCategory(ids)
   assert.ok(category,'Missing gallery group for '+id)
-  const aliases=record(id).slice(1).filter(n=>n&&n.toLowerCase()!==display.toLowerCase())
+  const names=[...record(id).slice(1),...otherNames.get(id)||[]]
+  const family=ids.find(k=>ranks[k]===3)
+  if(family)names.push(label(family))
+  for(const key of ids)if(cladeNames.has(key))names.push(...cladeNames.get(key),label(key))
+  const terms=new Set([display.toLowerCase(),latin.toLowerCase()])
+  const aliases=[]
+  for(const name of names){
+   const term=name?.toLowerCase()
+   if(!term||terms.has(term))continue
+   terms.add(term)
+   aliases.push(name)
+  }
   portraits[id]=[tile,latin,display,category]
-  if(aliases.length)portraits[id].push(aliases)
+  if(aliases.length||credit)portraits[id].push(aliases)
+  if(credit)portraits[id].push(credit)
  }
  for(const [id,tile] of atlas){
   const [latin,common]=record(id)
-  add(id,tile,latin,upper(common||latin))
+  add(id,tile,latin,upper(common||otherNames.get(id)?.[0]||latin))
  }
- const files=new Set(Object.keys(readPaintings()))
+ const paintings=readPaintings(),files=new Set(Object.keys(paintings))
+ const localHashes=new Set(Object.values(paintings).map(b=>sha(Buffer.from(b,'base64'))))
  for(const row of read('assets/museum/plates.tsv').trim().split(/\r?\n/)){
   const [key,latin,display,...rest]=row.split('\t')
   assert.ok(/^\d+$/.test(key)&&!rest.length&&files.delete(key),'Missing image or malformed plate row: '+row)
   add(+key,10000000+Number(key),latin,display)
  }
  assert.equal(files.size,0,'Unregistered plates: '+[...files].join(', '))
+ let expected=0,found=0
+ const linked=nameLinks()
+ for(const album of albums)for(const row of albumIndex(album).values()){
+  const {id,latin,display,slug,hash}=row
+  assert.ok(!localHashes.has(hash),'Duplicate Eon artwork at '+id)
+  const ids=path(id)
+  assert.ok(album==='bird'?ids.includes(8782):album==='arcadia'?ids.includes(2759):!ids.includes(8782)&&[33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
+  const credit=[album,slug],link=linked.get(id)
+  if(link){
+   assert.ok(link.album===album&&link.latin===latin,'Invalid collection name for '+id)
+   otherNames.set(id,[...otherNames.get(id)||[],link.alternate])
+   credit.push(link.alternate)
+   linked.delete(id)
+  }
+  add(id,10000000+id,latin,display,credit)
+  expected++
+ }
+ assert.equal(linked.size,0,'Unlinked album names '+[...linked.keys()].join(', '))
+ for(const {images} of readPacks())found+=Object.keys(images).length
+ assert.equal(found,expected)
+ for(const key of otherNames.keys())assert.ok(portraits[key],'Aliases for unregistered plate '+key)
+ for(const [key,[target]] of Object.entries(synonyms))assert.ok(!portraits[key]&&portraits[target],'Synonym must resolve to one painted species '+key)
+ for(const row of read('assets/museum/field-notes.tsv').trim().split(/\r?\n/)){
+  const [id,note,source,...extra]=row.split('\t')
+  assert.match(id,/^[1-9]\d{0,6}$/)
+  const plate=portraits[id]
+  assert.ok(plate&&!plate[6]&&!extra.length&&note&&note.length<=300&&!/[<>]/.test(note),'Invalid field note '+id)
+  const url=new URL(source)
+  assert.ok(url.protocol==='https:'&&!url.username&&!url.password&&!/[<>"\s]/.test(source),'Invalid source for '+id)
+  plate[4]??=[]
+  plate[5]??=null
+  plate[6]=[note,source]
+ }
  function put(node,source){
   assert.ok(portraits[source]&&!ownOnly.has(source)&&path(source).slice(1).includes(node),'Invalid donor '+source+' for '+node)
   // Unranked nodes below genus, family or order still identify closer kin.
@@ -76,8 +152,10 @@ export function compileMuseum({ranks,record,label,path}){
   if(rankNode!==node)branches[node].push(label(node))
  }
  // Never cross the root of a domain. The closest usable branch wins even
- // when it lies between ranks. A tie defaults to the lowest eligible ID.
- for(const key of Object.keys(portraits)){
+ // when it lies between ranks. On a tie preserve Eon's original examples
+ // before imported collections, then use the lowest eligible taxon ID.
+ const priority=key=>portraits[key][5]?2:portraits[key][0]>=10000000?1:0
+ for(const key of Object.keys(portraits).sort((a,b)=>priority(a)-priority(b)||a-b)){
   const id=+key
   if(ownOnly.has(id))continue
   for(const node of path(id).slice(1)){
@@ -86,8 +164,20 @@ export function compileMuseum({ranks,record,label,path}){
   }
  }
  for(const [id,source] of preferences)put(id,source)
+ // Group words filter by the exact scientific branch in the gallery.
+ // This prevents a search for "scorpion" from including scorpionfish.
+ const clades={}
+ for(const [node,words] of cladeNames){
+  const group=label(node).toLowerCase()
+  for(const word of [...words,group]){
+   const term=word.replaceAll(' ','')
+   clades[term]=group
+   if(words.includes(word)&&term.endsWith('s')&&!term.endsWith('ies'))clades[term.slice(0,-1)]=group
+  }
+ }
+ clades.octopus=clades.octopuses
  return '// Generated by node tools/museum-index.mjs from the packaged NCBI taxonomy.\n'+
-  'const museumPortraits='+JSON.stringify(portraits)+'\nconst museumBranches='+JSON.stringify(branches)+'\n'
+  'const museumClades='+JSON.stringify(clades)+'\nconst museumPortraits='+JSON.stringify(portraits)+'\nconst museumBranches='+JSON.stringify(branches)+'\nconst museumSynonyms='+JSON.stringify(synonyms)+'\n'
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

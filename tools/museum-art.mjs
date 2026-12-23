@@ -1,7 +1,7 @@
 // One static script per painting permits lazy file:// loading and safe
 // canvas reads. The Pages build extracts only the WebP bytes. Never
 // evaluate a contributed script when checking or building the gallery.
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,readdirSync,unlinkSync,renameSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const directory='assets/museum/paintings/'
 const serialize=(id,encoded)=>'museumLocal['+id+']="'+encoded+'";\n'
@@ -25,7 +25,10 @@ export function readPaintings(){
  }
  return entries
 }
-export function appendPaintings(batch){
+export function appendPaintings(batch,labels){
+ const manifest='assets/museum/plates.tsv'
+ const original=readFileSync(manifest,'utf8')
+ assert.ok(labels.length===batch.length&&labels.every((r,i)=>r.split('\t')[0]===batch[i][0]),'Mismatched plate list')
  const entries=readPaintings(),seen=new Set(Object.values(entries))
  for(const [key,bytes] of batch){
   validate(key,bytes)
@@ -35,5 +38,18 @@ export function appendPaintings(batch){
   entries[key]=encoded
   seen.add(encoded)
  }
- for(const [key] of batch)writeFileSync(directory+key+'.js',serialize(key,entries[key]),{flag:'wx'})
+ const temp=manifest+'.'+process.pid+'.tmp',created=[]
+ writeFileSync(temp,original+labels.join('\n')+'\n',{flag:'wx'})
+ try{
+  for(const [key] of batch){
+   const file=directory+key+'.js'
+   writeFileSync(file,serialize(key,entries[key]),{flag:'wx'})
+   created.push(file)
+  }
+  assert.ok(readFileSync(manifest,'utf8')===original,'Another import changed the manifest')
+  renameSync(temp,manifest)
+ }catch(error){
+  for(const file of [...created,temp])unlinkSync(file)
+  throw error
+ }
 }

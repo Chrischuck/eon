@@ -10,12 +10,12 @@ const rank=['','species','genus','family','order'].indexOf(scope)
 assert.ok(rank>=2&&Number.isSafeInteger(+limit)&&+limit>0,
  'Usage: node tools/museum-queue.mjs [family|genus|order] [number of groups]')
 const {n,ranks,path,record,label}=taxonomy()
-const {museumBranches,museumPortraits}=runInNewContext(
- readFileSync('museum-index.js','utf8')+';({museumBranches,museumPortraits})')
+const {museumBranches,museumPortraits,museumSynonyms}=runInNewContext(
+ readFileSync('museum-index.js','utf8')+';({museumBranches,museumPortraits,museumSynonyms})')
 const genusSize=new Uint32Array(n),groups=new Map(),candidates=new Map()
 const binomial=/^[A-Z][a-z-]+ [a-z][a-z-]+$/
 for(let id=2;id<n;id++){
- if(ranks[id]!==1||museumPortraits[id])continue
+ if(ranks[id]!==1||museumPortraits[id]||museumSynonyms[id])continue
  const ids=path(id)
  if(!ids.includes(131567)||ids.includes(10239))continue
  const index=ids.findIndex(k=>ranks[k]===rank)
