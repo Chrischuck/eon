@@ -2,14 +2,225 @@
   "total": 2840816,
   "uniqueHistories": 296,
   "cc0Silhouettes": 3182,
+  "painted": 2715247,
   "modernPortraits": {
-    "species": 149,
-    "genus": 0,
-    "family": 0,
-    "group": 2715098,
+    "species": 527,
+    "genus": 323126,
+    "family": 881689,
+    "order": 955917,
+    "group": 553988,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
   },
-  "largestFamilyGaps": []
+  "broaderExamples": {
+    "kingdom": 39122,
+    "class": 149349,
+    "domain": 72887,
+    "phylum": 57710,
+    "clade": 94307,
+    "group": 140613
+  },
+  "largestFamiliesWithoutClosePlates": [
+    {
+      "id": 29035,
+      "family": "Mycetophilidae",
+      "count": 6961
+    },
+    {
+      "id": 27532,
+      "family": "Tenthredinidae",
+      "count": 4623
+    },
+    {
+      "id": 32434,
+      "family": "Gelechiidae",
+      "count": 4352
+    },
+    {
+      "id": 92557,
+      "family": "Empididae",
+      "count": 4261
+    },
+    {
+      "id": 1446258,
+      "family": "Hybotidae",
+      "count": 4202
+    },
+    {
+      "id": 81852,
+      "family": "Enterococcaceae",
+      "count": 4112
+    },
+    {
+      "id": 7197,
+      "family": "Psychodidae",
+      "count": 4045
+    },
+    {
+      "id": 4613,
+      "family": "Bromeliaceae",
+      "count": 3996
+    },
+    {
+      "id": 29032,
+      "family": "Chloropidae",
+      "count": 3984
+    },
+    {
+      "id": 127399,
+      "family": "Agromyzidae",
+      "count": 3791
+    },
+    {
+      "id": 83226,
+      "family": "Camaenidae",
+      "count": 3767
+    },
+    {
+      "id": 7211,
+      "family": "Tephritidae",
+      "count": 3694
+    },
+    {
+      "id": 4335,
+      "family": "Primulaceae",
+      "count": 3655
+    },
+    {
+      "id": 84642,
+      "family": "Aeromonadaceae",
+      "count": 3593
+    },
+    {
+      "id": 92248,
+      "family": "Anystidae",
+      "count": 3587
+    },
+    {
+      "id": 3568,
+      "family": "Caryophyllaceae",
+      "count": 3570
+    },
+    {
+      "id": 160015,
+      "family": "Pyramidellidae",
+      "count": 3514
+    },
+    {
+      "id": 1903411,
+      "family": "Yersiniaceae",
+      "count": 3428
+    },
+    {
+      "id": 75682,
+      "family": "Oxalobacteraceae",
+      "count": 3320
+    },
+    {
+      "id": 50515,
+      "family": "Dytiscidae",
+      "count": 3315
+    },
+    {
+      "id": 31989,
+      "family": "Paracoccaceae",
+      "count": 3255
+    },
+    {
+      "id": 77572,
+      "family": "Halictidae",
+      "count": 3247
+    },
+    {
+      "id": 22140,
+      "family": "Annonaceae",
+      "count": 3238
+    },
+    {
+      "id": 5129,
+      "family": "Hypocreaceae",
+      "count": 3222
+    },
+    {
+      "id": 93133,
+      "family": "Mycosphaerellaceae",
+      "count": 3145
+    },
+    {
+      "id": 665596,
+      "family": "Inocybaceae",
+      "count": 3098
+    },
+    {
+      "id": 767018,
+      "family": "Diaporthaceae",
+      "count": 3018
+    },
+    {
+      "id": 1903409,
+      "family": "Erwiniaceae",
+      "count": 3008
+    },
+    {
+      "id": 119045,
+      "family": "Methylobacteriaceae",
+      "count": 2967
+    },
+    {
+      "id": 3563,
+      "family": "Amaranthaceae",
+      "count": 2954
+    },
+    {
+      "id": 57992,
+      "family": "Oecophoridae",
+      "count": 2921
+    },
+    {
+      "id": 43823,
+      "family": "Limoniidae",
+      "count": 2862
+    },
+    {
+      "id": 26339,
+      "family": "Iridaceae",
+      "count": 2856
+    },
+    {
+      "id": 98966,
+      "family": "Gracillariidae",
+      "count": 2829
+    },
+    {
+      "id": 76892,
+      "family": "Caulobacteraceae",
+      "count": 2815
+    },
+    {
+      "id": 506,
+      "family": "Alcaligenaceae",
+      "count": 2785
+    },
+    {
+      "id": 2070,
+      "family": "Pseudonocardiaceae",
+      "count": 2772
+    },
+    {
+      "id": 46569,
+      "family": "Termitidae",
+      "count": 2743
+    },
+    {
+      "id": 4381,
+      "family": "Campanulaceae",
+      "count": 2718
+    },
+    {
+      "id": 4668,
+      "family": "Amaryllidaceae",
+      "count": 2689
+    }
+  ]
 }

@@ -1,0 +1,99 @@
+// One transparent, square illustration (or an evenly spaced square atlas).
+// Write each painting under its stable NCBI ID. No changes to older tile numbers.
+import {appendFileSync,readFileSync} from 'node:fs'
+import {taxonomy} from './taxonomy.mjs'
+import {runInNewContext} from 'node:vm'
+import {appendPaintings} from './museum-art.mjs'
+import sharp from 'sharp'
+import assert from 'node:assert/strict'
+
+const [file,manifest,...extra]=process.argv.slice(2)
+assert.ok(file&&manifest?.endsWith('.tsv')&&!extra.length,'Usage: node tools/pack-museum.mjs image.png labels.tsv (use - to skip a cell)')
+const rows=readFileSync(manifest,'utf8').trimEnd().split(/\r?\n/)
+const ids=rows.map(line=>line.split('\t')[0]),n=Math.sqrt(ids.length)
+assert.ok(ids.length>0&&ids.length<65535&&Number.isInteger(n),'Provide one row per cell in a square grid')
+const selected=ids.filter(id=>id!=='-')
+assert.ok(selected.length&&new Set(selected).size===selected.length,'Missing or repeated species ID')
+{
+ const {ranks,label,path}=taxonomy()
+ const paintings=runInNewContext(readFileSync('museum-index.js','utf8')+';museumPortraits')
+ for(const row of rows){
+  if(row==='-')continue
+  const [key,latin,name,...rest]=row.split('\t')
+  const id=Number(key)
+  assert.ok(/^[1-9]\d{0,6}$/.test(key)&&ranks[id]===1&&path(id).includes(131567)&&label(id)===latin,
+   'Invalid species ID or scientific name: '+row)
+  assert.ok(!rest.length&&name&&name.length<=80&&!/[<>]/.test(name)&&!paintings[id],'Invalid or duplicate portrait: '+row)
+ }
+}
+const image=sharp(file)
+const {width,height,hasAlpha}=await image.metadata()
+assert.ok(hasAlpha&&width===height&&width/n>=192,'Expected transparent square cells at least 192 px across')
+// Detect slight atlas misalignment. Assign connected ink to its center cell
+// so a tusk or antenna extending into a gutter isn't cut off or pasted onto
+// the next specimen. Retain separate parts like spores in their own cells.
+const pixels=await image.toColourspace('srgb').ensureAlpha().raw().toBuffer()
+const owner=new Uint16Array(width*height),queue=new Int32Array(owner.length)
+const ink=j=>pixels[j*4+3]>=48
+const unit=width/n
+for(let start=0;start<owner.length;start++){
+ if(!ink(start)||owner[start])continue
+ let xsum=0,ysum=0,head=0,end=0
+ function push(j){
+  if(!owner[j]&&ink(j)){owner[j]=65535;queue[end++]=j}
+ }
+ push(start)
+ while(head<end){
+  const j=queue[head++],x=j%width,y=(j-x)/width
+  xsum+=x;ysum+=y
+  for(let dy=Math.max(-1,-y);dy<=1&&y+dy<height;dy++){
+   for(let dx=Math.max(-1,-x);dx<=1&&x+dx<width;dx++)push(j+dy*width+dx)
+  }
+ }
+ const cell=1+Math.floor(xsum/end/unit)+n*Math.floor(ysum/end/unit)
+ for(let j=0;j<end;j++)owner[queue[j]]=cell
+}
+const output=[]
+for(const [i,id] of ids.entries()){
+ if(id==='-')continue
+ assert.match(id,/^[1-9]\d{0,6}$/)
+ const x=i%n,y=Math.floor(i/n),pad=Math.round(unit*.12)
+ const x0=Math.max(0,Math.round(unit*x)-pad),y0=Math.max(0,Math.round(unit*y)-pad)
+ const w=Math.min(width,Math.round(unit*(x+1))+pad)-x0,h=Math.min(height,Math.round(unit*(y+1))+pad)-y0
+ const rgba=Buffer.alloc(w*h*4)
+ for(let row=0;row<h;row++){
+  for(let col=0;col<w;col++){
+   const j=(y0+row)*width+x0+col
+   if(owner[j]===i+1||(!owner[j]&&pixels[j*4+3]>22&&
+    Math.floor((x0+col)/unit)===x&&Math.floor((y0+row)/unit)===y)){
+    rgba.writeUInt32LE(pixels.readUInt32LE(j*4),(row*w+col)*4)
+   }
+  }
+ }
+ // Shrink the near-transparent fringe left by many atlas exporters. Keep
+ // translucent wings, fine antennae and pale interiors on the dark canvas.
+ let left=w,top=h,right=-1,bottom=-1,visible=0
+ for(let j=0;j<w*h;j++){
+  const k=j*4+3,col=j%w,row=Math.floor(j/w)
+  const a=rgba[k]
+  rgba[k]=a<48?Math.round(Math.max(0,a-22)*48/26):a
+  if(a<70)continue
+  left=Math.min(left,col);right=Math.max(right,col)
+  top=Math.min(top,row);bottom=Math.max(bottom,row)
+  visible++
+ }
+ assert.ok(visible>unit*unit*.015&&visible<unit*unit*.85,'Empty cell or opaque background at '+id)
+ if(left===0||top===0||right===w-1||bottom===h-1)console.warn('Check atlas boundary at '+id)
+ left=Math.max(0,left-2);top=Math.max(0,top-2)
+ right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
+ const bytes=await sharp(rgba,{raw:{width:w,height:h,channels:4}})
+  .extract({left,top,width:right-left+1,height:bottom-top+1})
+  .resize(342,342,{fit:'contain',background:'#00000000'})
+  .extend({left:21,top:21,right:21,bottom:21,background:'#00000000'})
+  .webp({quality:93,alphaQuality:95,effort:5}).toBuffer()
+ output.push([id,bytes])
+}
+assert.ok(output.length,'No specimens selected')
+appendPaintings(output)
+appendFileSync('assets/museum/plates.tsv',rows.filter(r=>r!=='-').join('\n')+'\n')
+console.log(output.length+' plates · '+output.reduce((sum,[,b])=>sum+b.length,0)+' bytes')

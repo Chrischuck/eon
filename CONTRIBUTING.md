@@ -5,6 +5,7 @@ A useful contribution can be as small as a corrected date or a clearer label. Re
 ## Choose a starting point
 
 - [Suggest a species or milestone](https://github.com/Chrischuck/eon/issues/new?template=species.md) for a new journey or a missing part of an existing one.
+- [Suggest or correct a museum plate](https://github.com/Chrischuck/eon/issues/new?template=plate.md). An ID, screenshot and one diagnostic feature can help many related species.
 - [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) for a disputed identification, misleading portrait, age range or geographic error.
 - For code or data changes, open a pull request with a short explanation and links to the evidence.
 
@@ -33,4 +34,4 @@ For artwork or photographs, link the original and include creator, license and a
 
 ## Review
 
-A reviewer should be able to trace each claim, check the date and geographic frame, and see where the evidence ends. A disputed interpretation may be shown alongside alternatives. For a portrait change, include the NCBI identifiers, viewing dates, representative organism and scope. Add a regression case to the [catalog audit](tools/portrait-audit.mjs) that would have caught the error. Check the [review queue](portrait-review.json) or [largest gaps](portrait-coverage.json) for examples that need attention. See the [portrait guide](docs/portraits.md) for the rebuild commands.
+A reviewer should be able to trace each claim, check the date and geographic frame, and see where the evidence ends. A disputed interpretation may be shown alongside alternatives. For a portrait change, include the NCBI identifiers, viewing dates, representative organism and scope. Add a regression case to the [catalog audit](tools/portrait-audit.mjs) that would have caught the error. The [portrait guide](docs/portraits.md) shows how to find large groups with few examples, register drawings by scientific name and taxon ID, and test a whole batch offline.

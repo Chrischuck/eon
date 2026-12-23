@@ -2,7 +2,7 @@
 
 **Where was the ground under Lucy’s feet 3.2 million years ago?** Pick a species, move through time, and follow the evidence on a rotating Earth.
 
-[**Open Eon**](https://chrischuck.github.io/eon/) · [Suggest a species](https://github.com/Chrischuck/eon/issues/new?template=species.md) · [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) · [How to contribute](CONTRIBUTING.md)
+[**Open Eon**](https://chrischuck.github.io/eon/) · [Browse museum plates](https://chrischuck.github.io/eon/?view=museum) · [Suggest a species](https://github.com/Chrischuck/eon/issues/new?template=species.md) · [Correct a record](https://github.com/Chrischuck/eon/issues/new?template=correction.md) · [How to contribute](CONTRIBUTING.md)
 
 ![Eon at 3.2 million years ago, with Lucy’s fossil site in Hadar, Ethiopia, highlighted on the globe](docs/images/lucy.jpg)
 
@@ -55,11 +55,17 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
 
 <img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
 
-Eon matches [PhyloPic](https://www.phylopic.org/) silhouettes to the local taxonomy by identifier and scientific name. A relative carries its own name and a genus or family label. Each historical illustration has a time window. If a branch runs out of support, Eon shows a gap. [See the audit and gaps](docs/portraits.md) to find places where one well-sourced contribution can help many journeys.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. The gallery includes only species with their own AI illustration. All **2,715,247 searchable records** have a painted example.
+
+Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20simulans&taxon=7240). Its card says **Genus example**. Open the card to see the name of the painted relative, *Drosophila melanogaster*, and the branch they share. Some comparisons are much broader, even at domain level. A shared branch alone cannot tell us what a species looked like.
+
+<a href="https://chrischuck.github.io/eon/?view=museum"><img src="docs/images/museum.png" width="445" alt="Eon’s museum gallery with twelve illustrations, including a leopard gecko, kingfisher, red-footed tortoise and humpback whale"></a>
+
+[Check the latest coverage counts](portrait-coverage.json) or [help improve a museum plate](docs/portraits.md).
 
 ## Coverage and sources
 
-- **Search** covers 2,840,816 records ranked as species in [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy), including provisional names. A catalog entry can have a classification without a detailed journey.
+- **Search** uses the 2,715,247 cellular entries in a snapshot of 2,840,816 [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) records at species rank. Provisional names are included. Viral and other noncellular entries stay outside the timeline.
 - **Fossils** draw on 920,180 usable records from the [Paleobiology Database via VertNet](https://ipt.vertnet.org/resource?r=pbdb_paleo). Nearby records are sampled to keep the map legible.
 - **Earth** uses the [Müller plate model](https://doi.org/10.5281/zenodo.17142287) for the past 1.8 billion years. Older geography is illustrative. The [impact winter](https://www.nature.com/articles/s41561-023-01290-4) view illustrates one published model of dust and light recovery.
 - **Human history** draws on the [Smithsonian Human Origins Program](https://humanorigins.si.edu/evidence/human-fossils/species) and individual studies. Relationships, dates and identifications can change with new evidence.
@@ -69,7 +75,7 @@ Eon matches [PhyloPic](https://www.phylopic.org/) silhouettes to the local taxon
 
 Pick a species you know well. One fossil, one better date or one correction to a map can improve a journey. **You don’t need to write code.** A source, a place, a date range and a sentence about what the evidence shows are enough to start.
 
-[Add a species or milestone](https://github.com/Chrischuck/eon/issues/new?template=species.md) or [report an accuracy issue](https://github.com/Chrischuck/eon/issues/new?template=correction.md). If researchers disagree, please include both interpretations. We welcome work on plants, fungi, microbes, invertebrates and extinct groups as much as familiar animals.
+[Suggest a painting](https://github.com/Chrischuck/eon/issues/new?template=plate.md), [add a species or milestone](https://github.com/Chrischuck/eon/issues/new?template=species.md) or [report an accuracy issue](https://github.com/Chrischuck/eon/issues/new?template=correction.md). If researchers disagree, please include both interpretations. We welcome work on plants, fungi, microbes, invertebrates and extinct groups as much as familiar animals.
 
 ## Publishing the web edition
 

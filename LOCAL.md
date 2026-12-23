@@ -2,9 +2,11 @@
 
 Open **index.html** or build **Eon.html** with `node tools/package.mjs` and open it in a modern browser with WebGL 2, WebAssembly, workers and gzip decompression. The single file contains the map, search engine, local data and illustrations. Open **walkthrough.html** beside the project files for guided leopard gecko, Asian longhorned tick and human journeys. Generate **previews/Chicxulub.mp4** with the movie tool below.
 
-After packaging, open **previews/Red-footed tortoise.html** for a second entry into the same atlas at 381,492 years ago. The two HTML files share disk space in this workspace. Each can also be copied on its own. The standalone file is about 138 MiB. All source links are optional and require a connection.
+After packaging, open **previews/Red-footed tortoise.html** for a second entry into the same atlas at 381,492 years ago. The two HTML files share disk space in this workspace. Each can also be copied on its own. The standalone file grows with the painting collection. All source links are optional and require a connection.
 
 **Start** sets the playback point and jumps there immediately. The automatic option starts animal journeys at the [Cambrian boundary](https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf), 538.8 Ma. This highlights the [diversification of animal body plans](https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins). Other cellular lineages start at the full viewing boundary. Choose Full history, Ediacaran, Cambrian radiation or Chicxulub and recovery to override it. Scrubbing always reaches the full history. The app stores the preference locally when the browser permits it.
+
+Choose **Museum plates** in the search menu to browse species with their own illustration. The split edition reads individual local images as needed. The portable edition includes them all.
 
 Search by scientific name or an indexed common name. Drag the globe, scroll or pinch to zoom and use the arrow buttons to move between milestones. Select **Milestones** and **Big Five extinctions** for the five major crises. The copper stretch of the timeline covers approach, impact, winter and recovery. Start at its left edge and press Play, or scrub in either direction. Reduced motion suppresses the incoming fireball and flash.
 
@@ -82,6 +84,7 @@ Run the following tests offline with the installed Playwright Chromium browser.
 
 ```sh
 node tools/portrait-audit.mjs
+node tools/museum-test.mjs
 node tools/spin-test.mjs
 node tools/catalog-test.mjs 'previews/Red-footed tortoise.html'
 node tools/morph-test.mjs Eon.html

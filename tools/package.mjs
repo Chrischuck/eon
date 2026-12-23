@@ -1,5 +1,9 @@
 import fs from 'node:fs'
-const text=p=>fs.readFileSync(p,'utf8')
+import {readPaintings} from './museum-art.mjs'
+const text=p=>{
+ const source=fs.readFileSync(p,'utf8')
+ return p==='museum.js'?source.replace('const museumLocal={}',()=>'const museumLocal='+JSON.stringify(readPaintings())):source
+}
 const inline=p=>'data:'+(p.endsWith('woff2')?'font/woff2':'image/png')+';base64,'+fs.readFileSync(p).toString('base64')
 const css=text('style.css').replace(/assets\/[a-z]+.woff2/g,p=>inline(p))
 let html=text('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')

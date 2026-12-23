@@ -96,6 +96,19 @@ function sprite(el,id){
   })
   return
  }
+ if(id>=museumOffset){
+  const url=museumURL(id)
+  const apply=src=>{
+   if(el.dataset.tile!==String(id))return
+   if(src)el.style.backgroundImage='url("'+src+'")'
+   else{el.classList.add('gap');delete el.dataset.tile}
+  }
+  if(typeof url==='string')apply(url)
+  else url.then(apply)
+  el.style.backgroundSize='100% 100%'
+  el.style.backgroundPosition='center'
+  return
+ }
  const n=id<8?2:4,i=id<8?id%4:(id-8)%16
  const sheet=id<8?Math.floor(id/4):2+Math.floor((id-8)/16)
  const src=window.eonWeb?eonWeb.base+'art/'+id+'.webp':illustrations[sheet]
@@ -110,24 +123,16 @@ function buildStages(s){
  if(isVirus(s))return [[0,null,'Viral classification','No dated viral reconstruction is available.','Taxonomy only']]
  const id=s.id||featuredTaxon[s.ref]
  const ids=new Set([id,...(featuredAncestors[id]||s.line?.map(t=>t.id)||[])])
- const timeline=historyFor(ids).filter(e=>s!==human||e[0]>55)
+ const timeline=historyFor(ids).filter(e=>s!==human||e[0]>55).map(describeHistorical)
  if(s===human)for(const [a,name,place,desc,ref,tile,,site] of humanStops)timeline.push([a,tile,name,desc,site.kind,9606])
- const atRank=rank=>s.line?.find(t=>t.rank===rank)
- const [scope,tile]=presentMatch(id,ids,atRank('genus')?.id,atRank('family')?.id,timeline.at(-1))
- if(typeof tile==='string'&&scope!=='group'){
-  const source=silhouettes[tile.slice(1)]
-  const exact=scope==='species',shared=atRank(scope)
-  const desc=exact?'PhyloPic and NCBI agree on the scientific name and taxon ID. The silhouette is one example. Life stage, sex and pose can vary.':
-    source[0]+' shares the '+scope+' '+shared.latin+' with '+s.latin+'. The two species can differ in shape.'
-  const text=source[5]?desc+' Outlines differ considerably across sources. This example is flagged for review.':desc
-  timeline.push([0,tile,exact?s.latin:source[0],text,exact?(source[5]?'Variant · review':'Species silhouette'):scope==='genus'?'Genus example':'Family example',exact?id:(shared?.id??id)])
- }else if(scope==='species')timeline.push([s.extinct?s.extinct.ageMa:0,tile,title(s),s.desc||'An illustration of the selected species.',s.extinct?'Last known form':'Selected species',id])
+ const plate=museumStage(s,id,ids)
+ if(plate)timeline.push(plate)
  else if(!timeline.length)timeline.push(gapForm(3800))
  // Trim extinct species stages after extinction date so morphology terminates cleanly
  if(s.extinct){
   const ea=s.extinct.ageMa
   const trimmed=timeline.filter(st=>st[0]>=ea-1e-9)
-  if(!trimmed.some(st=>Math.abs(st[0]-ea)<1e-6)&&tile!=null)trimmed.push([ea,tile,title(s),s.desc,'Last known form',id])
+  if(!trimmed.length)trimmed.push(gapForm(ea))
   return trimmed
  }
  return timeline
@@ -166,7 +171,9 @@ function lineageIdsFor(s=current){
 function activeStageAt(atAge=age){
  if(!stages.length)return null
  const effAge=current.extinct?Math.max(atAge,current.extinct.ageMa):atAge
- const isFinalEmergence=!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
+ // Automatic comparisons belong at the present endpoint only. Preserve the
+ // existing viewing windows on curated journeys.
+ const isFinalEmergence=!!current.ref&&stages.at(-1)?.[6]?.kind==='species'&&!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
  const emergeAge=isFinalEmergence?Math.min(2.5,stages.at(-2)[0]*0.25):0
  let idx=isHuman()&&effAge>0&&effAge<=55
   ?stages.findIndex(e=>e[0]===humanAt(effAge)[0])
@@ -200,7 +207,7 @@ function enrichStagesFromEvidence(species){
   let parentStage=null,parentIdx=Infinity
   let childStage=null,childIdx=-1
   for(const st of nextStages){
-   if(st[5]==null)continue
+   if(st[5]==null||(st[6]&&st[6].kind!=='historical'))continue
    const idx=chain.indexOf(st[5])
    if(idx>gIdx&&idx<parentIdx){parentIdx=idx;parentStage=st}
    if(idx>=0&&idx<gIdx&&idx>childIdx){childIdx=idx;childStage=st}
@@ -219,19 +226,22 @@ function enrichStagesFromEvidence(species){
   const minAllowed=Math.max(2.0,childStage&&childStage[0]>0?childStage[0]*1.18:2.0)
   const stageAge=Math.min(rawAge,maxAllowed)
   if(stageAge<minAllowed||(parentStage&&stageAge>=parentStage[0]-0.5))continue
-  const endStage=nextStages.at(-1)
-  let tile=typeof parentStage?.[1]==='number'?parentStage[1]:(comparisonTaxa[g.id]?'p'+comparisonTaxa[g.id]:null)
-  if(tile==null&&rank==='genus'&&silhouettes[species.id])tile='p'+species.id
-  if(tile==null&&typeof endStage?.[1]==='string'&&(rank==='genus'||endStage[4]==='Family example'))tile=endStage[1]
-  if(tile==null)tile=parentStage?.[1]??null
+  const branch=museumBranches[g.id]
+  const donor=branch?.[0]
+  const tile=donor?namedArt.get(donor):parentStage?.[1]
   if(tile==null)continue
   const rounded=+stageAge.toFixed(2)
   const siteInfo=interval(fossilSite(rank,g.name,cal))
   const desc=stageAge<rawAge-1
    ?'Fossil relatives place the '+rank+' '+g.name+' within this interval (~'+short(rounded)+').'
    :'PBDB fossil records document the '+rank+' '+g.name+' by ~'+short(rounded)+' (sampled interval: '+siteInfo+').'
-  const label=rank[0].toUpperCase()+rank.slice(1)+' fossil record'
-  nextStages.push([rounded,tile,g.name,desc,label,g.id])
+  const label=rank[0].toUpperCase()+rank.slice(1)+(donor?' comparison':' fossil record')
+  const stage=describeHistorical([rounded,tile,g.name,desc,label,g.id])
+  if(!branch&&parentStage?.[6]?.kind==='historical'){
+   stage[4]=parentStage[4]
+   stage[6]={...parentStage[6],note:'A broader comparison from '+(museumBranches[parentStage[6].shared]?.[2]||parentStage[2])+'. The fossil record provides the date for '+g.name+'.'}
+  }
+  nextStages.push(stage)
   nextStages.sort((a,b)=>b[0]-a[0])
  }
  stages=nextStages
@@ -272,12 +282,15 @@ function showForm(){
   setMorphBar(0,false)
  }else{
   if(prevForm!==next)transitionPortrait(next[1])
-  $('formName').textContent=portrait||next[2]
+  const label=portrait||next[2]
+  const binomial=label===next[6]?.latin&&label.length>16
+  $('formName').textContent=binomial?label.replace(/^([A-Z])[a-z-]+ /,'$1. '):label
   $('formKind').textContent=entry?([.16,.79,3.3,6,5.5,4.1,3.5,2.52,2.5,1.98,1.9,1.7].includes(next[0])?'Comparison only':'Illustrative portrait'):next[4]||'Representative form'
   setMorphBar(w,canMorph&&w>0.01&&w<0.99)
  }
+ $('life').dataset.match=next[6]?.kind||'historical'
  $('life').title='Open Evolution Studio · '+next[3]
- $('life').ariaLabel='Open Evolution Studio · '+$('formName').textContent
+ $('life').ariaLabel='Open Evolution Studio · '+(next[6]?.latin||$('formName').textContent)+' · '+$('formKind').textContent
 }
 
 // Evolution Studio modal: large interactive drag-to-tilt 3D morph canvas,
@@ -290,6 +303,8 @@ $('life').onclick=()=>{
  if(studioCtrl){studioCtrl.dispose();studioCtrl=null}
  cancelAnimationFrame(studioRaf)
 
+ const browse=document.createElement('button')
+ browse.className='pillBtn';browse.textContent='Browse museum plates';browse.onclick=openMuseum
  if(illustrated.length>=2&&!isVirus(current)){
   const box=document.createElement('div');box.className='studioStage'
   const viewport=document.createElement('div');viewport.className='studioViewport'
@@ -298,11 +313,19 @@ $('life').onclick=()=>{
   c.hidden=true
   viewport.append(stillEl,c)
   const caption=document.createElement('div');caption.className='studioCaption'
+  const note=document.createElement('div');note.className='studioMuseum'
+  let shownPlate=null,frameId=0
+  function describe(st){
+   if(shownPlate===st)return
+   shownPlate=st
+   note.innerHTML=museumNote(st)
+   note.hidden=!note.innerHTML
+  }
   const controls=document.createElement('div');controls.className='studioControls'
   const playBtn=document.createElement('button');playBtn.className='pillBtn primary';playBtn.textContent='Play transformation'
   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1000';slider.value='0';slider.className='studioRange';slider.ariaLabel='Lineage transformation progress'
   controls.append(playBtn,slider)
-  box.append(viewport,caption,controls)
+  box.append(viewport,caption,controls,note)
   inside.append(box)
   studioCtrl=createStudioMorph(c,illustrated)
   let sPlaying=false,sPos=0,yaw=0,pitch=0,dragStart=null,lastTs=0
@@ -311,6 +334,7 @@ $('life').onclick=()=>{
   sPos=illustrated.length>1?curIdx/(illustrated.length-1):0
   slider.value=String(Math.round(sPos*1000))
   async function showAt(t){
+   const request=++frameId
    sPos=clamp01(t);slider.value=String(Math.round(sPos*1000))
    const maxI=illustrated.length-1
    const scaled=sPos*maxI
@@ -318,7 +342,9 @@ $('life').onclick=()=>{
    const w=maxI===0?0:scaled-i
    const a=illustrated[i],b=illustrated[Math.min(maxI,i+1)]
    const tilted=Math.abs(yaw)>0.01||Math.abs(pitch)>0.01
-   const resting=!sPlaying&&!dragStart&&!tilted&&(w<0.12||w>0.88||a===b)
+   const nearPlate=w<0.12||w>0.88||a===b
+   const resting=!sPlaying&&!dragStart&&!tilted&&nearPlate
+   describe(nearPlate?(w>=0.5?b:a):null)
    if(resting){
     const chosen=w>=0.5?b:a
     sprite(stillEl,chosen[1])
@@ -328,7 +354,13 @@ $('life').onclick=()=>{
    }
    stillEl.hidden=true;c.hidden=false
    const info=await studioCtrl?.renderAt(sPos)
-   if(info){
+   if(request!==frameId||!panel.open)return
+   if(!info){
+    const chosen=w>=0.5?b:a
+    sprite(stillEl,chosen[1]);stillEl.hidden=false;c.hidden=true
+    caption.textContent=chosen[2]+' · '+short(chosen[0])
+    describe(chosen)
+   }else{
     const label=info.weight>0.12&&info.weight<0.88?info.from[2]+' → '+info.to[2]:(info.weight>=0.88?info.to[2]:info.from[2])
     const ageEst=interpolate(info.from[0],info.to[0],info.weight)
     caption.textContent=label+' · '+short(ageEst)
@@ -347,7 +379,7 @@ $('life').onclick=()=>{
    if(sPlaying){if(sPos>=0.99)sPos=0;lastTs=performance.now();studioRaf=requestAnimationFrame(tick)}
    else{cancelAnimationFrame(studioRaf);showAt(sPos)}
   }
-  slider.oninput=()=>{sPlaying=false;playBtn.textContent='Play transformation';showAt(+slider.value/1000)}
+  slider.oninput=()=>{cancelAnimationFrame(studioRaf);sPlaying=false;playBtn.textContent='Play transformation';showAt(+slider.value/1000)}
   viewport.onpointerdown=e=>{viewport.setPointerCapture(e.pointerId);dragStart=[e.clientX,e.clientY,yaw,pitch]}
   viewport.onpointermove=e=>{
    if(!dragStart)return
@@ -357,9 +389,16 @@ $('life').onclick=()=>{
   }
   viewport.onpointerup=viewport.onpointercancel=()=>{dragStart=null}
   showAt(sPos)
-  panel.addEventListener('close',()=>{sPlaying=false;cancelAnimationFrame(studioRaf);studioCtrl?.dispose();studioCtrl=null},{once:true})
+  function leaveStudio(){
+   frameId++;sPlaying=false;cancelAnimationFrame(studioRaf);studioCtrl?.dispose();studioCtrl=null
+   panel.removeEventListener('close',leaveStudio)
+  }
+  browse.onclick=()=>{leaveStudio();openMuseum()}
+  panel.addEventListener('close',leaveStudio,{once:true})
  }
 
+ if(illustrated.length<2)inside.insertAdjacentHTML('beforeend',museumNote(form))
+ inside.append(browse)
  if(traitList.length){
   inside.insertAdjacentHTML('beforeend','<h3>Key anatomical innovations</h3><div class="traitRibbon"></div>')
   const ribbon=inside.querySelector('.traitRibbon')
@@ -380,7 +419,7 @@ $('life').onclick=()=>{
  for(const stage of stages){
   if(stage[1]==null&&stage!==form)continue
   const [a,id,label,desc]=stage
-  const b=row(inside,label,desc,()=>{panel.close();if(observing)setHistory(false);jump(a)},short(a))
+  const b=row(inside,label,stage[6]&&stage[6].kind!=='species'?stage[4]+' · '+desc:desc,()=>{panel.close();if(observing)setHistory(false);jump(a)},short(a))
   b.classList.add('stage')
   const image=document.createElement('i')
   sprite(image,id);b.prepend(image)

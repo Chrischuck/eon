@@ -1,6 +1,6 @@
 function database(){
  let core,n,buf,offset,parents,rank,decoder=new TextDecoder()
- let prefixes,original,loaded,latest=0
+ let prefixes,original,loaded,latest=0,artNames={},artKeys=[]
  function allocate(count,bytes){
    n=count
    const pages=Math.ceil((65536+bytes)/65536)
@@ -35,6 +35,24 @@ function database(){
    const rawParts=decoder.decode(buf.subarray(start,buf.indexOf(0,start))).split('|')
    const [latin,common]=rawParts
    return {id:original?original.getUint32(id*4,true):id,latin,common,rank:['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade'][rank[id]],rawParts}
+ }
+ function readSpecies(id){
+   const result=rawRecord(id);result.line=[]
+   const display=artNames[result.id]
+   if(display&&!result.rawParts.includes(display)){
+     result.rawParts.push(display)
+     result.common||=display
+   }
+   for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
+   result.cellular=result.line.some(a=>a.id===131567)
+   result.viral=result.line.some(a=>a.id===10239)
+   result.synthetic=result.line.some(a=>a.id===28384||a.id===32630)
+   return result
+ }
+ function localId(taxon){
+   if(!prefixes)return taxon>=2&&taxon<n?taxon:0
+   if(original)for(let i=2;i<n;i++)if(original.getUint32(i*4,true)===taxon)return i
+   return 0
  }
  function record(id){
    const r=rawRecord(id)
@@ -120,6 +138,8 @@ function database(){
   const channel=isObj?msg.channel:'main'
   if(typeof q!=='string'){
    core=(await WebAssembly.instantiate(q.wasm,{env:{abort(){throw Error('WASM')}}})).instance.exports
+   artNames=q.artNames||{}
+   artKeys=Object.entries(artNames).map(([id,value])=>[+id,normKey(value)])
    prefixes=q.prefixes
    if(prefixes){postMessage('ready');return}
    allocate(q.n,q.n*9+q.size)
@@ -144,6 +164,15 @@ function database(){
         return
       }
     }
+    // Gallery cards supply a full scientific name and a numeric taxon.
+    // Read that exact row in the loaded shard, bypassing ranked suggestions.
+    if(channel==='museum'){
+      const id=Number.isInteger(msg.taxon)&&localId(msg.taxon)
+      const r=id&&rank[id]===1&&readSpecies(id)
+      const hits=[]
+      if(r&&r.cellular&&!r.viral&&!r.synthetic&&r.latin===q){delete r.rawParts;hits.push(r)}
+      postMessage({q,channel,hits});return
+    }
     const query=new TextEncoder().encode(key.slice(0,100))
     buf.set(query,2048)
     const ids=new Uint32Array(buf.buffer,4096,core.search(n,query.length))
@@ -160,29 +189,18 @@ function database(){
     }
     const addTargetIds=targetSet=>{
       for(const targetId of targetSet){
-        if(!prefixes){if(targetId<n)matches.add(targetId)}
-        else if(original){
-          for(let i=2;i<n;i++){
-            if(original.getUint32(i*4,true)===targetId){matches.add(i);break}
-          }
-        }
+        const id=localId(targetId)
+        if(id)matches.add(id)
       }
     }
+    if(key.length>=3)addTargetIds(artKeys.filter(([,term])=>term.startsWith(key)).map(([id])=>id))
     addTargetIds(exactAliasIds)
     addTargetIds(fuzzyAliasIds)
     const wantsJunk=wantsJunkRe.test(q)
     const qLower=q.toLowerCase()
-    const readRec=id=>{
-      const result=rawRecord(id);result.line=[]
-      for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
-      result.cellular=result.line.some(a=>a.id===131567)
-      result.viral=result.line.some(a=>a.id===10239)
-      result.synthetic=result.line.some(a=>a.id===28384||a.id===32630)
-      return result
-    }
     const rawById=new Map()
     for(const id of matches){
-      const r=readRec(id)
+      const r=readSpecies(id)
       if(r.cellular&&!r.viral&&!r.synthetic)rawById.set(r.id,r)
     }
     // Check fuzzy probes when exact cellular hits are scarce (never for virus/phage terms)
@@ -207,7 +225,7 @@ function database(){
           buf.set(pb,2048)
           const pids=new Uint32Array(buf.buffer,4096,core.search(n,pb.length))
           for(const pid of pids){
-            const r=readRec(pid)
+            const r=readSpecies(pid)
             if(!r.cellular||r.viral||r.synthetic||rawById.has(r.id))continue
             const nl=normKey(r.rawParts[0])
             let bd=Math.min(damerau(key,nl,maxD),nl.length>key.length?damerau(key,nl.slice(0,key.length+1),maxD):maxD+1)
@@ -309,6 +327,7 @@ function indexSpecies(count,n,size,chunks,web){
     ready=true;lookup(true)
     if(typeof onDeepLinkReady==='function')onDeepLinkReady()
    }
+   else if(data.channel==='museum')finishMuseumSelection(data)
    else if(data.channel==='compare'){
     if(typeof window.onCompareHits==='function')window.onCompareHits(data.hits||[])
    }
@@ -326,5 +345,9 @@ function indexSpecies(count,n,size,chunks,web){
    }
  }
  db.onerror=e=>{console.error(e.message,e.lineno);statusText.textContent='Index unavailable · curated journeys still work'}
- db.postMessage({n,size,chunks,wasm,prefixes:web?.prefixes})
+ const artNames={}
+ for(const [id,[tile,latin,display]] of Object.entries(museumPortraits)){
+  if(tile>=museumOffset&&display!==latin)artNames[id]=display
+ }
+ db.postMessage({n,size,chunks,wasm,prefixes:web?.prefixes,artNames})
 }

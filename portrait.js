@@ -12,7 +12,7 @@ const morphSurfaceCache=(()=>{
   return code instanceof Uint8Array?code:Uint8Array.fromBase64?Uint8Array.fromBase64(code):Uint8Array.from(atob(code),c=>c.charCodeAt(0))
  }
 
- function buildFromMask(img){
+ function buildFromMask(img,painted=false){
   const w=192,h=192
   const off=document.createElement('canvas');off.width=w;off.height=h
   const ctx=off.getContext('2d',{willReadFrequently:true})
@@ -46,6 +46,10 @@ const morphSurfaceCache=(()=>{
     buf[offset++]=Math.round(x*255/w)
     buf[offset++]=Math.round(y*255/h)
     buf[offset++]=Math.round(255*z)
+    if(painted){
+     for(let c=0;c<3;c++)buf[offset++]=px[j*4+c]
+     return
+    }
     // Metallic golden-amber silhouette shading modulated by local relief depth
     buf[offset++]=Math.round(188+67*z)
     buf[offset++]=Math.round(138+88*z)
@@ -80,6 +84,14 @@ const morphSurfaceCache=(()=>{
   const task=(async()=>{
    try{
     if(typeof id==='number'){
+     // Only sample a new painting when a transition needs its relief.
+     if(id>=museumOffset){
+      const img=new Image()
+      img.src=await museumURL(id)
+      await img.decode()
+      const surf=buildFromMask(img,true)
+      return surf?store(id,surf):null
+     }
      if(window.eonWeb){
       const ok=await eonWeb.relief(id)
       if(!ok||!bodySurfaces[id])return null

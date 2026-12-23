@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {readPaintings} from './museum-art.mjs'
 import {splitCatalog} from './pages-catalog.mjs'
 
 const read=name=>fs.readFileSync(name,'utf8')
@@ -15,19 +16,22 @@ const scripts=[...input.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[
 const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates','micro-and-icons','wildlife-plates-2','botany-inverts-2']
 const fonts=['manrope.woff2','display.woff2','manrope.LICENSE','display.LICENSE']
 const assets=[...fonts,'cloud.png','blue-marble.jpg','core.wasm',...sheets.map(s=>s+'.png')]
+const paintings=readPaintings()
 const hash=createHash('sha256')
+hash.update(json(paintings))
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
  'tools/pages.mjs','tools/pages-catalog.mjs','tools/pages-sw.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
-for(const dir of ['assets','tiles','records','art','relief','masks','search'])fs.mkdirSync(out+dir,{recursive:true})
+for(const dir of ['assets','assets/museum','tiles','records','art','relief','masks','search'])fs.mkdirSync(out+dir,{recursive:true})
 const write=(file,data)=>fs.writeFileSync(out+file,data)
 const unpack=(names,value)=>vm.runInNewContext(names.map(read).join('\n')+'\n;'+value)
 const bytes=code=>Buffer.from(code,'base64')
 
-const catalog=splitCatalog(write)
+const catalog=splitCatalog(write,unpack(['museum-index.js'],'museumPortraits'))
 write('worker.js',read('database.js')+'\ndatabase()\n')
+for(const [id,encoded] of Object.entries(paintings))write('assets/museum/'+id+'.webp',bytes(encoded))
 for(const name of fonts)write('assets/'+name,fs.readFileSync('assets/'+name))
 write('style.css',read('style.css'))
 write('assets/cloud.png',fs.readFileSync('assets/cloud.png'))

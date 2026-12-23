@@ -185,7 +185,10 @@ function update(a,p=phaseAtAge(a)){
  active=isKpgPeak?steps.find(e=>e[0]===66):isKpgSurvive?background:inspected?recordStep(inspected):!age||nearby?nearest:background
  const here=Math.abs(age-active[0])<.0000001
  $('breadcrumb').textContent=age===0?'Selected species':title(current)
- $('name').textContent=active[1];$('latin').textContent=active[2]
+ $('name').textContent=active[1]
+ const repeated=!age&&active[1]===active[2]&&active[1]===current.latin
+ const family=repeated&&current.line?.find(t=>t.rank==='family')
+ $('latin').textContent=repeated?(family?'Family · '+family.latin:'NCBI Taxonomy'):active[2]
  $('specimen').hidden=active[5]==null||form[1]===active[5]
  $('art').className=active[5]===0?'gecko':active[5]===6?'rock':active[5]===7?'whale':''
  sprite($('art'),active[5])
@@ -382,6 +385,7 @@ function showHits(results=[]){
   :[]
  const shownSet=new Set([...curatedExact,...showFuzzyFeatured.map(x=>x.s)].map(x=>x.latin))
  hits.innerHTML=''
+ if(!term)row(hits,'Museum plates',museumList.length+' illustrated species',openMuseum,'↗').id='browsePlates'
  if(curatedExact.length){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>')
   for(const s of curatedExact)row(hits,title(s),s.latin,()=>choose(s),'↗')
@@ -389,7 +393,7 @@ function showHits(results=[]){
  if(term.length>=3)humanSearch(term)
  if(exactTaxa.length){
   if(hits.children.length>0)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
-  for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),'')
+  for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),museumPortraits[s.id]?'Plate':'')
  }
  if(showFuzzyFeatured.length){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(curatedExact.length||exactTaxa.length?'Suggested':'Did you mean')+'</div>')
@@ -514,6 +518,7 @@ $('more').onclick=()=>{
  if(isVirus(current)){openPanel('Virus classification','<p>'+esc(desc)+'</p>'+link('ictv'));taxonomy();return}
  openPanel('Evidence','<div class="subhead">'+esc(stopDate(active)+' · '+name)+'</div>'+(id!=null?'<div class="art"></div><small>AI illustration · representative only</small>':'')+'<p>'+esc(desc)+'</p><p>'+link(source)+'</p>')
  if(id!=null)sprite(inside.querySelector('.art'),id)
+ if(form[6])inside.insertAdjacentHTML('beforeend',museumNote(form))
  if(typeof form[1]==='string')inside.insertAdjacentHTML('beforeend','<h3>'+esc(form[4])+'</h3><p>'+esc(form[3])+'</p>'+portraitCredit(form[1]))
  if(active[7]?.auto)inside.insertAdjacentHTML('beforeend','<p>'+pbdbLink(active[7].id)+' · '+esc(active[7].group)+' · '+esc(active[7].rank)+'</p>')
  if(current===redfoot&&a===19.1)inside.insertAdjacentHTML('beforeend','<p>'+link('tortoiseDNA')+'</p>')
@@ -613,7 +618,9 @@ else if(entry.has('year')&&observations[current.ref]){setHistory(true);showYear(
 // Universal deep link support for all 2.84M catalog species (?q=...&taxon=...&age=...&compare=...)
 function onDeepLinkReady(){
  const q=entry.get('q'),taxId=entry.get('taxon')
- if(q&&taxId){
+ if(entry.get('view')==='museum'){
+  openMuseum((entry.get('filter')||'').slice(0,120))
+ }else if(q&&taxId){
   db.postMessage({q,channel:'deeplink'})
  }else if(entry.get('compare')){
   const cmp=entry.get('compare')

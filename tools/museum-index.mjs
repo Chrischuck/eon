@@ -1,0 +1,97 @@
+// Compile one pointer per supported branch, rather than a row per species.
+// Rebuilding needs only the checked-in taxonomy, atlas and plate registry.
+import {readFileSync,writeFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {readPaintings} from './museum-art.mjs'
+import {taxonomy} from './taxonomy.mjs'
+
+const read=file=>readFileSync(file,'utf8')
+const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
+
+// A reconstruction must never be the default for a living relative.
+// Keep the human journey separate from automatic primate comparisons.
+export const ownOnly=new Set([9606,436495,37349,9275,187135,13266])
+
+// Explicit ties and broader examples. Each pair is checked against NCBI.
+// Names, habitats, and perceived visual similarity never determine kinship.
+const preferences=[
+ [3379134,562],[1783272,1423],[2759,3039],[4751,5341],[33090,3055],[33208,252964],[33213,6359],
+ [33317,6359],[2697495,6359],[1206795,6359],[6340,6359],[241806,3289],[8782,48849],
+ [40674,9612],[2,562],[1239,1423],[201174,1902],[2157,2285],[1117,1178],[1224,562],[2763,2769],[554915,5775],
+ [5878,5885],[2870,35122],[2836,35128],[4890,39407],[4892,4932],
+ [7147,7370],[7399,7454],[7088,63976],[37572,13037],[6544,6579],[7705,2032702],
+ [7625,7668],[6527,115943],[9721,9771],[9726,9739],[91561,9837],[9681,9694],
+ [9688,9694],[9608,9612],[9443,9516],[9604,9598],[33554,9612],[904181,50047],
+ [10066,10117],[9989,10117],[3745,74635],[4479,4577],[3803,3888],
+ [5338,5341],[4210,4232],[7157,7160],[7458,7460],[9632,9644],
+ [8509,8517],[8570,94885],[8560,36310],[8459,34903],[8487,50047],[8476,34903],[8465,8469],
+ [7805,263686],[30483,263686],[6961,39274],[7041,49193],[7524,36150],[9850,9874],[9975,9986],
+ [28725,56781],[9126,48849],[9214,435638],[6933,32264],[42241,2072580],
+ [6893,45920],[32443,8168],[28738,69136],[730330,1387109],[6231,6239],[6157,79327],[6381,6398],[10190,10195],[6101,6131],
+ [6142,6145],[215450,1051067],[7588,7604],[6658,35525],[6040,252964]
+]
+const ranksText=['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
+
+export function compileMuseum({ranks,record,label,path}){
+ const atlas=runInNewContext(read('form-rules.js')+'\n;namedArt')
+ const portraits={},branches={},seen=new Set()
+ const groups=[[40674,'Mammals'],[8782,'Birds'],[8457,'Reptiles'],[8292,'Amphibians'],
+  [7742,'Fishes'],[50557,'Insects'],[6854,'Arachnids'],[6447,'Mollusks'],[33208,'Other animals'],
+  [33090,'Plants'],[4751,'Fungi'],[2,'Bacteria'],[2157,'Archaea'],[2759,'Other eukaryotes']]
+ function add(id,tile,latin,display){
+  assert.ok(Number.isInteger(id)&&ranks[id]===1&&path(id).includes(131567),'Not a cellular species: '+id)
+  assert.equal(label(id),latin,'Unexpected scientific name at '+id)
+  assert.ok(!portraits[id]&&!seen.has(tile),'Duplicate species or painting: '+id+' / '+tile)
+  assert.ok(display&&display.length<=80&&!/[<>]/.test(display),'Invalid name: '+id)
+  seen.add(tile)
+  const ids=path(id)
+  const category=groups.find(([key])=>ids.includes(key))?.[1]
+  assert.ok(category,'Missing gallery group for '+id)
+  const aliases=record(id).slice(1).filter(n=>n&&n.toLowerCase()!==display.toLowerCase())
+  portraits[id]=[tile,latin,display,category]
+  if(aliases.length)portraits[id].push(aliases)
+ }
+ for(const [id,tile] of atlas){
+  const [latin,common]=record(id)
+  add(id,tile,latin,upper(common||latin))
+ }
+ const files=new Set(Object.keys(readPaintings()))
+ for(const row of read('assets/museum/plates.tsv').trim().split(/\r?\n/)){
+  const [key,latin,display,...rest]=row.split('\t')
+  assert.ok(/^\d+$/.test(key)&&!rest.length&&files.delete(key),'Missing image or malformed plate row: '+row)
+  add(+key,10000000+Number(key),latin,display)
+ }
+ assert.equal(files.size,0,'Unregistered plates: '+[...files].join(', '))
+ function put(node,source){
+  assert.ok(portraits[source]&&!ownOnly.has(source)&&path(source).slice(1).includes(node),'Invalid donor '+source+' for '+node)
+  // Unranked nodes below genus, family or order still identify closer kin.
+  // Report the shared formal rank and retain the precise branch for selection.
+  const rankNode=path(node).find(k=>ranks[k]>=2&&ranks[k]<=4)??node
+  const rank=ranksText[ranks[rankNode]]
+  const group=label(rankNode)
+  assert.ok(group&&rank&&rank!=='species'&&rank!=='subspecies','Invalid shared taxon '+node)
+  branches[node]=[source,rank,group]
+  if(rankNode!==node)branches[node].push(label(node))
+ }
+ // Never cross the root of a domain. The closest usable branch wins even
+ // when it lies between ranks. A tie defaults to the lowest eligible ID.
+ for(const key of Object.keys(portraits)){
+  const id=+key
+  if(ownOnly.has(id))continue
+  for(const node of path(id).slice(1)){
+   if(node===131567)break
+   if(!branches[node]&&ranks[node]!==1&&ranks[node]!==9)put(node,id)
+  }
+ }
+ for(const [id,source] of preferences)put(id,source)
+ return '// Generated by node tools/museum-index.mjs from the packaged NCBI taxonomy.\n'+
+  'const museumPortraits='+JSON.stringify(portraits)+'\nconst museumBranches='+JSON.stringify(branches)+'\n'
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const content=compileMuseum(taxonomy())
+ writeFileSync('museum-index.js',content)
+ console.log('Museum index:',Buffer.byteLength(content),'bytes')
+}

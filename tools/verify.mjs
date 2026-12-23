@@ -51,6 +51,8 @@ try{
    await p.fill('#query',name)
    await p.waitForFunction(name=>document.querySelector('#hits').innerText.includes(name),name)
    await p.press('#query','Enter')
+   await p.waitForFunction(name=>current.latin===name&&!loadingJourney,name)
+   assert.equal(await p.evaluate(()=>form[6]?.kind),'species','Expected a dedicated plate for '+name)
    console.log(name,Date.now()-t,await p.innerText('#latin'))
  }
  await p.click('#milestones');await p.getByText('Ticks on feathers',{exact:false}).first().click()

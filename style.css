@@ -401,3 +401,35 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 #markers button.dispersalMark{width:7px;height:7px;background:#7ee8ff;border:1.5px solid #082430;z-index:2}
 @media(min-width:761px){.actions{flex-wrap:wrap}}
 @media(pointer:coarse){#markers button{pointer-events:none}}
+
+/* Specificity stays visible even on the small portrait card. */
+#formKind{text-wrap:balance}
+.studioMuseum{width:100%}
+.museumNote{margin:6px 0 12px;padding:12px 14px;background:#ffca720a;border:1px solid #ffca722f;border-radius:13px;overflow-wrap:anywhere}
+.museumNote div{color:#ffca72;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.museumNote a{color:#f6f2ea;font:italic 19px/1.35 Georgia,serif;text-decoration:none}
+.museumNote a:is(:hover,:focus-visible){text-decoration:underline}
+.museumNote p{margin:6px 0 0;font-size:13px;line-height:1.5;color:#c8d4e1}
+
+#browsePlates,.platePages{color:var(--accent)}
+.plateFilters,.platePages{display:flex;align-items:center;gap:8px}
+.plateFilters{margin:14px 0 8px}
+.plateFilters input,.plateFilters select,.platePages button{border:1px solid #ffffff30;border-radius:22px;background:#0a1320;padding:10px 13px;color:#f5f2eb;font:inherit;font-size:13px;min-height:42px}
+.plateFilters input{flex:1;min-width:0;cursor:text}
+.plateFilters input::placeholder{color:#acbbcc}
+.plateFilters select{max-width:42%;padding-right:5px;cursor:pointer}
+.platePages{margin-bottom:12px}
+.platePages small{flex:1;color:inherit;font-variant-numeric:tabular-nums}
+.platePages button{font-size:18px;width:42px;height:42px;padding:0}
+.platePages button:disabled{opacity:.35;cursor:default}
+#plateGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.plateChoice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;border:1px solid #ffffff1a;border-radius:15px;padding:8px 6px 12px;background:radial-gradient(ellipse at 50% 35%,#223143,#0a131e 73%);overflow-wrap:anywhere}
+.plateChoice:is(:hover,:focus-visible),.platePages button:enabled:hover{border-color:var(--accent);color:var(--accent)}
+.plateArt{display:block;width:100%;aspect-ratio:1;background-position:center;background-repeat:no-repeat;filter:url(#cutout)}
+.plateChoice strong,.plateChoice small{width:100%;font-size:12px;line-height:1.3}
+.plateChoice small{margin-top:0;font:italic 13px/1.3 Georgia,serif;color:#b9c7d6}
+@media(max-width:475px){
+ #plateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plateFilters{flex-direction:column;align-items:stretch}
+ .plateFilters select,.plateFilters input{width:100%;max-width:none;font-size:16px}
+}
