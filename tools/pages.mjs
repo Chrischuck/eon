@@ -12,7 +12,7 @@ const read=name=>fs.readFileSync(name,'utf8')
 const json=JSON.stringify
 const input=read('index.html')
 const scripts=[...input.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna']
+const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate']
 const fonts=['manrope.woff2','display.woff2','manrope.LICENSE','display.LICENSE']
 const assets=[...fonts,'cloud.png','blue-marble.jpg','core.wasm',...sheets.map(s=>s+'.png')]
 const hash=createHash('sha256')

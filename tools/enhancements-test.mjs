@@ -732,6 +732,50 @@ try{
  assert.ok(hivHits2.every(h=>!/hiv-\d|\bvector\b|virus/i.test(h.name)),'Unexpected HIV/vector hit: '+JSON.stringify(hivHits2))
  console.log('PASS: Typo-tolerant & diacritic-insensitive fuzzy search (galapagos, galapgos, galapogos, hawaiin, penquin, chimpanze, platipus, pupfsh, oahu, iiwi; zero viruses)')
 
+ // 27. Full-color species-accurate museum plates across ALL 41 featured species (unique tile each!), Rock pigeon & catalog animals
+ const featColor=await p.evaluate(()=>{
+  const bad=[],tiles=[],dups=[]
+  const seen=new Map()
+  for(const sp of featured){
+   choose(sp)
+   jump(sp.extinct?sp.extinct.ageMa:0)
+   if(typeof form[1]!=='number')bad.push([title(sp),form[1],form[2]])
+   else{
+    tiles.push(form[1])
+    if(seen.has(form[1]))dups.push([form[1],seen.get(form[1]),title(sp)])
+    else seen.set(form[1],title(sp))
+   }
+  }
+  return {bad,count:tiles.length,unique:seen.size,dups}
+ })
+ assert.deepEqual(featColor.bad,[],'Featured species still using silhouettes: '+JSON.stringify(featColor.bad))
+ assert.deepEqual(featColor.dups,[],'Featured species sharing placeholder tiles: '+JSON.stringify(featColor.dups))
+ assert.equal(featColor.unique,41)
+
+ // Galápagos marine iguana renders dedicated charcoal-black blunt-snouted plate 184 (NOT green iguana 63!)
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='mariguana'));jump(0);snapView()})
+ await p.waitForTimeout(450)
+ assert.equal(await p.evaluate(()=>form[1]),184)
+ await p.screenshot({path:'sources/enh-marine-iguana.png'})
+
+ await p.goto(base+'?q=Columba%20livia&taxon=8932&age=0')
+ await p.waitForFunction(()=>ready&&current.id===8932&&!loadingJourney)
+ await p.waitForTimeout(450)
+ const pigeon=await p.evaluate(()=>({tile:form[1],mask:$('mini').querySelector('.still').style.maskImage||'',err:gl.getError()}))
+ assert.equal(pigeon.tile,152,'Expected Rock pigeon plate 152, got '+JSON.stringify(pigeon))
+ assert.ok(!pigeon.mask||pigeon.mask==='none','Expected full-color plate on Rock pigeon, got '+pigeon.mask)
+ assert.equal(pigeon.err,0)
+ await p.screenshot({path:'sources/enh-rock-pigeon.png'})
+
+ for(const [latin,id,expTile] of [['Alouatta seniculus',9503,196],['Giraffa camelopardalis',9894,176],['Anas platyrhynchos',8839,153],['Alligator mississippiensis',8496,158],['Gorilla gorilla',9593,193],['Ursus maritimus',29073,194],['Ailuropoda melanoleuca',9646,195],['Haliaeetus leucocephalus',52644,197],['Argyroxiphium sandwicense',76672,198],['Latimeria chalumnae',7897,199]]){
+  await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age=0')
+  await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney,id)
+  const got=await p.evaluate(()=>({tile:form[1],mask:$('mini').querySelector('.still').style.maskImage||''}))
+  assert.equal(got.tile,expTile,latin+' expected plate '+expTile+', got '+JSON.stringify(got))
+  assert.ok(!got.mask||got.mask==='none',latin+' expected no silhouette mask, got '+got.mask)
+ }
+ console.log('PASS: Species-accurate museum plates (41/41 unique featured + Marine iguana 184 + Rock pigeon 152 + Gorilla, Polar bear, Panda, Howler monkey, Bald eagle, Silversword, Coelacanth)')
+
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')
 }finally{await browser.close()}

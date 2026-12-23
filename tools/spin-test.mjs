@@ -45,16 +45,27 @@ try{
  await touch('touchEnd',[])
  assert.ok(await p.evaluate(()=>spin.at===null&&zoom>1))
  console.log('Drag, decay, hold, touch, follow, pinch and reduced-motion checks passed')
- for(const [term,scope] of [['Danio rerio','Species silhouette'],['Saccharomyces cerevisiae','Species silhouette'],['Drosophila melanogaster','Genus example'],['Gallus gallus','Family example'],['Chelonia mydas','Species silhouette'],['Chelonoidis carbonarius','Selected species']]){
+ for(const [term,expectColor,scope] of [
+  ['Columba livia',true,'Selected species'],
+  ['Danio rerio',true,'Order comparison'],
+  ['Saccharomyces cerevisiae',false,'Species silhouette'],
+  ['Drosophila melanogaster',true,'Family comparison'],
+  ['Gallus gallus',true,'Order comparison'],
+  ['Chelonia mydas',true,'Group comparison'],
+  ['Chelonoidis carbonarius',true,'Selected species']
+ ]){
   await p.fill('#query',term);await p.press('#query','Enter')
   await p.waitForFunction(term=>current.latin===term&&!loadingJourney,term)
-  console.log(term,await p.evaluate(()=>[form[2],form[4],steps.length]))
-  assert.equal(await p.innerText('#formKind'),scope)
-  if(scope!=='Selected species'){
-   assert.match(await p.evaluate(()=>$('mini').querySelector('.still').style.maskImage.slice(0,40)),/image\/png/)
+  console.log(term,await p.evaluate(()=>[form[1],form[2],form[4],steps.length]))
+  const mask=await p.evaluate(()=>$('mini').querySelector('.still').style.maskImage||'')
+  if(!expectColor){
+   assert.equal(await p.innerText('#formKind'),scope)
+   assert.match(mask.slice(0,40),/image\/png/)
    await p.click('#life');assert.match(await p.innerText('#inside'),/PhyloPic/)
    await p.click('#close')
-   if(term.startsWith('Danio'))await p.screenshot({path:'sources/portrait-danio.png'})
+  }else{
+   assert.ok(!mask||mask==='none','Expected full-color plate for '+term+', got silhouette mask '+mask)
+   assert.equal(await p.evaluate(()=>typeof form[1]),'number','Expected numeric full-color tile for '+term)
   }
  }
  assert.deepEqual(errors,[])

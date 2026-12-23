@@ -1,6 +1,6 @@
 // Checkpoints are a visual guide to body plans, not divergence dates.
 // Columns: viewing age (Ma), atlas tile, form, distinguishing trait.
-const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna'].map(name=>'assets/'+name+'.png')
+const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate'].map(name=>'assets/'+name+'.png')
 let stages=[],form=null,groups=new Set()
 const reliefCardCache=new Map()
 const reliefCardPending=new Map()
@@ -220,7 +220,7 @@ function enrichStagesFromEvidence(species){
   const stageAge=Math.min(rawAge,maxAllowed)
   if(stageAge<minAllowed||(parentStage&&stageAge>=parentStage[0]-0.5))continue
   const endStage=nextStages.at(-1)
-  let tile=comparisonTaxa[g.id]?'p'+comparisonTaxa[g.id]:null
+  let tile=typeof parentStage?.[1]==='number'?parentStage[1]:(comparisonTaxa[g.id]?'p'+comparisonTaxa[g.id]:null)
   if(tile==null&&rank==='genus'&&silhouettes[species.id])tile='p'+species.id
   if(tile==null&&typeof endStage?.[1]==='string'&&(rank==='genus'||endStage[4]==='Family example'))tile=endStage[1]
   if(tile==null)tile=parentStage?.[1]??null
