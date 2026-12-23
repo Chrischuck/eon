@@ -82,10 +82,6 @@ function choose(s){
   else jump(current.extinct.ageMa)
  }else jump(0)
  loadSites(current)
- if(typeof resolveSpeciesPlate==='function'){
-  const chosenId=current.id
-  resolveSpeciesPlate(current,()=>{if(current.id===chosenId)showForm()})
- }
 }
 function renderMarkers(){
  const markers=$('markers');markers.replaceChildren()
@@ -519,10 +515,6 @@ $('more').onclick=()=>{
  openPanel('Evidence','<div class="subhead">'+esc(stopDate(active)+' · '+name)+'</div>'+(id!=null?'<div class="art"></div><small>AI illustration · representative only</small>':'')+'<p>'+esc(desc)+'</p><p>'+link(source)+'</p>')
  if(id!=null)sprite(inside.querySelector('.art'),id)
  if(typeof form[1]==='string')inside.insertAdjacentHTML('beforeend','<h3>'+esc(form[4])+'</h3><p>'+esc(form[3])+'</p>'+portraitCredit(form[1]))
- if(typeof livePlateFor==='function'&&typeof livePlateCreditHtml==='function'){
-  const lp=livePlateFor(current)
-  if(lp)inside.insertAdjacentHTML('beforeend',livePlateCreditHtml(lp))
- }
  if(active[7]?.auto)inside.insertAdjacentHTML('beforeend','<p>'+pbdbLink(active[7].id)+' · '+esc(active[7].group)+' · '+esc(active[7].rank)+'</p>')
  if(current===redfoot&&a===19.1)inside.insertAdjacentHTML('beforeend','<p>'+link('tortoiseDNA')+'</p>')
  impactInfo();locationDetails()

@@ -48,7 +48,7 @@ try{
  for(const [term,expectColor,scope] of [
   ['Columba livia',true,'Selected species'],
   ['Danio rerio',true,'Order comparison'],
-  ['Saccharomyces cerevisiae',false,'Species silhouette'],
+  ['Saccharomyces cerevisiae',true,'Selected species'],
   ['Drosophila melanogaster',true,'Family comparison'],
   ['Gallus gallus',true,'Order comparison'],
   ['Chelonia mydas',true,'Group comparison'],

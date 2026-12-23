@@ -767,15 +767,16 @@ try{
  assert.equal(pigeon.err,0)
  await p.screenshot({path:'sources/enh-rock-pigeon.png'})
 
- for(const [latin,id,expTile] of [['Alouatta seniculus',9503,196],['Giraffa camelopardalis',9894,176],['Anas platyrhynchos',8839,153],['Alligator mississippiensis',8496,158],['Gorilla gorilla',9593,193],['Ursus maritimus',29073,194],['Ailuropoda melanoleuca',9646,195],['Haliaeetus leucocephalus',52644,197],['Argyroxiphium sandwicense',76672,198],['Latimeria chalumnae',7897,199],['Loxodonta africana',9785,200],['Struthio camelus',8801,201],['Apteryx australis',8822,156],['Hydrochoerus hydrochaeris',10149,213],['Crocuta crocuta',9678,206],['Ophiophagus hannah',8665,215],['Salmo salar',8030,216],['Actias luna',63976,223],['Amoeba proteus',5775,227],['Carnegiea gigantea',171969,229]]){
+ for(const [latin,id,expTile] of [['Alouatta seniculus',9503,196],['Giraffa camelopardalis',9894,176],['Anas platyrhynchos',8839,153],['Alligator mississippiensis',8496,158],['Gorilla gorilla',9593,193],['Ursus maritimus',29073,194],['Ailuropoda melanoleuca',9646,195],['Haliaeetus leucocephalus',52644,197],['Argyroxiphium sandwicense',76672,198],['Latimeria chalumnae',7897,199],['Loxodonta africana',9785,200],['Struthio camelus',8801,201],['Apteryx australis',8822,156],['Hydrochoerus hydrochaeris',10149,213],['Crocuta crocuta',9678,206],['Ophiophagus hannah',8665,215],['Salmo salar',8030,216],['Actias luna',63976,223],['Amoeba proteus',5775,227],['Carnegiea gigantea',171969,229],['Escherichia coli',562,232],['Saccharomyces cerevisiae',4932,239],['Pecten maximus',6579,240],['Vulpes vulpes',9627,242],['Panthera uncia',29064,244],['Zalophus californianus',9704,247],['Monodon monoceros',40151,248],['Amphiprion ocellaris',80972,262],['Sphyrna lewini',7823,263],['Dionaea muscipula',4362,274]]){
   await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age=0')
   await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney,id)
-  const got=await p.evaluate(()=>({tile:form[1],mask:$('mini').querySelector('.still').style.maskImage||''}))
+  const got=await p.evaluate(()=>({tile:form[1],mask:$('mini').querySelector('.still').style.maskImage||'',live:$('mini').dataset.live||''}))
+  assert.equal(got.live,'',latin+' should not render live photo medallion')
   assert.equal(got.tile,expTile,latin+' expected plate '+expTile+', got '+JSON.stringify(got))
   assert.ok(!got.mask||got.mask==='none',latin+' expected no silhouette mask, got '+got.mask)
   if(id===9785){await p.waitForTimeout(350);await p.screenshot({path:'sources/enh-african-elephant.png'})}
  }
- console.log('PASS: Species-accurate museum plates (41/41 unique featured + 20 key catalog plates including African elephant 200, Ostrich 201, Kiwi 156, Capybara 213, Hyena 206, King cobra 215, Salmon 216, Luna moth 223, Amoeba 227, Saguaro 229)')
+ console.log('PASS: 100% painted museum plates (41/41 unique featured + 30 key catalog plates, zero silhouettes, zero live photos)')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

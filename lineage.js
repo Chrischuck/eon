@@ -1,6 +1,6 @@
 // Checkpoints are a visual guide to body plans, not divergence dates.
 // Columns: viewing age (Ma), atlas tile, form, distinguishing trait.
-const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates'].map(name=>'assets/'+name+'.png')
+const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates','micro-and-icons','wildlife-plates-2','botany-inverts-2'].map(name=>'assets/'+name+'.png')
 let stages=[],form=null,groups=new Set()
 const reliefCardCache=new Map()
 const reliefCardPending=new Map()
@@ -264,22 +264,13 @@ function showForm(){
  morphPair={from:base,to:canMorph?nextStage:base,weight:w}
  const entry=isHuman()&&effAge>0&&effAge<=55?humanAt(effAge):null
  const portrait=entry&&(entry[4]==='homo-heidelbergensis'&&entry[0]===.79?'Early Homo':humanPortrait[entry[4]])
- const isFinalPresent=!observing&&!isHuman()&&idx===stages.length-1&&(!canMorph||w<=0.01)
- const livePlate=isFinalPresent&&typeof livePlateFor==='function'?livePlateFor(current):null
 
  if(isAfterExtinct){
-  if(typeof transitionPortrait?.setLive==='function')transitionPortrait.setLive(null)
   transitionPortrait(next[1])
   $('formName').textContent=title(current)
   $('formKind').textContent='Extinct · '+(current.extinct.year?current.extinct.year+' CE':short(current.extinct.ageMa))
   setMorphBar(0,false)
- }else if(livePlate){
-  if(typeof transitionPortrait?.setLive==='function')transitionPortrait.setLive(livePlate,next[1])
-  $('formName').textContent=title(current)
-  $('formKind').textContent='Species plate · '+livePlate.source
-  setMorphBar(0,false)
  }else{
-  if(typeof transitionPortrait?.setLive==='function')transitionPortrait.setLive(null)
   if(prevForm!==next)transitionPortrait(next[1])
   $('formName').textContent=portrait||next[2]
   $('formKind').textContent=entry?([.16,.79,3.3,6,5.5,4.1,3.5,2.52,2.5,1.98,1.9,1.7].includes(next[0])?'Comparison only':'Illustrative portrait'):next[4]||'Representative form'
@@ -330,24 +321,6 @@ $('life').onclick=()=>{
    const resting=!sPlaying&&!dragStart&&!tilted&&(w<0.12||w>0.88||a===b)
    if(resting){
     const chosen=w>=0.5?b:a
-    const lp=chosen===illustrated.at(-1)&&typeof livePlateFor==='function'?livePlateFor(current):null
-    if(lp){
-     stillEl.dataset.live='yes'
-     stillEl.dataset.tile=''
-     stillEl.style.maskImage='none'
-     stillEl.style.backgroundColor='transparent'
-     stillEl.style.backgroundImage='url("'+lp.url.replace(/"/g,'\\"')+'")'
-     stillEl.style.backgroundSize='cover'
-     stillEl.style.backgroundPosition='center'
-     stillEl.style.backgroundRepeat='no-repeat'
-     stillEl.hidden=false;c.hidden=true
-     caption.textContent=title(current)+' · Present'
-     return
-    }
-    delete stillEl.dataset.live
-    stillEl.dataset.tile=''
-    stillEl.style.backgroundSize=''
-    stillEl.style.backgroundPosition=''
     sprite(stillEl,chosen[1])
     stillEl.hidden=false;c.hidden=true
     caption.textContent=chosen[2]+' · '+short(chosen[0])
@@ -401,8 +374,6 @@ $('life').onclick=()=>{
  }
 
  if(!stages.includes(form))inside.insertAdjacentHTML('beforeend','<p>'+esc(form[3])+'</p>')
- const studioLive=typeof livePlateFor==='function'?livePlateFor(current):null
- if(studioLive&&typeof livePlateCreditHtml==='function')inside.insertAdjacentHTML('beforeend',livePlateCreditHtml(studioLive))
  const credited=[...new Set([form?.[1],stages.at(-1)?.[1]].filter(id=>typeof id==='string'))]
  if(credited.length)inside.insertAdjacentHTML('beforeend',credited.map(portraitCredit).join(''))
  inside.insertAdjacentHTML('beforeend','<h3>Illustrated checkpoints</h3>')
