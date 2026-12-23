@@ -11,6 +11,64 @@ export const binomial=/^[A-Z][a-z-]+ [a-z][a-z-]+$/
 export function registry(){
  return runInNewContext(text('museum-index.js')+';({museumPortraits,museumBranches,museumSynonyms})')
 }
+function coveredIds({museumPortraits,museumSynonyms}){
+ const plates=new Set(Object.keys(museumPortraits).map(Number))
+ const synonyms=new Set(Object.keys(museumSynonyms).map(Number))
+ // An apply --defer can leave the compiled registry a batch behind.
+ for(const [file,ids] of [['plates',plates],['synonyms',synonyms]]){
+  const src='assets/museum/'+file+'.tsv'
+  if(!fs.existsSync(src))continue
+  for(const row of text(src).split(/\r?\n/))if(row)ids.add(parseInt(row,10))
+ }
+ return {plates,synonyms}
+}
+function checkBranch(catalog,branch){
+ assert.ok(Number.isSafeInteger(branch)&&branch>1&&branch<catalog.n&&
+  catalog.path(branch).includes(131567),'Choose a cellular branch by NCBI ID')
+}
+
+// Count only standard binomials as automatic candidates. Report provisional
+// records separately, and expose a bounded stream suitable for plan --input.
+export async function survey(branch,{common=false,limit=Infinity}={},emit){
+ branch=Number(branch)
+ limit=Number(limit)
+ assert.ok(limit===Infinity||Number.isSafeInteger(limit)&&limit>0,'Choose a positive limit')
+ const catalog=taxonomy(),{n,ranks,path:chain,label,record}=catalog
+ checkBranch(catalog,branch)
+ const index=registry(),{museumBranches}=index
+ const {plates,synonyms}=coveredIds(index)
+ const stats={id:branch,name:label(branch),records:0,binomials:0,otherNames:0,species:0,synonyms:0,
+  waiting:0,commonNamesWaiting:0,genus:0,family:0,broader:0}
+ let buffer='',written=0
+ for(let id=2;id<n;id++){
+  if(ranks[id]!==1)continue
+  const ids=chain(id)
+  if(!ids.includes(branch))continue
+  stats.records++
+  const [latin,alias]=record(id)
+  if(!binomial.test(latin)){stats.otherNames++;continue}
+  stats.binomials++
+  if(plates.has(id)){stats.species++;continue}
+  if(synonyms.has(id)){stats.synonyms++;continue}
+  stats.waiting++
+  if(alias)stats.commonNamesWaiting++
+  // Use the app's eligible donors, including unranked clades below a
+  // formal rank. An exact-only plate is never a fallback for its cousins.
+  const shared=ids.find(k=>museumBranches[k])
+  const rank=museumBranches[shared]?.[1]
+  const level=rank==='genus'||rank==='family'?rank:'broader'
+  stats[level]++
+  if(!emit||written>=limit||(common&&!alias))continue
+  const display=alias&&alias.length<=80&&!/[<>\t\r\n]/.test(alias)?alias[0].toUpperCase()+alias.slice(1):latin
+  const family=ids.find(k=>ranks[k]===3)
+  const info=[latin,family&&label(family),level+' example'].filter(Boolean).join(' · ')
+  buffer+='# '+info.replace(/[\r\n\t]/g,' ')+'\n'+id+'\t'+display+'\n'
+  written++
+  if(buffer.length>=65536){await emit(buffer);buffer=''}
+ }
+ if(buffer)await emit(buffer)
+ return stats
+}
 const groupHints=[
  [31031,'Pufferfish in a normal relaxed swimming posture. Rounded beak, no pelvic fins, tiny rear dorsal and anal fins. Side view, mouths closed.'],
  [6855,'Scorpions have a single five-segment tail with a terminal bulb and sting, four pairs of walking legs and a pair of clawed pedipalps. Show all appendages clearly.'],
@@ -109,10 +167,10 @@ export function plan(dir,{input,grid=4,sheets=1,branch=131567,note=''}={}){
  grid=Number(grid);sheets=Number(sheets);branch=Number(branch)
  assert.ok(Number.isInteger(grid)&&grid>=1&&grid<=6&&Number.isInteger(sheets)&&sheets>0&&sheets<=1024,'Grid size must be 1–6 and sheet count 1–1024')
  const catalog=taxonomy()
- assert.ok(branch===131567||catalog.path(branch).includes(131567),'Choose a cellular branch by NCBI ID')
- const {museumPortraits,museumBranches,museumSynonyms}=registry()
- const existing=new Set([...Object.keys(museumPortraits),...Object.keys(museumSynonyms)].map(Number))
- for(const line of text('assets/museum/plates.tsv').trim().split(/\r?\n/))existing.add(parseInt(line,10))
+ checkBranch(catalog,branch)
+ const index=registry(),{museumBranches}=index
+ const {plates,synonyms}=coveredIds(index)
+ const existing=new Set([...plates,...synonyms])
  fs.mkdirSync(dir,{recursive:true})
  const jobs=jobFolders(dir)
  for(const f of jobs){

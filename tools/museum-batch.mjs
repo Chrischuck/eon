@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import {spawnSync,execFileSync} from 'node:child_process'
 import {parseArgs} from 'node:util'
 import {pathToFileURL} from 'node:url'
-import {jobFolders,plan,registry} from './museum-plan.mjs'
+import {once} from 'node:events'
+import {jobFolders,plan,registry,survey} from './museum-plan.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {sha} from './museum-albums.mjs'
 import {appendPaintings,readPaintings} from './museum-art.mjs'
@@ -163,10 +164,18 @@ export async function apply(dir,file){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const {values,positionals:[cmd,dir,arg,...extra]}=parseArgs({allowPositionals:true,options:{
-  input:{type:'string'},branch:{type:'string'},grid:{type:'string'},sheets:{type:'string'},note:{type:'string'},renderer:{type:'string'},defer:{type:'boolean'}
+  input:{type:'string'},branch:{type:'string'},grid:{type:'string'},sheets:{type:'string'},note:{type:'string'},renderer:{type:'string'},defer:{type:'boolean'},
+  common:{type:'boolean'},limit:{type:'string'}
  }})
- assert.ok(dir&&!extra.length,'Usage: node tools/museum-batch.mjs plan|render|review|apply|status|remaining folder [review.json] [options]')
- if(cmd==='plan'){
+ assert.ok(dir&&!extra.length&&(cmd==='apply'||!arg),'Use survey|gaps <taxon ID> or plan|render|review|apply|status|remaining <folder> [review.json] [options]')
+ if(cmd!=='gaps')assert.ok(!values.common&&values.limit===undefined,'Use --common and --limit with gaps')
+ if(cmd==='survey'||cmd==='gaps'){
+  assert.ok(Object.keys(values).every(k=>k==='common'||k==='limit'),'Give one taxon ID after survey or gaps')
+  if(cmd==='survey')console.log(JSON.stringify(await survey(dir),null,2))
+  else await survey(dir,values,async chunk=>{
+   if(!process.stdout.write(chunk))await once(process.stdout,'drain')
+  })
+ }else if(cmd==='plan'){
   plan(dir,values)
   if(values.renderer){
    console.log(await render(dir,values.renderer))

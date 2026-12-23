@@ -55,7 +55,11 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
 
 <img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **14,002 species have their own plate.** Try the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883), compare [pufferfish](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish) or browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies). Search by common name, scientific name or NCBI ID in the gallery.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **14,143 species have their own plate.** Search by common name, scientific name or NCBI ID.
+
+- Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
+- Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
+- Browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies) or [find a species still waiting for its own artwork](docs/museum-batches.md#find-missing-plates).
 
 Every searchable record has a painted example. Over 1.4 million have one from the same family or closer. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) cover the three imported collections.
 

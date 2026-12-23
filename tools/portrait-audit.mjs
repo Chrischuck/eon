@@ -62,6 +62,13 @@ for(const [id,old,young,tile] of formRules){
 // something with a different body plan. Keep an eligible plate in each branch.
 const protectedGroups=[8459,8487,8570,7540,7553,6939,6050,27932,6855,31031]
 for(const group of protectedGroups)assert.ok(museumBranches[group],'Lost the last example of '+label(group))
+// Protect the family coverage of named scorpions and puffers. Track
+// provisional names separately so an unidentified record is never treated
+// as a new species from the presence of a common name or collection tag.
+const focusGroups=[6855,6882,31031]
+const coverageByBranch=Object.fromEntries(focusGroups.map(id=>[label(id),{
+ id,records:0,binomials:0,species:0,synonyms:0,genus:0,family:0,commonNamesWaiting:0
+}]))
 const counts={species:0,synonym:0,genus:0,family:0,order:0,group:0,gap:0,viral:0,nonCellular:0}
 const missing=new Map(),timelines=new Map()
 let painted=0
@@ -108,6 +115,18 @@ for(let k=1;k<n;k++){
  assert.ok(history.every(st=>st[1]!=null),'Cellular history gap at '+k+' '+label(k))
  assert.notEqual(kind,'gap','Cellular present gap at '+k+' '+label(k))
  counts[kind]++
+ for(const id of focusGroups)if(ids.includes(id)){
+  const summary=coverageByBranch[label(id)]
+  summary.records++
+  if(!binomial.test(label(k)))continue
+  summary.binomials++
+  assert.ok(['species','synonym','genus','family'].includes(kind),'Lost close plate for '+label(k))
+  assert.ok(family&&path(source).includes(family),'Wrong family for '+label(k))
+  if(id===6882)assert.equal(kind,'species','Missing deathstalker '+label(k))
+  if(id===31031)assert.ok(kind==='species'||kind==='synonym','Missing pufferfish '+label(k))
+  summary[kind==='synonym'?'synonyms':kind]++
+  if((kind==='genus'||kind==='family')&&catalog.record(k)[1])summary.commonNamesWaiting++
+ }
  const group=museumCategory(ids)||'Other cellular records'
  const coverage=coverageByGroup[group]??={records:0,species:0,synonyms:0,binomialsWaiting:0,otherNamesWaiting:0}
  coverage.records++
@@ -147,7 +166,7 @@ for(let k=1;k<n;k++){
 assert.equal(Object.values(counts).reduce((s,n)=>s+n),total)
 assert.equal(Object.values(collections).reduce((sum,n)=>sum+n,0),counts.species)
 assert.equal(counts.species+counts.synonym+backlog.binomials+backlog.otherNames,painted)
-const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,modernPortraits:counts,broaderExamples:broad,collections,backlog,coverageByGroup,
+const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,modernPortraits:counts,broaderExamples:broad,collections,backlog,coverageByGroup,coverageByBranch,
  largestFamiliesWithoutClosePlates:[...missing].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,count])=>({id,family:label(id),count}))}
 const content=JSON.stringify(report,null,2)+'\n'
 if(process.argv.includes('--write'))fs.writeFileSync('portrait-coverage.json',content)

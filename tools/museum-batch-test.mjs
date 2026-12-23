@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import assert from 'node:assert/strict'
-import {plan,jobFolders} from './museum-plan.mjs'
+import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
@@ -23,6 +23,14 @@ try{
   fs.writeFileSync(bad,text+'\n')
   assert.throws(()=>plan('blocked',{input:bad,grid:1}))
  }
+ await assert.rejects(survey(10239),/cellular/)
+ await assert.rejects(survey(131567,{limit:0}),/positive limit/)
+ const deathstalkers=await survey(6882)
+ assert.ok(deathstalkers.species>=6&&deathstalkers.waiting===0)
+ const puffers=await survey(31031)
+ assert.equal(puffers.records,puffers.binomials+puffers.otherNames)
+ assert.equal(puffers.binomials,puffers.species+puffers.synonyms)
+ assert.equal(puffers.waiting,0)
  const dir='jobs'
  plan(dir,{grid:2,branch:6855})
  plan(dir,{grid:2,branch:6855})
@@ -69,6 +77,17 @@ try{
  assert.deepEqual(await run(approved),{added:0,retained:2})
  assert.equal(Object.keys(readPaintings()).length,2)
  assert.equal(fs.readFileSync(plates,'utf8').trim().split('\n').length,2)
+ let tsv=''
+ const statsAfterApply=await survey(6855,{limit:4},chunk=>{tsv+=chunk})
+ assert.equal(statsAfterApply.broader,0)
+ assert.equal(statsAfterApply.waiting,statsAfterApply.genus+statsAfterApply.family)
+ assert.ok(statsAfterApply.species>=59)
+ assert.equal(tsv.match(/^# /gm).length,4)
+ fs.writeFileSync('gaps.tsv',tsv)
+ const [batch]=plan('from-gaps',{input:'gaps.tsv',branch:6855,grid:2})
+ const cells=read(batch+'/plan.json').cells
+ assert.equal(cells.length,4)
+ assert.ok(cells.every(c=>c.id!==all[0]&&c.id!==all[5]&&tsv.includes('# '+c.latin+' · ')))
  const {rows,...stats}=remaining(dir)
  assert.deepEqual(stats,{sheets:2,total:8,covered:2,awaitingRender:0,awaitingReviewOrRetry:6})
  assert.deepEqual(rows.map(r=>Number(r.split('\t')[0])),all.filter((id,k)=>k!==0&&k!==5))

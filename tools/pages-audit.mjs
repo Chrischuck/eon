@@ -85,4 +85,12 @@ for(const [key,[tile,latin,,, ,source]] of cards){
  assert.ok(visible>info.width*info.height*.005,'Blank painting for '+latin)
 }
 assert.equal(imported.size,0,'Unlinked album artwork')
+for(const [key,[target,,,latin]] of Object.entries(source.museumSynonyms)){
+ const taxon=Number(key)
+ assert.ok(registry[target]&&!registry[key],'Invalid shared plate '+latin)
+ await worker.onmessage({data:{q:latin,channel:'museum',taxon}})
+ assert.equal(response.hits?.length,1)
+ assert.equal(response.hits[0].id,taxon,'Lost alternate record '+latin)
+ assert.equal(response.hits[0].latin,latin)
+}
 console.log('Verified all',Object.keys(registry).length,'gallery selections and paintings')

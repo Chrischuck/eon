@@ -37,7 +37,7 @@ const preferences=[
 // display names or evidence that an illustration depicts another species.
 const cladeNames=new Map([
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
- [6855,['scorpion','scorpions']],[6893,['spiders']],[6935,['ticks']],
+ [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [8555,['monitor lizards']],[40248,['chameleons']],[66056,['skinks']],
  [30458,['owls']],[9223,['parrots']],[9231,['penguins']],[9242,['hummingbirds']],
@@ -63,11 +63,12 @@ export function compileMuseum({ranks,record,label,path}){
   otherNames.set(+key,names)
  }
  for(const line of read('assets/museum/synonyms.tsv').trim().split(/\r?\n/)){
-  const [old,former,key,accepted,source,...extra]=line.split('\t')
+  const [old,former,key,accepted,source,context,...extra]=line.split('\t')
   assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
-  assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+$/)
+  assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?spid=\d+)?$/)
+  if(context!==undefined)assert.ok(context.trim()&&context.length<=300&&!/[<>]/.test(context),'Bad name note '+old)
   assert.ok(path(+old).some(k=>ranks[k]===3&&path(+key).includes(k)),'Synonym outside family '+former)
-  synonyms[old]=[+key,source]
+  synonyms[old]=[+key,source,context||null,former]
   otherNames.set(+key,[...otherNames.get(+key)||[],former])
  }
  function add(id,tile,latin,display,credit){

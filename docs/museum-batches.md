@@ -10,6 +10,27 @@ Start with **Node.js 24** in the project root. Planning, status and taxonomy che
 npm install --prefix tools --no-save --no-package-lock --ignore-scripts sharp@0.35.6
 ```
 
+## Find missing plates
+
+Use a cellular taxon ID to check one species, genus, family or larger group. This works offline with the catalog in the checkout.
+
+```sh
+node tools/museum-batch.mjs survey 31031
+node tools/museum-batch.mjs survey 6855
+mkdir -p sources/studio
+node tools/museum-batch.mjs gaps 6855 --limit 16 > sources/studio/scorpions.tsv
+```
+
+In the pufferfish family, 191 dedicated paintings and 12 reviewed name links account for all 203 two-part names in this snapshot. The other 83 records include provisional identifications and hybrids. The scorpion survey also shows how many names still use a genus or family example. The report counts dedicated plates and name links only among standard two-part names.
+
+The `gaps` command writes an editable list. Comments identify each species, its family where available and the level of the current comparison. Add `--common` to limit the list to species with a common name in the local taxonomy. Omit `--limit` for all eligible names. An empty file means no gaps matched. Exporting a list does not reserve work.
+
+Check the species and add distinguishing features and references in the third and fourth columns before preparing a batch. Use a fresh folder for a reviewed list.
+
+```sh
+node tools/museum-batch.mjs plan sources/studio/scorpion-drawings --input sources/studio/scorpions.tsv --branch 6855 --grid 4
+```
+
 ## Choose a batch
 
 This example reserves up to twelve uncovered scorpions. For pufferfish use `31031`, for flowering plants use `3398`, or omit `--branch` for all cellular life. Use `--grid 1` for a single detailed illustration.

@@ -9,12 +9,12 @@ For example, select [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=
 ## Reading a plate
 
 - **Selected species** means the illustration is assigned to the selected taxon ID. Exact identity in this index still allows uncertainty about anatomy, sex, coloration, life stage and posture.
-- **Species synonym** appears when a separate older name links to a reviewed plate for the same species. **Name history** opens the supporting reference.
+- **Species synonym** means a published treatment links two names. Some authorities disagree. Search the museum by the alternate scientific name or its NCBI ID to open that record with its shared painting. **Name history** opens the supporting reference.
 - **Genus, family or order example** means the named organism shares that branch. Eon also uses intermediate branches, such as a subfamily, and names the more specific shared branch in the explanation.
 - **Broader examples** can share only a class, phylum, larger clade or domain. They often look very different from the selection. Cell colors are illustrative.
 - **Historical comparisons** use [dated windows](../form-rules.js) and [journey evidence](sources.md). A living species can illustrate an older group. The date belongs to the group or evidence, and the illustration does not establish direct ancestry or presence at the mapped site. Transitions between paintings are illustrative.
 
-The [coverage report](../portrait-coverage.json) counts catalog entries, including provisional records. Check `modernPortraits.species` for the number with a dedicated plate. `painted` counts every cellular record with a painting of any kind. `broaderExamples` breaks down the broadest matches. Viruses and other noncellular records are excluded from the cellular search and never inherit a host’s artwork.
+The [coverage report](../portrait-coverage.json) counts catalog entries, including provisional records. Check `modernPortraits.species` for the number with a dedicated plate. `painted` counts every cellular record with a painting of any kind. `coverageByBranch` reports named scorpions, deathstalkers and true pufferfish separately. The binomial counts cover two-part scientific names. A provisional label or a hybrid record does not establish another species. `broaderExamples` breaks down the broadest matches. Viruses and other noncellular records are excluded from the cellular search and never inherit a host’s artwork.
 
 Most plates are AI illustrations. Arcadia Science supplies scientific illustrations. See the [source and license guide](sources.md#museum-illustration-credits). When a field note is available, open **Species reference** in Evolution Studio to compare the markings with the source. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.
 
@@ -79,6 +79,8 @@ The importer adds one WebP in a small local script under [paintings](../assets/m
 5. Open `index.html?view=museum` or use **Museum plates** in the search field. Check the crop and identifying traits on a dark background. Select a close relative, inspect the relationship label and scrub through the relevant dates. Inspect every cell of a batch. Correct or withhold any questionable painting.
 
 Optional [common names](../assets/museum/aliases.tsv) take the ID followed by one or more tab-separated aliases. Optional [field notes](../assets/museum/field-notes.tsv) take an ID, a short description of a visible feature and an HTTPS reference, separated by tabs. The source should support the feature independently. A note appears only when the selected species has its own plate. Run the compiler and coverage checks after editing either file.
+
+The [name links](../assets/museum/synonyms.tsv) use six tab-separated fields. Give the alternate ID and scientific name, the plate’s ID and scientific name, a link supporting the match and an optional short explanation. Include the authority and any disagreement in the explanation. A shared common name alone is insufficient. Both catalog records must belong to the same family and the target needs a dedicated painting.
 
 ## Verify an existing source sheet
 

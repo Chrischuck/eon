@@ -4,11 +4,11 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "modernPortraits": {
-    "species": 14002,
-    "synonym": 2,
-    "genus": 398501,
-    "family": 1055751,
-    "order": 803416,
+    "species": 14143,
+    "synonym": 12,
+    "genus": 398730,
+    "family": 1055846,
+    "order": 802941,
     "group": 443575,
     "gap": 0,
     "viral": 103421,
@@ -23,14 +23,14 @@
     "group": 109504
   },
   "collections": {
-    "eon": 748,
+    "eon": 889,
     "atlas": 145,
     "sea": 2662,
     "arcadia": 40,
     "bird": 10407
   },
   "backlog": {
-    "binomials": 979447,
+    "binomials": 979296,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -92,16 +92,16 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 35,
+      "species": 72,
       "synonyms": 0,
-      "binomialsWaiting": 19405,
+      "binomialsWaiting": 19368,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
       "records": 74008,
-      "species": 1384,
-      "synonyms": 2,
-      "binomialsWaiting": 36611,
+      "species": 1488,
+      "synonyms": 12,
+      "binomialsWaiting": 36497,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -131,6 +131,38 @@
       "synonyms": 0,
       "binomialsWaiting": 6744,
       "otherNamesWaiting": 5599
+    }
+  },
+  "coverageByBranch": {
+    "Scorpiones": {
+      "id": 6855,
+      "records": 1639,
+      "binomials": 958,
+      "species": 57,
+      "synonyms": 0,
+      "genus": 404,
+      "family": 497,
+      "commonNamesWaiting": 0
+    },
+    "Leiurus": {
+      "id": 6882,
+      "records": 8,
+      "binomials": 6,
+      "species": 6,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Tetraodontidae": {
+      "id": 31031,
+      "records": 286,
+      "binomials": 203,
+      "species": 191,
+      "synonyms": 12,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
     }
   },
   "largestFamiliesWithoutClosePlates": [

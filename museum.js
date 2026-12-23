@@ -125,8 +125,9 @@ function museumStage(s,id,ids){
  const label=exact?(s.common?title(s):painted[2]):painted[2]
  const plate={kind,shared,source,latin:painted[1],label,microbe:ids.has(2)||ids.has(2157)}
  if(kind==='synonym'){
-  plate.note=s.latin+' is an older name for '+painted[1]+'. This plate shows the same species.'
-  plate.reference=museumSynonyms[id][1]
+  const [,reference,context]=museumSynonyms[id]
+  plate.note=context||s.latin+' is an older name for '+painted[1]+'. This plate shows the same species.'
+  plate.reference=reference
   return [0,tile,label,plate.note,'Species synonym',id,plate]
  }
  if(exact){
