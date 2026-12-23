@@ -132,7 +132,34 @@ write('plates.bin',gzipSync(json(unpack(['motion.js'],'plateData'))))
 
 const core=['app.js','style.css','plates.bin','museum.bin','worker.js','earth.webp','assets/cloud.png',
  'assets/manrope.woff2','assets/display.woff2','art/0.webp','relief/0.bin']
+// Keep preview URLs stable across atlas builds. Messaging clients read the
+// initial HTML without running the app or downloading its versioned assets.
+const site='https://chrischuck.github.io/eon/'
+const cover='eon-whale.jpg',icon='eon-icon.png'
+for(const file of [cover,icon])fs.copyFileSync('assets/'+file,root+file)
+const title='Eon · An atlas of evolution'
+const description='Pick a species and rewind Earth’s history. Follow fossil discoveries across shifting continents on an interactive globe.'
+const alt='Eon in ivory lettering beside a humpback whale gliding across a sunlit Earth.'
+const preview=`<meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eon">
+<meta property="og:url" content="${site}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${site}${cover}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${site}${cover}">
+<meta name="twitter:image:alt" content="${alt}">
+<link rel="icon" type="image/png" sizes="180x180" href="${icon}">
+<link rel="apple-touch-icon" sizes="180x180" href="${icon}">`
 const html=input.slice(0,input.indexOf('<script src=')).replace('href="style.css"','href="'+base+'style.css"')
+ .replace('</title>','</title>\n'+preview)
  .replace('</head>',`<link rel="preload" as="script" href="${base}app.js">
 <link rel="preload" as="image" href="${base}earth.webp">
 <link rel="preload" as="image" href="${base}assets/cloud.png">
