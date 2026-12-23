@@ -201,7 +201,7 @@ function update(a,p=phaseAtAge(a)){
  else $('label').textContent=(extinction(active[0])?'Mass extinction':here?'Milestone':'Nearby milestone')+' · '+short(active[0])
  const afterExt=current.extinct&&age<current.extinct.ageMa-1e-7
  if(dCam&&!afterExt&&age>0){
-  const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread',raft:'Oceanic vegetation raft',balloon:'Aerial silk ballooning',drift:'Gondwanan drift · continental ark',ancestor:'Last continental ancestor'}[dCam.leg.mode]||'Dispersal'):'Native origin'
+  const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread',raft:'Oceanic vegetation raft',balloon:'Aerial silk ballooning',drift:'Gondwanan drift · continental ark',swim:'Ocean current swim',bridge:'Ancient land bridge',ancestor:'Last continental ancestor'}[dCam.leg.mode]||'Dispersal'):'Native origin'
   $('name').textContent=title(current)
   $('latin').textContent=dCam.leg?dCam.leg.label:current.latin
   $('specimen').hidden=true

@@ -30,7 +30,18 @@ export function splitCatalog(write){
   8450:['seychellescaecilian'],
   51208:['marineiguana'],
   9447:['ringtailedlemur'],
-  115943:['oahutreesnail']
+  115943:['oahutreesnail'],
+  9516:['capuchin'],
+  48883:['darwinsfinch'],
+  3149790:['iiwi'],
+  9837:['camel','bactriancamel'],
+  9321:['kangaroo','redkangaroo'],
+  8822:['kiwi'],
+  66189:['galapagostortoise'],
+  8508:['tuatara'],
+  69109:['baobab'],
+  156760:['galapagospenguin'],
+  76672:['silversword']
  }
  const isJunk=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const cellCache=new Map()

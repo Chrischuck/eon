@@ -79,6 +79,13 @@ try{
    for(let i=1;i<d.legs.length;i++){
     if(d.legs[i].start<=d.legs[i-1].end)overlaps.push([k,d.legs[i-1].label,d.legs[i-1].end,d.legs[i].label,d.legs[i].start])
    }
+   if(d.units==='ma'&&Math.abs(d.startYear)>65)overlaps.push([k,'startYear>65',d.startYear])
+  }
+  for(const [k,d] of Object.entries(cladeDispersals)){
+   for(let i=1;i<d.legs.length;i++){
+    if(d.legs[i].start<=d.legs[i-1].end)overlaps.push(['clade:'+k,d.legs[i-1].label,d.legs[i-1].end,d.legs[i].label,d.legs[i].start])
+   }
+   if(d.units==='ma'&&Math.abs(d.startYear)>65)overlaps.push(['clade:'+k,'startYear>65',d.startYear])
   }
   function checkNoRevisit(label,samples){
    const seen=new Set()
@@ -537,12 +544,12 @@ try{
   choose(sm)
   return {count,disp,smAge:age,smExtinct:document.body.classList.contains('afterExtinct')}
  })
- assert.equal(featCheck.count,30,'Expected 30 featured species, got '+JSON.stringify(featCheck))
+ assert.equal(featCheck.count,40,'Expected 40 featured species, got '+JSON.stringify(featCheck))
  assert.equal(featCheck.disp['Aedes albopictus'],true)
  assert.equal(featCheck.disp['Rattus rattus'],true)
  assert.equal(featCheck.disp['Apis mellifera'],true)
  assert.equal(featCheck.smAge,0.01)
- console.log('PASS: 24 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
+ console.log('PASS: 40 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
 
  // 22. Blue whale at 56 Ma shows hornless Diacodexis plate 104 + PhyloPic sculpted bas-relief on Danio rerio
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='pop'));jump(56);snapView()})
@@ -587,6 +594,54 @@ try{
  assert.match(await p.innerText('#label'),/Gondwanan drift/i)
  await p.screenshot({path:'sources/enh-seychelles-caecilian.png'})
  console.log('PASS: Transitional fossils, paleo-climate #atmos telemetry, IOC bird & vertebrate ranges, and island rafting/ballooning/drift endemics')
+
+ // 24. Mass biogeographic journeys: curated featured + clade-level engine + universal island-endemic synthesizer
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='capuchin'));jump(33);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Oceanic vegetation raft/i)
+ await p.screenshot({path:'sources/enh-capuchin-raft.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='camel'));jump(6.2);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Ancient land bridge/i)
+ await p.screenshot({path:'sources/enh-camel-beringia.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='kangaroo'));jump(48);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Ancient land bridge/i)
+ await p.screenshot({path:'sources/enh-kangaroo-antarctica.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='galpeng'));jump(8);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Ocean current swim/i)
+
+ // Non-featured catalog species inheriting clade-level biogeographic journeys automatically
+ for(const [latin,id,checkAge,labelRe] of [
+  ['Alouatta seniculus',9503,33,/Oceanic vegetation raft/i],
+  ['Lama glama',9844,2.4,/Ancient land bridge/i],
+  ['Tenrec ecaudatus',94439,35,/Oceanic vegetation raft/i]
+ ]){
+  await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age='+checkAge)
+  await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney&&activeDispersal()!==null,id)
+  await p.evaluate(a=>{jump(a);snapView()},checkAge)
+  await p.waitForTimeout(250)
+  const got=await p.evaluate(()=>({label:$('label').textContent,err:gl.getError()}))
+  assert.match(got.label,labelRe,latin+' expected '+labelRe+', got '+JSON.stringify(got))
+  assert.equal(got.err,0)
+ }
+
+ // Non-featured island-endemic synthesizer (Hawaiian silversword -> Pacific raft + Kauaʻi->Oʻahu->Maui->Hawaiʻi)
+ await p.goto(base+'?q=Argyroxiphium%20sandwicense&taxon=76672&age=4.2')
+ await p.waitForFunction(()=>ready&&current.id===76672&&!loadingJourney&&activeDispersal()!==null)
+ await p.evaluate(()=>{jump(4.2);snapView()})
+ await p.waitForTimeout(300)
+ const silver=await p.evaluate(()=>({label:$('label').textContent,inferred:activeDispersal()?.inferred,legs:activeDispersal()?.legs.length,err:gl.getError()}))
+ assert.equal(silver.inferred,true)
+ assert.equal(silver.legs,4)
+ assert.match(silver.label,/Oceanic vegetation raft/i)
+ assert.equal(silver.err,0)
+ await p.screenshot({path:'sources/enh-silversword-island.png'})
+ console.log('PASS: Mass biogeographic journeys (Capuchin, Camel, Kangaroo, Galápagos penguin + non-featured Howler monkey, Llama, Tenrec, Hawaiian silversword)',silver)
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

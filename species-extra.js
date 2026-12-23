@@ -33,7 +33,17 @@ Object.assign(refs,{
  seyfrog:['Biju & Bossuyt · Nasikabatrachus & Sooglossidae split','https://doi.org/10.1038/nature02019'],
  happyface:['Gillespie et al. · Hawaiian Theridion grallator evolution','https://doi.org/10.1038/sj.hdy.6800116'],
  mariguana:['Rassmann · Galápagos iguana divergence','https://doi.org/10.1006/mpev.1996.0384'],
- lemur:['Yoder & Yang · Madagascar lemur rafting origins','https://doi.org/10.1111/j.0014-3820.2004.tb01604.x']
+ lemur:['Yoder & Yang · Madagascar lemur rafting origins','https://doi.org/10.1111/j.0014-3820.2004.tb01604.x'],
+ capuchin:['Bond et al. · Eocene primates of South America','https://doi.org/10.1038/nature14120'],
+ darwinsfinch:['Lamichhaney et al. · Evolution of Darwin’s finches','https://doi.org/10.1038/nature14181'],
+ iiwi:['Lerner et al. · Multilocus resolution of Hawaiian honeycreepers','https://doi.org/10.1016/j.cub.2011.09.039'],
+ camel:['Rybczynski et al. · Mid-Pliocene Arctic camel','https://doi.org/10.1038/ncomms2516'],
+ kangaroo:['Meredith et al. · Australidelphian marsupial phylogeny','https://doi.org/10.1016/j.ympev.2008.05.039'],
+ kiwi:['Mitchell et al. · Ancient DNA & kiwi–elephant bird kinship','https://doi.org/10.1126/science.1251981'],
+ galapagostortoise:['Poulakakis et al. · Galápagos giant tortoise biogeography','https://doi.org/10.1111/jbi.12041'],
+ tuatara:['Gemmell et al. · The tuatara genome','https://doi.org/10.1038/s41586-020-2561-9'],
+ baobab:['Wan et al. · Rise of baobab trees in Madagascar','https://doi.org/10.1038/s41586-024-07447-4'],
+ galpeng:['Cole et al. · Genomic history of penguins','https://doi.org/10.1038/s41467-022-31508-9']
 })
 
 const mkLine=rows=>[...rows,[131567,'group','cellular organisms']].map(([id,rank,latin])=>({id,rank,latin}))
@@ -265,6 +275,98 @@ const ringTailedLemur={
 
 featured.push(oahuTreeSnail,seychellesCaecilian,seychellesFrog,happyFaceSpider,marineIguana,ringTailedLemur)
 
+const whiteFacedCapuchin={
+ id:9516,common:'White-faced capuchin',latin:'Cebus capucinus',ref:'capuchin',art:103,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Primates Platyrrhini Cebidae',
+ line:mkLine([[9513,'genus','Cebus'],[38070,'group','Cebinae'],[9498,'family','Cebidae'],[9479,'group','Platyrrhini'],[314293,'group','Simiiformes'],[376913,'group','Haplorrhini'],[9443,'order','Primates'],[314146,'group','Euarchontoglires'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Central & northern South America',aim:[-83,9.5],zones:[[-84,10,4,3],[-76,6,4,4]],
+ desc:'A tool-using New World monkey descended from African anthropoids that rafted roughly 1,500 km across the narrower Paleogene Atlantic Ocean ~35 million years ago.',
+ area:'Tropical rainforests from Honduras through Panama into Colombia and Ecuador.'
+}
+
+const darwinsFinch={
+ id:48883,common:'Medium ground finch',latin:'Geospiza fortis',ref:'darwinsfinch',art:115,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Archosauria Dinosauria Aves Passeriformes Thraupidae',
+ line:mkLine([[48881,'genus','Geospiza'],[400783,'family','Thraupidae'],[9126,'order','Passeriformes'],[3073809,'clade','Australaves'],[3073808,'clade','Telluraves'],[3078114,'clade','Neoaves'],[8825,'group','Neognathae'],[8782,'class','Aves'],[436492,'clade','Coelurosauria'],[436491,'clade','Theropoda'],[436489,'clade','Saurischia'],[436486,'clade','Dinosauria'],[8492,'clade','Archosauria'],[1329799,'clade','Archelosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Galápagos Islands',aim:[-90.3,-0.6],zones:[[-90.6,-0.6,1.8,1.5]],
+ desc:'One of Darwin’s iconic Galápagos finches. A storm-blown South American tanager ancestor colonized the volcanic islands ~2.5 million years ago and radiated rapidly into specialized beak forms.',
+ area:'Endemic to arid lowlands and scrub across the Galápagos archipelago.'
+}
+
+const iiwi={
+ id:3149790,common:'ʻIʻiwi',latin:'Drepanis coccinea',ref:'iiwi',art:115,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Archosauria Dinosauria Aves Passeriformes Fringillidae',
+ line:mkLine([[3036778,'genus','Drepanis'],[9133,'family','Fringillidae'],[175121,'group','Passeroidea'],[9126,'order','Passeriformes'],[3073809,'clade','Australaves'],[3073808,'clade','Telluraves'],[3078114,'clade','Neoaves'],[8825,'group','Neognathae'],[8782,'class','Aves'],[436492,'clade','Coelurosauria'],[436491,'clade','Theropoda'],[436489,'clade','Saurischia'],[436486,'clade','Dinosauria'],[8492,'clade','Archosauria'],[1329799,'clade','Archelosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Hawaiian Islands',aim:[-156.2,20.4],zones:[[-157.5,21.0,2.8,1.8]],
+ desc:'A scarlet Hawaiian honeycreeper with a deeply curved nectar bill. Genomics reveals all honeycreepers arose from a single Eurasian rosefinch ancestor swept across the North Pacific ~5.7 Ma.',
+ area:'Native high-elevation ʻōhiʻa forests of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island.'
+}
+
+const bactrianCamel={
+ id:9837,common:'Bactrian camel',latin:'Camelus bactrianus',ref:'camel',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Artiodactyla Camelidae',
+ line:mkLine([[9836,'genus','Camelus'],[9835,'family','Camelidae'],[9834,'group','Tylopoda'],[91561,'order','Artiodactyla'],[314145,'group','Laurasiatheria'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Gobi & Taklamakan deserts',aim:[96,42],zones:[[96,43,14,5]],
+ desc:'Surprisingly, camels evolved in North America for 40 million years before crossing the Bering Land Bridge into Asia ~7 Ma and adapting to extreme Central Asian deserts.',
+ area:'Arid steppe and cold desert basins of Central Asia and Mongolia.'
+}
+
+const redKangaroo={
+ id:9321,common:'Red kangaroo',latin:'Osphranter rufus',ref:'kangaroo',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Metatheria Diprotodontia Macropodidae',
+ line:mkLine([[2182372,'genus','Osphranter'],[9307,'family','Macropodidae'],[38609,'order','Diprotodontia'],[9263,'clade','Metatheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Australian outback',aim:[134,-25],zones:[[134,-25,16,9]],
+ desc:'The largest living marsupial. Its Paleogene ancestors walked from South America across warm, forested West Antarctica to reach Australia before the Southern Ocean opened.',
+ area:'Arid and semi-arid interior plains of mainland Australia.'
+}
+
+const brownKiwi={
+ id:8822,common:'Southern brown kiwi',latin:'Apteryx australis',ref:'kiwi',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Archosauria Dinosauria Aves Apterygiformes Apterygidae',
+ line:mkLine([[8821,'genus','Apteryx'],[8820,'family','Apterygidae'],[8819,'order','Apterygiformes'],[8783,'group','Palaeognathae'],[8782,'class','Aves'],[436492,'clade','Coelurosauria'],[436491,'clade','Theropoda'],[436489,'clade','Saurischia'],[436486,'clade','Dinosauria'],[8492,'clade','Archosauria'],[1329799,'clade','Archelosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Aotearoa · New Zealand',aim:[168,-45.5],zones:[[168.5,-45.5,2.5,2.5]],
+ desc:'A nocturnal, flightless bird whose closest extinct kin are Madagascar’s giant elephant birds — showing that kiwi ancestors flew across southern seas to Zealandia.',
+ area:'Temperate rainforests and shrublands of southwestern South Island and Stewart Island, New Zealand.'
+}
+
+const galapagosTortoise={
+ id:66189,common:'Galápagos giant tortoise',latin:'Chelonoidis niger',ref:'galapagostortoise',art:58,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Testudines Testudinidae',
+ line:mkLine([[1137846,'group','Chelonoidis nigra species complex'],[904181,'genus','Chelonoidis'],[8487,'family','Testudinidae'],[8486,'group','Testudinoidea'],[1579337,'clade','Durocryptodira'],[8464,'group','Cryptodira'],[8459,'order','Testudines'],[2841271,'group','Testudinata'],[1329799,'clade','Archelosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Galápagos Islands',aim:[-90.4,-0.7],zones:[[-90.6,-0.6,2.0,1.6]],
+ desc:'Buoyant South American tortoise ancestors drifted ~1,000 km west on the Humboldt Current to colonize the Galápagos ~3.5 Ma, diverging into distinct island giants.',
+ area:'Volcanic highlands and arid lowlands across the Galápagos archipelago.'
+}
+
+const tuatara={
+ id:8508,common:'Tuatara',latin:'Sphenodon punctatus',ref:'tuatara',art:84,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Lepidosauria Sphenodontia',
+ line:mkLine([[8507,'genus','Sphenodon'],[8506,'family','Sphenodontidae'],[8505,'order','Sphenodontia'],[8504,'class','Lepidosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'New Zealand offshore islands',aim:[174.1,-40.9],zones:[[174.1,-40.9,2.2,2.8]],
+ desc:'Not a lizard — the sole surviving member of Rhynchocephalia, a reptile order from the Triassic carried out to sea when Zealandia rifted away from Gondwana.',
+ area:'Predator-free offshore islands of Aotearoa (New Zealand).'
+}
+
+const africanBaobab={
+ id:69109,common:'African baobab',latin:'Adansonia digitata',ref:'baobab',art:34,
+ tags:'Viridiplantae Streptophyta Embryophyta Tracheophyta Spermatophyta Magnoliopsida Malvales Malvaceae Adansonia',
+ line:mkLine([[69108,'genus','Adansonia'],[214929,'group','Bombacoideae'],[3629,'family','Malvaceae'],[41938,'order','Malvales'],[91836,'clade','malvids'],[71275,'clade','rosids'],[1437201,'clade','Pentapetalae'],[91827,'clade','Gunneridae'],[71240,'clade','eudicotyledons'],[1437183,'clade','Mesangiospermae'],[3398,'class','Magnoliopsida'],[58024,'clade','Spermatophyta'],[78536,'clade','Euphyllophyta'],[58023,'clade','Tracheophyta'],[3193,'clade','Embryophyta'],[131221,'group','Streptophytina'],[35493,'phylum','Streptophyta'],[33090,'kingdom','Viridiplantae'],[2759,'domain','Eukaryota']]),
+ place:'Sub-Saharan Africa',aim:[20,5],zones:[[18,8,22,12],[28,-16,14,10]],
+ desc:'Genomes trace the cradle of baobabs to Madagascar; woody water-tight seed pods rafted across the Mozambique Channel to mainland Africa ~12 million years ago.',
+ area:'Seasonally dry savannas across mainland sub-Saharan Africa; introduced in Madagascar and South Asia.'
+}
+
+const galapagosPenguin={
+ id:156760,common:'Galápagos penguin',latin:'Spheniscus mendiculus',ref:'galpeng',art:98,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Archosauria Dinosauria Aves Sphenisciformes Spheniscidae',
+ line:mkLine([[9239,'genus','Spheniscus'],[9231,'family','Spheniscidae'],[9230,'order','Sphenisciformes'],[3073812,'clade','Aequornithes'],[3078114,'clade','Neoaves'],[8825,'group','Neognathae'],[8782,'class','Aves'],[436492,'clade','Coelurosauria'],[436491,'clade','Theropoda'],[436489,'clade','Saurischia'],[436486,'clade','Dinosauria'],[8492,'clade','Archosauria'],[1329799,'clade','Archelosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[1338369,'clade','Dipnotetrapodomorpha'],[8287,'group','Sarcopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Galápagos Islands · Equator',aim:[-91.2,-0.5],zones:[[-91.3,-0.5,1.2,1.2]],
+ desc:'The only penguin living naturally on the Equator. Its New Zealand-born lineage surfed the Antarctic Circumpolar and frigid Humboldt Currents thousands of kilometers north.',
+ area:'Cold upwelling coasts of Fernandina and Isabela in the western Galápagos Islands.'
+}
+
+featured.push(whiteFacedCapuchin,darwinsFinch,iiwi,bactrianCamel,redKangaroo,brownKiwi,galapagosTortoise,tuatara,africanBaobab,galapagosPenguin)
+
 events.push(
  // T. rex & dinosaurs
  [240,'Early archosaurs','Upright reptile ancestors','Agile Triassic archosaurs set the stage for both crocodilians and dinosaurs.','trex',82,'Archosauria'],
@@ -342,7 +444,18 @@ events.push(
  [65,'Frog Gondwanan split','Sooglossidae · Nasikabatrachus','Tiny Seychelles frogs diverged from India’s purple frog lineage as tectonic rifting opened the western Indian Ocean.','seyfrog',81,'Sooglossidae'],
  [4.6,'Silk ballooning','Across the Pacific','Cobweb spider ancestors drifted across ~3,800 km of open ocean on fine silk threads caught in trade winds, colonizing Kauaʻi first.','happyface',151,'Theridiidae'],
  [9.2,'Humboldt Current raft','South America → Galápagos','Coastal iguana ancestors drifted west aboard floating vegetation mats along the Humboldt Current toward ancient proto-Galápagos islands.','mariguana',63,'Iguanidae'],
- [54,'Mozambique Channel raft','Africa → Madagascar','Early strepsirrhine primates crossed 400 km of ocean from East Africa aboard storm-uprooted vegetation rafts, founding all Madagascar lemurs.','lemur',null,'Lemuriformes']
+ [54,'Mozambique Channel raft','Africa → Madagascar','Early strepsirrhine primates crossed 400 km of ocean from East Africa aboard storm-uprooted vegetation rafts, founding all Madagascar lemurs.','lemur',null,'Lemuriformes'],
+ // Ten iconic biogeographic marvels
+ [35,'Transatlantic raft','West Africa → South America','Small African anthropoids drifted across a narrower Paleogene Atlantic Ocean (~1,500 km) aboard vegetation mats, founding all New World monkeys.','capuchin',103,'Platyrrhini'],
+ [2.5,'Galápagos finch arrival','Storm-blown tanagers','South American tanager ancestors reached newly emerged Galápagos islands and radiated rapidly into diverse beak forms.','darwinsfinch',115,'Geospiza'],
+ [5.7,'Pacific rosefinch flight','Eurasia → Kauaʻi','A single Eurasian rosefinch ancestor crossed the North Pacific to Kauaʻi, founding more than 50 Hawaiian honeycreeper species.','iiwi',115,'Drepanis'],
+ [7.2,'Beringia camel crossing','North America → Eurasia','After evolving in North America for 40 million years, late Miocene camelids crossed the Bering Land Bridge into Asia and Africa.','camel',null,'Camelidae'],
+ [54,'Antarctic marsupial bridge','South America → Australia','Warm Eocene forests across West Antarctica allowed ancestral marsupials to walk from Patagonia to Australia before polar glaciation.','kangaroo',null,'Diprotodontia'],
+ [50,'Tasman Sea kiwi flight','Australia → Zealandia','DNA links kiwis to Madagascar’s extinct elephant birds, pointing to flying ancestors dispersing across southern seas to New Zealand.','kiwi',null,'Apterygidae'],
+ [3.5,'Giant tortoise ocean raft','South America → Galápagos','Buoyant tortoises survived months at sea along the Humboldt Current to colonize the oldest volcanic Galápagos islands.','galapagostortoise',58,'Chelonoidis'],
+ [64,'Zealandia rifts away','Last rhynchocephalian','As Zealandia separated from Gondwana, it marooned the last surviving lineage of Rhynchocephalia — the tuatara.','tuatara',84,'Sphenodontia'],
+ [12,'Baobab seed-pod raft','Madagascar → Africa','Woody water-tight baobab fruit pods floated across the Mozambique Channel from Madagascar to colonize African savannas.','baobab',34,'Adansonia'],
+ [21,'Circumpolar penguin swim','New Zealand → Humboldt Current','Early penguins rode cold southern ocean currents from Zealandia to South America and northward toward the equatorial Galápagos.','galpeng',98,'Sphenisciformes']
 )
 
 // Add curated local species for empty-search catalog discovery.
@@ -358,7 +471,8 @@ const catalogDiscover=[
  {latin:'Ornithorhynchus anatinus',common:'Platypus',id:9258},
  {latin:'Octopus vulgaris',common:'Common octopus',id:6645},
  {latin:'Equus caballus',common:'Domestic horse',id:9796},
- {latin:'Osphranter rufus',common:'Red kangaroo',id:9321},
+ {latin:'Argyroxiphium sandwicense',common:'Hawaiian silversword',id:76672},
+ {latin:'Alouatta seniculus',common:'Red howler monkey',id:9503},
  {latin:'Pandinus imperator',common:'Emperor scorpion',id:55084},
  {latin:'Dionaea muscipula',common:'Venus flytrap',id:4362}
 ]

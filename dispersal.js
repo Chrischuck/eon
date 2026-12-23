@@ -205,7 +205,461 @@ const dispersals={
    {from:[39,-14],to:[46,-17],start:-54,end:-44,mode:'raft',label:'Storm raft → Madagascar',note:'Paleogene equatorial currents carried a single founding lineage of small nocturnal primates from mainland Africa across the Mozambique Channel on uprooted floating vegetation.'},
    {from:[46,-17],to:[46.8,-23.5],start:-40,end:-0.05,mode:'land',label:'Madagascar radiation',note:'With no monkeys or apes competing on Madagascar, lemurs diversified into over 100 unique species including the iconic ring-tailed lemur.'}
   ]
+ },
+ komodo:{
+  title:'Australian giant monitor island-hopping',
+  subtitle:'Pliocene dispersal to the Lesser Sundas · 4.5 – 0 Ma',
+  units:'ma',startYear:-4.5,endYear:0,source:'komodo',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[145,-20,'Queensland, Australia','Ancestral giant monitor'],
+  legs:[
+   {from:[145,-20],to:[125,-9.5],start:-4.2,end:-2.6,mode:'swim',label:'Australia → Timor Sea corridor',note:'Pliocene fossils show giant varanid lizards evolved in Australia before swimming across narrowed Timor Sea channels toward the Lesser Sundas.'},
+   {from:[125,-9.5],to:[121.2,-8.6],start:-2.3,end:-0.9,mode:'swim',label:'Island-hopping → Flores',note:'Powerful swimmers dispersed westward from Timor toward Flores as Pleistocene glacial cycles lowered sea levels.'},
+   {from:[121.2,-8.6],to:[119.5,-8.5],start:-0.7,end:-0.05,mode:'land',label:'Komodo & Rinca refuge',note:'Rising seas isolated Varanus komodoensis on Komodo, Rinca, Gili Motang and western Flores.'}
+  ]
+ },
+ capuchin:{
+  title:'Transatlantic raft to South America',
+  subtitle:'Paleogene crossing from West Africa · 36 – 0 Ma',
+  units:'ma',startYear:-36,endYear:0,source:'capuchin',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-10,6,'West Africa','Ancestral anthropoid'],
+  legs:[
+   {from:[-10,6],to:[-35,-6],start:-35,end:-31,mode:'raft',label:'Transatlantic vegetation raft',note:'During the Eocene–Oligocene, a narrower Atlantic (~1,500 km) and South Equatorial Current carried small African primates on floating river-island mats to South America.'},
+   {from:[-35,-6],to:[-65,-4],start:-26,end:-8,mode:'land',label:'Amazonia radiation',note:'With no native monkeys competing in South America, platyrrhine primates diversified across Amazonian canopies into capuchins, howlers, spider monkeys and marmosets.'},
+   {from:[-65,-4],to:[-83,9.5],start:-5,end:-0.05,mode:'bridge',label:'Isthmus of Panama → Central America',note:'As the Isthmus of Panama rose, capuchins expanded northward into Central American rainforests.'}
+  ]
+ },
+ darwinsfinch:{
+  title:'Storm-blown flight to Galápagos',
+  subtitle:'Ancestral tanager beak radiation · 2.6 – 0 Ma',
+  units:'ma',startYear:-2.6,endYear:0,source:'darwinsfinch',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-79,-2,'Coastal South America','Ancestral tanager'],
+  legs:[
+   {from:[-79,-2],to:[-90.3,-0.6],start:-2.5,end:-1.8,mode:'wing',label:'Flight → Galápagos Islands',note:'A small flock of South American grassquit-like tanagers was blown roughly 1,000 km west across the Pacific to newly emerged volcanic islands.'},
+   {from:[-90.3,-0.6],to:[-90.9,-0.7],start:-1.5,end:-0.05,mode:'wing',label:'Archipelago beak radiation',note:'Island isolation and shifting food niches drove rapid divergence into 17–18 finch species specialized for seeds, cactus flowers, insects and wood-boring grubs.'}
+  ]
+ },
+ iiwi:{
+  title:'Trans-Pacific flight to Hawaiʻi',
+  subtitle:'Eurasian rosefinch → Hawaiian honeycreeper · 5.8 – 0 Ma',
+  units:'ma',startYear:-5.8,endYear:0,source:'iiwi',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[135,44,'East Asia','Ancestral Eurasian rosefinch'],
+  legs:[
+   {from:[135,44],to:[-159.5,22.1],start:-5.7,end:-4.6,mode:'wing',label:'Trans-Pacific flight → Kauaʻi',note:'Genomics reveals Hawaiian honeycreepers descended from a single Eurasian rosefinch ancestor swept thousands of kilometers across the North Pacific to ancient Kauaʻi.'},
+   {from:[-159.5,22.1],to:[-156.5,20.8],start:-4.2,end:-2.6,mode:'wing',label:'Oʻahu & Maui Nui radiation',note:'Following the Hawaiian volcanic hotspot conveyor belt, descendants radiated into over 50 species with wildly varied bills for nectar, seeds and bark insects.'},
+   {from:[-156.5,20.8],to:[-155.5,19.6],start:-2.0,end:-0.05,mode:'wing',label:'Hawaiʻi Island nectar forests',note:'The vivid scarlet ʻiʻiwi evolved a deeply decurved bill matching the curved blossoms of native lobeliads and ʻōhiʻa lehua.'}
+  ]
+ },
+ camel:{
+  title:'Out of North America via Beringia',
+  subtitle:'Bering Land Bridge → Central Asia · 7.5 – 0 Ma',
+  units:'ma',startYear:-7.5,endYear:0,source:'camel',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-105,42,'Western North America','Ancestral camelid'],
+  legs:[
+   {from:[-105,42],to:[175,65],start:-7.2,end:-5.5,mode:'bridge',label:'Bering Land Bridge → Siberia',note:'Camelids originated and diversified in North America for 40 million years before crossing the Bering Land Bridge into Eurasia during the Late Miocene.'},
+   {from:[175,65],to:[105,46],start:-5.2,end:-2.8,mode:'land',label:'Eurasian steppe corridor',note:'Early Old World camels migrated south across cold Siberian steppes into Central Asia, Arabia and North Africa.'},
+   {from:[105,46],to:[96,42],start:-2.5,end:-0.05,mode:'land',label:'Gobi & Taklamakan deserts',note:'Fat-storing humps, broad sand-walking footpads and closable nostrils adapted wild Bactrian camels to extreme desert temperature swings.'}
+  ]
+ },
+ kangaroo:{
+  title:'Antarctic corridor to Australia',
+  subtitle:'South America → West Antarctica → Australia · 55 – 0 Ma',
+  units:'ma',startYear:-55,endYear:0,source:'kangaroo',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-68,-45,'Patagonia · South America','Ancestral marsupial'],
+  legs:[
+   {from:[-68,-45],to:[-110,-75],start:-54,end:-45,mode:'bridge',label:'Warm forested West Antarctica',note:'During the warm Eocene greenhouse, lush southern-beech forests covered Antarctica — forming a living land bridge linking South America and Australia.'},
+   {from:[-110,-75],to:[146,-41],start:-43,end:-34,mode:'bridge',label:'Tasmania–Australia crossing',note:'Early marsupials reached Australia before the Southern Ocean fully opened and Antarctica froze over.'},
+   {from:[146,-41],to:[134,-25],start:-30,end:-0.05,mode:'land',label:'Australian outback radiation',note:'As Australia drifted north and dried, kangaroos evolved energy-saving elastic hopping to cross vast open plains.'}
+  ]
+ },
+ kiwi:{
+  title:'Tasman Sea flight to Zealandia',
+  subtitle:'Australia → Aotearoa · 52 – 0 Ma',
+  units:'ma',startYear:-52,endYear:0,source:'kiwi',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[145,-30,'Eastern Australia · Gondwana','Flying palaeognath ancestor'],
+  legs:[
+   {from:[145,-30],to:[172,-42],start:-50,end:-40,mode:'wing',label:'Tasman Sea flight → Zealandia',note:'Ancient DNA shows kiwis are closest relatives of Madagascar’s extinct elephant birds — pointing to flying ancestors dispersing across southern oceans rather than strictly overland drift.'},
+   {from:[172,-42],to:[168,-45.5],start:-35,end:-0.05,mode:'land',label:'Flightless nocturnal icon',note:'Free of terrestrial mammalian predators in New Zealand, kiwis shrank their wings and evolved whisker-like feathers, nostrils at the bill tip and massive eggs.'}
+  ]
+ },
+ galapagostortoise:{
+  title:'Humboldt Current raft to Galápagos',
+  subtitle:'Floating giant tortoises · 3.6 – 0 Ma',
+  units:'ma',startYear:-3.6,endYear:0,source:'galapagostortoise',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-80,-3,'Coastal South America','Ancestral Chelonoidis'],
+  legs:[
+   {from:[-80,-3],to:[-89.6,-1.1],start:-3.5,end:-2.4,mode:'raft',label:'Ocean drift → Española & San Cristóbal',note:'Buoyant South American tortoises can survive months at sea without food or fresh water — riding the Humboldt Current roughly 1,000 km west to colonize the oldest Galápagos islands.'},
+   {from:[-89.6,-1.1],to:[-91.1,-0.6],start:-2.1,end:-0.05,mode:'raft',label:'Island-hopping radiation',note:'Successive oceanic hops onto Santa Cruz, Floreana and Isabela produced distinct dome-shelled and saddleback giant tortoise lineages.'}
+  ]
+ },
+ tuatara:{
+  title:'Marooned on Zealandia',
+  subtitle:'Last living rhynchocephalian · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'tuatara',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[150,-40,'Eastern Gondwana','Last rhynchocephalian lineage'],
+  legs:[
+   {from:[150,-40],to:[168,-43],start:-64,end:-45,mode:'drift',label:'Zealandia rifts into the Pacific',note:'As the submerged continent Zealandia pulled away from Gondwana, it carried the last surviving branch of Rhynchocephalia — a reptile order that once lived beside dinosaurs worldwide.'},
+   {from:[168,-43],to:[174.1,-40.9],start:-40,end:-0.05,mode:'land',label:'Offshore island refuge',note:'Cool-adapted and able to live past 100 years, tuatara endure today on predator-free offshore islands of Aotearoa (New Zealand).'}
+  ]
+ },
+ baobab:{
+  title:'Floating seed pods from Madagascar',
+  subtitle:'Indian Ocean pod rafting · 12.5 – 0 Ma',
+  units:'ma',startYear:-12.5,endYear:0,source:'baobab',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[46,-19,'Madagascar','Ancestral Adansonia'],
+  legs:[
+   {from:[46,-19],to:[38,-10],start:-12,end:-8,mode:'raft',label:'Indian Ocean seed-pod raft',note:'Genomics points to Madagascar as the evolutionary cradle of baobabs; buoyant woody fruit pods floated across the Mozambique Channel to mainland Africa (and in another lineage, all the way to NW Australia).'},
+   {from:[38,-10],to:[15,10],start:-7,end:-0.05,mode:'land',label:'Pan-African savanna spread',note:'Water-storing trunks up to 10 m wide and bat-pollinated flowers allowed Adansonia digitata to thrive across seasonally dry African savannas for millennia.'}
+  ]
+ },
+ galpeng:{
+  title:'Antarctic & Humboldt Current swim',
+  subtitle:'New Zealand → Equatorial Galápagos · 22 – 0 Ma',
+  units:'ma',startYear:-22,endYear:0,source:'galpeng',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[171,-45,'Zealandia · New Zealand','Ancestral penguin'],
+  legs:[
+   {from:[171,-45],to:[-72,-42],start:-21,end:-14,mode:'swim',label:'Antarctic Circumpolar Current',note:'Descended from ancient New Zealand diving penguins, early Spheniscus ancestors rode cold southern ocean currents eastward to coastal South America.'},
+   {from:[-72,-42],to:[-78,-10],start:-12,end:-4.5,mode:'swim',label:'Humboldt Current north',note:'Nutrient-rich, frigid water surging northward along Chile and Peru carried cold-water penguins up toward the tropics.'},
+   {from:[-78,-10],to:[-91.2,-0.5],start:-4.0,end:-0.05,mode:'swim',label:'Equatorial upwelling → Galápagos',note:'Riding the Cromwell Current’s chilly upwelling, Spheniscus mendiculus became the only penguin species living naturally on and north of the Equator.'}
+  ]
  }
+}
+
+// Clade-level biogeographic journeys keyed by exact NCBI taxon IDs in species.line.
+// Unlocks peer-reviewed animated journeys across ~10,000+ catalog species automatically.
+const cladeDispersals={
+ // Madagascar endemic radiations (Mozambique Channel rafting)
+ 376915:dispersals.lemur, // Lemuriformes
+ 9369:{
+  title:'Mozambique Channel raft to Madagascar',
+  subtitle:'Tenrec colonization from Africa · 42 – 0 Ma',
+  units:'ma',startYear:-42,endYear:0,source:'lemur',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[39,-14,'East Africa','Ancestral afrotherian'],
+  legs:[
+   {from:[39,-14],to:[46.2,-17.5],start:-40,end:-30,mode:'raft',label:'Storm raft → Madagascar',note:'A single Paleogene founding lineage of small insectivorous afrotherians crossed the Mozambique Channel on floating vegetation mats from East Africa.'},
+   {from:[46.2,-17.5],to:[47,-20],start:-26,end:-0.05,mode:'land',label:'Adaptive radiation',note:'Free from mainland mammals, tenrecs converged on hedgehogs, shrews, moles and even otters across Madagascar.'}
+  ]
+ },
+ 379589:{
+  title:'Mozambique Channel raft to Madagascar',
+  subtitle:'Fossa & euplerid carnivoran arrival · 25 – 0 Ma',
+  units:'ma',startYear:-25,endYear:0,source:'lemur',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[40,-15,'East Africa','Ancestral herpestid-like carnivoran'],
+  legs:[
+   {from:[40,-15],to:[46,-17.5],start:-24,end:-18,mode:'raft',label:'Storm raft → Madagascar',note:'Molecular clocks show all Madagascar carnivorans (fossa, fanaloka, Malagasy mongooses) descend from one mongoose-like ancestor that rafted from Africa.'},
+   {from:[46,-17.5],to:[46.8,-21.5],start:-15,end:-0.05,mode:'land',label:'Malagasy apex predators',note:'In isolation, this single colonist diversified into Madagascar’s unique native carnivoran family (Eupleridae).'}
+  ]
+ },
+ 40248:{
+  title:'Indian Ocean chameleon rafting',
+  subtitle:'Madagascar → Africa, India & Seychelles · 48 – 0 Ma',
+  units:'ma',startYear:-48,endYear:0,source:'lemur',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[46.5,-19,'Madagascar','Ancestral chameleon'],
+  legs:[
+   {from:[46.5,-19],to:[38,-10],start:-46,end:-36,mode:'raft',label:'Raft → East Africa',note:'Biogeographic reconstructions suggest early chameleons originated in Madagascar before dispersing by oceanic raft across the Mozambique Channel.'},
+   {from:[38,-10],to:[74,14],start:-32,end:-18,mode:'raft',label:'Monsoon raft → India & Seychelles',note:'Subsequent ocean-current rafting carried chameleon lineages across the Indian Ocean to India, Socotra, the Comoros and Seychelles.'},
+   {from:[38,-10],to:[12,35],start:-15,end:-0.05,mode:'land',label:'African & Mediterranean spread',note:'Overland expansion carried chameleons across tropical Africa and up to southern Europe and the Middle East.'}
+  ]
+ },
+ // Transatlantic rafting to South America
+ 9479:dispersals.capuchin, // Platyrrhini (all New World monkeys)
+ 10139:{ // Caviidae
+  title:'Transatlantic raft · Caviomorph rodents',
+  subtitle:'West Africa → South America · 41 – 0 Ma',
+  units:'ma',startYear:-41,endYear:0,source:'capuchin',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-8,8,'West Africa','Ancestral hystricomorph rodent'],
+  legs:[
+   {from:[-8,8],to:[-36,-6],start:-40,end:-34,mode:'raft',label:'Transatlantic vegetation raft',note:'Eocene fossils in Peruvian Amazonia (~41 Ma) confirm rodents crossed the narrower Paleogene Atlantic from Africa aboard storm-uprooted vegetation rafts.'},
+   {from:[-36,-6],to:[-62,-16],start:-30,end:-0.05,mode:'land',label:'South American radiation',note:'Descendants diversified into guinea pigs, capybaras, chinchillas, agoutis, degus and New World porcupines.'}
+  ]
+ },
+ // Pacific & Galápagos iconic avian/mollusk radiations
+ 48881:dispersals.darwinsfinch, // Geospiza
+ 87174:dispersals.darwinsfinch, // Camarhynchus
+ 48879:dispersals.darwinsfinch, // Certhidea
+ 48887:dispersals.darwinsfinch, // Platyspiza
+ 3036778:dispersals.iiwi, // Drepanis
+ 64800:dispersals.iiwi, // Himatione
+ 64803:dispersals.iiwi, // Loxops
+ 115910:dispersals.achatinella, // Achatinellidae
+ 145667:{ // Partulidae
+  title:'Pacific rafting · Polynesian tree snails',
+  subtitle:'Western Pacific → Remote Polynesia · 10 – 0 Ma',
+  units:'ma',startYear:-10,endYear:0,source:'achatinella',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[145,-6,'Melanesia · Western Pacific','Ancestral partulid snail'],
+  legs:[
+   {from:[145,-6],to:[-172,-13.8],start:-9.5,end:-5.8,mode:'raft',label:'Oceanic raft → Samoa & Tonga',note:'Partulid snails dispersed thousands of kilometers eastward across the Pacific, likely aboard storm debris or hitchhiking on migratory birds.'},
+   {from:[-172,-13.8],to:[-149.5,-17.6],start:-5.2,end:-2.0,mode:'raft',label:'Island-hopping → Society Islands',note:'Volcanic archipelagos from Tahiti to Moorea fostered explosive speciation across isolated valleys.'},
+   {from:[-149.5,-17.6],to:[-140,-9],start:-1.6,end:-0.05,mode:'raft',label:'Marquesas & Austral Islands',note:'Distinct island radiations evolved live-bearing reproduction and striking shell polymorphisms.'}
+  ]
+ },
+ // Seychelles & Zealandia Gondwanan relics
+ 8423:dispersals.seyfrog, // Sooglossidae
+ 1277735:dispersals.seycaecilian, // Indotyphlidae
+ 8505:dispersals.tuatara, // Sphenodontia
+ 8820:dispersals.kiwi, // Apterygidae
+ // Classic Beringia & Great American Biotic Interchange mammals
+ 9788:{ // Equidae (start at 2.8 Ma so Equus caballus at 40/25/4 Ma stays in deep time!)
+  title:'Bering Land Bridge · Equus dispersal',
+  subtitle:'North America → Eurasia & Africa · 2.8 – 0 Ma',
+  units:'ma',startYear:-2.8,endYear:0,source:'wolf',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-105,41,'North American plains','Ancestral Equus'],
+  legs:[
+   {from:[-105,41],to:[172,64],start:-2.7,end:-1.8,mode:'bridge',label:'Beringia crossing · ~2.6 Ma',note:'True single-toed Equus horses evolved in North America before crossing the Bering Land Bridge into Eurasia near the start of the Pleistocene.'},
+   {from:[172,64],to:[45,42],start:-1.5,end:-0.05,mode:'land',label:'Eurasian & African savannas',note:'Old World lineages radiated into wild horses, Asiatic asses and African zebras.'}
+  ]
+ },
+ 9835:{ // Camelidae (camels + llamas)
+  title:'Beringia & Panama · Camelid dispersal',
+  subtitle:'North America → Asia & South America · 7.5 – 0 Ma',
+  units:'ma',startYear:-7.5,endYear:0,source:'camel',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-105,42,'Western North America','Ancestral camelid'],
+  legs:[
+   {from:[-105,42],to:[105,46],start:-7.2,end:-5.0,mode:'bridge',label:'Bering Land Bridge → Asia',note:'Late Miocene camelids crossed Beringia into Eurasia and Africa, founding Bactrian camels and dromedaries.'},
+   {from:[-105,42],to:[-72,-18],start:-3.2,end:-1.5,mode:'bridge',label:'Isthmus of Panama → Andes',note:'Pliocene relatives moved south across the rising Isthmus of Panama during the Great American Biotic Interchange.'},
+   {from:[-72,-18],to:[-70,-16],start:-1.2,end:-0.05,mode:'land',label:'Deserts & Andean highlands',note:'Descendants survive today as camels in arid Eurasia/Africa and llamas, alpacas, guanacos and vicuñas in South America.'}
+  ]
+ },
+ 9780:{ // Elephantidae (start at 6.5 Ma so Loxodonta africana at 10 Ma stays in deep time!)
+  title:'Out of Africa · Elephant family',
+  subtitle:'Sinai corridor → Eurasia · 6.5 – 0 Ma',
+  units:'ma',startYear:-6.5,endYear:0,source:'mammoth',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[35,2,'East Africa','Ancestral elephantid'],
+  legs:[
+   {from:[35,2],to:[58,28],start:-6.2,end:-3.5,mode:'bridge',label:'Sinai–Levantine corridor → Eurasia',note:'Modern elephantids originated in Africa before dispersing across the Levantine land bridge into Asia, Europe and eventually Beringia.'},
+   {from:[58,28],to:[82,20],start:-3.0,end:-0.05,mode:'land',label:'African savannas & Asian forests',note:'Lineages diverged into forest-dwelling Asian elephants (Elephas) and savanna/forest African elephants (Loxodonta).'}
+  ]
+ },
+ 9608:{ // Canidae
+  title:'Global canid dispersal',
+  subtitle:'North America → Eurasia & South America · 7.5 – 0 Ma',
+  units:'ma',startYear:-7.5,endYear:0,source:'wolf',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-105,43,'North America','Ancestral canid'],
+  legs:[
+   {from:[-105,43],to:[65,52],start:-7.2,end:-5.2,mode:'bridge',label:'Bering Land Bridge → Eurasia',note:'Evolving in North America for 30 million years, late Miocene canids crossed Beringia to colonize Eurasia and Africa.'},
+   {from:[-105,43],to:[-60,-15],start:-3.0,end:-1.2,mode:'bridge',label:'Isthmus of Panama → South America',note:'When the Isthmus of Panama closed, foxes and wild dogs spread southward across the Andes and pampas.'},
+   {from:[-60,-15],to:[-48,-18],start:-1.0,end:-0.05,mode:'land',label:'Global radiation',note:'Today canids inhabit every continent except Antarctica.'}
+  ]
+ },
+ 9632:{ // Ursidae
+  title:'Beringia & Panama · Bear dispersal',
+  subtitle:'Eurasia → North & South America · 5.5 – 0 Ma',
+  units:'ma',startYear:-5.5,endYear:0,source:'wolf',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[20,48,'Eurasia','Ancestral bear'],
+  legs:[
+   {from:[20,48],to:[-135,62],start:-5.2,end:-3.5,mode:'bridge',label:'Bering Land Bridge → North America',note:'Multiple bear lineages crossed Beringia from Eurasia into North America during the Late Miocene and Pleistocene.'},
+   {from:[-135,62],to:[-74,-8],start:-2.8,end:-1.2,mode:'bridge',label:'Panama → South America',note:'Short-faced bears crossed the Isthmus of Panama, leaving the Andean spectacled bear as South America’s sole living bear.'},
+   {from:[-74,-8],to:[-76,-12],start:-1.0,end:-0.05,mode:'land',label:'Boreal, alpine & polar niches',note:'Bears adapted from bamboo forests and tropical Andes to Arctic sea ice.'}
+  ]
+ },
+ 38609:dispersals.kangaroo, // Diprotodontia
+ 38608:dispersals.kangaroo, // Dasyuromorphia
+ 9348:{ // Xenarthra
+  title:'Great American Biotic Interchange',
+  subtitle:'South America → Central & North America · 5.5 – 0 Ma',
+  units:'ma',startYear:-5.5,endYear:0,source:'capuchin',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-62,-15,'South America','Isolated South American xenarthran'],
+  legs:[
+   {from:[-62,-15],to:[-79,8],start:-5.0,end:-2.6,mode:'raft',label:'Island-hopping across closing seaway',note:'Sloths and early xenarthrans dispersed north across emerging volcanic islands before the Central American Seaway fully closed.'},
+   {from:[-79,8],to:[-98,30],start:-2.4,end:-0.05,mode:'bridge',label:'Isthmus of Panama crossing',note:'Once the land bridge completed ~2.8 Ma, armadillos, anteaters and giant ground sloths spread deep into North America.'}
+  ]
+ },
+ 38605:{ // Didelphimorphia
+  title:'Northward march of the opossums',
+  subtitle:'South America → Panama → North America · 4.0 – 0 Ma',
+  units:'ma',startYear:-4.0,endYear:0,source:'kangaroo',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-64,-12,'South America','South American marsupial'],
+  legs:[
+   {from:[-64,-12],to:[-82,9],start:-3.5,end:-1.5,mode:'bridge',label:'Isthmus of Panama → Central America',note:'After evolving in isolation across Cenozoic South America, opossums walked north across the rising Panamanian land bridge.'},
+   {from:[-82,9],to:[-86,36],start:-1.2,end:-0.05,mode:'land',label:'North American expansion',note:'The Virginia opossum remains North America’s only living native marsupial north of Mexico.'}
+  ]
+ },
+ // Global avian & aquatic radiations
+ 9230:{ // Sphenisciformes
+  title:'Southern Ocean penguin dispersal',
+  subtitle:'Zealandia → Circumpolar currents · 25 – 0 Ma',
+  units:'ma',startYear:-25,endYear:0,source:'penguin',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[171,-45,'Zealandia · New Zealand','Early Paleogene penguin'],
+  legs:[
+   {from:[171,-45],to:[-70,-52],start:-24,end:-14,mode:'swim',label:'Antarctic Circumpolar Current',note:'As the Southern Ocean opened and cooled, penguins surfed the Antarctic Circumpolar Current from New Zealand to Antarctica and South America.'},
+   {from:[-70,-52],to:[18,-34],start:-12,end:-4,mode:'swim',label:'Benguela & Humboldt Currents',note:'Cold upwelling currents carried penguins to southern Africa, western South America and even the Equator.'},
+   {from:[18,-34],to:[45,-48],start:-3.5,end:-0.05,mode:'swim',label:'Southern Ocean seas',note:'Today 18 living penguin species span subantarctic islands, Antarctic sea ice and cold tropical upwellings.'}
+  ]
+ },
+ 9242:{ // Trochilidae
+  title:'From Europe to the Americas',
+  subtitle:'Fossil Eurotrochilus → Andean radiation · 25 – 0 Ma',
+  units:'ma',startYear:-25,endYear:0,source:'monarch',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[10,48,'Paleogene Europe','Fossil Eurotrochilus ancestor'],
+  legs:[
+   {from:[10,48],to:[-115,48],start:-24,end:-16,mode:'wing',label:'Eurasia → Beringia → North America',note:'Surprisingly, the oldest modern-looking hummingbird fossils come from Oligocene Europe (~30 Ma) — before the lineage crossed Beringia into the Americas.'},
+   {from:[-115,48],to:[-74,-6],start:-14,end:-6,mode:'wing',label:'South America & Andean uplift',note:'Reaching South America ~22 Ma, hummingbirds vanished from Europe and exploded into ~360 species alongside Andean mountain flowers.'},
+   {from:[-74,-6],to:[-82,10],start:-5,end:-0.05,mode:'wing',label:'Pan-American nectar specialists',note:'Re-invasions northward re-established hummingbirds across Central and North America and the Caribbean.'}
+  ]
+ },
+ 9223:{ // Psittaciformes
+  title:'Gondwanan parrot dispersal',
+  subtitle:'Australasia → South America & Africa · 48 – 0 Ma',
+  units:'ma',startYear:-48,endYear:0,source:'kiwi',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[145,-32,'Australia–Zealandia Gondwana','Ancestral parrot'],
+  legs:[
+   {from:[145,-32],to:[-66,-22],start:-46,end:-32,mode:'wing',label:'Trans-Antarctic dispersal → South America',note:'Originating in Australasian Gondwana, ancestral parrots crossed warm southern forests and seas into South America.'},
+   {from:[-66,-22],to:[22,-5],start:-28,end:-14,mode:'wing',label:'Indian Ocean hops → Asia & Africa',note:'Over-water flights established parrot radiations across Africa, Madagascar, India and Southeast Asia.'},
+   {from:[22,-5],to:[105,12],start:-12,end:-0.05,mode:'wing',label:'Pantropical parrot radiation',note:'Nearly 400 living species range from snowy New Zealand alpine keas to Amazonian macaws.'}
+  ]
+ },
+ 8113:{ // Cichlidae
+  title:'Gondwanan breakup · Cichlid fishes',
+  subtitle:'South America, Africa, Madagascar & India · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'seycaecilian',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[25,-10,'Gondwanan freshwater basins','Ancestral cichlid'],
+  legs:[
+   {from:[25,-10],to:[-58,-8],start:-64,end:-45,mode:'drift',label:'Gondwanan split & marine bridge',note:'Closely mirroring Gondwanan fragmentation (aided by salt-tolerant early lineages), cichlids separated across South America, Africa, Madagascar and India.'},
+   {from:[-58,-8],to:[32,-6],start:-40,end:-15,mode:'land',label:'Riverine radiations',note:'Tropical rivers diversified cichlids into angelfish, discus, oscars and tilapias.'},
+   {from:[32,-6],to:[33.5,-10],start:-12,end:-0.05,mode:'land',label:'East African Great Lakes',note:'Lakes Victoria, Tanganyika and Malawi drove the fastest vertebrate adaptive radiations ever documented.'}
+  ]
+ },
+ // Iconic Gondwanan plant lineages
+ 69108:dispersals.baobab, // Adansonia
+ 26779:{ // Nothofagus (southern beeches)
+  title:'Gondwanan forests · Southern beeches',
+  subtitle:'Antarctica → Patagonia, Australia & Zealandia · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'tuatara',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-70,-65,'West Antarctica · Gondwana','Gondwanan beech forest'],
+  legs:[
+   {from:[-70,-65],to:[148,-40],start:-64,end:-40,mode:'drift',label:'Continental breakup · Gondwana',note:'Fossil pollen shows Nothofagus once carpeted warm Cretaceous and Paleogene Antarctica, uniting South America, Australia, New Zealand and New Caledonia.'},
+   {from:[148,-40],to:[172,-43],start:-35,end:-0.05,mode:'land',label:'Southern temperate rainforests',note:'Today southern beeches survive as living relics of those ancient polar forests.'}
+  ]
+ },
+ 4328:{ // Proteaceae
+  title:'Gondwanan flora · Proteaceae',
+  subtitle:'Southern Africa, Australia & South America · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'tuatara',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[30,-35,'Southern Gondwana','Ancient Gondwanan flora'],
+  legs:[
+   {from:[30,-35],to:[138,-32],start:-64,end:-42,mode:'drift',label:'Breakup of Southern Gondwana',note:'Proteas, banksias, waratahs and macadamias trace back to ancient Gondwanan heathlands fragmented by opening southern oceans.'},
+   {from:[138,-32],to:[116,-32],start:-35,end:-0.05,mode:'land',label:'Cape Floristic & Australian heaths',note:'Nutrient-poor sandy soils in South Africa’s Cape and southwestern Australia drove breathtaking floral diversity.'}
+  ]
+ }
+}
+// Link additional New World caviomorph rodent families to the transatlantic rodent raft
+for(const cid of [10147,10150,10158,30646,10161,30649])cladeDispersals[cid]=cladeDispersals[10139]
+
+// Remote island/archipelago index mapped to exact regions.js entries (TDWG + Natural Earth)
+const islandCatalog={
+ 128:{name:'Hawaiʻi',from:[-120,34],fromName:'Pacific rim · Americas',ageMa:5.0,kind:'volcanic',chain:[[-159.5,22.1,'Kauaʻi'],[-158.0,21.45,'Oʻahu'],[-156.4,20.8,'Maui Nui'],[-155.5,19.6,'Hawaiʻi Island']]},
+ 112:{name:'Galápagos',from:[-80,-2],fromName:'Coastal South America',ageMa:4.5,kind:'volcanic'},
+ 184:{name:'Madagascar',from:[39,-14],fromName:'East Africa',ageMa:45,kind:'continental'},
+ 486:{name:'Madagascar',from:[39,-14],fromName:'East Africa',ageMa:45,kind:'continental'},
+ 292:{name:'Seychelles',from:[73,14],fromName:'Western India · Gondwana',ageMa:65,kind:'continental'},
+ 433:{name:'Seychelles',from:[73,14],fromName:'Western India · Gondwana',ageMa:65,kind:'continental'},
+ 245:{name:'New Zealand',from:[148,-33],fromName:'Eastern Australia · Gondwana',ageMa:45,kind:'continental'},
+ 246:{name:'New Zealand',from:[148,-33],fromName:'Eastern Australia · Gondwana',ageMa:45,kind:'continental'},
+ 462:{name:'New Zealand',from:[148,-33],fromName:'Eastern Australia · Gondwana',ageMa:45,kind:'continental'},
+ 238:{name:'New Caledonia',from:[151,-26],fromName:'Eastern Australia · Zealandia',ageMa:37,kind:'continental'},
+ 535:{name:'New Caledonia',from:[151,-26],fromName:'Eastern Australia · Zealandia',ageMa:37,kind:'continental'},
+ 72:{name:'Canary Is.',from:[-9.5,31],fromName:'Northwest Africa',ageMa:14,kind:'volcanic'},
+ 185:{name:'Madeira',from:[-9.5,33],fromName:'Iberia & NW Africa',ageMa:12,kind:'volcanic'},
+ 24:{name:'Azores',from:[-9.2,38.7],fromName:'Iberia · Europe',ageMa:8,kind:'volcanic'},
+ 87:{name:'Cape Verde',from:[-17,15],fromName:'West Africa',ageMa:12,kind:'volcanic'},
+ 570:{name:'Cape Verde',from:[-17,15],fromName:'West Africa',ageMa:12,kind:'volcanic'},
+ 181:{name:'Mauritius',from:[47,-18],fromName:'Madagascar',ageMa:8,kind:'volcanic'},
+ 479:{name:'Mauritius',from:[47,-18],fromName:'Madagascar',ageMa:8,kind:'volcanic'},
+ 270:{name:'Réunion',from:[47,-19],fromName:'Madagascar',ageMa:5,kind:'volcanic'},
+ 272:{name:'Rodrigues',from:[57.6,-20.2],fromName:'Mauritius & Madagascar',ageMa:6,kind:'volcanic'},
+ 74:{name:'Comoros',from:[40.5,-13],fromName:'East Africa',ageMa:8,kind:'volcanic'},
+ 562:{name:'Comoros',from:[40.5,-13],fromName:'East Africa',ageMa:8,kind:'volcanic'},
+ 7:{name:'Aldabra',from:[47,-13],fromName:'Madagascar & East Africa',ageMa:6,kind:'volcanic'},
+ 298:{name:'Socotra',from:[49,15],fromName:'Southern Arabia',ageMa:20,kind:'continental'},
+ 388:{name:'Saint Helena',from:[13,-14],fromName:'Southwest Africa',ageMa:14,kind:'volcanic'},
+ 18:{name:'Ascension',from:[-10,6],fromName:'West Africa',ageMa:6,kind:'volcanic'},
+ 319:{name:'Tristan da Cunha',from:[18,-34],fromName:'Southern Africa',ageMa:6,kind:'volcanic'},
+ 104:{name:'Falkland Is.',from:[-66,-49],fromName:'Patagonia · South America',ageMa:25,kind:'continental'},
+ 391:{name:'Falkland Islands',from:[-66,-49],fromName:'Patagonia · South America',ageMa:25,kind:'continental'},
+ 293:{name:'South Georgia',from:[-62,-55],fromName:'Tierra del Fuego',ageMa:10,kind:'volcanic'},
+ 386:{name:'South Georgia',from:[-62,-55],fromName:'Tierra del Fuego',ageMa:10,kind:'volcanic'},
+ 152:{name:'Kerguelen',from:[28,-33],fromName:'Southern Africa',ageMa:15,kind:'volcanic'},
+ 105:{name:'Fiji',from:[147,-7],fromName:'New Guinea · Melanesia',ageMa:12,kind:'volcanic'},
+ 539:{name:'Fiji',from:[147,-7],fromName:'New Guinea · Melanesia',ageMa:12,kind:'volcanic'},
+ 281:{name:'Samoa',from:[178,-17.8],fromName:'Fiji · Melanesia',ageMa:6,kind:'volcanic'},
+ 383:{name:'American Samoa',from:[178,-17.8],fromName:'Fiji · Melanesia',ageMa:6,kind:'volcanic'},
+ 439:{name:'Samoa',from:[178,-17.8],fromName:'Fiji · Melanesia',ageMa:6,kind:'volcanic'},
+ 326:{name:'Tonga',from:[178,-17.8],fromName:'Fiji · Melanesia',ageMa:8,kind:'volcanic'},
+ 408:{name:'Tonga',from:[178,-17.8],fromName:'Fiji · Melanesia',ageMa:8,kind:'volcanic'},
+ 76:{name:'Cook Is.',from:[-172,-14],fromName:'Samoa · Polynesia',ageMa:6,kind:'volcanic'},
+ 464:{name:'Cook Islands',from:[-172,-14],fromName:'Samoa · Polynesia',ageMa:6,kind:'volcanic'},
+ 286:{name:'Society Is.',from:[-172,-14],fromName:'Western Polynesia',ageMa:5,kind:'volcanic'},
+ 199:{name:'Marquesas',from:[-149.4,-17.7],fromName:'Central Polynesia',ageMa:5.5,kind:'volcanic'},
+ 329:{name:'Tubuai Is.',from:[-149.4,-17.7],fromName:'Central Polynesia',ageMa:5.5,kind:'volcanic'},
+ 96:{name:'Easter Is.',from:[-130,-24],fromName:'Southeastern Polynesia',ageMa:4,kind:'volcanic'},
+ 263:{name:'Pitcairn Is.',from:[-149.4,-17.7],fromName:'Society Islands',ageMa:5,kind:'volcanic'},
+ 389:{name:'Pitcairn Islands',from:[-149.4,-17.7],fromName:'Society Islands',ageMa:5,kind:'volcanic'},
+ 342:{name:'Vanuatu',from:[147,-7],fromName:'New Guinea · Melanesia',ageMa:10,kind:'volcanic'},
+ 375:{name:'Vanuatu',from:[147,-7],fromName:'New Guinea · Melanesia',ageMa:10,kind:'volcanic'},
+ 299:{name:'Solomon Is.',from:[147,-6],fromName:'New Guinea',ageMa:12,kind:'volcanic'},
+ 428:{name:'Solomon Islands',from:[147,-6],fromName:'New Guinea',ageMa:12,kind:'volcanic'},
+ 198:{name:'Marianas',from:[125,13],fromName:'Philippines · Western Pacific',ageMa:8,kind:'volcanic'},
+ 380:{name:'Northern Mariana Islands',from:[125,13],fromName:'Philippines · Western Pacific',ageMa:8,kind:'volcanic'},
+ 82:{name:'Caroline Is.',from:[126,7],fromName:'Philippines · New Guinea',ageMa:10,kind:'volcanic'},
+ 148:{name:'Juan Fernández Is.',from:[-72,-33.5],fromName:'Central Chile',ageMa:5,kind:'volcanic'},
+ 248:{name:'Ogasawara-shoto',from:[139,35],fromName:'Japan · East Asia',ageMa:8,kind:'volcanic'},
+ 224:{name:'Norfolk Is.',from:[153,-28],fromName:'Eastern Australia',ageMa:4,kind:'volcanic'},
+ 597:{name:'Norfolk Island',from:[153,-28],fromName:'Eastern Australia',ageMa:4,kind:'volcanic'},
+ 85:{name:'Chatham Is.',from:[173,-41],fromName:'New Zealand',ageMa:4,kind:'volcanic'},
+ 154:{name:'Kermadec Is.',from:[176,-37],fromName:'New Zealand',ageMa:4,kind:'volcanic'},
+ 361:{name:'Christmas I.',from:[107,-7],fromName:'Java · Sunda Shelf',ageMa:6,kind:'volcanic'},
+ 65:{name:'Cocos (Keeling) I.',from:[102,-5],fromName:'Sumatra · SE Asia',ageMa:5,kind:'volcanic'},
+ 54:{name:'Chagos Archipelago',from:[77,9],fromName:'India & Sri Lanka',ageMa:8,kind:'volcanic'},
+ 186:{name:'Maldives',from:[77,9],fromName:'India & Sri Lanka',ageMa:6,kind:'volcanic'},
+ 483:{name:'Maldives',from:[77,9],fromName:'India & Sri Lanka',ageMa:6,kind:'volcanic'},
+ 29:{name:'Bermuda',from:[-76,35],fromName:'Eastern North America',ageMa:5,kind:'volcanic'},
+ 393:{name:'Bermuda',from:[-76,35],fromName:'Eastern North America',ageMa:5,kind:'volcanic'},
+ 86:{name:'Cuba',from:[-81,25],fromName:'Central America & Florida',ageMa:25,kind:'continental'},
+ 556:{name:'Cuba',from:[-81,25],fromName:'Central America & Florida',ageMa:25,kind:'continental'},
+ 145:{name:'Jamaica',from:[-83,14],fromName:'Central America',ageMa:15,kind:'volcanic'},
+ 505:{name:'Jamaica',from:[-83,14],fromName:'Central America',ageMa:15,kind:'volcanic'},
+ 267:{name:'Puerto Rico',from:[-72,18],fromName:'Greater Antilles',ageMa:20,kind:'continental'},
+ 384:{name:'Puerto Rico',from:[-72,18],fromName:'Greater Antilles',ageMa:20,kind:'continental'},
+ 25:{name:'Bahamas',from:[-80.5,25.5],fromName:'Florida & Cuba',ageMa:6,kind:'volcanic'},
+ 591:{name:'The Bahamas',from:[-80.5,25.5],fromName:'Florida & Cuba',ageMa:6,kind:'volcanic'},
+ 133:{name:'Iceland',from:[-6,58],fromName:'Northern Europe',ageMa:14,kind:'volcanic'},
+ 514:{name:'Iceland',from:[-6,58],fromName:'Northern Europe',ageMa:14,kind:'volcanic'},
+ 316:{name:'Tasmania',from:[145,-37.5],fromName:'Southeastern Australia',ageMa:12,kind:'continental'},
+ 302:{name:'Sri Lanka',from:[79,10],fromName:'Southern India',ageMa:10,kind:'continental'},
+ 422:{name:'Sri Lanka',from:[79,10],fromName:'Southern India',ageMa:10,kind:'continental'},
+ 314:{name:'Taiwan',from:[117,24],fromName:'Mainland East Asia',ageMa:8,kind:'continental'},
+ 414:{name:'Taiwan',from:[117,24],fromName:'Mainland East Asia',ageMa:8,kind:'continental'},
+ 306:{name:'Sulawesi',from:[116,0],fromName:'Borneo · Sunda Shelf',ageMa:20,kind:'continental'},
+ 261:{name:'Philippines',from:[117,18],fromName:'Asian mainland & Sunda',ageMa:18,kind:'volcanic'},
+ 449:{name:'Philippines',from:[117,18],fromName:'Asian mainland & Sunda',ageMa:18,kind:'volcanic'}
 }
 
 const dynamicDispersalCache=new Map()
@@ -262,12 +716,83 @@ function buildRegionalDispersal(species,record){
  return built
 }
 
-const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur'}
+function buildCladeDispersal(species){
+ if(!species||species.extinct||!species.line?.length)return null
+ for(const t of species.line){
+  if(Object.hasOwn(cladeDispersals,t.id))return cladeDispersals[t.id]
+ }
+ return null
+}
+
+function buildIslandDispersal(species,record){
+ if(!species||species.extinct||!record||typeof regions==='undefined')return null
+ const [source,,home,away]=record
+ if(!home?.length||home.length>3||away?.length)return null
+ if(!home.every(i=>Object.hasOwn(islandCatalog,i)))return null
+ const key='isl:'+species.id
+ if(dynamicDispersalCache.has(key))return dynamicDispersalCache.get(key)
+ const isl=islandCatalog[home[0]]
+ const dest=[regions[home[0]][1],regions[home[0]][2]]
+ const ids=new Set((species.line||[]).map(t=>t.id))
+ let mode='raft',modeTitle='Oceanic vegetation raft'
+ if(ids.has(6893)){mode='balloon';modeTitle='Aerial silk ballooning'}
+ else if(ids.has(8782)||ids.has(9397)||ids.has(7496)){mode='wing';modeTitle='Long-distance flight'}
+ else if(ids.has(9721)||ids.has(9705)||ids.has(7777)||ids.has(7898)||ids.has(6605)){mode='swim';modeTitle='Ocean current swim'}
+ else if(isl.kind==='continental'&&isl.ageMa>=20&&(ids.has(8292)||ids.has(8457)||ids.has(33090)||ids.has(6447))){mode='drift';modeTitle='Continental ark isolation'}
+ const a=isl.ageMa
+ let legs
+ if(isl.chain?.length){
+  const n=isl.chain.length
+  const crossStart=Number((-a*0.96).toFixed(2)),crossEnd=Number((-a*0.72).toFixed(2))
+  legs=[{
+   from:isl.from,to:[isl.chain[0][0],isl.chain[0][1]],start:crossStart,end:crossEnd,mode,
+   label:modeTitle+' → '+isl.chain[0][2],
+   note:'Inferred biogeographic pathway based on island endemism in '+isl.name+' and '+mode+' dispersal traits of this lineage. Exact ancestral route and timing are estimated.'
+  }]
+  const remSpan=(a*0.66)/Math.max(1,n-1)
+  for(let i=1;i<n;i++){
+   const s=Number((-a*0.68+(i-1)*remSpan).toFixed(2))
+   const e=Number(Math.min(-0.05,s+remSpan*0.80).toFixed(2))
+   if(s>legs[legs.length-1].end){
+    legs.push({
+     from:[isl.chain[i-1][0],isl.chain[i-1][1]],to:[isl.chain[i][0],isl.chain[i][1]],start:s,end:Math.max(Number((s+0.05).toFixed(2)),e),
+     mode:mode==='drift'?'land':mode,
+     label:'Island-hopping → '+isl.chain[i][2],
+     note:'Following the '+isl.name+' island chain, endemic lineages diversified sequentially across newly formed islands.'
+    })
+   }
+  }
+ }else{
+  legs=[
+   {from:isl.from,to:dest,start:Number((-a*0.95).toFixed(2)),end:Number((-a*0.45).toFixed(2)),mode,
+    label:modeTitle+' → '+isl.name,
+    note:'Inferred biogeographic pathway based on island endemism in '+isl.name+' ('+(source==='kew'?'Kew WCVP':source==='ioc'?'IOC World Bird List':'checklist')+') and '+mode+' dispersal traits of this lineage.'},
+   {from:dest,to:[dest[0]+0.25,dest[1]-0.15],start:Number((-a*0.35).toFixed(2)),end:-0.05,mode:'land',
+    label:isl.name+' endemic radiation',
+    note:'Geographic isolation on '+isl.name+' fostered unique island-endemic adaptations and speciation.'}
+  ]
+ }
+ const built={
+  title:'Island-endemic arrival · '+isl.name,
+  subtitle:'Inferred '+mode+' pathway from '+isl.fromName+' · '+a+' – 0 Ma',
+  units:'ma',startYear:-a,endYear:0,source,dynamic:true,inferred:true,
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[isl.from[0],isl.from[1],isl.fromName,'Inferred ancestral region'],
+  legs
+ }
+ dynamicDispersalCache.set(key,built)
+ return built
+}
+
+const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur',61221:'komodo',9516:'capuchin',48883:'darwinsfinch',3149790:'iiwi',9837:'camel',9321:'kangaroo',8822:'kiwi',66189:'galapagostortoise',8508:'tuatara',69109:'baobab',156760:'galpeng'}
 function activeDispersal(s=current){
  if(!s||isVirus(s)||isHuman())return null
  const key=dispersals[s.ref]?s.ref:dispersalById[s.id]
  if(key&&dispersals[key])return dispersals[key]
  if(s===current&&regional&&regional[2]?.length&&regional[3]?.length)return buildRegionalDispersal(s,regional)
+ const clade=buildCladeDispersal(s)
+ if(clade)return clade
+ if(s===current&&regional&&regional[2]?.length&&!regional[3]?.length)return buildIslandDispersal(s,regional)
  return null
 }
 
@@ -411,6 +936,18 @@ function drawTransportIcon(ctx,mode,x,y,angle,px){
   ctx.fillStyle='#e6b273';ctx.strokeStyle='#2c1808';ctx.lineWidth=1
   ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-2,6.5);ctx.lineTo(-9,3.5);ctx.lineTo(-5,0);ctx.lineTo(-9,-3.5);ctx.lineTo(-2,-6.5);ctx.closePath();ctx.fill();ctx.stroke()
   ctx.fillStyle='#5c9d62';ctx.beginPath();ctx.ellipse(-1,0,4.2,2.8,0,0,Math.PI*2);ctx.fill()
+ }else if(mode==='swim'){
+  // Sleek marine swimmer / flipper silhouette with turquoise current wake
+  ctx.strokeStyle='rgba(86,224,255,0.8)';ctx.lineWidth=1.1
+  ctx.beginPath();ctx.moveTo(-12,-4);ctx.quadraticCurveTo(-8,-6.5,-4,-5);ctx.moveTo(-12,4);ctx.quadraticCurveTo(-8,6.5,-4,5);ctx.stroke()
+  ctx.fillStyle='#d8f4ff';ctx.strokeStyle='#082636';ctx.lineWidth=0.95
+  ctx.beginPath();ctx.moveTo(10.5,0);ctx.quadraticCurveTo(3,-4.2,-6.5,-2.2);ctx.lineTo(-10,-5.2);ctx.lineTo(-8.2,0);ctx.lineTo(-10,5.2);ctx.lineTo(-6.5,2.2);ctx.quadraticCurveTo(3,4.2,10.5,0);ctx.closePath();ctx.fill();ctx.stroke()
+  ctx.fillStyle='#0d3a4f';ctx.beginPath();ctx.ellipse(2,0,2.6,1.1,0,0,Math.PI*2);ctx.fill()
+ }else if(mode==='bridge'){
+  // Warm golden-ochre land-bridge causeway chevron with trail markers
+  ctx.fillStyle='#e8b86d';ctx.strokeStyle='#2e1c08';ctx.lineWidth=1
+  ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(1,6.5);ctx.lineTo(-3,4.2);ctx.lineTo(-10,4.2);ctx.lineTo(-8,0);ctx.lineTo(-10,-4.2);ctx.lineTo(-3,-4.2);ctx.lineTo(1,-6.5);ctx.closePath();ctx.fill();ctx.stroke()
+  ctx.fillStyle='#fff2cf';ctx.beginPath();ctx.arc(-4.5,0,1.2,0,Math.PI*2);ctx.arc(-0.5,0,1.2,0,Math.PI*2);ctx.arc(3.5,0,1.2,0,Math.PI*2);ctx.fill()
  }else{
   ctx.fillStyle='#72e4ff';ctx.strokeStyle='#072630';ctx.lineWidth=1.2
   ctx.beginPath();ctx.arc(0,0,4.8,0,Math.PI*2);ctx.fill();ctx.stroke()
@@ -436,12 +973,14 @@ function drawDispersalRoutes(ctx,size,px,dot){
   if(yr<leg.start)continue
   const progress=clamp01((yr-leg.start)/Math.max(0.01,leg.end-leg.start))
   const stepsN=28
-  const isOcean=['canoe','ship','plane','wing','raft','balloon','drift'].includes(leg.mode)
-  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':leg.mode==='raft'?'#7be08a':leg.mode==='balloon'?'#fff1a8':leg.mode==='drift'?'#f2a866':'#ff8a6b'
+  const isIcon=['canoe','ship','plane','wing','raft','balloon','drift','swim','bridge'].includes(leg.mode)
+  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':leg.mode==='raft'?'#7be08a':leg.mode==='balloon'?'#fff1a8':leg.mode==='drift'?'#f2a866':leg.mode==='swim'?'#56e0ff':leg.mode==='bridge'?'#e8b86d':'#ff8a6b'
   ctx.strokeStyle=color;ctx.lineWidth=(progress<1?2.3:1.55)*px
   ctx.globalAlpha=age===0&&!current.extinct?0.72:1.0
   if(leg.mode==='plane'||leg.mode==='balloon')ctx.setLineDash([5*px,4*px])
   else if(leg.mode==='raft')ctx.setLineDash([7*px,3*px])
+  else if(leg.mode==='swim')ctx.setLineDash([6*px,3*px])
+  else if(leg.mode==='bridge')ctx.setLineDash([4*px,2.5*px])
   else ctx.setLineDash([])
   ctx.beginPath()
   let started=false,lastP=null,prevP=null
@@ -460,13 +999,13 @@ function drawDispersalRoutes(ctx,size,px,dot){
    if(tz>0){
     ctx.fillStyle=color;ctx.strokeStyle='#07131e';ctx.lineWidth=1.1*px
     ctx.beginPath();ctx.arc(tx,ty,4.2*px,0,Math.PI*2);ctx.fill();ctx.stroke()
-    const targetAge=Math.max(win.endAge,(2026-leg.end)/1e6)
+    const targetAge=d.units==='ma'?Math.max(win.endAge,Math.abs(leg.end)):Math.max(win.endAge,(2026-leg.end)/1e6)
     registerHit({x:tx,y:ty,r:11*px,kind:'dispersal',title:leg.label,sub:formatDispersalYear(d,leg.start)+'–'+formatDispersalYear(d,leg.end),action:()=>jump(targetAge)})
    }
   }
   if(progress>0.01&&progress<0.999&&lastP){
    const angle=prevP?Math.atan2(lastP[1]-prevP[1],lastP[0]-prevP[0]):0
-   drawTransportIcon(ctx,isOcean?leg.mode:'land',lastP[0],lastP[1],angle,px*1.15)
+   drawTransportIcon(ctx,isIcon?leg.mode:'land',lastP[0],lastP[1],angle,px*1.15)
   }
  }
  ctx.restore()

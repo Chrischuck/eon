@@ -59,7 +59,20 @@ function database(){
    seychellescaecilian:8450,
    marineiguana:51208,
    ringtailedlemur:9447,
-   oahutreesnail:115943
+   oahutreesnail:115943,
+   capuchin:9516,
+   darwinsfinch:48883,
+   iiwi:3149790,
+   camel:9837,
+   bactriancamel:9837,
+   kangaroo:9321,
+   redkangaroo:9321,
+   kiwi:8822,
+   galapagostortoise:66189,
+   tuatara:8508,
+   baobab:69109,
+   galapagospenguin:156760,
+   silversword:76672
  }
  const junkRe=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const noiseNounRe=/\b(tapeworm|lungworm|roundworm|heartworm|hookworm|fluke|flea|louse|mange|bacillus|blight|rot|rust|wilt|smut|mosaic|fern|plant|bills)\b/i
