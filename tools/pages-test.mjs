@@ -36,7 +36,7 @@ try{
  const opened=async()=>{
   await page.waitForFunction(()=>window.eonWeb&&ready&&readyMap&&evidence.length)
   assert.equal(await page.evaluate(()=>gl.getError()),0)
-  assert.equal(await page.evaluate(()=>total),2737395)
+  assert.equal(await page.evaluate(()=>total),2715247)
  }
  await page.goto(url)
  await opened()

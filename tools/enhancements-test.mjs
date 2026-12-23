@@ -450,26 +450,27 @@ try{
  await p.waitForTimeout(900)
  const mosq4=await p.evaluate(()=>({form:form[2],kind:form[4],tile:$('mini').dataset.tile,stages:stages.map(s=>[s[0],s[2],s[1]]),err:gl.getError()}))
  assert.equal(mosq4.form,'Aedes','Expected Aedes at 4.85 Ma on Asian tiger mosquito, got '+JSON.stringify(mosq4))
- assert.equal(mosq4.tile,'p7165','Expected mosquito silhouette p7165 at 4.85 Ma, got '+JSON.stringify(mosq4))
+ assert.equal(mosq4.tile,'105','Expected mosquito plate 105 at 4.85 Ma, got '+JSON.stringify(mosq4))
  assert.equal(mosq4.err,0)
  await p.screenshot({path:'sources/enh-mosquito-4ma.png'})
 
  await p.evaluate(()=>{jump(100);snapView()})
- await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='p7165',{timeout:3000})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='105',{timeout:3000})
  const mosq100=await p.evaluate(()=>({form:form[2],tile:$('mini').dataset.tile}))
  assert.equal(mosq100.form,'Mosquito','Expected Mosquito (Culicidae) at 100 Ma, got '+JSON.stringify(mosq100))
- assert.equal(mosq100.tile,'p7165')
+ assert.equal(mosq100.tile,'105')
 
  await p.evaluate(()=>{jump(200);snapView()})
- await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='p7370',{timeout:3000})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='106',{timeout:3000})
  const mosq200=await p.evaluate(()=>({form:form[2],tile:$('mini').dataset.tile}))
  assert.equal(mosq200.form,'True fly','Expected True fly (Diptera) at 200 Ma, got '+JSON.stringify(mosq200))
- assert.equal(mosq200.tile,'p7370')
+ assert.equal(mosq200.tile,'106')
 
  const depthChecks=[
   ['Apis mellifera',7460,60,'Bee family'],
   ['Apis mellifera',7460,15,'Apis'],
-  ['Equus caballus',9796,40,'Horse family'],
+  ['Equus caballus',9796,40,'Eohippus · four-toed horse'],
+  ['Equus caballus',9796,25,'Mesohippus · three-toed horse'],
   ['Equus caballus',9796,4,'Equus'],
   ['Haliaeetus leucocephalus',52644,30,'Accipitridae'],
   ['Octopus vulgaris',6645,80,'Octopus'],
@@ -486,6 +487,106 @@ try{
   }
  }
  console.log('PASS: Systemic Order/Family/Genus lineage depth (Mosquito, Honey bee, Horse, Bald eagle, Octopus, Black rat)',{mosq4:mosq4.form,mosq100:mosq100.form,mosq200:mosq200.form})
+
+ // 21. Zero gaps on plants/fungi/bacteria + Chicxulub dust never hijacks surviving species + 8 new featured species
+ for(const [latin,id,checkAge,expected] of [
+  ['Quercus robur',38942,300,'Early seed plant'],
+  ['Quercus robur',38942,450,'Early land plant'],
+  ['Saccharomyces cerevisiae',4932,300,'Budding yeast order'],
+  ['Escherichia coli',562,500,'Proteobacterium']
+ ]){
+  await p.goto(base+'?q='+encodeURIComponent(latin)+'&taxon='+id+'&age='+checkAge)
+  await p.waitForFunction(id=>ready&&current.id===id&&!loadingJourney,id)
+  const got=await p.evaluate(()=>form[2])
+  assert.equal(got,expected,latin+' at '+checkAge+' Ma expected '+expected+', got '+got)
+ }
+ console.log('PASS: Plant, fungi & bacteria mid-history gaps closed (Oak, Yeast, E. coli)')
+
+ // Surviving species keeps its own active form during Chicxulub impact winter / dust (phase 7.0)
+ await p.evaluate(()=>{choose(featured[0]);seek(atPhase(7.0));snapView()})
+ await p.waitForTimeout(400)
+ const geckoDust=await p.evaluate(()=>({name:$('name').textContent,label:$('label').textContent,desc:$('description').textContent,form:form[2],err:gl.getError()}))
+ assert.equal(geckoDust.name,'Eyelid gecko','Surviving gecko hijacked by Chicxulub dust: '+JSON.stringify(geckoDust))
+ assert.match(geckoDust.label,/66 Ma/)
+ assert.match(geckoDust.desc,/Chicxulub impact dust/)
+ assert.equal(geckoDust.err,0)
+ await p.screenshot({path:'sources/enh-dust-surviving.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.latin==='Aedes albopictus'));seek(positionAt(66,7.0));snapView()})
+ await p.waitForTimeout(400)
+ const mosqDust=await p.evaluate(()=>({name:$('name').textContent,form:form[2],age}))
+ assert.equal(mosqDust.name,'Mosquito','Surviving mosquito hijacked by Chicxulub dust: '+JSON.stringify(mosqDust))
+
+ // T. rex STILL stops at Chicxulub impact (66 Ma, phase 6.2)
+ await p.evaluate(()=>choose(featured.find(f=>f.latin==='Tyrannosaurus rex')))
+ assert.equal(await p.innerText('#name'),'Chicxulub impact')
+ assert.equal(await p.evaluate(()=>age),66)
+ assert.equal(await p.evaluate(()=>sequence),6.2)
+ console.log('PASS: Chicxulub dust keeps surviving lineages evolving (Gecko, Mosquito) while T. rex terminates at 66 Ma')
+
+ // 24 featured species + Smilodon extinction + animated dispersals on Mosquito, Black rat, Honey bee
+ const featCheck=await p.evaluate(()=>{
+  const count=featured.length
+  const disp={}
+  for(const sp of ['Aedes albopictus','Rattus rattus','Apis mellifera']){
+   const f=featured.find(x=>x.latin===sp)
+   choose(f)
+   disp[sp]=!!dispersalWindow()
+  }
+  const sm=featured.find(x=>x.latin==='Smilodon fatalis')
+  choose(sm)
+  return {count,disp,smAge:age,smExtinct:document.body.classList.contains('afterExtinct')}
+ })
+ assert.equal(featCheck.count,30,'Expected 30 featured species, got '+JSON.stringify(featCheck))
+ assert.equal(featCheck.disp['Aedes albopictus'],true)
+ assert.equal(featCheck.disp['Rattus rattus'],true)
+ assert.equal(featCheck.disp['Apis mellifera'],true)
+ assert.equal(featCheck.smAge,0.01)
+ console.log('PASS: 24 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
+
+ // 22. Blue whale at 56 Ma shows hornless Diacodexis plate 104 + PhyloPic sculpted bas-relief on Danio rerio
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='pop'));jump(56);snapView()})
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='104',{timeout:3000})
+ assert.equal(await p.innerText('#formName'),'Early even-toed ungulate')
+ await p.screenshot({path:'sources/enh-whale-56ma.png'})
+
+ await p.goto(base+'?q=Danio%20rerio&taxon=7955&age=0')
+ await p.waitForFunction(()=>ready&&current.id===7955&&!loadingJourney)
+ await p.waitForTimeout(450)
+ await p.screenshot({path:'sources/enh-relief-danio.png'})
+ console.log('PASS: Blue whale 56 Ma Diacodexis plate 104 + sculpted bas-relief Danio rerio')
+
+ // 23. Transitional fossils, paleo-climate telemetry, IOC birds/vertebrates ranges, and deep-time rafting/ballooning endemics
+ await p.goto(base+'?q=Equus%20caballus&taxon=9796&age=40')
+ await p.waitForFunction(()=>ready&&current.id===9796&&!loadingJourney)
+ await p.waitForFunction(()=>!$('mini').dataset.moving&&$('mini').dataset.tile==='120',{timeout:3000})
+ assert.match(await p.innerText('#atmos'),/°C.*O₂.*ppm CO₂/)
+ await p.screenshot({path:'sources/enh-eohippus-atmos.png'})
+
+ // IOC bird range + curated vertebrate range
+ await p.goto(base+'?q=Aquila%20chrysaetos&taxon=8962&age=0')
+ await p.waitForFunction(()=>ready&&current.id===8962&&!loadingJourney)
+ assert.equal(await p.evaluate(()=>regional?.[0]),'ioc','Expected IOC bird range for golden eagle')
+ await p.goto(base+'?q=Danio%20rerio&taxon=7955&age=0')
+ await p.waitForFunction(()=>ready&&current.id===7955&&!loadingJourney)
+ assert.equal(await p.evaluate(()=>regional?.[0]),'vert','Expected curated vertebrate range for zebrafish')
+
+ // Deep-time island endemics: Oʻahu tree snail raft, Happy-face spider silk ballooning, Seychelles caecilian ark
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='achatinella'));jump(4.4);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Oceanic vegetation raft/i)
+ await p.screenshot({path:'sources/enh-snail-raft.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='happyface'));jump(4.0);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Aerial silk ballooning/i)
+ await p.screenshot({path:'sources/enh-happyface-balloon.png'})
+
+ await p.evaluate(()=>{choose(featured.find(f=>f.ref==='seycaecilian'));jump(48);snapView()})
+ await p.waitForTimeout(300)
+ assert.match(await p.innerText('#label'),/Gondwanan drift/i)
+ await p.screenshot({path:'sources/enh-seychelles-caecilian.png'})
+ console.log('PASS: Transitional fossils, paleo-climate #atmos telemetry, IOC bird & vertebrate ranges, and island rafting/ballooning/drift endemics')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

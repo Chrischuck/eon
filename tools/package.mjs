@@ -3,7 +3,7 @@ const text=p=>fs.readFileSync(p,'utf8')
 const inline=p=>'data:'+(p.endsWith('woff2')?'font/woff2':'image/png')+';base64,'+fs.readFileSync(p).toString('base64')
 const css=text('style.css').replace(/assets\/[a-z]+.woff2/g,p=>inline(p))
 let html=text('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
-const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys'].map(name=>inline('assets/'+name+'.png'))
+const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna'].map(name=>inline('assets/'+name+'.png'))
 html=html.replace(/<script src="(.*?)"><\/script>/g,(_,p)=>'<script>'+text(p).replace(/^const illustrations=.*$/m,()=>'const illustrations='+JSON.stringify(sheets))+'</script>')
 // Two local entry points share the same bytes. Replace our generated preview
 // atomically so a rebuild also updates it after moving the project.
