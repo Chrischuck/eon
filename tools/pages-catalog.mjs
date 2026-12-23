@@ -41,7 +41,8 @@ export function splitCatalog(write){
   8508:['tuatara'],
   69109:['baobab'],
   156760:['galapagospenguin'],
-  76672:['silversword']
+  76672:['silversword'],
+  69136:['devilsholepupfish','pupfish','devilshole']
  }
  const isJunk=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const cellCache=new Map()

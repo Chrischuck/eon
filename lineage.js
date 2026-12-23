@@ -213,6 +213,7 @@ function enrichStagesFromEvidence(species){
   if(!clean.length)continue
   const cal=clean[clean.length>=4?1:0]
   const rawAge=(cal[2]+cal[3])/2
+  if(rank==='genus'&&rawAge>45&&clean.length===1)continue
   const rankCap=rank==='genus'?45:rank==='family'?140:400
   const maxAllowed=parentStage?Math.min(rankCap,parentStage[0]*(rank==='genus'?0.72:0.82)):rankCap
   const minAllowed=Math.max(2.0,childStage&&childStage[0]>0?childStage[0]*1.18:2.0)
@@ -226,7 +227,9 @@ function enrichStagesFromEvidence(species){
   if(tile==null)continue
   const rounded=+stageAge.toFixed(2)
   const siteInfo=interval(fossilSite(rank,g.name,cal))
-  const desc='PBDB fossil records document the '+rank+' '+g.name+' by ~'+short(rounded)+' (sampled interval: '+siteInfo+').'
+  const desc=stageAge<rawAge-1
+   ?'Fossil relatives place the '+rank+' '+g.name+' within this interval (~'+short(rounded)+').'
+   :'PBDB fossil records document the '+rank+' '+g.name+' by ~'+short(rounded)+' (sampled interval: '+siteInfo+').'
   const label=rank[0].toUpperCase()+rank.slice(1)+' fossil record'
   nextStages.push([rounded,tile,g.name,desc,label,g.id])
   nextStages.sort((a,b)=>b[0]-a[0])

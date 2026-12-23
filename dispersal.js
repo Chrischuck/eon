@@ -332,6 +332,18 @@ const dispersals={
    {from:[-72,-42],to:[-78,-10],start:-12,end:-4.5,mode:'swim',label:'Humboldt Current north',note:'Nutrient-rich, frigid water surging northward along Chile and Peru carried cold-water penguins up toward the tropics.'},
    {from:[-78,-10],to:[-91.2,-0.5],start:-4.0,end:-0.05,mode:'swim',label:'Equatorial upwelling → Galápagos',note:'Riding the Cromwell Current’s chilly upwelling, Spheniscus mendiculus became the only penguin species living naturally on and north of the Equator.'}
   ]
+ },
+ pupfish:{
+  title:'Pleistocene pluvial lakes to Devils Hole',
+  subtitle:'Lake Manly & Amargosa River dry up · 60 ka – Present',
+  units:'ka',startYear:-60,endYear:0,showLakes:true,source:'pupfish',
+  formatYear:y=>y<=-0.5?Math.round(Math.abs(y))+' ka':'Present',
+  native:[-116.82,36.25,'Lake Manly · Death Valley','Pleistocene pluvial megalake'],
+  legs:[
+   {from:[-116.82,36.25],to:[-116.22,35.88],start:-58,end:-22,mode:'lake',label:'Lake Manly → Lake Tecopa',note:'During wet Ice Age pluvials, Lake Manly filled Death Valley up to 180 meters deep and linked via the flowing Amargosa River to Lake Tecopa, Lake Mojave and Ash Meadows.'},
+   {from:[-116.22,35.88],to:[-116.291,36.426],start:-20,end:-11,mode:'lake',label:'Lakes dry → Ash Meadows & Devils Hole',note:'As Earth warmed after the Last Glacial Maximum, Lake Manly, Lake Tecopa, Lake Mojave, Lake Lahontan and Lake Bonneville evaporated into salt pans — stranding pupfish in isolated desert springs.'},
+   {from:[-116.291,36.426],to:[-116.288,36.428],start:-9,end:-0.2,mode:'land',label:'Devils Hole geothermal cavern',note:'Isolated inside a single 33 °C geothermal limestone cavern in Nevada with a sunlit algae shelf roughly 3 × 6 m, Cyprinodon diabolis endures in the smallest natural habitat of any vertebrate.'}
+  ]
  }
 }
 
@@ -572,6 +584,7 @@ const cladeDispersals={
 }
 // Link additional New World caviomorph rodent families to the transatlantic rodent raft
 for(const cid of [10147,10150,10158,30646,10161,30649])cladeDispersals[cid]=cladeDispersals[10139]
+cladeDispersals[28741]=dispersals.pupfish // Cyprinodon (all desert pupfishes)
 
 // Remote island/archipelago index mapped to exact regions.js entries (TDWG + Natural Earth)
 const islandCatalog={
@@ -784,7 +797,7 @@ function buildIslandDispersal(species,record){
  return built
 }
 
-const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur',61221:'komodo',9516:'capuchin',48883:'darwinsfinch',3149790:'iiwi',9837:'camel',9321:'kangaroo',8822:'kiwi',66189:'galapagostortoise',8508:'tuatara',69109:'baobab',156760:'galpeng'}
+const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur',61221:'komodo',9516:'capuchin',48883:'darwinsfinch',3149790:'iiwi',9837:'camel',9321:'kangaroo',8822:'kiwi',66189:'galapagostortoise',8508:'tuatara',69109:'baobab',156760:'galpeng',69136:'pupfish'}
 function activeDispersal(s=current){
  if(!s||isVirus(s)||isHuman())return null
  const key=dispersals[s.ref]?s.ref:dispersalById[s.id]
@@ -802,8 +815,8 @@ const dispersalSpan=0.28
 function dispersalWindow(s=current){
  const d=activeDispersal(s)
  if(!d)return null
- const startAge=d.units==='ma'?Math.abs(d.startYear):Math.max(1e-6,(2026-d.startYear)/1e6)
- const endAge=s.extinct?s.extinct.ageMa:d.units==='ma'?Math.abs(d.endYear):Math.max(0,(2026-d.endYear)/1e6)
+ const startAge=d.units==='ma'?Math.abs(d.startYear):d.units==='ka'?Math.abs(d.startYear)/1000:Math.max(1e-6,(2026-d.startYear)/1e6)
+ const endAge=s.extinct?s.extinct.ageMa:d.units==='ma'?Math.abs(d.endYear):d.units==='ka'?Math.abs(d.endYear)/1000:Math.max(0,(2026-d.endYear)/1e6)
  const startPos=s.extinct?0.66:1-dispersalSpan
  const endPos=s.extinct?0.92:1
  const deepEndPos=after+(1-after)*(1-Math.cbrt(startAge/recoveryAge))
@@ -842,7 +855,7 @@ function slerpGeo(a,b,t){
 function dispersalZoomFor(leg){
  if(!leg)return 1.32
  const deg=greatCircleDeg(leg.from,leg.to)
- return deg<18?1.95:deg<55?1.55:1.30
+ return deg<4?3.25:deg<10?2.45:deg<18?1.95:deg<55?1.55:1.30
 }
 
 // Compute continuous camera aim + automatic zoom-in along the dispersal path
@@ -854,14 +867,14 @@ function dispersalCamera(a=age){
  const activeLeg=d.legs.find(l=>yr>=l.start&&yr<=l.end)
  let aim=d.native.slice(0,2),legZoom=1.35,displayLeg=activeLeg||null
  if(activeLeg){
-  const t=clamp01((yr-activeLeg.start)/Math.max(0.01,activeLeg.end-activeLeg.start))
+  const t=clamp01((yr-activeLeg.start)/Math.max(1e-6,activeLeg.end-activeLeg.start))
   aim=slerpGeo(activeLeg.from,activeLeg.to,t)
   legZoom=dispersalZoomFor(activeLeg)
  }else{
   const prev=d.legs.findLast(l=>l.end<yr)
   const next=d.legs.find(l=>l.start>yr)
   if(prev&&next){
-   const t=clamp01((yr-prev.end)/Math.max(0.01,next.start-prev.end))
+   const t=clamp01((yr-prev.end)/Math.max(1e-6,next.start-prev.end))
    aim=slerpGeo(prev.to,next.from,smooth(0,1,t))
    legZoom=interpolate(dispersalZoomFor(prev),dispersalZoomFor(next),t)
    displayLeg=prev
@@ -948,6 +961,13 @@ function drawTransportIcon(ctx,mode,x,y,angle,px){
   ctx.fillStyle='#e8b86d';ctx.strokeStyle='#2e1c08';ctx.lineWidth=1
   ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(1,6.5);ctx.lineTo(-3,4.2);ctx.lineTo(-10,4.2);ctx.lineTo(-8,0);ctx.lineTo(-10,-4.2);ctx.lineTo(-3,-4.2);ctx.lineTo(1,-6.5);ctx.closePath();ctx.fill();ctx.stroke()
   ctx.fillStyle='#fff2cf';ctx.beginPath();ctx.arc(-4.5,0,1.2,0,Math.PI*2);ctx.arc(-0.5,0,1.2,0,Math.PI*2);ctx.arc(3.5,0,1.2,0,Math.PI*2);ctx.fill()
+ }else if(mode==='lake'){
+  // Iridescent turquoise desert pupfish / freshwater swimmer with pale aqua wake
+  ctx.strokeStyle='rgba(154,236,255,0.85)';ctx.lineWidth=1.0
+  ctx.beginPath();ctx.moveTo(-11,-3.5);ctx.quadraticCurveTo(-7,-5.5,-3,-4.5);ctx.moveTo(-11,3.5);ctx.quadraticCurveTo(-7,5.5,-3,4.5);ctx.stroke()
+  ctx.fillStyle='#4fd2ff';ctx.strokeStyle='#072536';ctx.lineWidth=0.95
+  ctx.beginPath();ctx.moveTo(8.5,0);ctx.quadraticCurveTo(2,-4.4,-4.8,-2.0);ctx.lineTo(-8.8,-4.5);ctx.lineTo(-7.2,0);ctx.lineTo(-8.8,4.5);ctx.lineTo(-4.8,2.0);ctx.quadraticCurveTo(2,4.4,8.5,0);ctx.closePath();ctx.fill();ctx.stroke()
+  ctx.fillStyle='#d8f7ff';ctx.beginPath();ctx.ellipse(2.5,-0.5,1.2,0.8,0,0,Math.PI*2);ctx.fill()
  }else{
   ctx.fillStyle='#72e4ff';ctx.strokeStyle='#072630';ctx.lineWidth=1.2
   ctx.beginPath();ctx.arc(0,0,4.8,0,Math.PI*2);ctx.fill();ctx.stroke()
@@ -971,16 +991,17 @@ function drawDispersalRoutes(ctx,size,px,dot){
  }
  for(const leg of d.legs){
   if(yr<leg.start)continue
-  const progress=clamp01((yr-leg.start)/Math.max(0.01,leg.end-leg.start))
+  const progress=clamp01((yr-leg.start)/Math.max(1e-6,leg.end-leg.start))
   const stepsN=28
-  const isIcon=['canoe','ship','plane','wing','raft','balloon','drift','swim','bridge'].includes(leg.mode)
-  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':leg.mode==='raft'?'#7be08a':leg.mode==='balloon'?'#fff1a8':leg.mode==='drift'?'#f2a866':leg.mode==='swim'?'#56e0ff':leg.mode==='bridge'?'#e8b86d':'#ff8a6b'
+  const isIcon=['canoe','ship','plane','wing','raft','balloon','drift','swim','bridge','lake'].includes(leg.mode)
+  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':leg.mode==='raft'?'#7be08a':leg.mode==='balloon'?'#fff1a8':leg.mode==='drift'?'#f2a866':leg.mode==='swim'?'#56e0ff':leg.mode==='bridge'?'#e8b86d':leg.mode==='lake'?'#4fd2ff':'#ff8a6b'
   ctx.strokeStyle=color;ctx.lineWidth=(progress<1?2.3:1.55)*px
   ctx.globalAlpha=age===0&&!current.extinct?0.72:1.0
   if(leg.mode==='plane'||leg.mode==='balloon')ctx.setLineDash([5*px,4*px])
   else if(leg.mode==='raft')ctx.setLineDash([7*px,3*px])
   else if(leg.mode==='swim')ctx.setLineDash([6*px,3*px])
   else if(leg.mode==='bridge')ctx.setLineDash([4*px,2.5*px])
+  else if(leg.mode==='lake')ctx.setLineDash([5*px,3*px])
   else ctx.setLineDash([])
   ctx.beginPath()
   let started=false,lastP=null,prevP=null
@@ -999,7 +1020,7 @@ function drawDispersalRoutes(ctx,size,px,dot){
    if(tz>0){
     ctx.fillStyle=color;ctx.strokeStyle='#07131e';ctx.lineWidth=1.1*px
     ctx.beginPath();ctx.arc(tx,ty,4.2*px,0,Math.PI*2);ctx.fill();ctx.stroke()
-    const targetAge=d.units==='ma'?Math.max(win.endAge,Math.abs(leg.end)):Math.max(win.endAge,(2026-leg.end)/1e6)
+    const targetAge=d.units==='ma'?Math.max(win.endAge,Math.abs(leg.end)):d.units==='ka'?Math.max(win.endAge,Math.abs(leg.end)/1000):Math.max(win.endAge,(2026-leg.end)/1e6)
     registerHit({x:tx,y:ty,r:11*px,kind:'dispersal',title:leg.label,sub:formatDispersalYear(d,leg.start)+'–'+formatDispersalYear(d,leg.end),action:()=>jump(targetAge)})
    }
   }

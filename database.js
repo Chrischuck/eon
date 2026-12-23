@@ -72,7 +72,10 @@ function database(){
    tuatara:8508,
    baobab:69109,
    galapagospenguin:156760,
-   silversword:76672
+   silversword:76672,
+   devilsholepupfish:69136,
+   pupfish:69136,
+   devilshole:69136
  }
  const junkRe=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const noiseNounRe=/\b(tapeworm|lungworm|roundworm|heartworm|hookworm|fluke|flea|louse|mange|bacillus|blight|rot|rust|wilt|smut|mosaic|fern|plant|bills)\b/i

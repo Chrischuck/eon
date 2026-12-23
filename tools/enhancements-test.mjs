@@ -544,12 +544,12 @@ try{
   choose(sm)
   return {count,disp,smAge:age,smExtinct:document.body.classList.contains('afterExtinct')}
  })
- assert.equal(featCheck.count,40,'Expected 40 featured species, got '+JSON.stringify(featCheck))
+ assert.equal(featCheck.count,41,'Expected 41 featured species, got '+JSON.stringify(featCheck))
  assert.equal(featCheck.disp['Aedes albopictus'],true)
  assert.equal(featCheck.disp['Rattus rattus'],true)
  assert.equal(featCheck.disp['Apis mellifera'],true)
  assert.equal(featCheck.smAge,0.01)
- console.log('PASS: 40 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
+ console.log('PASS: 41 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
 
  // 22. Blue whale at 56 Ma shows hornless Diacodexis plate 104 + PhyloPic sculpted bas-relief on Danio rerio
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='pop'));jump(56);snapView()})
@@ -642,6 +642,48 @@ try{
  assert.equal(silver.err,0)
  await p.screenshot({path:'sources/enh-silversword-island.png'})
  console.log('PASS: Mass biogeographic journeys (Capuchin, Camel, Kangaroo, Galápagos penguin + non-featured Howler monkey, Llama, Tenrec, Hawaiian silversword)',silver)
+
+ // 25. Devil's Hole pupfish fix, PBDB stage clamp consistency & dynamic ancient drying lakes
+ await p.goto(base+'?q=Cyprinodon%20diabolis&taxon=69136')
+ await p.waitForFunction(()=>ready&&current.id===69136&&!loadingJourney)
+ await p.evaluate(()=>{jump(0);snapView()})
+ await p.waitForTimeout(250)
+ const pupNow=await p.evaluate(()=>({lon:targetLon,lat:targetLat,label:$('label').textContent,key:$('key').textContent,desc:$('description').textContent,err:gl.getError()}))
+ assert.ok(pupNow.lon<-114&&pupNow.lat>34,'Expected Devils Hole NV coordinates, got '+JSON.stringify(pupNow))
+ assert.match(pupNow.label,/Devils Hole/i)
+ assert.doesNotMatch(pupNow.label,/Range unavailable/i)
+ assert.doesNotMatch(pupNow.key,/Pakistan/i)
+ assert.equal(pupNow.err,0)
+
+ // Wet Ice Age highstand (45 ka) -> Lake Manly full, zoomed-in, swimming mode
+ await p.evaluate(()=>{jump(0.045);snapView()})
+ await p.waitForTimeout(300)
+ const pupWet=await p.evaluate(()=>({lvl:paleoLakeLevel(paleoLakes.find(l=>l.name==='LAKE MANLY'),0.045),zoom:targetZoom,label:$('label').textContent,desc:$('description').textContent,key:$('key').textContent,err:gl.getError()}))
+ assert.equal(pupWet.lvl,1.0)
+ assert.ok(pupWet.zoom>=2.2,'Expected zoomed-in Death Valley view, got '+pupWet.zoom)
+ assert.match(pupWet.label,/Ancient lake & river swim/i)
+ assert.doesNotMatch(pupWet.desc,/66 Ma.*56 Ma|Kuldana/i)
+ assert.doesNotMatch(pupWet.key,/Pakistan/i)
+ assert.equal(pupWet.err,0)
+ await p.screenshot({path:'sources/enh-pupfish-lakes-45ka.png'})
+
+ // Drying transition (14 ka -> 5.5 ka) -> Lake Manly dries completely into salt basin
+ const dryCheck=await p.evaluate(()=>({l14:paleoLakeLevel(paleoLakes.find(l=>l.name==='LAKE MANLY'),0.014),l5:paleoLakeLevel(paleoLakes.find(l=>l.name==='LAKE MANLY'),0.0055)}))
+ assert.ok(dryCheck.l5<0.05&&dryCheck.l14>0.05,'Expected Lake Manly drying curve, got '+JSON.stringify(dryCheck))
+ await p.evaluate(()=>{jump(0.0055);snapView()})
+ await p.waitForTimeout(300)
+ const pupDry=await p.evaluate(()=>({desc:$('description').textContent,key:$('key').textContent,err:gl.getError()}))
+ assert.doesNotMatch(pupDry.desc,/66 Ma.*56 Ma|Kuldana/i)
+ assert.doesNotMatch(pupDry.key,/Pakistan/i)
+ assert.equal(pupDry.err,0)
+ await p.screenshot({path:'sources/enh-pupfish-dried-5ka.png'})
+
+ // Non-featured Desert pupfish (Cyprinodon macularius) inherits pluvial lakes journey automatically
+ await p.goto(base+'?q=Cyprinodon%20macularius&taxon=69138&age=0.045')
+ await p.waitForFunction(()=>ready&&current.id===69138&&!loadingJourney&&activeDispersal()!==null)
+ const macLabel=await p.evaluate(()=>{jump(0.045);snapView();return $('label').textContent})
+ assert.match(macLabel,/Ancient lake & river swim/i)
+ console.log('PASS: Devil\'s Hole pupfish & dynamic ancient drying lakes (Lake Manly wet 45 ka -> dried 5.5 ka, Cyprinodon macularius inherits journey)',{dryCheck,zoom45:pupWet.zoom})
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

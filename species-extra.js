@@ -43,7 +43,8 @@ Object.assign(refs,{
  galapagostortoise:['Poulakakis et al. · Galápagos giant tortoise biogeography','https://doi.org/10.1111/jbi.12041'],
  tuatara:['Gemmell et al. · The tuatara genome','https://doi.org/10.1038/s41586-020-2561-9'],
  baobab:['Wan et al. · Rise of baobab trees in Madagascar','https://doi.org/10.1038/s41586-024-07447-4'],
- galpeng:['Cole et al. · Genomic history of penguins','https://doi.org/10.1038/s41467-022-31508-9']
+ galpeng:['Cole et al. · Genomic history of penguins','https://doi.org/10.1038/s41467-022-31508-9'],
+ pupfish:['Martin et al. · Devils Hole pupfish genomics & Pleistocene pluvial refugia','https://doi.org/10.1098/rspb.2015.2334']
 })
 
 const mkLine=rows=>[...rows,[131567,'group','cellular organisms']].map(([id,rank,latin])=>({id,rank,latin}))
@@ -367,6 +368,17 @@ const galapagosPenguin={
 
 featured.push(whiteFacedCapuchin,darwinsFinch,iiwi,bactrianCamel,redKangaroo,brownKiwi,galapagosTortoise,tuatara,africanBaobab,galapagosPenguin)
 
+const devilsHolePupfish={
+ id:69136,common:"Devil's Hole pupfish",latin:'Cyprinodon diabolis',ref:'pupfish',art:39,
+ tags:'Metazoa Bilateria Vertebrata Actinopterygii Teleostei Cyprinodontiformes Cyprinodontidae Cyprinodon',
+ line:mkLine([[28741,'genus','Cyprinodon'],[136838,'group','Cyprinodontini'],[136836,'group','Cyprinodontinae'],[8076,'family','Cyprinodontidae'],[8087,'group','Cyprinodontoidei'],[28738,'order','Cyprinodontiformes'],[1489913,'group','Atherinomorphae'],[1489908,'clade','Ovalentaria'],[1489872,'clade','Percomorphaceae'],[123369,'clade','Euacanthomorphacea'],[123368,'clade','Acanthomorphata'],[123367,'clade','Ctenosquamata'],[123366,'clade','Eurypterygia'],[123365,'clade','Neoteleostei'],[1489388,'group','Euteleosteomorpha'],[186625,'clade','Clupeocephala'],[1489341,'clade','Osteoglossocephalai'],[32443,'group','Teleostei'],[41665,'group','Neopterygii'],[186623,'class','Actinopteri'],[7898,'group','Actinopterygii'],[117571,'clade','Euteleostomi'],[117570,'clade','Teleostomi'],[7776,'clade','Gnathostomata'],[7742,'clade','Vertebrata'],[89593,'group','Craniata'],[7711,'phylum','Chordata'],[33511,'clade','Deuterostomia'],[33213,'clade','Bilateria'],[6072,'clade','Eumetazoa'],[33208,'kingdom','Metazoa'],[33154,'clade','Opisthokonta'],[2759,'domain','Eukaryota']]),
+ place:'Devils Hole · Death Valley, Nevada',aim:[-116.291,36.426],zones:[[-116.291,36.426,0.9,0.9]],
+ desc:'Lives solely inside a single 33 °C geothermal limestone cavern in Ash Meadows, Nevada — stranded when giant Ice Age lakes like Lake Manly and Lake Tecopa dried into salt flats.',
+ area:'Endemic to Devils Hole in the Amargosa Desert (Death Valley National Park), Nye County, Nevada.'
+}
+
+featured.push(devilsHolePupfish)
+
 events.push(
  // T. rex & dinosaurs
  [240,'Early archosaurs','Upright reptile ancestors','Agile Triassic archosaurs set the stage for both crocodilians and dinosaurs.','trex',82,'Archosauria'],
@@ -455,7 +467,10 @@ events.push(
  [3.5,'Giant tortoise ocean raft','South America → Galápagos','Buoyant tortoises survived months at sea along the Humboldt Current to colonize the oldest volcanic Galápagos islands.','galapagostortoise',58,'Chelonoidis'],
  [64,'Zealandia rifts away','Last rhynchocephalian','As Zealandia separated from Gondwana, it marooned the last surviving lineage of Rhynchocephalia — the tuatara.','tuatara',84,'Sphenodontia'],
  [12,'Baobab seed-pod raft','Madagascar → Africa','Woody water-tight baobab fruit pods floated across the Mozambique Channel from Madagascar to colonize African savannas.','baobab',34,'Adansonia'],
- [21,'Circumpolar penguin swim','New Zealand → Humboldt Current','Early penguins rode cold southern ocean currents from Zealandia to South America and northward toward the equatorial Galápagos.','galpeng',98,'Sphenisciformes']
+ [21,'Circumpolar penguin swim','New Zealand → Humboldt Current','Early penguins rode cold southern ocean currents from Zealandia to South America and northward toward the equatorial Galápagos.','galpeng',98,'Sphenisciformes'],
+ // Devil's Hole pupfish & Pleistocene pluvial lakes
+ [55,'Early pupfishes & killifishes','Paleogene Cyprinodontiformes','Small warm-water killifishes and pupfishes diversified across shallow freshwater and coastal estuarine habitats.','pupfish',39,'Cyprinodontiformes'],
+ [8,'Desert pupfish basins','Neogene Southwest rivers','As arid basins expanded across the American Southwest, Cyprinodon pupfishes radiated among connected rivers and intermittent Ice Age lakes.','pupfish',39,'Cyprinodon']
 )
 
 // Add curated local species for empty-search catalog discovery.
