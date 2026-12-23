@@ -247,6 +247,7 @@ function drawRange(){
  hitTargets=[]
  const dot=(x,y)=>{engine.project(x,y,lon,lat);return [size/2+proj[0]*size*zoom/2.32,size/2+proj[1]*size*zoom/2.32,proj[2]]}
  if(sequence>=0&&!reduced.matches)debris(ctx,size,px)
+ if(typeof drawPaleoCorridors==='function')drawPaleoCorridors(ctx,size,px,dot)
  if(typeof drawLandLabels==='function')drawLandLabels(ctx,size,px,dot)
  if(!ranges)return
  const inDisp=typeof inDispersalWindow==='function'&&!!inDispersalWindow(age)

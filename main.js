@@ -53,7 +53,7 @@ function choose(s){
  if(observing)setHistory(false)
  playing=false;query.value='';hits.hidden=true;query.blur();panel.close()
  pendingSearch='';extraSteps=[];regional=null;inspected=null;loadingJourney=false
- current=featured.find(f=>f.latin===s.latin&&(!s.id||s.id===featuredTaxon[f.ref]))||{...s}
+ current=featured.find(f=>f.latin===s.latin&&(!s.id||s.id===f.id||s.id===featuredTaxon[f.ref]))||{...s}
  if(!isVirus(current)&&current.id){
   delete current.art
   const art=namedArt.get(current.id)
@@ -141,6 +141,14 @@ function update(a,p=phaseAtAge(a)){
  $('period').textContent=p<0?era(age):phaseTitle(p)
  $('time').setAttribute('aria-valuetext',$('date').textContent+' · '+$('period').textContent)
  const dCam=typeof dispersalCamera==='function'?dispersalCamera(age):null
+ const atmosEl=$('atmos')
+ if(atmosEl){
+  if(age>0&&p<0&&!observing&&!dCam&&!isVirus(current)&&typeof earthState==='function'){
+   const st=earthState(age)
+   atmosEl.textContent=st.tempC.toFixed(0)+'°C · '+(st.o2<0.1?'<0.1%':st.o2.toFixed(1)+'%')+' O₂ · '+Math.round(st.co2Ppm).toLocaleString()+' ppm CO₂'
+   atmosEl.hidden=false
+  }else atmosEl.hidden=true
+ }
  if(isVirus(current)){$('date').textContent='Viral lineage';$('period').textContent='Classification only'}
  else if(current.extinct&&Math.abs(age-current.extinct.ageMa)<1e-6&&current.extinct.year){$('date').textContent=current.extinct.year+' CE';$('period').textContent='Extinct'}
  else if(dCam&&(age>0||dCam.win.d.endYear<2026)){$('date').textContent=formatDispersalYear(dCam.win.d,dCam.year);$('period').textContent=dCam.win.d.title}
@@ -172,7 +180,9 @@ function update(a,p=phaseAtAge(a)){
   background[3]='The portrait and map show the living tortoise. Its markings and range at this date are unknown.'
   background[4]='redDNA'
  }
- active=p>=0?steps.find(e=>e[0]===66):inspected?recordStep(inspected):!age||nearby?nearest:background
+ const isKpgPeak=p>=0&&(current.extinct?.ageMa===66||(p>=2.6&&p<=4.2))
+ const isKpgSurvive=p>=0&&!isKpgPeak
+ active=isKpgPeak?steps.find(e=>e[0]===66):isKpgSurvive?background:inspected?recordStep(inspected):!age||nearby?nearest:background
  const here=Math.abs(age-active[0])<.0000001
  $('breadcrumb').textContent=age===0?'Selected species':title(current)
  $('name').textContent=active[1];$('latin').textContent=active[2]
@@ -191,14 +201,18 @@ function update(a,p=phaseAtAge(a)){
  else $('label').textContent=(extinction(active[0])?'Mass extinction':here?'Milestone':'Nearby milestone')+' · '+short(active[0])
  const afterExt=current.extinct&&age<current.extinct.ageMa-1e-7
  if(dCam&&!afterExt&&age>0){
-  const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread'}[dCam.leg.mode]||'Dispersal'):'Native origin'
+  const modeName=dCam.leg?({canoe:'Polynesian canoe',plane:'Airplane transport',ship:'Ship transport',wing:'Flight corridor',land:'Overland spread',raft:'Oceanic vegetation raft',balloon:'Aerial silk ballooning',drift:'Gondwanan drift · continental ark',ancestor:'Last continental ancestor'}[dCam.leg.mode]||'Dispersal'):'Native origin'
   $('name').textContent=title(current)
   $('latin').textContent=dCam.leg?dCam.leg.label:current.latin
   $('specimen').hidden=true
   $('label').textContent=dCam.leg?modeName+' · '+formatDispersalYear(dCam.win.d,dCam.leg.start)+'–'+formatDispersalYear(dCam.win.d,dCam.leg.end):'Native origin · '+dCam.win.d.native[2]
   $('description').textContent=dCam.leg?dCam.leg.note:dCam.win.d.subtitle+'. Scrub forward or press Play to follow the path.'
+ }else if(afterExt){
+  $('description').textContent='This species went extinct at '+current.extinct.yearLabel+'. '+current.extinct.cause
+ }else if(isKpgSurvive){
+  $('description').textContent=active[3]+' Chicxulub impact dust briefly dims Earth’s skies at 66 Ma while this lineage persists and continues evolving.'
  }else{
-  $('description').textContent=afterExt?'This species went extinct at '+current.extinct.yearLabel+'. '+current.extinct.cause:p<0?active[3]:p<strike?'An asteroid approaches the Yucatán from the northeast. The copper segment expands the last seconds before impact and the following 15 years.':p<6.2?active[3]:p<7.7?'Dust and aerosols block sunlight. Models suggest that photosynthesis was severely disrupted for almost two years. Outlines stay visible here for orientation.':p<9?'Sunlight recovers gradually over the first four years in this model. Fine dust still hangs in the atmosphere.':'Fine dust continues settling for about 15 years after impact. Climate and ecosystems take longer to recover.'
+  $('description').textContent=p<0?active[3]:p<strike?'An asteroid approaches the Yucatán from the northeast. The copper segment expands the last seconds before impact and the following 15 years.':p<6.2?active[3]:p<7.7?'Dust and aerosols block sunlight. Models suggest that photosynthesis was severely disrupted for almost two years. Outlines stay visible here for orientation.':p<9?'Sunlight recovers gradually over the first four years in this model. Fine dust still hangs in the atmosphere.':'Fine dust continues settling for about 15 years after impact. Climate and ecosystems take longer to recover.'
  }
  $('save').classList.toggle('on',saved.some(s=>s.latin===current.latin))
  $('save').ariaLabel=$('save').title=$('save').classList.contains('on')?'Remove bookmark':'Save species'
@@ -226,7 +240,7 @@ function playback(now){
    }
    pace=0.35+0.65*smooth(0.008,0.022,minD)
   }
-  const speed=(inD?(dWin.endPos-dWin.startPos)/14:sequence>=0?expansion*scale/phaseEnd:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106)*playSpeed*pace
+  const speed=(inD?(dWin.endPos-dWin.startPos)/14:sequence>=0?expansion*scale/4.0:isHuman()&&cursor>=familyStart?(1-familyStart)/(humanStops.length*3.6):scale*(1-expansion)/106)*playSpeed*pace
   const next=cursor+elapsed*speed
   // Stop automatically at an extinct species' final year — never play past extinction!
   if(current.extinct){
@@ -247,7 +261,7 @@ $('play').onclick=()=>{
  cancelAnimationFrame(playRequest)
  if(playing){playing=false;observing?showYear(year):update(age,sequence);return}
  const atEnd=!observing&&(current.extinct?age<=current.extinct.ageMa+1e-7:!age)
- if(atEnd){if(startAge()===66&&!current.extinct)seek(atPhase(0));else jump(startAge())}
+ if(atEnd){if(startAge()===66&&!current.extinct)seek(positionAt(66,0));else jump(startAge())}
  playing=true
  if(populationMode()){
   const rows=populationData()
