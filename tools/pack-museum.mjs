@@ -3,12 +3,13 @@
 import {appendFileSync,readFileSync} from 'node:fs'
 import {taxonomy} from './taxonomy.mjs'
 import {runInNewContext} from 'node:vm'
-import {appendPaintings} from './museum-art.mjs'
+import {appendPaintings,readPaintings} from './museum-art.mjs'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
 
-const [file,manifest,...extra]=process.argv.slice(2)
-assert.ok(file&&manifest?.endsWith('.tsv')&&!extra.length,'Usage: node tools/pack-museum.mjs image.png labels.tsv (use - to skip a cell)')
+const check=process.argv[2]==='--check'
+const [file,manifest,...extra]=process.argv.slice(check?3:2)
+assert.ok(file&&manifest?.endsWith('.tsv')&&!extra.length,'Usage: node tools/pack-museum.mjs [--check] image.png labels.tsv (use - to skip a cell)')
 const rows=readFileSync(manifest,'utf8').trimEnd().split(/\r?\n/)
 const ids=rows.map(line=>line.split('\t')[0]),n=Math.sqrt(ids.length)
 assert.ok(ids.length>0&&ids.length<65535&&Number.isInteger(n),'Provide one row per cell in a square grid')
@@ -23,7 +24,11 @@ assert.ok(selected.length&&new Set(selected).size===selected.length,'Missing or 
   const id=Number(key)
   assert.ok(/^[1-9]\d{0,6}$/.test(key)&&ranks[id]===1&&path(id).includes(131567)&&label(id)===latin,
    'Invalid species ID or scientific name: '+row)
-  assert.ok(!rest.length&&name&&name.length<=80&&!/[<>]/.test(name)&&!paintings[id],'Invalid or duplicate portrait: '+row)
+  assert.ok(!rest.length&&name&&name.length<=80&&!/[<>]/.test(name),'Invalid display name: '+row)
+  const registered=paintings[id]
+  if(check)assert.ok(registered&&registered[0]===10000000+id&&registered[1]===latin&&registered[2]===name,
+   'Painting metadata differs from museum index: '+row)
+  else assert.ok(!registered,'Already illustrated: '+row)
  }
 }
 const image=sharp(file)
@@ -94,6 +99,11 @@ for(const [i,id] of ids.entries()){
  output.push([id,bytes])
 }
 assert.ok(output.length,'No specimens selected')
-appendPaintings(output)
-appendFileSync('assets/museum/plates.tsv',rows.filter(r=>r!=='-').join('\n')+'\n')
-console.log(output.length+' plates · '+output.reduce((sum,[,b])=>sum+b.length,0)+' bytes')
+if(check){
+ const saved=readPaintings()
+ for(const [id,bytes] of output)assert.ok(saved[id]===bytes.toString('base64'),'Different WebP for '+id+' in '+file)
+}else{
+ appendPaintings(output)
+ appendFileSync('assets/museum/plates.tsv',rows.filter(r=>r!=='-').join('\n')+'\n')
+}
+console.log((check?'Verified ':'Added ')+output.length+' plates · '+output.reduce((sum,[,b])=>sum+b.length,0)+' bytes')

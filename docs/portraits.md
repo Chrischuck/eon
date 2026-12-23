@@ -27,6 +27,10 @@ These references are useful for checking particular features. They do not certif
 | [Beluga whale](https://chrischuck.github.io/eon/?view=museum&filter=9749) | Rounded forehead and low ridge along the back | [NOAA Fisheries](https://www.fisheries.noaa.gov/species/beluga-whale) |
 | [Red abalone](https://chrischuck.github.io/eon/?view=museum&filter=6454) | Shape and number of open shell holes | [California Department of Fish and Wildlife](https://wildlife.ca.gov/Conservation/Marine/Invertebrates/Abalone/Abalone-ID) |
 | [Blacktip reef shark](https://chrischuck.github.io/eon/?view=museum&filter=263686) | Snout and dark fin tips | [Florida Museum](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/blacktip-reef-shark/) |
+| [Figwort sawfly](https://chrischuck.github.io/eon/?view=museum&filter=520932) | Bright orange antennae and banded abdomen | [NatureSpot](https://www.naturespot.org/species/figwort-sawfly) |
+| [Great diving beetle](https://chrischuck.github.io/eon/?view=museum&filter=398601) | Yellow edging on the dark wing cases | [The Wildlife Trusts](https://www.wildlifetrusts.org/wildlife-explorer/invertebrates/beetles/great-diving-beetle) |
+| [Wood sorrel](https://chrischuck.github.io/eon/?view=museum&filter=341461) | Three leaflets and fine lilac veins on the petals | [Woodland Trust](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/wood-sorrel) |
+| [Tree lungwort](https://chrischuck.github.io/eon/?view=museum&filter=86794) | Raised network of ridges on the upper surface | [British Lichen Society](https://britishlichensociety.org.uk/resources/species-accounts/lobaria-pulmonaria) |
 | [Purse sponge](https://chrischuck.github.io/eon/?view=museum&filter=27933) | Fringe around the upper opening | [MarLIN](https://www.marlin.ac.uk/species/detail/2151) |
 | [Pill millipede](https://chrischuck.github.io/eon/?view=museum&filter=62006) | Pale edges of the dark plates | [NatureSpot](https://www.naturespot.org/species/pill-millipede) |
 | [European mistletoe](https://chrischuck.github.io/eon/?view=museum&filter=3972) | Paired leaves, forked stems and fruit | [Royal Horticultural Society](https://www.rhs.org.uk/plants/138826/viscum-album/details) |
@@ -68,6 +72,14 @@ node tools/package.mjs
 The importer adds one WebP in a small local script under [paintings](../assets/museum/paintings/) and a row in [plates.tsv](../assets/museum/plates.tsv) for each species. Existing IDs and duplicate images are rejected. The original sheets keep their [tile numbers](../form-rules.js). Stage the new scripts, registry, generated index and coverage report together. Keep source sheets and the generated `Eon.html` out of Git.
 
 5. Open `index.html?view=museum` or use **Museum plates** in the search field. Check the crop and identifying traits on a dark background. Select a close relative, inspect the relationship label and scrub through the relevant dates. Inspect every cell of a batch. Correct or withhold any questionable painting.
+
+## Verify an existing source sheet
+
+For a previously imported sheet, the following command checks the labels and re-encodes each selected cell in memory. It compares the WebP bytes with the checked-in images and leaves the project unchanged. Use the same version of the encoder used for the import. The current source sheets use `sharp` 0.35.6.
+
+```sh
+node tools/pack-museum.mjs --check sources/new-plates.png sources/labels.tsv
+```
 
 ## Verify offline and on Pages
 

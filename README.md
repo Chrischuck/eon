@@ -55,7 +55,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
 
 <img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. The gallery includes only species with their own AI illustration. All **2,715,247 searchable records** have a painted example.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. The gallery includes only species with their own AI illustration. All **2,715,247 searchable records** have a painted example. For over 1.28 million entries, the example belongs to the same family or a closer branch.
 
 Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20simulans&taxon=7240). Its card says **Genus example**. Open the card to see the name of the painted relative, *Drosophila melanogaster*, and the branch they share. Some comparisons are much broader, even at domain level. A shared branch alone cannot tell us what a species looked like.
 
