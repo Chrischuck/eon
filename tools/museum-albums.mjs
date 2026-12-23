@@ -11,9 +11,36 @@ export function checkSlug(album,slug){
  if(album==='sea'&&/^[a-z]+-\([a-z]+\)-[a-z][a-z-]*$/.test(slug))return
  assert.match(slug,/^(?:[a-z0-9]+(?:-[a-z0-9]+)*|-)$/)
 }
+// Supplemental bird links carry the original name and authority or the
+// identifiers that resolve both binomials to one GBIF species.
+export function birdEvidence(){
+ const file='assets/museum/bird-names.tsv',links=new Map()
+ if(!fs.existsSync(file))return links
+ const sources=new Set(),acceptedIds=new Set(),concepts=new Set()
+ for(const line of fs.readFileSync(file,'utf8').trim().split(/\r?\n/)){
+  const [id,latin,alternate,avibase,authority,protonym,reason,left,right,accepted,...extra]=line.split('\t')
+  assert.ok(!extra.length&&!links.has(+id)&&!sources.has(alternate)&&!concepts.has(avibase),'Duplicate bird link '+id)
+  assert.match(id,/^[1-9]\d{0,6}$/)
+  assert.match(avibase,/^avibase-[0-9A-F]{8}$/)
+  for(const name of [latin,alternate])assert.match(name,/^[A-Z][a-z-]+ [a-z-]+$/)
+  assert.ok(authority.length<=160&&/\d{4}/.test(authority)&&!/[<>]/.test(authority),'Bad authority '+id)
+  if(protonym!=='-')assert.match(protonym,/^[A-Z][a-z-]+ [a-z-]+$/)
+  if(reason==='protonym'){
+   assert.ok(protonym!=='-'&&left==='-'&&right==='-'&&accepted==='-','Missing original name '+id)
+  }else{
+   assert.ok(['name+gbif','authority+gbif'].includes(reason)&&!acceptedIds.has(accepted),'Invalid name evidence '+id)
+   for(const key of [left,right,accepted])assert.match(key,/^[1-9]\d{0,11}$/)
+   assert.ok(accepted===left||accepted===right,'Unconfirmed accepted species '+id)
+   acceptedIds.add(accepted)
+  }
+  concepts.add(avibase);sources.add(alternate)
+  links.set(+id,{album:'bird',latin,alternate,avibase,authority,protonym,reason,accepted})
+ }
+ return links
+}
 export function nameLinks(){
  const file='assets/museum/album-names.tsv'
- const rows=new Map()
+ const rows=birdEvidence()
  if(!fs.existsSync(file))return rows
  for(const line of fs.readFileSync(file,'utf8').trim().split(/\r?\n/)){
   const [album,id,latin,alternate,...more]=line.split('\t')

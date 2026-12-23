@@ -430,6 +430,7 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 #plateCredits:not(:empty){padding:12px 0 2px}
 #panel .plateCredit{display:block;color:#afc1d6;font:12px/1.65 system-ui,sans-serif;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
 #panel .museumNote .plateCredit{margin-top:8px}
+#panel .plateCredit i{display:inline}
 #museumAttribution{margin-top:16px;padding:12px 0;border-top:1px solid #ffffff21}
 #museumAttribution summary{cursor:pointer;color:#ffda99;font-size:14px}
 #panel #museumAttribution p{font:inherit;margin:9px 0;color:inherit}

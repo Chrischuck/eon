@@ -107,7 +107,39 @@ node tools/museum-synonyms.mjs sources/studio/ncbi/names.dmp sources/studio > so
 git diff --no-index assets/museum/album-names.tsv sources/studio/name-review.tsv
 ```
 
-The join checks for a single documented synonym, compatible epithets and the correct branch. Bird name changes must retain their family and taxon concept. Inspect changes before updating the table and re-running the fetch and import. The curation record for alternate names is distinct from [reviewed synonyms within Eon](../assets/museum/synonyms.tsv).
+This NCBI join checks for a single documented synonym, compatible epithets and the correct branch. The few reviewed exceptions to the epithet check require an exact match on both names and the NCBI ID. Bird name changes in this step must retain their family and taxon concept. Inspect changes before updating the table and re-running the fetch and import. The curation record for alternate names is distinct from [reviewed synonyms within Eon](../assets/museum/synonyms.tsv).
+
+## Check older bird names
+
+Bird Album follows AviList. Eon keeps the scientific names in its NCBI snapshot. To connect two names, the [bird matcher](../tools/museum-bird-names.mjs) checks the name under which a species was first described, called the *protonym*. It uses the original name, author and year together. A matching English name or a similar spelling never establishes identity.
+
+Use the bird checkout above and an extracted [NCBI names.dmp](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/) in `sources/studio/ncbi`. Prepare a UTF-8 table of species names, Avibase IDs and protonyms from [AviList v2025](https://doi.org/10.2173/avilist.v2025). For this review we used the [avilistr 0.0.1 data package](https://doi.org/10.32614/CRAN.package.avilistr). With that package installed, run this in R from the project root.
+
+```r
+dir.create("sources/studio/avi", recursive = TRUE, showWarnings = FALSE)
+data("avilist_2025", package = "avilistr")
+columns <- c("Scientific_name", "AvibaseID", "Protonym")
+names_table <- avilist_2025[avilist_2025$Taxon_rank == "species", columns]
+write.table(names_table, "sources/studio/avi/original-names.tsv",
+            sep = "\t", row.names = FALSE, col.names = FALSE,
+            quote = FALSE, na = "", fileEncoding = "UTF-8")
+```
+
+The first command works offline with cached results. The matcher holds a candidate until it has checked both names for conflicting identifiers. The second command optionally adds up to 50 missing name records from the [GBIF species service](https://techdocs.gbif.org/en/openapi/v1/species). The fetcher makes at most one request per second, caches successful results and stops on HTTP errors. Omit the number to check all pending candidates. No live call is made in Eon.
+
+```sh
+node tools/museum-bird-names.mjs sources/studio > sources/studio/bird-review.tsv
+node tools/museum-bird-names.mjs sources/studio --fetch 50 > sources/studio/bird-review.tsv
+git diff --no-index assets/museum/bird-names.tsv sources/studio/bird-review.tsv
+```
+
+The [reviewed table](../assets/museum/bird-names.tsv) gives the NCBI ID and name, source name, Avibase ID, authority, original binomial if usable, and the evidence for the match. The final three columns record the GBIF keys for each name and the accepted species when that check establishes identity. A dash denotes an unused field.
+
+- Every candidate must retain the same AviList species concept and Avibase ID. The NCBI author and year must agree. Provisional names, extinct flags, competing records and splits or mergers need separate review.
+- A shared original binomial can support a change of genus within one family. Records that require further confirmation must resolve to one accepted bird species in GBIF. Higher ranks and fuzzy results are rejected. A spelling variant requires explicit NCBI support.
+- A three-part original name never becomes a two-part name by truncation. For example, the Palawan frogmouth passes on its current two-part name, author and year, and [GBIF species record](https://www.gbif.org/species/6101172).
+
+Review each change before editing the published table. Missing cache files can produce a shorter list. Preserve existing matches unless a correction is warranted. Run the bird importer with `--extend` after approval and follow the build checks below.
 
 ## Rebuild and publish
 

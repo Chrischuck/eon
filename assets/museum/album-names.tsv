@@ -1,5 +1,6 @@
 arcadia	2788	Pyropia yezoensis	Porphyra yezoensis
 arcadia	5270	Mycosarcoma maydis	Ustilago maydis
+arcadia	5741	Giardia duodenalis	Giardia intestinalis
 bird	9019	Francolinus pondicerianus	Ortygornis pondicerianus
 bird	9111	Anthropoides virgo	Grus virgo
 bird	36267	Paradisaea rudolphi	Paradisornis rudolphi
@@ -33,11 +34,13 @@ bird	79632	Oceanodroma melania	Hydrobates melania
 bird	79633	Oceanodroma tethys	Hydrobates tethys
 bird	79634	Oceanodroma tristrami	Hydrobates tristrami
 sea	81899	Pseudocardium sachalinense	Spisula sachalinensis
+sea	82763	Idotea baltica	Idotea balthica
 sea	82896	Cheilodactylus vestitus	Goniistius vestitus
 bird	91763	Baillonius bailloni	Pteroglossus bailloni
 bird	91770	Lybius bidentatus	Pogonornis bidentatus
 sea	91855	Crinodus lophodon	Aplodactylus lophodon
 sea	91970	Gonostoma elongatum	Sigmops elongatus
+sea	94948	Pomatomus saltator	Pomatomus saltatrix
 sea	101504	Pleuragramma antarctica	Pleuragramma antarcticum
 sea	101849	Lobodon carcinophaga	Lobodon carcinophagus
 bird	103952	Chrysococcyx lucidus	Chalcites lucidus
@@ -56,6 +59,7 @@ bird	126867	Phalacrocorax aristotelis	Gulosus aristotelis
 bird	135183	Stactolaema olivacea	Cryptolybia olivacea
 bird	156573	Pardaliparus elegans	Periparus elegans
 bird	158057	Hylophilus ochraceiceps	Tunchiornis ochraceiceps
+sea	161932	Otaria flavescens	Otaria byronia
 sea	167526	Trachypenaeus curvirostris	Trachysalambria curvirostris
 bird	175014	Sylvia nana	Curruca nana
 bird	175139	Tregellasia leucops	Eopsaltria leucops
@@ -83,6 +87,7 @@ bird	266343	Certhionyx pectoralis	Cissomela pectoralis
 sea	278212	Thalamita crenata	Thranita crenata
 bird	288039	Frederickena unduligera	Frederickena unduliger
 bird	288100	Percnostola leucostigma	Myrmelastes leucostigma
+sea	303726	Nelusetta ayraudi	Nelusetta ayraud
 sea	304459	Cromileptes altivelis	Chromileptes altivelis
 bird	315549	Schoenicola brevirostris	Catriscus brevirostris
 bird	317109	Haplochelidon andecola	Orochelidon andecola
@@ -241,3 +246,4 @@ bird	3151073	Territornis albilineata	Meliphaga albilineata
 bird	3151074	Territornis fordiana	Meliphaga fordiana
 bird	3235156	Brachypodius melanocephalos	Microtarsus melanocephalos
 sea	3287591	Thysanostoma flagellatum	Acromitus flagellatus
+sea	3361694	Trachyrhamphus bicoractatus	Trachyrhamphus bicoarctatus

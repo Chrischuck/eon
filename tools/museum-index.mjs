@@ -118,8 +118,14 @@ export function compileMuseum({ranks,record,label,path}){
   const credit=[album,slug],link=linked.get(id)
   if(link){
    assert.ok(link.album===album&&link.latin===latin,'Invalid collection name for '+id)
-   otherNames.set(id,[...otherNames.get(id)||[],link.alternate])
-   credit.push(link.alternate)
+   if(latin!==link.alternate){
+    otherNames.set(id,[...otherNames.get(id)||[],link.alternate])
+    credit.push(link.alternate)
+   }
+   if(link.avibase){
+    if(credit.length===2)credit.push(null)
+    credit.push(link.accepted==='-'?link.protonym:link.accepted)
+   }
    linked.delete(id)
   }
   add(id,10000000+id,latin,display,credit)

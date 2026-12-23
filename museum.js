@@ -74,7 +74,7 @@ function museumAttribution(album){
 }
 function museumCredit(credit,summary=false){
  if(!credit)return ''
- const [album,slug,alternate]=credit
+ const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
  if(album==='arcadia'){
@@ -88,8 +88,10 @@ function museumCredit(credit,summary=false){
   const from=link('https://birdalbum.com/'+(species?'birds/'+slug+'/':'developers/'),'Bird Album')
   const repo=link('https://github.com/alchaincyf/huashu-bird-sticker','huashu-bird-sticker')
   const names=link('https://doi.org/10.2173/avilist.v2026','AviList v2026')
+  const evidence=!record?'':/^\d+$/.test(record)?' · '+link('https://www.gbif.org/species/'+record,'GBIF name record'):
+   '<br>Originally described as <i>'+esc(record)+'</i> · '+link('https://doi.org/10.2173/avilist.v2025','AviList v2025')
   return '<small class="plateCredit">'+also+from+' by Huashu · '+repo+' · '+license+' · Resized for Eon'+
-   (summary?'':'<br>Names from the AviList Core Team · '+names+' · CC BY 4.0')+'</small>'
+   (summary?'':'<br>Names from the AviList Core Team · '+names+' · CC BY 4.0'+evidence)+'</small>'
  }
  const from=link('https://seaalbum.com/en/'+(species?'species/'+slug+'/':'illustrations/'),'Sea Album (seaalbum.com)')
  return '<small class="plateCredit">'+also+from+' · '+license+' · Resized for Eon'+

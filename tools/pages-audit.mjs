@@ -43,7 +43,8 @@ for(const [prefix,part] of Object.entries(prefixes)){
 assert.equal(all.size,count)
 console.log('Verified',used.size,'search files and',all.size,'distinct species IDs')
 
-for(const [query,id] of [['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428]]){
+for(const [query,id] of [['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428],
+ ['Kākāpō',2489341],['Tauraco rossae',119412],['Palawan frogmouth',3149464],['Pomatomus saltatrix',94948],['Giardia intestinalis',5741]]){
  await worker.onmessage({data:query})
  assert.equal(response.hits[0]?.id,id,'Unexpected result for '+query)
 }

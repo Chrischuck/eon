@@ -4,12 +4,12 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "modernPortraits": {
-    "species": 14143,
+    "species": 14329,
     "synonym": 12,
-    "genus": 398730,
-    "family": 1055846,
-    "order": 802941,
-    "group": 443575,
+    "genus": 398723,
+    "family": 1055895,
+    "order": 802847,
+    "group": 443441,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -17,20 +17,20 @@
   "broaderExamples": {
     "kingdom": 39122,
     "class": 124149,
-    "domain": 72887,
-    "phylum": 57258,
-    "clade": 40655,
+    "domain": 71721,
+    "phylum": 57310,
+    "clade": 41635,
     "group": 109504
   },
   "collections": {
     "eon": 889,
     "atlas": 145,
-    "sea": 2662,
-    "arcadia": 40,
-    "bird": 10407
+    "sea": 2667,
+    "arcadia": 41,
+    "bird": 10587
   },
   "backlog": {
-    "binomials": 979296,
+    "binomials": 979110,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -57,16 +57,16 @@
     },
     "Other eukaryotes": {
       "records": 58569,
-      "species": 58,
+      "species": 59,
       "synonyms": 0,
-      "binomialsWaiting": 18574,
+      "binomialsWaiting": 18573,
       "otherNamesWaiting": 39937
     },
     "Other animals": {
       "records": 267401,
-      "species": 736,
+      "species": 737,
       "synonyms": 0,
-      "binomialsWaiting": 130049,
+      "binomialsWaiting": 130048,
       "otherNamesWaiting": 136616
     },
     "Fungi": {
@@ -99,9 +99,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1488,
+      "species": 1491,
       "synonyms": 12,
-      "binomialsWaiting": 36497,
+      "binomialsWaiting": 36494,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -120,16 +120,16 @@
     },
     "Birds": {
       "records": 14617,
-      "species": 10440,
+      "species": 10620,
       "synonyms": 0,
-      "binomialsWaiting": 959,
+      "binomialsWaiting": 779,
       "otherNamesWaiting": 3218
     },
     "Mammals": {
       "records": 12569,
-      "species": 226,
+      "species": 227,
       "synonyms": 0,
-      "binomialsWaiting": 6744,
+      "binomialsWaiting": 6743,
       "otherNamesWaiting": 5599
     }
   },

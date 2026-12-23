@@ -40,7 +40,8 @@ export function matches(album,dir,{useLinks=true}={}){
    assert.equal(r.sticker.license,'CC-BY-4.0')
    if(!r.sticker.meetsQualityBar||/EX|\(PE/.test(r.conservation?.iucn)){skip(latin,'review conservation or artwork');continue}
    if(a.page)assert.match(a.page,/^https:\/\/birdalbum\.com\/birds\/[a-z0-9-]+\/$/)
-   add({latin,display:a.en,slug:a.page?a.page.split('/')[4]:'-',file,family,order,genus})
+   add({latin,display:a.en,slug:a.page?a.page.split('/')[4]:'-',file,family,order,genus,
+    avibase:r.ids?.avibase,authority:r.authority,concept:r.taxonConcept,extinction:r.extinctionStatus})
   }
  }else if(album==='arcadia'){
   const page=fs.readFileSync(path.join(dir,'index.html'),'utf8')
@@ -54,7 +55,7 @@ export function matches(album,dir,{useLinks=true}={}){
    assert.equal(entry.license,'https://creativecommons.org/publicdomain/zero/1.0/')
    assert.equal(entry.creditText,'Arcadia Science')
    assert.equal(entry.contentUrl,'https://arcadia-science.github.io/organism-illustration-library/previews/'+file)
-   const general=/^(Alga|Ciliate|Protist|Picoplankton|Flagellate|Choanoflagellate|Hydrozoan|Fungus|Nematode|Green alga)$/
+   const general=/^(Alga|Ciliate|Protist|Picoplankton|Flagellate|Choanoflagellate|Hydrozoan|Fungus|Nematode|Green alga|Intestinal parasite)$/
    add({slug:'-',display:general.test(name)?latin:name,latin,file})
   }
  }else{
@@ -82,9 +83,17 @@ export function matches(album,dir,{useLinks=true}={}){
  const mapped=new Map()
  if(useLinks)for(const [id,entry] of nameLinks()){
   if(entry.album!==album)continue
-  assert.ok(!ids.has(entry.alternate)&&!ids.has(entry.latin)&&label(id)===entry.latin&&ranks[id]===1&&input.has(entry.alternate),'Stale name link '+entry.alternate)
+  const direct=entry.alternate===entry.latin
+  const clear=direct?entry.avibase&&ids.get(entry.latin)===id:!ids.has(entry.alternate)&&!ids.has(entry.latin)
+  assert.ok(clear&&label(id)===entry.latin&&ranks[id]===1&&input.has(entry.alternate),'Stale name link '+entry.alternate)
   assert.ok(!mapped.has(entry.alternate),'Ambiguous alternate name '+entry.alternate)
-  mapped.set(entry.alternate,id)
+  if(entry.avibase){
+   const row=input.get(entry.alternate)
+   assert.ok(row.avibase===entry.avibase&&row.authority===entry.authority&&row.concept==='same'&&!row.extinction,
+    'Review changed bird name or taxon concept '+entry.alternate)
+   assert.ok(lineage(id).includes(8782),'Outside the bird lineage '+entry.latin)
+  }
+  mapped.set(entry.alternate,entry)
   ids.set(entry.alternate,id)
  }
  const rows=[]
@@ -94,11 +103,13 @@ export function matches(album,dir,{useLinks=true}={}){
   if(already.has(id)){skip(latin,'existing Eon plate');continue}
   if(album==='bird'){
    const path=lineage(id).slice(1).map(label)
-   if(!path.includes(row.family)&&!(path.includes(row.order)&&path.includes(row.genus))){
+   const proof=mapped.get(latin)
+   const confirmed=proof?.avibase&&proof.accepted!=='-'
+   if(!confirmed&&!path.includes(row.family)&&!(path.includes(row.order)&&path.includes(row.genus))){
     skip(latin,'check classification');continue
    }
   }
-  rows.push({id,...row,latin:label(id)})
+  rows.push({id,...row,latin:label(id),display:row.display===latin&&album==='arcadia'?label(id):row.display})
  }
  return {rows,skipped,reasons}
 }

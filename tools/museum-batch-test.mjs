@@ -8,6 +8,8 @@ import assert from 'node:assert/strict'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
+import {birdEvidence} from './museum-albums.mjs'
+import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
@@ -18,6 +20,32 @@ try{
  const plates='assets/museum/plates.tsv'
  fs.mkdirSync('assets/museum/paintings',{recursive:true})
  fs.writeFileSync(plates,'')
+ const name='Batrachostomus chaseni'
+ const record={usage:{canonicalName:name,rank:'SPECIES',key:'6101172',status:'ACCEPTED',type:'SCIENTIFIC'},
+  classification:[{rank:'CLASS',name:'Aves'}],diagnostics:{confidence:100,matchType:'EXACT'}}
+ assert.deepEqual(gbifMatch(record,name),{key:'6101172',accepted:'6101172',canonicalName:name})
+ assert.equal(gbifMatch(record,'Batrachostomus auritus'),null)
+ const synonym={usage:{...record.usage,canonicalName:'Tauraco rossae',key:'11340758',status:'SYNONYM'},
+  acceptedUsage:{canonicalName:'Musophaga rossae',type:'SCIENTIFIC',rank:'SPECIES',key:'2475214'},
+  classification:[...record.classification,{rank:'SPECIES',key:'2475214'}],synonym:true,diagnostics:record.diagnostics}
+ assert.equal(gbifMatch(synonym,'Tauraco rossae').accepted,'2475214')
+ assert.equal(gbifMatch({...synonym,classification:record.classification},'Tauraco rossae'),null)
+ assert.equal(gbifMatch({...synonym,synonym:false},'Tauraco rossae'),null)
+ for(const patch of [
+  {usage:{...record.usage,rank:'GENUS'}},{classification:[{rank:'CLASS',name:'Mammalia'}]},
+  {usage:{...record.usage,status:'DOUBTFUL'}},{diagnostics:{confidence:100,matchType:'HIGHERRANK'}},
+  {diagnostics:{confidence:90,matchType:'EXACT'}},{diagnostics:{confidence:100,matchType:'FUZZY'}}
+ ])assert.equal(gbifMatch({...record,...patch},name,true),null)
+ const proof='assets/museum/bird-names.tsv'
+ const valid=fs.readFileSync(path.join(root,proof),'utf8').trimEnd().split('\n').find(r=>r.startsWith('3149464\t'))
+ assert.ok(valid)
+ fs.writeFileSync(proof,valid+'\n')
+ assert.equal(birdEvidence().get(3149464).alternate,name)
+ fs.writeFileSync(proof,valid+'\n'+valid+'\n')
+ assert.throws(()=>birdEvidence(),/Duplicate/)
+ fs.writeFileSync(proof,valid.replace(/\d+$/,'no-match')+'\n')
+ assert.throws(()=>birdEvidence())
+ fs.unlinkSync(proof)
  const bad='invalid.tsv'
  for(const text of ['6883','99883','10239','0','131567']){
   fs.writeFileSync(bad,text+'\n')

@@ -1,6 +1,7 @@
 // Build a small, inspectable crosswalk from a public NCBI names.dmp.
 // No guesses from related names. Accept a documented synonym only when it
-// identifies a single stable taxon in this snapshot and its epithet agrees.
+// identifies a single stable taxon in this snapshot. Changed epithets need
+// individual review in addition to the NCBI name record.
 import fs from 'node:fs'
 import path from 'node:path'
 import {createInterface} from 'node:readline'
@@ -32,13 +33,24 @@ for await(const line of lines){
  if(type==='scientific name\t|'||type==='includes\t|')target.conflict=true
 }
 const sameRoot=name=>name.split(' ')[1].replace(/(us|um|a|is|e)$/,'')
+// The synonym, species ID and indexed name must all still agree. Never
+// generalize these reviewed spelling changes to a genus-wide match.
+const reviewedNames=new Set([
+ '94948|Pomatomus saltator|Pomatomus saltatrix',
+ '161932|Otaria flavescens|Otaria byronia',
+ '3361694|Trachyrhamphus bicoractatus|Trachyrhamphus bicoarctatus',
+ '303726|Nelusetta ayraudi|Nelusetta ayraud',
+ '82763|Idotea baltica|Idotea balthica',
+ '5741|Giardia duodenalis|Giardia intestinalis'
+])
 const choices=new Map()
 for(const [alternate,{album,synonyms,conflict}] of candidates){
  if(conflict||synonyms.length!==1)continue
  const id=synonyms[0]
  if(ranks[id]!==1||albumsById.has(id)&&albumsById.get(id)!==album)continue
  const local=label(id)
- if(!/^[A-Z][a-z]+ [a-z]+$/.test(local)||local===alternate||sameRoot(local)!==sameRoot(alternate))continue
+ if(!/^[A-Z][a-z]+ [a-z]+$/.test(local)||local===alternate)continue
+ if(sameRoot(local)!==sameRoot(alternate)&&!reviewedNames.has([id,local,alternate].join('|')))continue
  const ids=chain(id)
  if(!ids.includes(131567)||ids.includes(10239))continue
  if(album==='bird'){

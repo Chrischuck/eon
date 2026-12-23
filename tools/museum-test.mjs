@@ -168,6 +168,21 @@ try{
   await page.waitForSelector('.studioMuseum .plateCredit')
   assert.match(await page.innerText('.studioMuseum'),/huashu-bird-sticker/)
   assert.equal(await page.locator('.studioMuseum .plateCredit a').first().getAttribute('href'),'https://birdalbum.com/birds/mandarin-duck/')
+  for(const [term,id,source] of [
+   ['Tauraco rossae',119412,/Originally described as Musophaga rossae/],
+   ['Palawan Frogmouth',3149464,/GBIF name record/],
+   ['Pomatomus saltatrix',94948,/Illustrated as Pomatomus saltatrix/]
+  ]){
+   await page.click('#close')
+   await page.evaluate(term=>openMuseum(term),term)
+   await page.click('.plateChoice[data-taxon="'+id+'"]')
+   await page.waitForFunction(id=>current.id===id&&!loadingJourney,id)
+   assert.deepEqual(await page.evaluate(()=>[form[6].kind,form[6].source]),['species',id])
+   assert(await page.evaluate(async()=>!!await morphSurfaceCache.load(form[1])))
+   await page.click('#life')
+   await page.waitForSelector('.studioMuseum .plateCredit')
+   assert.match(await page.innerText('.studioMuseum .plateCredit'),source)
+  }
   assert.deepEqual(errors,[])
   console.log(file,width,stats,'gallery, search, correct identity, tilt, offline access and historical labels passed')
   await context.close()
