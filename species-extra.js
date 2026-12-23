@@ -19,7 +19,21 @@ Object.assign(refs,{
  sharktag:['Block et al. · Pelagic predator tracking','https://www.nature.com/articles/nature10082'],
  monarch:['Zhan et al. · Genetics of monarch migration','https://www.nature.com/articles/nature13812'],
  penguin:['Slack et al. · Early Paleocene penguins','https://doi.org/10.1093/molbev/msk001'],
- eocenePeng:['Thomas et al. · Fossil penguins & Antarctic cooling','https://www.pnas.org/doi/10.1073/pnas.1912925117']
+ eocenePeng:['Thomas et al. · Fossil penguins & Antarctic cooling','https://www.pnas.org/doi/10.1073/pnas.1912925117'],
+ mosquito:['Azar et al. · Oldest fossil mosquito in Lebanese amber','https://doi.org/10.1016/j.cub.2023.10.047'],
+ blackrat:['Aplin et al. · Multiple evolutionary histories of Rattus rattus','https://doi.org/10.1371/journal.pone.0026357'],
+ honeybee:['Han et al. · Out-of-Africa origins of honey bees','https://doi.org/10.1186/1471-2148-12-94'],
+ wolf:['Bergström et al. · Origins and legacy of Ice Age wolves','https://doi.org/10.1038/s41586-022-04824-9'],
+ orca:['Morin et al. · Orca global phylogenomics','https://doi.org/10.1101/gr.102954.109'],
+ komodo:['Hocknull et al. · Australian origins of Komodo dragons','https://doi.org/10.1371/journal.pone.0007241'],
+ axolotl:['Smith et al. · Axolotl genome & neoteny','https://doi.org/10.1038/nature25458'],
+ smilodon:['Meachen et al. · Rancho La Brea saber-toothed cats','https://doi.org/10.1126/sciadv.abo2883'],
+ achatinella:['Holland & Hadfield · Hawaiian tree snail colonization','https://doi.org/10.1098/rspb.2004.2877'],
+ seycaecilian:['San Mauro et al. · Gondwanan caecilian biogeography','https://doi.org/10.1093/molbev/msu109'],
+ seyfrog:['Biju & Bossuyt · Nasikabatrachus & Sooglossidae split','https://doi.org/10.1038/nature02019'],
+ happyface:['Gillespie et al. · Hawaiian Theridion grallator evolution','https://doi.org/10.1038/sj.hdy.6800116'],
+ mariguana:['Rassmann · Galápagos iguana divergence','https://doi.org/10.1006/mpev.1996.0384'],
+ lemur:['Yoder & Yang · Madagascar lemur rafting origins','https://doi.org/10.1111/j.0014-3820.2004.tb01604.x']
 })
 
 const mkLine=rows=>[...rows,[131567,'group','cellular organisms']].map(([id,rank,latin])=>({id,rank,latin}))
@@ -120,6 +134,137 @@ const emperorPenguin={
 
 featured.push(tRex,mammoth,thylacine,dodo,polynesianRat,burmesePython,caneToad,greatWhite,monarch,emperorPenguin)
 
+const tigerMosquito={
+ id:7160,common:'Asian tiger mosquito',latin:'Aedes albopictus',ref:'mosquito',art:105,
+ tags:'Metazoa Bilateria Arthropoda Hexapoda Insecta Pterygota Diptera Culicidae Aedes',
+ line:mkLine([[53541,'subgenus','Stegomyia'],[7158,'genus','Aedes'],[1056966,'tribe','Aedini'],[43817,'subfamily','Culicinae'],[7157,'family','Culicidae'],[7147,'order','Diptera'],[33392,'group','Endopterygota'],[7496,'group','Pterygota'],[50557,'class','Insecta'],[6960,'group','Hexapoda'],[197562,'clade','Pancrustacea'],[6656,'phylum','Arthropoda'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'SE Asia · global invasion',aim:[106,16],zones:[[105,15,16,12],[-88,34,12,8],[12,43,8,5],[-45,-22,7,6]],
+ desc:'Native to Southeast Asian forest edges, this distinctive black-and-white mosquito spread worldwide in the late 20th century inside rainwater-filled used tires shipped by container.',
+ area:'Native to tropical and subtropical Southeast Asia; now established across Europe, the Americas and Africa.'
+}
+
+const blackRat={
+ id:10117,common:'Black rat',latin:'Rattus rattus',ref:'blackrat',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Glires Rodentia Muridae Rattus',
+ line:mkLine([[10114,'genus','Rattus'],[39107,'subfamily','Murinae'],[10066,'family','Muridae'],[337687,'superfamily','Muroidea'],[9989,'order','Rodentia'],[314147,'clade','Glires'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'South Asia · global ports',aim:[75,18],zones:[[76,20,12,10],[12,43,14,7],[-75,22,12,14],[145,-30,10,8]],
+ desc:'Originating in South Asia, the agile climbing ship rat rode ancient Indian Ocean, Roman Mediterranean and transatlantic sailing ships to become one of humanity’s oldest global commensals.',
+ area:'Native to South Asia; introduced globally along historical maritime trade routes.'
+}
+
+const honeyBee={
+ id:7460,common:'Western honey bee',latin:'Apis mellifera',ref:'honeybee',art:107,
+ tags:'Metazoa Bilateria Arthropoda Hexapoda Insecta Pterygota Hymenoptera Apidae Apis',
+ line:mkLine([[7459,'genus','Apis'],[83321,'tribe','Apini'],[70987,'subfamily','Apinae'],[7458,'family','Apidae'],[3042114,'clade','Anthophila'],[34735,'superfamily','Apoidea'],[7434,'clade','Aculeata'],[7399,'order','Hymenoptera'],[33392,'group','Endopterygota'],[7496,'group','Pterygota'],[50557,'class','Insecta'],[6960,'group','Hexapoda'],[197562,'clade','Pancrustacea'],[6656,'phylum','Arthropoda'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Europe, Africa & global',aim:[10,45],zones:[[12,45,22,12],[20,-2,18,22],[-92,38,24,10],[146,-30,10,8]],
+ desc:'A social pollinator descending from Cretaceous bees that co-evolved with flowering plants. Human colonists carried wooden and straw hives across the oceans to nearly every continent.',
+ area:'Native to Europe, Africa and western Asia; introduced worldwide for honey and crop pollination.'
+}
+
+const grayWolf={
+ id:9612,common:'Gray wolf',latin:'Canis lupus',ref:'wolf',art:68,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Carnivora Canidae Canis',
+ line:mkLine([[9611,'genus','Canis'],[9608,'family','Canidae'],[379584,'suborder','Caniformia'],[33554,'order','Carnivora'],[314145,'clade','Laurasiatheria'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Northern Hemisphere',aim:[60,55],zones:[[-112,56,28,12],[45,56,42,10],[115,52,22,10]],
+ desc:'The largest wild member of the dog family, tracing back to Eocene North American canids. Ice Age gray wolves gave rise to domestic dogs through partnership with Paleolithic hunter-gatherers.',
+ area:'Broad Holarctic distribution across tundra, boreal forests and temperate highlands of North America and Eurasia.'
+}
+
+const orca={
+ id:9733,common:'Orca',latin:'Orcinus orca',ref:'orca',art:116,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Artiodactyla Cetacea Delphinidae',
+ line:mkLine([[9732,'genus','Orcinus'],[9726,'family','Delphinidae'],[9722,'parvorder','Odontoceti'],[9721,'infraorder','Cetacea'],[2653789,'clade','Whippomorpha'],[91561,'order','Artiodactyla'],[314145,'clade','Laurasiatheria'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Global oceans',aim:[-126,50],zones:[[-126,50,12,8],[8,65,16,8],[160,-62,25,8],[-60,-52,14,8]],
+ desc:'Earth’s largest oceanic dolphin — a toothed whale descended from Paleocene land-walking artiodactyls. Distinct vocal cultures hunt fish, seals and even baleen whales across every ocean.',
+ area:'Cosmopolitan across all oceans from polar pack ice to tropical waters.'
+}
+
+const komodoDragon={
+ id:61221,common:'Komodo dragon',latin:'Varanus komodoensis',ref:'komodo',art:118,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Lepidosauria Squamata Varanidae',
+ line:mkLine([[8556,'genus','Varanus'],[8555,'family','Varanidae'],[1329920,'clade','Varanoidea'],[1330544,'clade','Paleoanguimorpha'],[8509,'order','Squamata'],[8504,'class','Lepidosauria'],[32561,'clade','Sauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Lesser Sunda Islands',aim:[119.5,-8.5],zones:[[119.5,-8.5,2.2,1.2]],
+ desc:'The world’s heaviest living lizard. Fossils in Queensland show Komodo-sized monitor lizards evolved in Australia before dispersing westward to Flores and Komodo during the Pliocene.',
+ area:'Endemic to a small cluster of Indonesian islands including Komodo, Rinca, Gili Motang and western Flores.'
+}
+
+const axolotl={
+ id:8296,common:'Axolotl',latin:'Ambystoma mexicanum',ref:'axolotl',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amphibia Caudata Ambystomatidae',
+ line:mkLine([[8295,'genus','Ambystoma'],[8294,'family','Ambystomatidae'],[30367,'suborder','Salamandroidea'],[8293,'order','Caudata'],[8292,'class','Amphibia'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Xochimilco · Central Mexico',aim:[-99.1,19.26],zones:[[-99.1,19.26,1.2,1]],
+ desc:'A critically endangered aquatic salamander famous for keeping external feathery gills throughout adulthood (neoteny) and regenerating lost limbs, heart tissue and parts of its brain.',
+ area:'Wild populations restricted exclusively to remnant canals of Lake Xochimilco near Mexico City.'
+}
+
+const smilodon={
+ id:13266,common:'Saber-toothed cat',latin:'Smilodon fatalis',ref:'smilodon',art:119,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Carnivora Felidae',
+ line:mkLine([[13265,'genus','Smilodon'],[2927071,'group','Felidae incertae sedis'],[9681,'family','Felidae'],[379583,'suborder','Feliformia'],[33554,'order','Carnivora'],[314145,'clade','Laurasiatheria'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Rancho La Brea · Americas',aim:[-118.36,34.06],zones:[[-118,34,12,8],[-70,-18,12,18]],
+ extinct:{ageMa:0.01,yearLabel:'~10,000 years ago · End Pleistocene',cause:'Loss of Ice Age megafaunal prey (bison, horses and ground sloths) combined with rapid post-glacial warming and human expansion.'},
+ desc:'An ambush-hunting felid with 18 cm serrated canine teeth and heavily muscled forelimbs. Thousands of skeletons preserved in Los Angeles’ Rancho La Brea Tar Pits reveal social behavior and healed injuries.',
+ area:'Pleistocene woodlands and savannas across North and western South America. Extinct ~10,000 years ago.'
+}
+
+featured.push(tigerMosquito,blackRat,honeyBee,grayWolf,orca,komodoDragon,axolotl,smilodon)
+
+const oahuTreeSnail={
+ id:115943,common:'Oʻahu tree snail',latin:'Achatinella mustelina',ref:'achatinella',art:138,
+ tags:'Metazoa Bilateria Mollusca Gastropoda Stylommatophora Achatinellidae',
+ line:mkLine([[115911,'genus','Achatinella'],[115910,'family','Achatinellidae'],[216365,'suborder','Orthurethra'],[6527,'order','Stylommatophora'],[120490,'clade','Eupulmonata'],[6448,'class','Gastropoda'],[6447,'phylum','Mollusca'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Oʻahu · Hawaiian Islands',aim:[-158.0,21.45],zones:[[-158.0,21.45,1.2,0.9]],
+ desc:'Endemic to the misty mountain ridges of Oʻahu. Their ancestors crossed thousands of kilometers of open Pacific Ocean aboard storm-tossed rafts or birds before radiating into jewel-like island tree snails.',
+ area:'Endemic to the Waiʻanae and Koʻolau ranges of Oʻahu, Hawaiʻi.'
+}
+
+const seychellesCaecilian={
+ id:8450,common:'Seychelles caecilian',latin:'Hypogeophis rostratus',ref:'seycaecilian',art:150,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amphibia Gymnophiona Indotyphlidae',
+ line:mkLine([[8449,'genus','Hypogeophis'],[1277735,'family','Indotyphlidae'],[8445,'order','Gymnophiona'],[8292,'class','Amphibia'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Granitic Seychelles',aim:[55.45,-4.68],zones:[[55.45,-4.68,1.2,1]],
+ desc:'A burrowing, limbless amphibian stranded in the middle of the Indian Ocean when the granitic Seychelles microcontinent broke away from India ~65 million years ago.',
+ area:'Endemic to the granitic inner islands of the Seychelles (Mahé, Praslin, La Digue, Silhouette).'
+}
+
+const seychellesFrog={
+ id:356330,common:'Seychelles frog',latin:'Sooglossus sechellensis',ref:'seyfrog',art:81,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amphibia Anura Sooglossidae',
+ line:mkLine([[356329,'genus','Sooglossus'],[8423,'family','Sooglossidae'],[650419,'superfamily','Sooglossoidea'],[8416,'suborder','Neobatrachia'],[8342,'order','Anura'],[8292,'class','Amphibia'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Granitic Seychelles',aim:[55.43,-4.65],zones:[[55.45,-4.68,1.2,1]],
+ desc:'A fingernail-sized ancient frog whose closest living relative is India’s purple frog (Nasikabatrachus). Tectonic rifting around 65 Ma split this Gondwanan lineage across the Indian Ocean.',
+ area:'Endemic to humid cloud-forest slopes on Mahé, Silhouette and Praslin, Seychelles.'
+}
+
+const happyFaceSpider={
+ id:233488,common:'Hawaiian happy-face spider',latin:'Theridion grallator',ref:'happyface',art:151,
+ tags:'Metazoa Bilateria Arthropoda Chelicerata Arachnida Araneae Theridiidae',
+ line:mkLine([[233487,'genus','Theridion'],[34643,'family','Theridiidae'],[74975,'superfamily','Araneoidea'],[6893,'order','Araneae'],[6854,'class','Arachnida'],[6843,'subphylum','Chelicerata'],[6656,'phylum','Arthropoda'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Hawaiian Islands',aim:[-156.5,20.8],zones:[[-157.5,21.1,2.6,1.6]],
+ desc:'Tiny translucent forest spiders displaying red-and-black "smiling face" abdomen patterns. Their ancestors reached Hawaiʻi by aerial silk ballooning across ~3,800 km of open Pacific.',
+ area:'Endemic to native wet forests of Oʻahu, Molokaʻi, Maui and Hawaiʻi Island.'
+}
+
+const marineIguana={
+ id:51208,common:'Galápagos marine iguana',latin:'Amblyrhynchus cristatus',ref:'mariguana',art:63,
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Sauropsida Lepidosauria Squamata Iguanidae',
+ line:mkLine([[51207,'genus','Amblyrhynchus'],[81952,'subfamily','Iguaninae'],[8515,'family','Iguanidae'],[8511,'infraorder','Iguania'],[8509,'order','Squamata'],[8504,'class','Lepidosauria'],[8457,'clade','Sauropsida'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Galápagos Islands',aim:[-90.5,-0.5],zones:[[-90.6,-0.5,1.8,1.5]],
+ desc:'The world’s only seagoing lizard. Its South American ancestors drifted roughly 1,000 km west on storm-tossed vegetation rafts along the Humboldt Current before adapting to dive for kelp.',
+ area:'Endemic exclusively to the volcanic coastlines of the Galápagos archipelago.'
+}
+
+const ringTailedLemur={
+ id:9447,common:'Ring-tailed lemur',latin:'Lemur catta',ref:'lemur',
+ tags:'Metazoa Bilateria Vertebrata Tetrapoda Amniota Mammalia Eutheria Primates Strepsirrhini Lemuriformes Lemuridae',
+ line:mkLine([[9446,'genus','Lemur'],[9445,'family','Lemuridae'],[376915,'infraorder','Lemuriformes'],[376911,'suborder','Strepsirrhini'],[9443,'order','Primates'],[314146,'clade','Euarchontoglires'],[1437010,'clade','Boreoeutheria'],[9347,'clade','Eutheria'],[32525,'clade','Theria'],[40674,'class','Mammalia'],[32524,'clade','Amniota'],[32523,'clade','Tetrapoda'],[7742,'clade','Vertebrata'],[7711,'phylum','Chordata'],[33213,'clade','Bilateria'],[33208,'kingdom','Metazoa'],[2759,'domain','Eukaryota']]),
+ place:'Southern Madagascar',aim:[46.8,-23.5],zones:[[45.8,-23.8,3.2,3.8]],
+ desc:'Descended from small African primates that crossed the Mozambique Channel ~50 million years ago aboard a giant vegetation raft, radiating freely on Madagascar in the absence of monkeys and apes.',
+ area:'Endemic to dry spiny forests and gallery woodlands of southern and southwestern Madagascar.'
+}
+
+featured.push(oahuTreeSnail,seychellesCaecilian,seychellesFrog,happyFaceSpider,marineIguana,ringTailedLemur)
+
 events.push(
  // T. rex & dinosaurs
  [240,'Early archosaurs','Upright reptile ancestors','Agile Triassic archosaurs set the stage for both crocodilians and dinosaurs.','trex',82,'Archosauria'],
@@ -167,7 +312,37 @@ events.push(
  // Emperor penguin
  [61,'Waimanu','Paleocene New Zealand','One of the oldest known penguins, Waimanu had already lost aerial flight and hunted fish with dense diving bones.','penguin',99,'Sphenisciformes'],
  [37,'Giant Eocene penguins','Southern Ocean cooling','As Antarctica cooled and circumpolar currents strengthened, penguin diversity surged across southern seas.','eocenePeng',99,'Sphenisciformes'],
- [4,'Antarctic sea ice','Pliocene Aptenodytes','Emperor penguins evolved thick insulating plumage, counter-current heat exchange and extreme winter breeding.','penguin',98,'Spheniscidae']
+ [4,'Antarctic sea ice','Pliocene Aptenodytes','Emperor penguins evolved thick insulating plumage, counter-current heat exchange and extreme winter breeding.','penguin',98,'Spheniscidae'],
+ // Asian tiger mosquito
+ [130,'Earliest mosquitoes','Libanoculex · Lebanese amber','Lower Cretaceous Lebanese amber preserves Libanoculex intermedius (~130 Ma), demonstrating ancient mosquito mouthparts and scaled wings.','mosquito',null,'Culicidae'],
+ [36,'Eocene Aedes','Poland & Baltic fossils','Fossil occurrences document true Aedes mosquitoes by the Late Eocene (~36 Ma), long before human-assisted global spread.','mosquito',null,'Aedes'],
+ [0.000047,'Used-tire invasion · 1979–1985','Albania → Houston → Brazil','Container-shipped used tires carried desiccation-resistant Aedes albopictus eggs out of Asia across Europe and the Americas.','mosquito',null,'Aedes'],
+ // Black rat
+ [16,'Miocene murids','Early Rattus ancestors','Rodents of the mouse and rat family (Muridae) diversified across Asian forests before Rattus arose in South and Southeast Asia.','blackrat',null,'Muridae'],
+ [0.0022,'Indian Ocean trade','Monsoon ships · ~200 BCE','Ancient maritime trade carried South Asian black rats west toward the Red Sea and Roman Mediterranean.','blackrat',null,'Rattus'],
+ // Western honey bee
+ [95,'Cretaceous bees','Apidae & flowering plants','Bees evolved branched pollen-carrying hairs in lockstep with the mid-Cretaceous radiation of flowering plants.','honeybee',null,'Apidae'],
+ [25,'Oligocene Apis','European honey bee fossils','Early honey bee species (Apis) built wax combs across Eurasia well before modern Apis mellifera spread worldwide with human hives.','honeybee',null,'Apis'],
+ [0.000404,'Shipborne hives · 1622 CE','Europe → Virginia','Colonists brought living straw hives of Apis mellifera across the Atlantic to North America, followed by Australia in 1822.','honeybee',null,'Apis'],
+ // Gray wolf
+ [38,'North American canids','Early dog family','Small fox-like Hesperocyoninae launched the dog family in Eocene North America (~38 Ma) before dispersing globally across Beringia.','wolf',68,'Canidae'],
+ [0.02,'Wolves & early dogs','Paleolithic domestication','Ice Age gray wolf populations partnered with human hunter-gatherers, giving rise to the domestic dog.','wolf',68,'Canis'],
+ // Orca
+ [11,'Oceanic dolphins','Miocene Delphinidae','Fast-swimming, echolocating oceanic dolphins diversified rapidly in cooling Miocene seas (~11 Ma).','orca',null,'Delphinidae'],
+ // Komodo dragon
+ [4,'Australian giant monitors','Pliocene Queensland','Fossils prove Komodo-sized monitor lizards evolved in Australia before swimming and island-hopping to Flores and Komodo.','komodo',null,'Varanidae'],
+ // Axolotl
+ [165,'Jurassic salamanders','Crown Caudata','Early salamanders retained aquatic larval traits and four-limbed regenerative anatomy from the Middle Jurassic onward.','axolotl',null,'Caudata'],
+ // Saber-toothed cat
+ [25,'Early cats','Stem Felidae','Agile hypercarnivorous cats diverged around 25 Ma, splitting later into conical-toothed cats and saber-toothed machairodonts.','smilodon',null,'Felidae'],
+ [0.01,'End of Smilodon','Rancho La Brea · ~10 ka','As Ice Age megafaunal prey vanished at the end of the Pleistocene, Smilodon fatalis disappeared across the Americas.','smilodon',null,'Smilodon'],
+ // Island endemics: rafting, ballooning & Gondwanan arks
+ [5.2,'Ancestral pacific snail','Before Hawaiian arrival','Before reaching Hawaiʻi, achatinellid snail ancestors lived across older Pacific-rim landmasses prior to crossing thousands of kilometers of open ocean.','achatinella',138,'Achatinellidae'],
+ [65,'India–Seychelles rift','Gondwanan breakup','The granitic Seychelles microcontinent separated from India near 65 Ma, carrying ancient caecilians and sooglossid frogs out into the Indian Ocean.','seycaecilian',150,'Indotyphlidae'],
+ [65,'Frog Gondwanan split','Sooglossidae · Nasikabatrachus','Tiny Seychelles frogs diverged from India’s purple frog lineage as tectonic rifting opened the western Indian Ocean.','seyfrog',81,'Sooglossidae'],
+ [4.6,'Silk ballooning','Across the Pacific','Cobweb spider ancestors drifted across ~3,800 km of open ocean on fine silk threads caught in trade winds, colonizing Kauaʻi first.','happyface',151,'Theridiidae'],
+ [9.2,'Humboldt Current raft','South America → Galápagos','Coastal iguana ancestors drifted west aboard floating vegetation mats along the Humboldt Current toward ancient proto-Galápagos islands.','mariguana',63,'Iguanidae'],
+ [54,'Mozambique Channel raft','Africa → Madagascar','Early strepsirrhine primates crossed 400 km of ocean from East Africa aboard storm-uprooted vegetation rafts, founding all Madagascar lemurs.','lemur',null,'Lemuriformes']
 )
 
 // Add curated local species for empty-search catalog discovery.
@@ -179,5 +354,11 @@ const catalogDiscover=[
  {latin:'Alligator mississippiensis',common:'American alligator',id:8496},
  {latin:'Haliaeetus leucocephalus',common:'Bald eagle',id:52644},
  {latin:'Chelonia mydas',common:'Green sea turtle',id:8469},
- {latin:'Sequoiadendron giganteum',common:'Giant sequoia',id:99814}
+ {latin:'Sequoiadendron giganteum',common:'Giant sequoia',id:99814},
+ {latin:'Ornithorhynchus anatinus',common:'Platypus',id:9258},
+ {latin:'Octopus vulgaris',common:'Common octopus',id:6645},
+ {latin:'Equus caballus',common:'Domestic horse',id:9796},
+ {latin:'Osphranter rufus',common:'Red kangaroo',id:9321},
+ {latin:'Pandinus imperator',common:'Emperor scorpion',id:55084},
+ {latin:'Dionaea muscipula',common:'Venus flytrap',id:4362}
 ]

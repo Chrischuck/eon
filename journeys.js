@@ -12,6 +12,8 @@ Object.assign(refs,{
  redDNA:['Kehlmaier et al. · Tortoise mitochondrial lineages','https://www.nature.com/articles/s41598-021-82299-w'],
  kew:['Kew · World Checklist of Vascular Plants','https://doi.org/10.34885/egs6-cp24'],
  mdd:['Mammal Diversity Database','https://doi.org/10.5281/zenodo.21654811'],
+ ioc:['IOC World Bird List v15.2','https://www.worldbirdnames.org/'],
+ vert:['Curated biogeographic reference','https://www.iucnredlist.org/'],
  tdwg:['TDWG · Botanical regions','https://github.com/tdwg/wgsrpd'],
  earthAreas:['Natural Earth · Countries','https://www.naturalearthdata.com/']
 })
@@ -258,7 +260,7 @@ $('startAt').onclick=()=>{
    if(value==='dispersal'&&dWin){jump(dWin.startAge);return}
    startPreference=String(value)
    try{localStorage.eonStart=startPreference}catch{}
-   if(startAge()===66){playing=false;seek(atPhase(0))}else jump(startAge())
+   if(startAge()===66){playing=false;seek(positionAt(66,0))}else jump(startAge())
   },selected?'✓':'').classList.toggle('active',selected)
  }
  inside.insertAdjacentHTML('beforeend','<h3>Playback speed</h3><div class="speedRow"></div>')

@@ -1,7 +1,70 @@
 // Checkpoints are a visual guide to body plans, not divergence dates.
 // Columns: viewing age (Ma), atlas tile, form, distinguishing trait.
-const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys'].map(name=>'assets/'+name+'.png')
+const illustrations=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna'].map(name=>'assets/'+name+'.png')
 let stages=[],form=null,groups=new Set()
+const reliefCardCache=new Map()
+const reliefCardPending=new Map()
+function shadedRelief(key,maskUrl){
+ if(reliefCardCache.has(key))return Promise.resolve(reliefCardCache.get(key))
+ if(reliefCardPending.has(key))return reliefCardPending.get(key)
+ const task=(async()=>{
+  try{
+   const img=new Image()
+   img.crossOrigin='anonymous'
+   img.src=maskUrl
+   await img.decode()
+   const w=192,h=192
+   const off=document.createElement('canvas');off.width=w;off.height=h
+   const ctx=off.getContext('2d',{willReadFrequently:true})
+   ctx.drawImage(img,0,0,w,h)
+   const idata=ctx.getImageData(0,0,w,h),px=idata.data
+   const field=new Float32Array(w*h),maskOn=new Uint8Array(w*h)
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const j=y*w+x
+    if(px[j*4+3]<120)continue
+    maskOn[j]=1
+    field[j]=Math.min(field[j-w]+1,field[j-1]+1,field[j-w-1]+1.414,field[j-w+1]+1.414)
+   }
+   for(let y=h-2;y>0;y--)for(let x=w-2;x>0;x--){
+    const j=y*w+x
+    if(!maskOn[j])continue
+    field[j]=Math.min(field[j],field[j+w]+1,field[j+1]+1,field[j+w+1]+1.414,field[j+w-1]+1.414)
+   }
+   const height=new Float32Array(w*h)
+   for(let j=0;j<w*h;j++){
+    if(!maskOn[j])continue
+    const d=Math.min(1,field[j]/14)
+    height[j]=Math.sqrt(d*(2-d))
+   }
+   // Directional studio key light + subtle rim + warm bronze-ivory cast shading
+   const lx=-0.48,ly=-0.56,lz=0.67
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const j=y*w+x,p=j*4
+    if(!maskOn[j]){px[p+3]=0;continue}
+    const gx=(height[j+1]-height[j-1])*2.2
+    const gy=(height[j+w]-height[j-w])*2.2
+    const invLen=1/Math.hypot(-gx,-gy,1)
+    const nx=-gx*invLen,ny=-gy*invLen,nz=invLen
+    const diff=Math.max(0,nx*lx+ny*ly+nz*lz)
+    const spec=Math.pow(Math.max(0,nx*-0.32+ny*-0.42+nz*0.85),16)*0.34
+    const rim=Math.pow(1-Math.max(0,nz),2.1)*0.22
+    const ao=0.52+0.48*height[j]
+    const t=Math.min(1,0.16+diff*0.86)
+    const r=Math.round((52+(248-52)*t)*ao+255*(spec+rim*0.85))
+    const g=Math.round((36+(222-36)*t)*ao+242*(spec+rim*0.72))
+    const b=Math.round((20+(175-20)*t)*ao+205*(spec+rim*0.48))
+    px[p]=Math.min(255,r);px[p+1]=Math.min(255,g);px[p+2]=Math.min(255,b)
+   }
+   ctx.putImageData(idata,0,0)
+   const url=off.toDataURL('image/png')
+   if(reliefCardCache.size>=48)reliefCardCache.delete(reliefCardCache.keys().next().value)
+   reliefCardCache.set(key,url)
+   return url
+  }catch{return null}
+ })().finally(()=>reliefCardPending.delete(key))
+ reliefCardPending.set(key,task)
+ return task
+}
 function sprite(el,id){
  if(el.dataset.tile===String(id))return
  el.dataset.tile=String(id)
@@ -10,14 +73,27 @@ function sprite(el,id){
  el.classList.toggle('gap',id==null)
  if(id==null)return
  if(typeof id==='string'){
-  const [left,top,right,bottom]=silhouettes[id.slice(1)][4]
+  const key=id.slice(1)
+  const [left,top,right,bottom]=silhouettes[key][4]
   const scaling=.94*192/(Math.max(right-left,bottom-top)+1)
-  const mask=window.eonWeb?eonWeb.base+'masks/'+id.slice(1)+'.png':'data:image/png;base64,'+silhouettes[id.slice(1)][3]
-  el.style.maskImage='url("'+mask+'")'
-  el.style.maskSize=scaling*100+'%';el.style.maskRepeat='no-repeat'
+  const mask=window.eonWeb?eonWeb.base+'masks/'+key+'.png':'data:image/png;base64,'+silhouettes[key][3]
   const center=(x,y)=>(.5-scaling*(x+y+1)/384)/(1-scaling)*100+'%'
-  el.style.maskPosition=center(left,right)+' '+center(top,bottom)
-  el.style.backgroundColor='#ffda97'
+  const sizeStr=scaling*100+'%',posStr=center(left,right)+' '+center(top,bottom)
+  el.style.maskImage='url("'+mask+'")'
+  el.style.maskSize=sizeStr;el.style.maskRepeat='no-repeat'
+  el.style.maskPosition=posStr
+  // Immediate sculpted directional gradient while normal-mapped bas-relief decodes
+  el.style.backgroundColor='transparent'
+  el.style.backgroundImage='linear-gradient(142deg,#fce4b4 0%,#d3a263 48%,#6d4a26 100%)'
+  el.style.backgroundSize='100% 100%'
+  el.style.backgroundPosition='center'
+  shadedRelief(key,mask).then(url=>{
+   if(!url||el.dataset.tile!==String(id))return
+   el.style.backgroundImage='url("'+url+'")'
+   el.style.backgroundSize=sizeStr
+   el.style.backgroundPosition=posStr
+   el.style.backgroundRepeat='no-repeat'
+  })
   return
  }
  const n=id<8?2:4,i=id<8?id%4:(id-8)%16
@@ -112,7 +188,7 @@ function isCurrentLineage(taxonId,atAge=age){
 // Synthesize PBDB-calibrated order/family/genus stages when a catalog species
 // lacks curated rules for those narrower ranks, keeping strict monotonicity.
 function enrichStagesFromEvidence(species){
- if(!species||isVirus(species)||species.extinct||species===redfoot||isHuman()||featured.includes(species)||!evidence.length)return
+ if(!species||!species.id||isVirus(species)||species.extinct||species===redfoot||isHuman()||!evidence.length)return
  const nextStages=buildStages(species)
  const chain=lineageIdsFor(species)
  if(!chain.length)return

@@ -24,15 +24,25 @@ export function splitCatalog(write){
   9644:['grizzly','grizzlybear'],
   7460:['honeybee'],
   52644:['baldeagle'],
-  8962:['goldeneagle']
+  8962:['goldeneagle'],
+  233488:['happyfacespider'],
+  356330:['seychellesfrog'],
+  8450:['seychellescaecilian'],
+  51208:['marineiguana'],
+  9447:['ringtailedlemur'],
+  115943:['oahutreesnail']
  }
  const isJunk=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
- const viralCache=new Map()
- function isViral(id){
-  if(viralCache.has(id))return viralCache.get(id)
-  let cur=id,v=false,depth=0
-  while(cur>1&&depth++<100){if(cur===10239){v=true;break}cur=parents.readUInt32LE(cur*4)}
-  viralCache.set(id,v);return v
+ const cellCache=new Map()
+ function isCellular(id){
+  if(cellCache.has(id))return cellCache.get(id)
+  let cur=id,ok=false,depth=0
+  while(cur>1&&depth++<100){
+   if(cur===10239){ok=false;break}
+   if(cur===131567)ok=true
+   cur=parents.readUInt32LE(cur*4)
+  }
+  cellCache.set(id,ok);return ok
  }
  const norm=s=>s.toLowerCase().replace(/[ _'’‐‑–-]/g,'')
  const rawParts=id=>record(id).subarray(0,-1).toString('utf8').split('|')
@@ -57,7 +67,7 @@ export function splitCatalog(write){
   const parts=rawParts(id)
   let score=0
   if(parts.length>1)score+=400
-  if(!isViral(id))score+=200
+  if(isCellular(id))score+=200
   if(!isJunk.test(parts[0]))score+=120
   if(id<100000)score+=60
   else if(id<500000)score+=25
@@ -114,11 +124,11 @@ export function splitCatalog(write){
  let totalAll=0
  for(let id=2;id<n;id++)if(ranks[id]===1&&start(id)){
   totalAll++
-  if(!isViral(id))species.push(id)
+  if(isCellular(id))species.push(id)
  }
  assert.equal(totalAll,count)
  const cellularCount=species.length
  split('',species)
- console.log(cellularCount,'cellular species in',files,'search files, largest',largest,'bytes (excluded',totalAll-cellularCount,'viruses)')
+ console.log(cellularCount,'cellular species in',files,'search files, largest',largest,'bytes (excluded',totalAll-cellularCount,'non-cellular/viral)')
  return {count:cellularCount,prefixes}
 }

@@ -95,7 +95,7 @@ function phaseDate(p){
  return '+'+y.toFixed(1)+' yr'
 }
 function impactInfo(){
- if(active[0]!==66)return
+ if(active[0]!==66&&sequence<0)return
  inside.insertAdjacentHTML('beforeend','<h3>Inside the 66 Ma interval</h3><p>Drag across the copper stretch of the timeline to move from final approach through 15 years of dust settling. The interval expands seconds, days and years at different rates.</p><p>In one climate model, light levels severely limited photosynthesis for nearly two years, usable sunlight recovered after about four years and fine dust lingered for about 15 years. Atmospheric clearing does not mark full climate or ecosystem recovery. The shading illustrates those estimates and keeps coastlines visible.</p><p>The crater center in the Yucatán rotates to approximately 24.1° N, 75.6° W at 66 Ma. The approach from the northeast is one proposed trajectory. Sizes and effects are illustrative.</p><p>'+link('crater')+' · '+link('angle')+' · '+link('dust')+'</p>')
 }
 // Project a deterministic fan of ballistic arcs in the crater's tangent frame.

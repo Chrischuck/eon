@@ -95,6 +95,116 @@ const dispersals={
    {from:[-59.5,13.2],to:[-61.2,13.2],start:1720,end:1800,mode:'ship',label:'St. Vincent & Grenadines',note:'Tortoises dispersed among neighboring Caribbean islands alongside maritime commerce.'},
    {from:[-61.2,13.2],to:[-64.9,18.3],start:1820,end:1900,mode:'ship',label:'U.S. Virgin Islands',note:'Human-introduced island populations remain distinct from mainland South American diversity.'}
   ]
+ },
+ mosquito:{
+  title:'Used-tire trade global invasion',
+  subtitle:'Shipping containers & air freight · 1978 – 2026 CE',
+  startYear:1978,endYear:2026,source:'mosquito',
+  native:[106,16,'Southeast Asia','Native tropical range'],
+  legs:[
+   {from:[106,16],to:[19.8,41.3],start:1978,end:1980,mode:'ship',label:'Albania · 1979',note:'First recorded establishment outside Asia occurred in Albania in 1979, linked to imported shipments carrying desiccation-resistant eggs.'},
+   {from:[106,16],to:[-95.37,29.76],start:1982,end:1985,mode:'ship',label:'Houston, Texas · 1985',note:'Established populations appeared in Houston via international used-tire imports retaining rainwater and eggs.'},
+   {from:[106,16],to:[-43.17,-22.9],start:1985.5,end:1987,mode:'ship',label:'Rio de Janeiro · 1986',note:'Discovered in Rio de Janeiro in 1986, seeding expansion across Brazil and South America.'},
+   {from:[19.8,41.3],to:[12.5,42.5],start:1989,end:1992,mode:'ship',label:'Italy & Europe · 1990',note:'Reached Genoa and northern Italy in 1990 before spreading rapidly across Mediterranean Europe.'},
+   {from:[-95.37,29.76],to:[-81.5,35.5],start:1994,end:2026,mode:'land',label:'North American expansion',note:'Domestic tire transport and warm summers propelled Aedes albopictus across the eastern and southern United States.'}
+  ]
+ },
+ blackrat:{
+  title:'Maritime trade ship dispersal',
+  subtitle:'Ancient sea lanes to global ports · 300 BCE – 1850 CE',
+  startYear:-300,endYear:1850,source:'blackrat',
+  formatYear:y=>y<0?Math.abs(Math.round(y))+' BCE':Math.round(y)+' CE',
+  native:[75,18,'South Asia','Native origin'],
+  legs:[
+   {from:[75,18],to:[39,21],start:-250,end:-100,mode:'ship',label:'Indian Ocean & Red Sea',note:'Ancient monsoon trade vessels carried Rattus rattus west from India toward the Arabian Peninsula and Red Sea ports.'},
+   {from:[39,21],to:[12.5,41.9],start:-60,end:120,mode:'ship',label:'Roman Mediterranean · ~100 CE',note:'Grain ships feeding Roman cities established black rats across Mediterranean and western European ports.'},
+   {from:[12.5,41.9],to:[-74,40],start:1495,end:1580,mode:'ship',label:'Transatlantic sailing · 1500s',note:'European exploration and colonial cargo ships carried black rats throughout the Americas and Caribbean.'},
+   {from:[12.5,41.9],to:[151.2,-33.8],start:1780,end:1840,mode:'ship',label:'Australia & Oceania · 1788',note:'18th- and 19th-century sailing fleets introduced black rats to Australia and remote islands worldwide.'}
+  ]
+ },
+ honeybee:{
+  title:'Global pollination introductions',
+  subtitle:'Shipborne hives across continents · 1620 – 1860 CE',
+  startYear:1620,endYear:1860,source:'honeybee',
+  native:[10,45,'Europe, Africa & W. Asia','Native range'],
+  legs:[
+   {from:[-0.1,51.5],to:[-76.7,37.2],start:1620,end:1630,mode:'ship',label:'Virginia Colony · 1622',note:'European colonists transported live straw skeps of Apis mellifera across the Atlantic to Virginia in 1622.'},
+   {from:[-76.7,37.2],to:[-90,38.5],start:1650,end:1805,mode:'land',label:'Eastern North America',note:'Swarms spread ahead of and alongside farming settlements across eastern forests and the Mississippi Valley.'},
+   {from:[-0.1,51.5],to:[151.2,-33.8],start:1815,end:1825,mode:'ship',label:'Sydney, Australia · 1822',note:'After earlier voyage failures, living colonies successfully landed in Sydney in 1822.'},
+   {from:[151.2,-33.8],to:[174,-35.2],start:1838,end:1845,mode:'ship',label:'New Zealand · 1839',note:'Missionaries and settlers introduced honey bees to Northland, New Zealand in 1839.'},
+   {from:[-90,38.5],to:[-122.4,37.8],start:1850,end:1860,mode:'ship',label:'California · 1853',note:'Shipped hives reached San Francisco in 1853, completing the establishment of honey bees across temperate North America.'}
+  ]
+ },
+ achatinella:{
+  title:'Pacific rafting to Oʻahu',
+  subtitle:'Vegetation raft from ancestral Pacific rim · 5.2 – 0 Ma',
+  units:'ma',startYear:-5.2,endYear:0,source:'achatinella',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[139,35,'Ancestral Pacific-rim lineage','Last continental ancestor'],
+  legs:[
+   {from:[139,35],to:[-159.5,22.1],start:-5.0,end:-3.8,mode:'raft',label:'Oceanic raft → Kauaʻi',note:'Scientists infer achatinellid snail ancestors crossed thousands of kilometers of open Pacific Ocean, likely aboard storm-uprooted vegetation mats or bird plumage.'},
+   {from:[-159.5,22.1],to:[-158.0,21.45],start:-3.4,end:-1.6,mode:'raft',label:'Island-hopping → Oʻahu',note:'Descending from early Hawaiian colonizers, snails rafted or blew southeast onto the emerging Waiʻanae and Koʻolau volcanic ranges of Oʻahu.'},
+   {from:[-158.0,21.45],to:[-157.85,21.38],start:-1.2,end:-0.05,mode:'land',label:'Mountain ridge radiation',note:'Isolated ridges across Oʻahu drove an explosion of colorful, gem-striped Achatinella tree snail species.'}
+  ]
+ },
+ seycaecilian:{
+  title:'Gondwanan ark to the Seychelles',
+  subtitle:'Continental breakup from India · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'seycaecilian',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[73,15,'India–Seychelles Gondwana','Last shared landmass'],
+  legs:[
+   {from:[73,15],to:[64,-2],start:-65,end:-52,mode:'drift',label:'Seychelles–India rift · 65 Ma',note:'Around the K–Pg boundary, the granitic Seychelles microcontinent rifted away from western India as the Deccan Traps erupted and the Indian Ocean opened.'},
+   {from:[64,-2],to:[55.45,-4.68],start:-50,end:-30,mode:'drift',label:'Isolation on a granite ark',note:'Stranded atop ancient continental rock in the open Indian Ocean, indotyphlid caecilians evolved in isolation for tens of millions of years.'},
+   {from:[55.45,-4.68],to:[55.5,-4.62],start:-25,end:-0.05,mode:'land',label:'Seychelles forest soils',note:'Hypogeophis rostratus and its relatives survive today in moist leaf litter and soils across the granitic Seychelles islands.'}
+  ]
+ },
+ seyfrog:{
+  title:'Ancient frog ark · Seychelles split',
+  subtitle:'Sister to India’s purple frog · 65 – 0 Ma',
+  units:'ma',startYear:-65,endYear:0,source:'seyfrog',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[76,10,'Western Ghats & Seychelles','Shared Gondwanan ancestor'],
+  legs:[
+   {from:[76,10],to:[65,-1],start:-65,end:-52,mode:'drift',label:'Split from Nasikabatrachus',note:'Sooglossid frogs share deepest kinship with India’s purple frog (Nasikabatrachus). Their ancestors diverged as India and the Seychelles pulled apart near 65 Ma.'},
+   {from:[65,-1],to:[55.45,-4.68],start:-50,end:-25,mode:'drift',label:'Microcontinent isolation',note:'Unlike oceanic islands, the granitic Seychelles carried this living relic lineage across the expanding Indian Ocean.'},
+   {from:[55.45,-4.68],to:[55.43,-4.65],start:-20,end:-0.05,mode:'land',label:'Cloud-forest refuges',note:'Tiny Sooglossus and Sechellophryne frogs endure in cool mist-fed boulder and moss habitats on Mahé, Silhouette and Praslin.'}
+  ]
+ },
+ happyface:{
+  title:'Aerial silk ballooning to Hawaiʻi',
+  subtitle:'High-altitude wind currents across the Pacific · 4.8 – 0 Ma',
+  units:'ma',startYear:-4.8,endYear:0,source:'happyface',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-118,34,'North American ancestor','Continental cobweb spider'],
+  legs:[
+   {from:[-118,34],to:[-159.5,22.1],start:-4.6,end:-3.5,mode:'balloon',label:'Silk ballooning → Kauaʻi',note:'Tiny juvenile Theridion spiders launched fine silk threads into jet-stream trade winds, crossing ~3,800 km of open ocean to Hawaiʻi.'},
+   {from:[-159.5,22.1],to:[-158.0,21.45],start:-3.2,end:-2.2,mode:'balloon',label:'Oʻahu colonization',note:'Following the Hawaiian hotspot conveyor belt, lineages hopped southeast onto newly formed Oʻahu.'},
+   {from:[-158.0,21.45],to:[-156.3,20.8],start:-1.9,end:-0.8,mode:'balloon',label:'Maui Nui',note:'Island populations evolved vibrant yellow, red and black "happy-face" abdominal polymorphisms that deter visual predators.'},
+   {from:[-156.3,20.8],to:[-155.5,19.6],start:-0.6,end:-0.05,mode:'balloon',label:'Hawaiʻi Island',note:'The youngest island harbors the newest evolutionary branches of Theridion grallator beneath native ʻōhiʻa leaves.'}
+  ]
+ },
+ mariguana:{
+  title:'Humboldt Current raft to Galápagos',
+  subtitle:'Oceanic vegetation raft · 9.5 – 0 Ma',
+  units:'ma',startYear:-9.5,endYear:0,source:'mariguana',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[-80,-2,'Coastal South America','Ancestral iguana'],
+  legs:[
+   {from:[-80,-2],to:[-90.3,-0.6],start:-9.2,end:-4.8,mode:'raft',label:'Vegetation raft → proto-Galápagos',note:'Storm-swept river mats carrying South American iguanas rode the cold Humboldt Current roughly 1,000 km west to ancient now-submerged Galápagos islands.'},
+   {from:[-90.3,-0.6],to:[-91.0,-0.4],start:-4.4,end:-0.05,mode:'land',label:'Marine adaptation',note:'Diverging from Galápagos land iguanas, marine iguanas evolved flattened swimming tails, salt glands and blunt noses to graze sea algae.'}
+  ]
+ },
+ lemur:{
+  title:'Mozambique Channel raft to Madagascar',
+  subtitle:'Ancient storm raft across 400 km of ocean · 55 – 0 Ma',
+  units:'ma',startYear:-55,endYear:0,source:'lemur',
+  formatYear:y=>y<=-0.01?Math.abs(y).toFixed(1)+' Ma':'Present',
+  native:[39,-14,'East Africa','Ancestral strepsirrhine'],
+  legs:[
+   {from:[39,-14],to:[46,-17],start:-54,end:-44,mode:'raft',label:'Storm raft → Madagascar',note:'Paleogene equatorial currents carried a single founding lineage of small nocturnal primates from mainland Africa across the Mozambique Channel on uprooted floating vegetation.'},
+   {from:[46,-17],to:[46.8,-23.5],start:-40,end:-0.05,mode:'land',label:'Madagascar radiation',note:'With no monkeys or apes competing on Madagascar, lemurs diversified into over 100 unique species including the iconic ring-tailed lemur.'}
+  ]
  }
 }
 
@@ -152,7 +262,7 @@ function buildRegionalDispersal(species,record){
  return built
 }
 
-const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot'}
+const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur'}
 function activeDispersal(s=current){
  if(!s||isVirus(s)||isHuman())return null
  const key=dispersals[s.ref]?s.ref:dispersalById[s.id]
@@ -167,8 +277,8 @@ const dispersalSpan=0.28
 function dispersalWindow(s=current){
  const d=activeDispersal(s)
  if(!d)return null
- const startAge=Math.max(1e-6,(2026-d.startYear)/1e6)
- const endAge=s.extinct?s.extinct.ageMa:Math.max(0,(2026-d.endYear)/1e6)
+ const startAge=d.units==='ma'?Math.abs(d.startYear):Math.max(1e-6,(2026-d.startYear)/1e6)
+ const endAge=s.extinct?s.extinct.ageMa:d.units==='ma'?Math.abs(d.endYear):Math.max(0,(2026-d.endYear)/1e6)
  const startPos=s.extinct?0.66:1-dispersalSpan
  const endPos=s.extinct?0.92:1
  const deepEndPos=after+(1-after)*(1-Math.cbrt(startAge/recoveryAge))
@@ -277,6 +387,30 @@ function drawTransportIcon(ctx,mode,x,y,angle,px){
   ctx.beginPath();ctx.moveTo(2,0);ctx.quadraticCurveTo(7,-10,-2,-9);ctx.quadraticCurveTo(-6,-5,-1,0);ctx.fill();ctx.stroke()
   ctx.beginPath();ctx.moveTo(2,0);ctx.quadraticCurveTo(7,10,-2,9);ctx.quadraticCurveTo(-6,5,-1,0);ctx.fill();ctx.stroke()
   ctx.fillStyle='#1b120b';ctx.beginPath();ctx.ellipse(0,0,5,1.2,0,0,Math.PI*2);ctx.fill()
+ }else if(mode==='raft'){
+  // Floating emerald vegetation & driftwood mat with subtle white wake
+  ctx.strokeStyle='rgba(210,245,255,0.75)';ctx.lineWidth=1.1
+  ctx.beginPath();ctx.moveTo(-12,-4);ctx.quadraticCurveTo(-7,-8,-2,-7);ctx.moveTo(-12,4);ctx.quadraticCurveTo(-7,8,-2,7);ctx.stroke()
+  ctx.fillStyle='#7c532d';ctx.strokeStyle='#2a1a0b';ctx.lineWidth=0.9
+  ctx.beginPath();ctx.roundRect(-8,-4.5,16,9,2.5);ctx.fill();ctx.stroke()
+  ctx.beginPath();ctx.moveTo(-7,-1.5);ctx.lineTo(7,-1.5);ctx.moveTo(-7,1.5);ctx.lineTo(7,1.5);ctx.stroke()
+  ctx.fillStyle='#4f9d5a'
+  ctx.beginPath();ctx.arc(-2,-2,3.4,0,Math.PI*2);ctx.arc(3,0.8,3.0,0,Math.PI*2);ctx.arc(1,-3.2,2.4,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='#79cf77'
+  ctx.beginPath();ctx.arc(2.5,-1,1.6,0,Math.PI*2);ctx.fill()
+ }else if(mode==='balloon'){
+  // Billowing silver silk threads carrying a tiny golden spider
+  ctx.strokeStyle='rgba(240,248,255,0.9)';ctx.lineWidth=1.1
+  ctx.beginPath();ctx.moveTo(0,2);ctx.quadraticCurveTo(6,-5,12,-8);ctx.moveTo(0,2);ctx.quadraticCurveTo(2,-8,6,-11);ctx.moveTo(0,2);ctx.quadraticCurveTo(-6,-5,-10,-7);ctx.stroke()
+  ctx.fillStyle='#ffd24c';ctx.strokeStyle='#3a1e08';ctx.lineWidth=0.9
+  ctx.beginPath();ctx.arc(0,3.2,3.4,0,Math.PI*2);ctx.fill();ctx.stroke()
+  ctx.fillStyle='#d93f2e'
+  ctx.beginPath();ctx.arc(-1,2.6,0.7,0,Math.PI*2);ctx.arc(1,2.6,0.7,0,Math.PI*2);ctx.fill()
+ }else if(mode==='drift'){
+  // Tectonic microcontinent ark chevron
+  ctx.fillStyle='#e6b273';ctx.strokeStyle='#2c1808';ctx.lineWidth=1
+  ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-2,6.5);ctx.lineTo(-9,3.5);ctx.lineTo(-5,0);ctx.lineTo(-9,-3.5);ctx.lineTo(-2,-6.5);ctx.closePath();ctx.fill();ctx.stroke()
+  ctx.fillStyle='#5c9d62';ctx.beginPath();ctx.ellipse(-1,0,4.2,2.8,0,0,Math.PI*2);ctx.fill()
  }else{
   ctx.fillStyle='#72e4ff';ctx.strokeStyle='#072630';ctx.lineWidth=1.2
   ctx.beginPath();ctx.arc(0,0,4.8,0,Math.PI*2);ctx.fill();ctx.stroke()
@@ -302,11 +436,12 @@ function drawDispersalRoutes(ctx,size,px,dot){
   if(yr<leg.start)continue
   const progress=clamp01((yr-leg.start)/Math.max(0.01,leg.end-leg.start))
   const stepsN=28
-  const isOcean=['canoe','ship','plane','wing'].includes(leg.mode)
-  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':'#ff8a6b'
+  const isOcean=['canoe','ship','plane','wing','raft','balloon','drift'].includes(leg.mode)
+  const color=leg.mode==='canoe'?'#ffda97':leg.mode==='plane'?'#7ee8ff':leg.mode==='ship'?'#9ad1ff':leg.mode==='wing'?'#ffaa48':leg.mode==='raft'?'#7be08a':leg.mode==='balloon'?'#fff1a8':leg.mode==='drift'?'#f2a866':'#ff8a6b'
   ctx.strokeStyle=color;ctx.lineWidth=(progress<1?2.3:1.55)*px
   ctx.globalAlpha=age===0&&!current.extinct?0.72:1.0
-  if(leg.mode==='plane')ctx.setLineDash([5*px,4*px])
+  if(leg.mode==='plane'||leg.mode==='balloon')ctx.setLineDash([5*px,4*px])
+  else if(leg.mode==='raft')ctx.setLineDash([7*px,3*px])
   else ctx.setLineDash([])
   ctx.beginPath()
   let started=false,lastP=null,prevP=null

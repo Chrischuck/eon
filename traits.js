@@ -57,7 +57,21 @@ const traitRules=[
  [32443,250,'Mobile jaws & homocercal tail','Protrusible jaws and symmetrical tails propel over 95% of living bony fishes.'],
  [6638,155,'Shell loss & eight arms','Flexible muscular arms and neural camouflage replace the ancestral cephalopod shell.'],
  [9126,52,'Anisodactyl perching foot','Locking three-forward, one-back toe arrangement supports songbird radiation.'],
- [4479,70,'Cretaceous grass body plan','Silica-rich blades and basal growth tips adapt grasses to grazing and fire.']
+ [4479,70,'Cretaceous grass body plan','Silica-rich blades and basal growth tips adapt grasses to grazing and fire.'],
+ [3193,470,'Cuticle & land spores','Waxy outer coatings and tough spores let early plants resist drying on land.'],
+ [58023,420,'Vascular water transport','Lignin-reinforced xylem vessels lift water into tall upright stems.'],
+ [58024,360,'Protective seeds','Embryos packaged with stored nutrients free seed plants from standing water.'],
+ [3398,130,'Flowers & enclosed fruits','Flowering structures accelerate animal pollination and seed dispersal.'],
+ [4751,800,'Chitin walls & absorptive hyphae','Filamentous networks digest organic matter across soils and plant roots.'],
+ [7894,380,'Hinged skull & lobed fins','Paired muscular fins and intracranial joints define surviving coelacanths.'],
+ [6656,520,'Anomalocarid body plan','Cambrian stem arthropods pioneered segmented bodies and compound eyes.'],
+ [32523,380,'Wrist-like fin bones','Tiktaalik bridged lobe-finned fish and limb-bearing land vertebrates.'],
+ [8782,150,'Feathered wings & pygostyle','From Archaeopteryx flight feathers to Confuciusornis toothless beaks.'],
+ [9397,62,'Wing claws to echolocation','Early Eocene Onychonycteris flew before specialized echolocation evolved.'],
+ [9788,52,'Four toes to single hoof','Eohippus → Mesohippus → Equus tracks grassland grazing evolution.'],
+ [58024,385,'First woody forests','Late Devonian Archaeopteris built Earth’s earliest deep-rooted forests.'],
+ [3398,130,'Early aquatic flowers','Archaefructus documents primitive petal-less angiosperm fruiting shoots.'],
+ [8445,220,'Limb loss in burrowers','Jurassic Eocaecilia kept tiny limbs before caecilians became fully limbless.']
 ]
 
 function traitsFor(species){

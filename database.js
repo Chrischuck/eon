@@ -53,7 +53,13 @@ function database(){
    grizzly:9644,grizzlybear:9644,
    honeybee:7460,
    baldeagle:52644,
-   goldeneagle:8962
+   goldeneagle:8962,
+   happyfacespider:233488,
+   seychellesfrog:356330,
+   seychellescaecilian:8450,
+   marineiguana:51208,
+   ringtailedlemur:9447,
+   oahutreesnail:115943
  }
  const junkRe=/\bsp\.|\bmetagenome\b|\buncultured\b|\bunclassified\b|\benvironmental\b|\bendosymbiont\b|\bsymbiont\b|\bsynthetic\b/i
  const noiseNounRe=/\b(tapeworm|lungworm|roundworm|heartworm|hookworm|fluke|flea|louse|mange|bacillus|blight|rot|rust|wilt|smut|mosaic|fern|plant|bills)\b/i
@@ -106,10 +112,11 @@ function database(){
     const rawHits=Array.from(matches,id=>{
       const result=rawRecord(id);result.line=[]
       for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
+      result.cellular=result.line.some(a=>a.id===131567)
       result.viral=result.line.some(a=>a.id===10239)
       result.synthetic=result.line.some(a=>a.id===28384||a.id===32630)
       return result
-    }).filter(r=>!r.viral&&!r.synthetic)
+    }).filter(r=>r.cellular&&!r.viral&&!r.synthetic)
     const cleanHits=wantsJunk?rawHits:rawHits.filter(r=>!junkRe.test(r.latin))
     const pool=cleanHits.length?cleanHits:rawHits
     const scored=pool.map(r=>{
@@ -158,7 +165,7 @@ function database(){
 }
 let db,ready=false,total=0
 function indexSpecies(count,n,size,chunks,web){
- total=web?count:count-103421
+ total=web?count:count-103421-22148
  db=new Worker(web?web.worker:URL.createObjectURL(new Blob(['('+database.toString()+')()'],{type:'text/javascript'})))
  db.onmessage=({data})=>{
    if(data==='ready'){
