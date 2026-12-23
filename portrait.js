@@ -318,10 +318,44 @@ const transitionPortrait=(()=>{
 
  transition.scrub=scrub
  transition.isContinuous=()=>false
+ transition.setLive=(plate,fallbackId)=>{
+  if(plate&&plate.url){
+   revision++
+   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false
+   cancelAnims()
+   if(fallbackId!==undefined)shown=fallbackId
+   mini.dataset.live='yes'
+   mini.dataset.wide='no'
+   mini.removeAttribute('data-moving')
+   stillPrev.hidden=true;stillPrev.style.opacity='0'
+   canvas.hidden=true
+   still.dataset.tile=''
+   still.style.maskImage='none'
+   still.style.backgroundColor='transparent'
+   still.style.backgroundImage='url("'+plate.url.replace(/"/g,'\\"')+'")'
+   still.style.backgroundSize='cover'
+   still.style.backgroundPosition='center'
+   still.style.backgroundRepeat='no-repeat'
+   still.style.opacity='1'
+   return
+  }
+  if(mini.dataset.live){
+   delete mini.dataset.live
+   still.dataset.tile=''
+   still.style.backgroundSize=''
+   still.style.backgroundPosition=''
+   still.style.opacity='1'
+   if(shown!=null)show(shown)
+  }
+ }
  transition.reset=()=>{
   revision++
   cancelAnimationFrame(frame);frame=0;progress=1;continuous=false
   cancelAnims()
+  delete mini.dataset.live
+  still.dataset.tile=''
+  still.style.backgroundSize=''
+  still.style.backgroundPosition=''
   shown=null;prior=null;pairKey=''
   canvas.hidden=true;stillPrev.hidden=true;stillPrev.style.opacity='0';still.style.opacity='1'
   mini.removeAttribute('data-moving')

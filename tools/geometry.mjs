@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import {PNG} from 'pngjs'
 const entries=[]
-for(const [sheet,name] of ['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate'].entries()){
+for(const [sheet,name] of ['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates'].entries()){
  const {width,height,data}=PNG.sync.read(fs.readFileSync('assets/'+name+'.png'))
  const n=sheet<2?2:4,w=Math.floor(width/n),h=Math.floor(height/n)
  for(let i=0;i<n*n;i++){

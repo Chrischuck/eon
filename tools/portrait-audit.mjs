@@ -42,7 +42,7 @@ for(const [k,ref] of Object.entries(comparisonTaxa)){
 }
 const scope=new Set(formRules.map(r=>r[0]))
 for(const [id,old,young,tile] of formRules){
- const validRaster=Number.isInteger(tile)&&tile>=0&&tile<200
+ const validRaster=Number.isInteger(tile)&&tile>=0&&tile<232
  const validSilhouette=typeof tile==='string'&&/^p\d+$/.test(tile)&&silhouettes[tile.slice(1)]&&path(+tile.slice(1)).includes(id)
  assert.ok(label(id)&&old>=young&&young>=0&&old<=3800&&(validRaster||validSilhouette),'Invalid form rule '+id+' '+tile)
 }
