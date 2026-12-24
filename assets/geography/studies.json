@@ -556,6 +556,42 @@
     ]
   },
   {
+    "id": 184234, "latin": "Crocodylus johnstoni",
+    "status": "region",
+    "place": "Northern Australia",
+    "description": "This freshwater crocodile inhabits inland rivers, lagoons and billabongs in northern Australia. The markers follow the region from the Kimberley through the Northern Territory to Queensland. Only the Katherine marker represents an individual museum record.",
+    "sources": [
+      ["Queensland Government · Distribution","https://www.qld.gov.au/environment/plants-animals/animals/living-with/crocodiles/freshwater-crocodile"],
+      ["Northern Territory Government · Habitat","https://becrocwise.nt.gov.au/about-crocodiles/freshwater-crocodiles"],
+      ["Western Australian wildlife research · Ord and Fitzroy basins","https://library.dbca.wa.gov.au/static/FullTextFiles/214528.pdf#page=2"],
+      ["Australian Museum · Katherine specimen R.128765","https://ozcam.ala.org.au/occurrences/c9e5c425-a63f-43de-b4da-c258aab6ee54"]
+    ],
+    "sites": [
+      [132.27,-14.47,"Katherine area, Northern Territory",3],
+      [128.7,-15.8,"Ord basin, Kimberley",2],
+      [125.6,-18.1,"Fitzroy basin, Kimberley",2],
+      [142.8,-14.6,"Cape York Peninsula, Queensland",0],
+      [139.7,-18.3,"Gulf of Carpentaria hinterland",0],
+      [145.5,-18.1,"Upper Herbert River region",0]
+    ]
+  },
+  {
+    "id": 184245, "latin": "Tomistoma schlegelii",
+    "status": "region",
+    "place": "Southeast Asian wetlands",
+    "description": "False gharials inhabit freshwater swamps, forested rivers and lakes. Their remaining populations are scattered. The markers indicate broad parts of the reported range in Indonesia and Malaysia, without identifying individual nests or implying continuous occupation.",
+    "sources": [
+      ["IUCN Crocodile Specialist Group · Habitat and range","https://iucncsg.org/crocodylians/tomistoma-schlegelii/"],
+      ["IUCN Crocodile Specialist Group · Distribution review","https://www.iucncsg.org/365_docs/attachments/protarea/f5d0ba07ed3ff63b72763277f16683c0.pdf#page=45"]
+    ],
+    "sites": [
+      [103.6,-1.4,"Sumatra, Indonesia",0],
+      [113.2,-1.6,"Kalimantan, Indonesia",0],
+      [111.1,1.6,"Sarawak, Malaysia",1],
+      [102.7,3.6,"Peninsular Malaysia",1]
+    ]
+  },
+  {
     "id": 187118, "latin": "Ectopistes migratorius",
     "status": "EX",
     "place": "Forests of North America",
@@ -1487,6 +1523,18 @@
     ],
     "sites": [
       [-66.41,18.23,"Puerto Rico",0]
+    ]
+  },
+  {
+    "id": 2793280, "latin": "Voay robustus",
+    "status": "EX",
+    "place": "Southwestern Madagascar",
+    "description": "Bones from Ampoza preserve evidence of Madagascar’s extinct horned crocodile. Two specimens from these Holocene deposits yielded ancient mitochondrial DNA. This fossil site records one part of its former range.",
+    "sources": [
+      ["Hekkala and colleagues · Ampoza specimens and ancient DNA","https://www.nature.com/articles/s42003-021-02017-0"]
+    ],
+    "sites": [
+      [44.705,-22.315,"Ampoza, Madagascar",0]
     ]
   },
   {

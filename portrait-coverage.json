@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17512,
-    "ncbi": 17511,
+    "plates": 17546,
+    "ncbi": 17545,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17511,
+    "species": 17545,
     "synonym": 14,
-    "genus": 536122,
-    "family": 1037984,
-    "order": 697280,
+    "genus": 536168,
+    "family": 1037960,
+    "order": 697224,
     "group": 426336,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 107436
   },
   "collections": {
-    "eon": 1189,
+    "eon": 1223,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975926,
+    "binomials": 975892,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -121,9 +121,9 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 190,
+      "species": 224,
       "synonyms": 2,
-      "binomialsWaiting": 12341,
+      "binomialsWaiting": 12307,
       "otherNamesWaiting": 3667
     },
     "Birds": {
@@ -221,6 +221,16 @@
       "genus": 2568,
       "family": 6210,
       "commonNamesWaiting": 3488
+    },
+    "Crocodylia": {
+      "id": 1294634,
+      "records": 53,
+      "binomials": 28,
+      "species": 28,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
     }
   },
   "largestFamiliesWithoutClosePlates": [

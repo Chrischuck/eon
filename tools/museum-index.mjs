@@ -58,6 +58,8 @@ const cladeNames=new Map([
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
+ [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
+ [8445,['caecilians']],[8293,['salamanders']],
  [8555,['monitor lizards']],[40248,['chameleons']],[66056,['skinks']],
  [30458,['owls']],[9223,['parrots']],[9231,['penguins']],[9242,['hummingbirds']],
  [57380,['hornbills']],[57381,['toucans']],[8937,['kingfishers']],

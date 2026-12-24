@@ -227,7 +227,12 @@ function checkRow(id,row,depth=0,secondary=false){
  const alternate=alternateLayer(row)
  if(alternate){
   assert.equal(depth,0)
-  if(['grid','archive','ocean','catalogue'].includes(type)){
+  if(type==='study'){
+   assert([null,'region'].includes(row[5]),'Historical study has a modern layer')
+   const other=alternate[0]
+   assert(['gard','basin','aquatic','grid','archive','catalogue','ocean'].includes(other))
+   if(!['gard','basin','aquatic'].includes(other))inc(comparisons,'study/'+other)
+  }else if(['grid','archive','ocean','catalogue'].includes(type)){
    const allowed={
     grid:['aquatic','catalogue','inventory'], archive:['aquatic','catalogue','inventory'],
     ocean:['aquatic','inventory'], catalogue:['aquatic','archive','ocean','material','inventory']

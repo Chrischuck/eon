@@ -111,6 +111,28 @@ def regional_records():
     return result
 
 
+def modern_studies(records):
+    """Collect independent data for living species with curated regions.
+
+    Keep historical and reintroduced populations in place so they cannot
+    acquire an alternate modern map from a sampled locality.
+    """
+    keys = [tid for tid, row in records.items()
+            if row.startswith(b'["study"') and json.loads(row)[5] in (None, 'region')]
+    return {tid: records.pop(tid) for tid in keys}
+
+
+def restore_studies(records, studies, additional):
+    # The independent map is a single alternative, without a nested
+    # switch. Later outlines, drainage maps and native waters take priority.
+    for tid, study in studies.items():
+        earlier = records.get(tid)
+        additional.pop(tid, None)
+        if earlier and earlier.startswith((b'["grid"', b'["archive"', b'["catalogue"', b'["ocean"')):
+            additional[tid] = earlier
+        records[tid] = study
+
+
 def gridded(folder, records, areas, preview):
     import numpy as np
     with np.load(folder/'cube/samples.npz', allow_pickle=False) as raw:
@@ -264,7 +286,11 @@ def aquatic_maps(folder, records, areas, preview):
                 continue
             earlier = records.get(tid)
             if earlier and not earlier.startswith((b'["grid"', b'["archive"', b'["ocean"', b'["catalogue"')):
-                continue
+                if not earlier.startswith(b'["study"'):
+                    continue
+                study = json.loads(earlier)
+                if len(study) != 6 or study[5] not in (None, 'region'):
+                    continue
             row = json.loads(data)
             assert row[0] == 'aquatic' and row[1] and 0 < len(row[2]) <= 12
             assert c.ranks[tid] == 1 and 33208 in c.ancestors(tid)
@@ -290,7 +316,7 @@ def comparison_layers(records, additional):
     for tid, other in additional.items():
         row = json.loads(records[tid])
         kind = row[0]
-        if len(row) != {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3}.get(kind):
+        if len(row) != {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3, 'study': 6}.get(kind):
             continue
         second = other.split(b'"', 2)[1].decode()
         assert second != kind
@@ -480,11 +506,13 @@ def main():
     c.load()
     records = {}
     curated(records, args.birds)
+    studies = modern_studies(records)
     areas = regional_records()
     progress = gridded(args.folder, records, areas, args.preview)
     archive_records(args.folder, records, areas, args.preview)
     additional = {}
     credits = catalogues(args.folder, records, areas, args.preview, additional)
+    restore_studies(records, studies, additional)
     distribution_maps(args.folder, records, areas, args.preview)
     offshore, native = aquatic_maps(args.folder, records, areas, args.preview)
     for tid, listings in inventories(args.folder, records, areas, credits, args.preview).items():
