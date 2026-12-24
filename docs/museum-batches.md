@@ -57,9 +57,12 @@ To bring a closer illustration to as many records as possible, start with the la
 mkdir -p sources/studio
 node tools/museum-batch.mjs priorities 33208 --limit 9 > sources/studio/animal-families.tsv
 node tools/museum-batch.mjs priorities 40674 --rank genus --common --limit 12
+node tools/museum-batch.mjs priorities 33208 --rank family-or-genus --limit 36
 ```
 
-Each comment gives the proposed species, group, number of records in the selected branch and source of the species’ own geographic evidence. The counts include provisional records that could use the closer example. They describe catalog coverage, not the number of accepted species. Use `--rank order`, `--rank family` (default) or `--rank genus`. By default the command lists up to 25 groups.
+Each comment gives the proposed species, group, number of records in the selected branch and source of the species’ own geographic evidence. The counts include provisional records that could use the closer example. Use `--rank order`, `--rank family` (default) or `--rank genus` for a single rank. By default the command lists up to 25 groups.
+
+Use `--rank family-or-genus` to include species whose catalog lineage skips the family rank. For example, the Australian bass sits in *Percalates* with no ranked family in this snapshot. This option checks its genus. Species with a ranked family still count toward their family. The output labels the rank actually used.
 
 The planner skips groups that already have a plate. It proposes one two-part name per group with its own geographic record in Eon. It prefers evidence beyond a sequence archive locality, then species with a common name. A lower taxon ID breaks ties. Use `--common` to require a common name. A recorded locality alone cannot establish a native range or verify an illustration.
 

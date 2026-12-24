@@ -6,7 +6,7 @@ import path from 'node:path'
 import os from 'node:os'
 import assert from 'node:assert/strict'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
-import {priorities,priorityRows} from './museum-priorities.mjs'
+import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
@@ -398,6 +398,14 @@ assert.deepEqual(samples(fish,1245,[voucher,{...voucher,year:1998,key:456}]).map
 // straight back into the planner in an isolated folder without approving it.
 assert.throws(()=>priorities(33208,{rank:'class'}),/genus, family or order/)
 assert.throws(()=>priorities(33208,{limit:-1}),/positive limit/)
+// A species without a ranked family would drop out of a family-only
+// queue, even when every member of its genus still lacks a close plate.
+const sampleRanks=[0,1,2,0,3,4]
+for(const [line,rank,expected] of [
+ [[1,2,3,4,5],'family-or-genus',4],[[1,2,3,5],'family-or-genus',2],
+ [[1,2,3,5],'family',undefined],[[1,3,5],'family-or-genus',undefined],
+ [[1,2,3,4,5],'genus',2],[[1,2,3,4,5],'order',5]
+])assert.equal(priorityGroup(line,sampleRanks,rank),expected)
 const candidates=priorities(33208,{limit:4})
 const sources=JSON.parse(fs.readFileSync('map-coverage.json','utf8')).directSources
 assert.equal(new Set(candidates.map(row=>row.group)).size,4)
