@@ -2,6 +2,8 @@
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {traceSpecimen} from './museum-contours.mjs'
+import {outlines} from './museum-outlines.mjs'
 import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles} from './museum-regions.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -315,6 +317,12 @@ export function cutPrint(px,w,h,album,row){
   const f=px[k+3]/255
   for(let c=0;c<3;c++)paper[k+c]=Math.round(px[k+c]*f+255*(1-f))
  }
+ const guide=outlines.get(row.slug)
+ const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):inkMask(px,paper,w,h,album,row,watercolour,fish)
+ return finishPrint(paper,w,h,watercolour||!!guide,fish,matte,l,r,t,b)
+}
+
+function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const score=paperField(paper,w,h,watercolour)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
  if(colour)pencilEdges(paper,score,w,h)
@@ -367,6 +375,10 @@ export function cutPrint(px,w,h,album,row){
  }
  const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug)
  if(colour)trimContour(matte,colour,w,h)
+ return {matte,l,r,t,b}
+}
+
+function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b){
  const width=r-l+1,height=b-t+1
  const rgba=Buffer.alloc(width*height*4)
  let visible=0,light=0
@@ -388,7 +400,7 @@ export function cutPrint(px,w,h,album,row){
  }
  const area=visible/(width*height),span=Math.max(width/w,height/h)
  assert.ok(area>.004&&area<.95&&span>.08,'Review silhouette area')
- const size=Math.max(width,height),scale=watercolour?Math.min(1,504/size):1
+ const size=Math.max(width,height),scale=limitSize?Math.min(1,504/size):1
  const pad=Math.round(size*scale*.071)
  const xpad=Math.max(pad,Math.ceil((144-width*scale)/2)),ypad=Math.max(pad,Math.ceil((144-height*scale)/2))
  const image=sharp(rgba,{raw:{width,height,channels:4}})

@@ -65,12 +65,13 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
 const printSources={
- raver:'Duane Raver',kawahara:'Kawahara Keiga',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
+ raver:'Duane Raver',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
 }
 // Checklist credits for public-domain prints identified through CoL Base.
 const printChecklists={
  1008:['The Reptile Database','10.48580/d37s.v34','CC BY'],
  1108:['World List of marine Brachyura','10.48580/d3c8.v99','CC BY'],
+ 2073:['Species Fungorum Plus','10.48580/d4hj.v14','CC BY'],
  2144:['Integrated Taxonomic Information System','10.48580/d4ky.v125','CC0']
 }
 function plateSource(credit){
@@ -99,7 +100,7 @@ function engravingInfo(credit){
 }
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
- if(credit?.[0]==='commons')return {kawahara:'Watercolor',raver:'Fish illustration'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {kawahara:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'

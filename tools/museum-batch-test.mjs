@@ -12,6 +12,7 @@ import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
+import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
@@ -45,6 +46,30 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const center=(Math.floor(info.height/2)*info.width+Math.floor(info.width/2))*4
  assert.equal(data.readUInt32BE(center),0xffffffff,'White markings must remain opaque')
  assert.throws(()=>cutPrint(Buffer.alloc(w*h*4,255),w,h,'flora',{slug:'1234-1810'}),/No distinct specimen/)
+}
+
+// The outline guide follows a printed edge on grey paper, preserving
+// white highlights and dark markings inside the same solid object.
+{
+ const w=300,h=240,px=Buffer.alloc(w*h*4)
+ const guide=Array.from({length:32},(_,i)=>{
+  const angle=Math.PI*i/16
+  return [(148+90*Math.cos(angle))/w,(118+93*Math.sin(angle))/h]
+ })
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const r=Math.hypot(x+.5-150,y+.5-120)
+  px.writeUInt32BE(r>90?0x898477ff:x<150?0xffffffff:0x301d0bff,(y*w+x)*4)
+ }
+ const {matte}=traceSpecimen(px,w,h,guide)
+ assert.equal(matte[120*w+61],255,'Upper tones retained')
+ assert.equal(matte[120*w+238],255,'Lower tones retained')
+ assert.equal(matte[120*w+58],0,'Paper removed')
+ assert.ok(matte[120*w+59]<128,'Subpixel edge follows the boundary')
+ assert.equal(matte[120*w+241],0,'Paper removed')
+ assert.ok(matte.some(v=>v>0&&v<255),'Missing anti-aliased edge')
+ assert.deepEqual(traceSpecimen(px,w,h,guide.toReversed()).matte,matte)
+ assert.throws(()=>traceSpecimen(Buffer.alloc(px.length,255),w,h,guide),/Insufficient edge/)
+ assert.throws(()=>traceSpecimen(px,w,h,[[0,1],[1,0],[-1,.5]]),/Invalid contour/)
 }
 
 // Remove the outer white sticker rim without cutting out white plumage.
@@ -119,6 +144,17 @@ for(const [i,value] of [[1,crab.proof[1].replace('pholadis','pisum')],[1,'Pinnot
  const proof=crab.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...crab,proof}))
+}
+const cap={latin:'Lactarius quietus',slug:'20039944-cooke',
+ proof:['Lactarius quietus','Lactarius quietus-Cooke.jpg','Russulaceae','both','col-6NT22','2073','PD Old','48ad344d60c77de632dff97dbe5196041e081e27']}
+checkCommonsProof(cap)
+assert.ok(printLineage(cap,[4751,155619,5401]))
+assert.ok(!printLineage(cap,[33208,6752]))
+assert.ok(!printLineage(cap,[58023]))
+for(const [i,value] of [[1,'Lactarius quietus-larger-Cooke.jpg'],[3,'title'],[5,'1108'],[6,'unchecked']]){
+ const proof=cap.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...cap,proof}))
 }
 const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
  proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],

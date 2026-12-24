@@ -47,6 +47,7 @@ async function encode(row){
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
   if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
+  else if(row.slug.endsWith('-cooke')&&full)assert.ok(Math.min(width,height)>=500&&Math.max(width,height)<=2560,'Bad fungi scan')
   else assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
  }else if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
  else if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')

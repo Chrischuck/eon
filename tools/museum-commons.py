@@ -23,11 +23,13 @@ BOOKS = {
     'lindman': 'Bilder ur Nordens Flora',
 }
 COLLECTIONS = {
+    'cooke': 'Illustrations of British Fungi (Hymenomycetes), to serve as an atlas to the "Handbook of British Fungi"',
     'kawahara': 'Kawahara Collection at Naturalis Biodiversity Center',
 }
-# The animal watercolor collection contains many fish, as well as crabs,
-# shrimp and reptiles. Validate each checklist on its own biological branch.
-CHECKLISTS = {1008: 8457, 1108: 6752, 2144: 6683}
+# Check the contributing catalogue against the appropriate local lineage.
+CHECKLISTS = {1008: 8457, 1108: 6752, 2144: 6683, 2073: 155619}
+COOKE_RIGHTS = ('PD Old', 'PD-old-100', 'PD-old-70-expired',
+                               'Author died more than 100 years ago public domain images')
 BINOMIAL = r'[A-Z][a-z]+ [a-z][a-z-]+'
 SPECIES = re.compile('(' + BINOMIAL + ') - botanical illustrations')
 FISH = re.compile('(' + BINOMIAL + ')(?: illustrations)?')
@@ -83,7 +85,9 @@ def candidate(page, book, category):
     groups = set(get('Categories').split('|'))
     animal = book == 'kawahara'
     fish = book == 'raver'
-    rights = next((v for v in (RAVER if fish else RIGHTS) if v in groups), None)
+    fungus = book == 'cooke'
+    allowed = COOKE_RIGHTS if fungus else RAVER if fish else RIGHTS
+    rights = next((v for v in allowed if v in groups), None)
     if (not rights or category not in groups or get('License') != 'pd'
             or get('LicenseShortName') != 'Public domain' or get('Copyrighted') != 'False'
             or get('Restrictions') or image['mime'] not in ('image/jpeg', 'image/png')):
@@ -98,6 +102,12 @@ def candidate(page, book, category):
                                  r'Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour\.jpeg',
                                  page['title'])):
             return
+    elif fungus:
+        date = label(get('DateTimeOriginal'))
+        if (label(get('Artist')).split(' Public domain')[0].rstrip('.') != 'Mordecai Cubitt Cooke' or 'CC-PD-Mark' not in groups
+                or not re.match(r'^(?:188[1-9]|1890|between 1888 and 1890)(?:$|date QS:)', date)
+                or 'Cooke' not in page['title']):
+            return
     elif fish:
         artist = label(get('Artist'))
         if not re.search(r'\bRaver\b', artist, re.I):
@@ -108,13 +118,18 @@ def candidate(page, book, category):
         return
     if not (image.get('thumbwidth') == 500 and (88 if fish or animal else 380) <= image['thumbheight'] <= 1360):
         return
-    url = image['url' if animal else 'thumburl']
+    original = animal or (fungus and 500 <= min(image['width'], image['height'])
+                          and max(image['width'], image['height']) <= 2560 and image['size'] < 1000000)
+    url = image['url' if original else 'thumburl']
     if animal:
         # A watercolor can occupy a small part of the sheet. Use the museum
         # file at its native size and verify it against the source digest.
         if not (url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
                 and 640 <= min(image['width'], image['height'])
                 and max(image['width'], image['height']) <= 2048 and image['size'] < 1000000):
+            return
+    elif fungus and original:
+        if not url.startswith('https://upload.wikimedia.org/wikipedia/commons/'):
             return
     elif urlsplit(url).netloc == 'upload.wikimedia.org':
         # Small originals can be served directly instead of upscaled.
@@ -127,7 +142,9 @@ def candidate(page, book, category):
         return
     names = set()
     for group in groups:
-        hit = (FISH if fish or animal else SPECIES).fullmatch(group)
+        hit = (FISH if fish or animal or fungus else SPECIES).fullmatch(group)
+        if fungus and not hit:
+            hit = SPECIES.fullmatch(group)
         if not hit:
             continue
         name = hit[1]
@@ -148,6 +165,16 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if fungus:
+        # These editions often juxtapose unrelated species and varieties.
+        # Require the name in the file title and the plate description.
+        # The latter may put the subgenus in parentheses between the names.
+        in_title = match.search(re.sub(r'-+Cooke(?=[.-])', ' Cooke', title))
+        normalized = re.sub(r'\s+\([A-Z/]+\)\s+', ' ', caption.replace('LACTAR1US', 'LACTARIUS'))
+        in_caption = match.search(normalized)
+        if (not in_title or not in_caption or
+                re.search(r'\b(?:fig\.\s*2|synonym|detail)\b|\bvar\.|©', caption, re.I)):
+            return
     if not (in_title or in_caption):
         return
     # Multiple subjects, dissected details and plates identified only
@@ -245,7 +272,8 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
     for row in rows:
         name = row['latin']
         animal = row['book'] in ('raver', 'kawahara')
-        root = 33208 if animal else 58023
+        fungus = row['book'] == 'cooke'
+        root = 4751 if fungus else 33208 if animal else 58023
         selected = [i for i in index[1, name] if root in c.ancestors(i)]
         if len(selected) != 1:
             rejected['no unique local match'] += 1
@@ -259,8 +287,9 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
             continue
         family, = families
         common, code = None, '-'
-        if row['book'] == 'kawahara' and not {7898, 7777, 7878, 7745}.intersection(lineage):
-            pub, group, taxon = catalog.get((name, b'Animalia'), (0, '', ''))
+        if fungus or (row['book'] == 'kawahara' and not {7898, 7777, 7878, 7745}.intersection(lineage)):
+            kingdom = b'Fungi' if fungus else b'Animalia'
+            pub, group, taxon = catalog.get((name, kingdom), (0, '', ''))
             if CHECKLISTS.get(pub) not in lineage or group != family:
                 rejected['no unique checklist match'] += 1
                 continue
@@ -304,7 +333,7 @@ if __name__ == '__main__':
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--usda', type=Path, required=True)
     cli.add_argument('--fish', type=Path, required=True)
-    cli.add_argument('--catalogue', type=Path, help='CoL Base ZIP for the Naturalis collection')
+    cli.add_argument('--catalogue', type=Path, help='CoL Base ZIP for the natural history collections')
     args = cli.parse_args()
     prepare(sources(args.cache, args.curtis, args.fetch, bool(args.catalogue)), args.directory,
             args.kew, args.usda, args.fish, args.catalogue)

@@ -228,7 +228,7 @@ export const omitMasks=new Map([
 const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-kawahara","41714961-kawahara","41739166-kawahara"])
 export function printSize(slug){
  if(atNativeSize.has(slug))return 2048
- return slug.endsWith('-kawahara')?1280:640
+ return /-(kawahara|cooke)$/.test(slug)?1280:640
 }
 
 // Strong dark profiles need no extra contour detection.
