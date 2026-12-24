@@ -391,7 +391,9 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
 // Keep public-domain originals and share-alike editions distinct across builds.
 assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())
 const lilies=albumIndex('lilies'),flax=lilies.get(13485)
-assert.ok(lilies.size>=35)
+assert.ok(lilies.size>=69)
+assert.deepEqual(lilies.get(231032).proof.slice(1,4),['534207-1','Aletris fragrans','429537-1'])
+assert.ok(!lilies.has(481099),'Unresolved yellow crocus')
 assert.equal(flax.slug,'75325702-lilies-enhanced')
 assert.equal(flax.latin,'Dianella ensifolia')
 assert.equal(lilies.get(214842).slug,'14674391-lilies-4')

@@ -120,7 +120,9 @@ export function compileMuseum({ranks,record,label,path}){
   const [old,former,key,accepted,source,context,...extra]=line.split('\t')
   assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
   const wattleSource='https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=1268610'
-  if(source!==wattleSource)assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
+  const kewSource='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:535001-1'
+  if(source===kewSource)assert.ok(+old===81749&&+key===3804943&&!!context,'Wrong Eucomis reference')
+  else if(source!==wattleSource)assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
   if(context!==undefined)assert.ok(context.trim()&&context.length<=300&&!/[<>]/.test(context),'Bad name note '+old)
   // NCBI files the two names of the copper anole under different family
   // names. Keep the exception to the exact pair in the cited treatment.
@@ -228,7 +230,11 @@ export function compileMuseum({ranks,record,label,path}){
    assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family)&&
     ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong Redouté family or genus for '+latin)
    credit.push(printed==='-'?null:printed,accepted)
-   if(earlier!=='-')credit.push(earlier)
+   if(earlier!=='-'){
+    credit.push(earlier)
+    if(id===3804943)assert.ok(earlier==='535001-1'&&synonyms[81749]?.[0]===id&&synonyms[81749][3]===printed)
+    else otherNames.set(id,[...otherNames.get(id)||[],printed])
+   }
   }
   if(album==='walcott'){
    assert.ok(reviewedWalcott(row),'Unreviewed Smithsonian plate '+row.slug)

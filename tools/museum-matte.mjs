@@ -450,7 +450,7 @@ export function cutPrint(px,w,h,album,row){
  }
  // Remove the light rim on aged sheets while keeping the pale petals.
  if(album==='lilies'){
-  if(pale.has(row.slug)&&!row.slug.endsWith('-enhanced')){
+  if(pale.has(row.slug)&&(!row.slug.endsWith('-enhanced')||fine.has(row.slug))){
    const strength=paperField(paper,w,h,true)
    for(let i=0;i<strength.length;i++)strength[i]=Math.min(255,Math.max(0,strength[i]-5)*3)
    trimContour(matte,strength,w,h)
@@ -482,6 +482,7 @@ const coloredSprigs=new Set([
 // Remove neutral hatching on these sheets only. Keep dark contours that
 // touch colored ink, and leave the interior of white flowers alone.
 const grayscaleStudies=new Set([
+ '75325947-lilies-enhanced', // Chasmanthe aethiopica
  '5864907-blanco', // Canna indica
  '5959163-blanco', // Pangium edule
  '5994951-blanco', // Jatropha curcas

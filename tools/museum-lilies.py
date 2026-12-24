@@ -19,7 +19,7 @@ RIGHTS = {'PD-Art (PD-old-100)', 'PD-Art (PD-old-70)', 'PD-old-70-expired',
 
 
 def check_page(page, row, collection):
-    _, _, name, _, _, _, _, original, _, width, title = row
+    _, _, name, _, _, printed, _, original, _, width, title = row
     image, = page['imageinfo']
 
     def field(key):
@@ -38,10 +38,15 @@ def check_page(page, row, collection):
         valid = (field('License') == 'pd' and field('LicenseShortName') == 'Public domain'
                  and field('Copyrighted') == 'False' and 'CC-PD-Mark' in tags and RIGHTS & tags
                  and 'Redouté' in field('Artist') and name + ' - botanical illustrations' in tags)
+    # Older captions can use a single historical name. prepare() checks
+    # that name against the same accepted species and the reviewed Kew key.
+    labels = [name, printed] if raw and printed != '-' else [name]
+    cited = any(re.search(r'(?<![a-zA-Z-])' + re.escape(s) + r'(?![a-zA-Z-])', caption)
+                for s in labels)
     if (not valid or collection not in tags or field('Restrictions') or field('Attribution')
             or any(re.search('misidentif|disputed|wrong species|deletion requests', t, re.I) for t in tags)
             or page['title'] != 'File:' + title or image['sha1'] != original
-            or not re.search(r'(?<![a-zA-Z-])' + re.escape(name) + r'(?![a-zA-Z-])', caption)
+            or not cited
             or width not in ('500', '1280') or image['width'] < int(width) * .9
             or image['mime'] != ('image/png' if title.endswith('.png') else 'image/jpeg')):
         raise ValueError('Recheck file, rights and identification for ' + title)
@@ -91,8 +96,14 @@ def prepare(cache, output, kew, fetch=False):
                 transferred = (slug == '14674391-lilies-4' and old['authority'] == 'Redouté'
                                and old['key'] == '543445-1' and ipni == '537078-1'
                                and old['family'] == 'Asparagaceae' and family == 'Asphodelaceae')
+                # Two basionyms now sit under genera in other families.
+                # Confirm both the type and the exact pair of IPNI records.
+                moved = (old['homotypic'] and (slug, old['key'], ipni) in {
+                    ('75325956-lilies-enhanced', '429537-1', '534207-1'),
+                    ('75326267-lilies-enhanced', '538182-1', '77083484-1'),
+                })
                 if (old['key'] != earlier or old['accepted'] != accepted['id']
-                        or (old['family'] != family and not transferred)
+                        or (old['family'] != family and not transferred and not moved)
                         or old['status'] not in ('Synonym', 'Illegitimate')):
                     raise ValueError('Recheck the printed name ' + printed)
             result.append(dict(id=tid, slug=slug, latin=name, proof=row[3:], url=url))
