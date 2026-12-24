@@ -256,7 +256,7 @@ function readLayer(data,areas,checklists){
   const historical=status==='EW'?'Extinct in the wild':status==='EX'?'Extinct':''
   return {type,points,place:a,desc:b,credits:sources,historical,
    key:historical||(recovery?'Conservation history':overview?'Published regions':'Published localities'),
-   area:historical?'Hollow squares mark the historical wild range. Living collections are excluded.':
+   area:historical?'Hollow squares mark historical localities or regions. Where the origin is uncertain, the record explains why. Living collections are excluded.':
     recovery?'These areas document the history of a conservation program. A release does not establish a self-sustaining wild population.':
     overview?'Diamonds identify regions covered by the source. Individual sightings and precise range boundaries are not shown.':
     'Gold markers locate the published study areas approximately. The full range may extend beyond these places.'}
@@ -397,7 +397,9 @@ function mapRecords(container,record){
  const src=([name,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url).replaceAll('"','&quot;')+'">'+esc(name)+' ↗</a>'
  const section=document.createElement('section')
  section.className='locationRecords'
- section.innerHTML='<h3>'+esc(heading)+'</h3><p>'+esc(record.area)+'</p>'
+ // Keep evidence and uncertainty visible when the panel covers the globe summary.
+ section.innerHTML='<h3>'+esc(heading)+'</h3>'+
+  (record.type==='study'?'<p>'+esc(record.desc)+'</p>':'')+'<p>'+esc(record.area)+'</p>'
  if(record.credits.length)section.insertAdjacentHTML('beforeend','<p>'+record.credits.map(src).join(' · ')+'</p>')
  for(const point of record.points){
   const {x,y,name,year,cite,donor,dataset,via}=point

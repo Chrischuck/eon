@@ -71,6 +71,24 @@ try{
   await page.click('#records')
   await page.click('.switchMap')
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
+  assert.equal(await page.evaluate(()=>panel.open),false)
+  for(const [name,id,aim,expected,status,line] of [
+   ['Chelonoidis abingdonii',106734,[-90.75,.59],'Extinct','Extinct',/Lonesome George/],
+   ['Dipsochelys hololissa',174718,[55.647,-4.363],'Conservation history','',/Cousine/],
+   ['Dipsochelys daudinii',175475,[55.5,-4.6],'Extinct','Extinct',/possible region of origin/],
+   ['Chelonoidis ephippium',2804498,[-90.66,-.61],'Published regions','',/Pinzón/]
+  ]){
+   await page.fill('#query',name)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney&&mapAt(current)?.type==='study',id)
+   assert.deepEqual(await page.evaluate(()=>[current.aim,mapAt(current).key,mapAt(current).historical]),[aim,expected,status])
+   await page.click('#records')
+   await page.waitForSelector('.locationRecords')
+   const details=await page.innerText('#inside .locationRecords')
+   assert.match(details,line)
+   assert.ok(details.includes(expected))
+   await page.click('#close')
+  }
   assert.deepEqual(errors,[])
   console.log(file,'verified first frame, local maps and concurrent requests',requests)
   await context.close()

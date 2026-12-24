@@ -18,11 +18,17 @@ Try the [deathstalker](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestri
 | Gold shading | A simplified published range. Actual occupancy can be patchy. |
 | Gold dot | A study site, museum specimen or a one-degree cell around a record. The source explains the precision. |
 | Diamond | A representative point within a reported area, country, river basin or fishing area. A blue marker indicates a reported introduction. |
-| Hollow square | Historical distribution. Extinction status is shown when supported. |
+| Hollow square | Historical record. Extinction status and uncertainty about the original locality appear in Records. |
 | Hollow violet ring | A location recorded under a linked name or for a named relative on a shared branch. The selected organism’s presence there is unknown. |
 | Dated reference ring | A timeline site. Dashes mean the evidence comes from another time. |
 
 A collection date records a collection. It cannot tell us when the species arrived, whether it still lives there, how many individuals there were or which route they took. Geographical gaps can reflect sampling effort. Eon does not derive population time series from record counts.
+
+## Shared artwork and separate records
+
+Type [*Testudo werneri*](https://chrischuck.github.io/eon/?q=Testudo%20werneri&taxon=415943) into the main search. Eon shows the Negev and Sinai records and explains why this name shares an illustration with [*Testudo kleinmanni*](https://chrischuck.github.io/eon/?q=Testudo%20kleinmanni&taxon=101700). Choosing the latter opens its wider mapped distribution. Open **Records** to see the source for each.
+
+On islands, a shell or a release site can be the only surviving geographic evidence. Compare the [possible origin of Daudin’s tortoise](https://chrischuck.github.io/eon/?q=Dipsochelys%20daudinii&taxon=175475) with the [Cousine release](https://chrischuck.github.io/eon/?q=Dipsochelys%20hololissa&taxon=174718). Eon keeps historical and conservation records out of the pool that supplies maps for relatives.
 
 ## How the map is chosen
 

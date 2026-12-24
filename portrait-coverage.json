@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 16740,
-    "ncbi": 16739,
+    "plates": 16753,
+    "ncbi": 16752,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 16739,
-    "synonym": 12,
-    "genus": 513401,
-    "family": 975180,
-    "order": 778877,
+    "species": 16752,
+    "synonym": 14,
+    "genus": 513397,
+    "family": 975262,
+    "order": 778784,
     "group": 431038,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 108689
   },
   "collections": {
-    "eon": 961,
+    "eon": 974,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 976700,
+    "binomials": 976685,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -121,9 +121,9 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 173,
-      "synonyms": 0,
-      "binomialsWaiting": 12360,
+      "species": 186,
+      "synonyms": 2,
+      "binomialsWaiting": 12345,
       "otherNamesWaiting": 3667
     },
     "Birds": {
@@ -168,6 +168,16 @@
       "binomials": 203,
       "species": 191,
       "synonyms": 12,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Testudinidae": {
+      "id": 8487,
+      "records": 99,
+      "binomials": 71,
+      "species": 69,
+      "synonyms": 2,
       "genus": 0,
       "family": 0,
       "commonNamesWaiting": 0

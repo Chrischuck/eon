@@ -15,7 +15,8 @@ const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
 
 // A reconstruction must never be the default for a living relative.
 // Keep the human journey separate from automatic primate comparisons.
-export const ownOnly=new Set([9606])
+// The two contested Seychelles shell forms are illustrated for their own entries.
+export const ownOnly=new Set([9606,174718,175474])
 for(const group of ['birds','mammals']){
  for(const line of read('assets/geography/former-'+group+'.tsv').trim().split('\n'))ownOnly.add(+line.split('\t')[0])
 }
@@ -78,7 +79,7 @@ export function compileMuseum({ranks,record,label,path}){
  for(const line of read('assets/museum/synonyms.tsv').trim().split(/\r?\n/)){
   const [old,former,key,accepted,source,context,...extra]=line.split('\t')
   assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
-  assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?spid=\d+)?$/)
+  assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
   if(context!==undefined)assert.ok(context.trim()&&context.length<=300&&!/[<>]/.test(context),'Bad name note '+old)
   assert.ok(path(+old).some(k=>ranks[k]===3&&path(+key).includes(k)),'Synonym outside family '+former)
   synonyms[old]=[+key,source,context||null,former]

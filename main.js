@@ -418,7 +418,7 @@ function showHits(results=[]){
  if(!humanFirst&&term.length>=3)humanSearch(term)
  if(exactTaxa.length){
   if(hits.children.length>0)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
-  for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),museumPortraits[s.id]?'Plate':'')
+  for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),museumPortraits[s.id]?'Plate':museumSynonyms[s.id]?'Shared plate':'')
  }
  // Preserve keyboard ordering for all featured results. A group such as
  // pufferfish can have more illustrations than fit into 20 suggestions.

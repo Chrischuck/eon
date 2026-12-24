@@ -268,6 +268,18 @@
     ]
   },
   {
+    "id": 106734, "latin": "Chelonoidis abingdonii",
+    "status": "EX",
+    "place": "Pinta Island, Galápagos",
+    "description": "This saddleback tortoise was native to Pinta. The last known individual, Lonesome George, died in 2012. Some hybrids descended from Pinta tortoises survive on Isabela.",
+    "sources": [
+      ["Reptiles of Ecuador · Pinta giant tortoise","https://www.reptilesofecuador.com/chelonoidis_abingdonii.html"]
+    ],
+    "sites": [
+      [-90.75,0.59,"Pinta Island",0]
+    ]
+  },
+  {
     "id": 115709, "latin": "Zenaida graysoni",
     "status": "EW",
     "place": "Socorro Island, Mexico",
@@ -307,6 +319,57 @@
     ]
   },
   {
+    "id": 174717, "latin": "Aldabrachelys abrupta",
+    "status": "EX",
+    "place": "Southwestern Madagascar",
+    "description": "Remains from southwestern Madagascar document this extinct domed giant alongside a second giant species with a flatter shell.",
+    "sources": [
+      ["Kehlmaier et al. · Extinct giant tortoises of Madagascar (2023)","https://pmc.ncbi.nlm.nih.gov/articles/PMC9833658/"]
+    ],
+    "sites": [
+      [43.8,-23.37,"Southwestern Madagascar",0]
+    ]
+  },
+  {
+    "id": 174718, "latin": "Dipsochelys hololissa",
+    "status": "recovery",
+    "place": "Cousine Island, Seychelles",
+    "description": "A conservation program released tortoises of this domed form on Cousine in 2011. The original island distribution and the rank of the form within the Aldabra giant tortoises remain uncertain.",
+    "sources": [
+      ["Gerlach · Seychelles giant tortoise","https://iucn-tftsg.org/cbftt/species-accounts/aldabrachelys-hololissa-061/"],
+      ["The Reptile Database · Seychelles giant tortoises","https://reptile-database.reptarium.cz/Aldabrachelys/gigantea"]
+    ],
+    "sites": [
+      [55.647,-4.363,"Cousine Island · 2011 release",0]
+    ]
+  },
+  {
+    "id": 175474, "latin": "Dipsochelys arnoldi",
+    "status": "recovery",
+    "place": "Silhouette Island, Seychelles",
+    "description": "A 2009 account documents a release on Silhouette of tortoises with the saddleback shape associated with this name. Their original distribution and taxonomic rank remain disputed.",
+    "sources": [
+      ["Gerlach · Arnold’s giant tortoise (2009)","https://iucn-tftsg.org/cbftt/species-accounts/aldabrachelys-arnoldi-028/"],
+      ["The Reptile Database · Seychelles giant tortoises","https://reptile-database.reptarium.cz/Aldabrachelys/gigantea"]
+    ],
+    "sites": [
+      [55.24,-4.49,"Silhouette Island · conservation release",0]
+    ]
+  },
+  {
+    "id": 175475, "latin": "Dipsochelys daudinii",
+    "status": "EX",
+    "place": "Granitic Seychelles · possible origin",
+    "description": "This form is presumed extinct. Its adult type specimen has no reliable locality. A juvenile was collected in the granitic Seychelles but may have been brought there from elsewhere. The square marks a possible region of origin.",
+    "sources": [
+      ["Gerlach & Canning · Specimen history (1998)","https://chelonian.org/wp-content/uploads/file/CCB_Vol_3_Nos_1-4%281998-2000%29/Gerlach_and_Canning_1998a.pdf#page=8"],
+      ["The Reptile Database · Seychelles giant tortoises","https://reptile-database.reptarium.cz/Aldabrachelys/gigantea"]
+    ],
+    "sites": [
+      [55.5,-4.6,"Granitic Seychelles · uncertain origin",0]
+    ]
+  },
+  {
     "id": 179231, "latin": "Encephalartos woodii",
     "status": "EW",
     "place": "Ngoye Forest, South Africa",
@@ -316,6 +379,83 @@
     ],
     "sites": [
       [31.73,-28.84,"Ngoye Forest, South Africa",0]
+    ]
+  },
+  {
+    "id": 180172, "latin": "Aldabrachelys grandidieri",
+    "status": "EX",
+    "place": "Southwestern Madagascar",
+    "description": "Bones and shell remains from southwestern Madagascar document a giant land tortoise with a broad, flattened shell.",
+    "sources": [
+      ["Kehlmaier et al. · Extinct giant tortoises of Madagascar (2023)","https://pmc.ncbi.nlm.nih.gov/articles/PMC9833658/"],
+      ["Turtles of the World · Grandidier’s giant tortoise","https://iucn-tftsg.org/wp-content/uploads/crm.10.checklist.atlas_.v10.2025.pdf#page=435"]
+    ],
+    "sites": [
+      [43.89,-24.01,"Southwestern Madagascar",0]
+    ]
+  },
+  {
+    "id": 180174, "latin": "Cylindraspis inepta",
+    "status": "EX",
+    "place": "Mauritius",
+    "description": "Two giant tortoises coexisted on Mauritius. The domed species is known from remains on this island. Both species disappeared after people settled the Mascarenes.",
+    "sources": [
+      ["IUCN · The giant tortoises of Mauritius","https://portals.iucn.org/library/efiles/documents/ssc-op-005.pdf#page=112"],
+      ["Austin & Arnold · DNA and shells of Mascarene tortoises (2001)","https://pubmed.ncbi.nlm.nih.gov/11749704/"]
+    ],
+    "sites": [
+      [57.55,-20.27,"Mauritius",0]
+    ]
+  },
+  {
+    "id": 180175, "latin": "Cylindraspis indica",
+    "status": "EX",
+    "place": "Réunion",
+    "description": "Réunion was home to one of the five extinct Mascarene giant tortoises. Its shell and DNA record link it to the tortoises on neighboring islands.",
+    "sources": [
+      ["Austin & Arnold · DNA and shells of Mascarene tortoises (2001)","https://pubmed.ncbi.nlm.nih.gov/11749704/"]
+    ],
+    "sites": [
+      [55.54,-21.1,"Réunion",0]
+    ]
+  },
+  {
+    "id": 180176, "latin": "Cylindraspis peltastes",
+    "status": "EX",
+    "place": "Rodrigues, Mauritius",
+    "description": "Rodrigues had its own pair of giant tortoises. The smaller of the two had a rounder shell and a shorter neck.",
+    "sources": [
+      ["Turtle Extinctions Working Group · Rodrigues giant tortoises (2015)","https://iucn-tftsg.org/wp-content/uploads/file/Accounts/crm_5_000e_fossil_checklist_v1_2015.pdf#page=19"],
+      ["Austin & Arnold · DNA and shells of Mascarene tortoises (2001)","https://pubmed.ncbi.nlm.nih.gov/11749704/"]
+    ],
+    "sites": [
+      [63.425,-19.71,"Rodrigues",0]
+    ]
+  },
+  {
+    "id": 180177, "latin": "Cylindraspis triserrata",
+    "status": "EX",
+    "place": "Mauritius",
+    "description": "The flatter of the two Mauritian giant tortoises once shared the island with its domed relative. The marker covers the island as a whole.",
+    "sources": [
+      ["IUCN · The giant tortoises of Mauritius","https://portals.iucn.org/library/efiles/documents/ssc-op-005.pdf#page=112"],
+      ["Austin & Arnold · DNA and shells of Mascarene tortoises (2001)","https://pubmed.ncbi.nlm.nih.gov/11749704/"]
+    ],
+    "sites": [
+      [57.55,-20.27,"Mauritius",0]
+    ]
+  },
+  {
+    "id": 180178, "latin": "Cylindraspis vosmaeri",
+    "status": "EX",
+    "place": "Rodrigues, Mauritius",
+    "description": "The larger of the two extinct tortoises of Rodrigues had a long neck and a shell with a high opening at the front. Shells and historical descriptions document its former presence.",
+    "sources": [
+      ["Turtle Extinctions Working Group · Rodrigues giant tortoises (2015)","https://iucn-tftsg.org/wp-content/uploads/file/Accounts/crm_5_000e_fossil_checklist_v1_2015.pdf#page=19"],
+      ["Austin & Arnold · DNA and shells of Mascarene tortoises (2001)","https://pubmed.ncbi.nlm.nih.gov/11749704/"]
+    ],
+    "sites": [
+      [63.425,-19.71,"Rodrigues",0]
     ]
   },
   {
@@ -530,6 +670,19 @@
     ],
     "sites": [
       [-72.5,40.8,"Northeastern coast of North America",1]
+    ]
+  },
+  {
+    "id": 415943, "latin": "Testudo werneri",
+    "status": "region",
+    "place": "Northern Negev and Sinai",
+    "description": "The name Testudo werneri was proposed for tortoises from the northern Negev and adjoining coastal areas of Sinai. The Reptile Database includes this population in the Egyptian tortoise, Testudo kleinmanni.",
+    "sources": [
+      ["The Reptile Database · Egyptian tortoise","https://reptile-database.reptarium.cz/Testudo/kleinmanni"]
+    ],
+    "sites": [
+      [34.8,31.1,"Northern Negev, Israel",0],
+      [33.4,31.1,"Northern Sinai, Egypt",0]
     ]
   },
   {
@@ -967,6 +1120,19 @@
     ]
   },
   {
+    "id": 1873747, "latin": "Chelonoidis alburyorum",
+    "status": "EX",
+    "place": "Abaco, Bahamas",
+    "description": "Divers recovered remains of this extinct land tortoise from a flooded cave on Abaco. The marker locates the island where a shell was found.",
+    "sources": [
+      ["Florida Museum · Albury’s tortoise from Abaco","https://www.floridamuseum.ufl.edu/100-years/object/blue-hole-reptiles/"],
+      ["Franz & Franz · Bahamian fossil tortoise (2009)","https://www.floridamuseum.ufl.edu/wp-content/uploads/sites/35/2017/03/vol49no1new.pdf#page=12"]
+    ],
+    "sites": [
+      [-77.15,26.36,"Great Abaco Island",0]
+    ]
+  },
+  {
     "id": 1927712, "latin": "Puffinus spelaeus",
     "status": "EX",
     "place": "South Island, New Zealand",
@@ -1074,6 +1240,18 @@
     "sites": [
       [129.35,28.12,"Katetsu Cove, Amami Ōshima",0],
       [127.9,26.5,"Okinawa Island",0]
+    ]
+  },
+  {
+    "id": 2804498, "latin": "Chelonoidis ephippium",
+    "status": "region",
+    "place": "Pinzón Island, Galápagos",
+    "description": "The Charles Darwin Foundation checklist restricts this tortoise to Pinzón. Both ephippium and duncanensis have been used for the population on this island.",
+    "sources": [
+      ["Charles Darwin Foundation · Pinzón tortoise","https://datazone.darwinfoundation.org/en/checklist/?species=5271"]
+    ],
+    "sites": [
+      [-90.66,-0.61,"Pinzón Island",0]
     ]
   },
   {

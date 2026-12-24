@@ -17,11 +17,14 @@ Use a cellular taxon ID to check one species, genus, family or larger group. Thi
 ```sh
 node tools/museum-batch.mjs survey 31031
 node tools/museum-batch.mjs survey 6855
+node tools/museum-batch.mjs survey 8487
 mkdir -p sources/studio
 node tools/museum-batch.mjs gaps 6855 --limit 16 > sources/studio/scorpions.tsv
 ```
 
 In the pufferfish family, 191 dedicated paintings and 12 reviewed name links account for all 203 two-part names in this snapshot. The other 83 records include provisional identifications and hybrids. The scorpion survey also shows how many names still use a genus or family example. The report counts dedicated plates and name links only among standard two-part names.
+
+In the tortoise family, 69 plates and two reviewed links cover all 71 two-part names. A name in the catalog can be a synonym or a disputed form. Consult the references before treating a pair of records as distinct species. The [portrait audit](../tools/portrait-audit.mjs) checks coverage of both families. The [web audit](../tools/pages-audit.mjs) checks that each linked name can reach both the requested record and the plate owner.
 
 The `gaps` command writes an editable list. Comments identify each species, its family where available and the level of the current comparison. Add `--common` to limit the list to species with a common name in the local taxonomy. Omit `--limit` for all eligible names. An empty file means no gaps matched. Exporting a list does not reserve work.
 

@@ -335,9 +335,13 @@ function database(){
         if(!m||!qLower.includes(m[1].toLowerCase()))score-=280
       }
       if(/\b(?:sp|cf|aff)\.|[0-9]/i.test(r.latin))score-=350
-      return {r,score}
+      // A reviewed plate alias can refer to another catalog entry with
+      // different range evidence. An exact binomial keeps its own identity.
+      const exactName=normLatin===key&&/^[A-Z][a-z-]+ [a-z][a-z-]+$/.test(r.latin)
+      if(exactName)delete r.fuzzy
+      return {r,score,exactName}
     })
-    scored.sort((a,b)=>b.score-a.score||a.r.id-b.r.id)
+    scored.sort((a,b)=>b.exactName-a.exactName||b.score-a.score||a.r.id-b.r.id)
     const hits=scored.slice(0,20).map(({r})=>{delete r.rawParts;return r})
     postMessage({q,channel,hits})
   }

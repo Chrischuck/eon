@@ -46,12 +46,20 @@ for(const [prefix,part] of Object.entries(prefixes)){
 assert.equal(all.size,count)
 console.log('Verified',used.size,'search files and',all.size,'distinct species IDs')
 
-for(const [query,id] of [['cloudberry',57936],['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428],
+for(const [query,id] of [['cloudberry',57936],['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Dichotomyctere nigroviridis',2608428],
  ['Travancore tortoise',260633],['Forsten’s tortoise',260613],['Ploughshare tortoise',532073],
  ['Kākāpō',2489341],['Tauraco rossae',119412],['Palawan frogmouth',3149464],['Pomatomus saltatrix',94948],['Giardia intestinalis',5741]]){
  await worker.onmessage({data:query})
  assert.equal(response.hits[0]?.id,id,'Unexpected result for '+query)
  if(id===260633)assert(!response.hits.some(r=>r.id===260613),'Old Travancore alias resurfaced')
+}
+// Selecting an alternate name must retain that row's own map. The source
+// of the shared plate must still be offered under the same search.
+for(const [key,[target,,,name]] of Object.entries(source.museumSynonyms)){
+ await worker.onmessage({data:name})
+ assert.equal(response.hits[0]?.id,+key,'Lost record for '+name)
+ assert(!response.hits[0].fuzzy)
+ assert(response.hits.some(x=>x.id===target),'Lost plate owner for '+name)
 }
 for(const [query,group] of [['pufferfish','tetraodontidae'],['scorpion','scorpiones']]){
  assert.equal(source.museumClades[query],group)
