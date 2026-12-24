@@ -6,6 +6,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {gzipSync} from 'node:zlib'
+import vm from 'node:vm'
 
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'}
 const server=createServer(async(req,res)=>{
@@ -44,6 +45,12 @@ try{
  await page.goto(url)
  await opened()
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+ if(!process.argv[2]){
+  const source=vm.runInNewContext(await readFile('museum-index.js','utf8')+';({museumPortraits,museumBranches,museumSynonyms,museumClades})')
+  source.mapNames=vm.runInNewContext(await readFile('map-names.js','utf8')+';mapNames')
+  assert.ok(await page.evaluate(()=>JSON.stringify(window.eonMuseum))===JSON.stringify(source),
+   'Browser museum catalog differs from offline records')
+ }
  const sizes=await page.evaluate(()=>performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource')).map(r=>[r.name,r.encodedBodySize]))
  const bytes=sizes.reduce((sum,[,size])=>sum+size,0)
  console.log('Cold document and resources',bytes,'bytes',sizes.map(([path,len])=>[path.split('/').at(-1),len]))

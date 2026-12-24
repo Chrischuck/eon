@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,270 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,279 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -151,6 +151,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 - Look for the black dot on each white wing of the [fruit-tree borer](https://chrischuck.github.io/eon/?view=museum&filter=692631), the eggs carried on the [golden egg bug’s back](https://chrischuck.github.io/eon/?view=museum&filter=186378) and the red tips of the [common malachite beetle’s wing cases](https://chrischuck.github.io/eon/?view=museum&filter=295700).
 - Compare the [black soldier fly](https://chrischuck.github.io/eon/?view=museum&filter=343691) with the [ivy bee](https://chrischuck.github.io/eon/?view=museum&filter=338708). Count the flight wings on each side.
 - Find the long snout of the [female cycad weevil](https://chrischuck.github.io/eon/?view=museum&filter=122736) and the green and white markings on the [spiny oak-slug moth](https://chrischuck.github.io/eon/?view=museum&filter=219333).
+- Compare the dark beads on [*Cerithiopsis ladae*](https://chrischuck.github.io/eon/?view=museum&filter=1202149) with the ridges on [*Pseudoliotia micans*](https://chrischuck.github.io/eon/?view=museum&filter=1273253). The blunt top of adult [*Rumina iamonae*](https://chrischuck.github.io/eon/?view=museum&filter=3216623) is natural. The tip breaks off as the snail grows.
 - Find the [Jinotega worm salamander](https://chrischuck.github.io/eon/?view=museum&filter=795474) by its tiny legs. Compare it with the [sand mason worm](https://chrischuck.github.io/eon/?view=museum&filter=41793), whose pale tentacles collect food. The [leaf-nosed anole](https://chrischuck.github.io/eon/?view=museum&filter=1562751) has a flexible projection above its snout.
 - Look for the toothed crest on the [wheel bug](https://chrischuck.github.io/eon/?view=museum&filter=72517), the twig-like wing tips of a [buff-tip moth](https://chrischuck.github.io/eon/?view=museum&filter=753216) and the pointed head of a [conehead termite soldier](https://chrischuck.github.io/eon/?view=museum&filter=52233).
 - Browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies) or [find a species still waiting for its own artwork](docs/museum-batches.md#find-missing-plates).
@@ -172,7 +173,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,710,224 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,717,056 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 
@@ -202,10 +203,14 @@ Pick a species you know well. One fossil, one better date or one correction to a
 
 The web edition sends [plate motion](tools/motion-codec.mjs) as changes in position and rotation between samples. Each build decodes the result and compares every vertex, index and rotation with the original data. The offline copy uses the same coordinates.
 
+The [museum catalog](tools/museum-codec.mjs) groups recurring names and uses short references for repeated labels during download. The app restores the original entries before search starts. Release checks compare every species, variant name, historical label, subgroup, credit and note with the offline catalog.
+
 To reproduce the web build in a clean checkout, install the project dependencies and use Node.js 24 or newer.
 
 ```sh
 node tools/motion-codec-test.mjs
+node tools/museum-codec-test.mjs
+node tools/coverage-docs.mjs
 node tools/pages.mjs
 node tools/pages-audit.mjs
 node tools/pages-test.mjs

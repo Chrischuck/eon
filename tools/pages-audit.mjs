@@ -4,6 +4,7 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {unpackMotion} from './motion-codec.mjs'
+import {unpackMuseum} from './museum-codec.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {albums,albumIndex,sha,onPaper} from './museum-albums.mjs'
 import sharp from 'sharp'
@@ -24,12 +25,14 @@ for(const key of ['poles','points','indices']){
 console.log('Verified',motion.poles.length/4,'plate rotations,',motion.points.length/6,'vertices and',motion.indices.length/3,'triangles')
 const app=read(base+'app.js').toString()
 const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
-const packed=gunzipSync(read(base+'museum.bin')).toString()
+assert.ok(read('index.html').toString().includes(unpackMuseum.toString()),'Different browser museum decoder')
+const packed=JSON.parse(gunzipSync(read(base+'museum.bin')))
+const decoded=unpackMuseum(packed)
 const source=vm.runInNewContext(fs.readFileSync('museum-index.js','utf8')+';({museumPortraits,museumBranches,museumSynonyms,museumClades})')
 source.mapNames=vm.runInNewContext(fs.readFileSync('map-names.js','utf8')+';mapNames')
-assert.ok(packed===JSON.stringify(source),'Web museum does not match the local catalog')
+assert.ok(JSON.stringify(decoded)===JSON.stringify(source),'Web museum does not match the local catalog')
 assert.ok(app.includes('const {'+Object.keys(source).join(',')+'}=window.eonMuseum'),'Missing registry in Pages runtime')
-const {museumPortraits:registry}=JSON.parse(packed)
+const {museumPortraits:registry}=decoded
 const artNames=vm.runInNewContext(fs.readFileSync('database.js','utf8')+';museumSearchNames')(registry)
 const all=new Set(),used=new Set()
 let response
