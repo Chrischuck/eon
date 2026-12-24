@@ -33,10 +33,10 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1584041,
+    "direct": 1584043,
     "historical": 250,
     "nameLink": 1,
-    "relatives": 1060778,
+    "relatives": 1060776,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -56,7 +56,7 @@
     "material": 2701,
     "mdd": 6069,
     "ocean": 17784,
-    "study": 131,
+    "study": 133,
     "vert": 22,
     "voucher": 126
   },
@@ -71,7 +71,7 @@
     "class": 19517,
     "domain": 58423,
     "family": 100266,
-    "genus": 800917,
+    "genus": 800915,
     "kingdom": 11053,
     "order": 48794,
     "phylum": 15069

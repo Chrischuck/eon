@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 18059,
-    "ncbi": 18058,
+    "plates": 18095,
+    "ncbi": 18094,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 18058,
-    "synonym": 22,
-    "genus": 549115,
-    "family": 1090489,
-    "order": 633160,
+    "species": 18094,
+    "synonym": 23,
+    "genus": 550066,
+    "family": 1096381,
+    "order": 626280,
     "group": 424403,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 106459
   },
   "collections": {
-    "eon": 1736,
+    "eon": 1772,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975371,
+    "binomials": 975334,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -100,9 +100,9 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 115,
-      "synonyms": 0,
-      "binomialsWaiting": 19325,
+      "species": 151,
+      "synonyms": 1,
+      "binomialsWaiting": 19288,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -620,11 +620,6 @@
       "count": 1860
     },
     {
-      "id": 81835,
-      "family": "Linyphiidae",
-      "count": 1830
-    },
-    {
       "id": 35587,
       "family": "Myxobolidae",
       "count": 1794
@@ -663,6 +658,11 @@
       "id": 4777,
       "family": "Peronosporaceae",
       "count": 1754
+    },
+    {
+      "id": 103887,
+      "family": "Bionectriaceae",
+      "count": 1722
     }
   ]
 }

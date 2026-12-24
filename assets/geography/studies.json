@@ -862,6 +862,23 @@
     ]
   },
   {
+    "id": 196125, "latin": "Misgolas robertsi",
+    "status": "region",
+    "place": "Illawarra, New South Wales",
+    "description": "Researchers recorded this tube-building spider around Minnamurra Falls, Willow Vale, Mount Terry and Kiama. These markers show reporting areas in the Illawarra. The World Spider Catalog now places it in Arbanitis.",
+    "sources": [
+      ["Australian Museum · Minnamurra Falls specimens","https://media.australian.museum/media/Uploads/Journals/17773/35_complete.pdf#page=10"],
+      ["Australian Museum · Distribution and burrow structure","https://journals.australian.museum/media/Uploads/Journals/21866/1553_complete.pdf#page=8"],
+      ["World Spider Catalog · Arbanitis robertsi","https://www.wsc.nmbe.ch/spec-data/20159/species"]
+    ],
+    "sites": [
+      [150.73,-34.63,"Minnamurra Falls area",0],
+      [150.8,-34.74,"Willow Vale near Gerringong",1],
+      [150.77,-34.59,"Mount Terry area",1],
+      [150.85,-34.67,"Kiama",1]
+    ]
+  },
+  {
     "id": 208353, "latin": "Skiffia francesae",
     "status": "recovery",
     "place": "Teuchitlán, Mexico",
@@ -1604,6 +1621,23 @@
     ],
     "sites": [
       [5.6,23.3,"Atakor, Hoggar Mountains",0]
+    ]
+  },
+  {
+    "id": 1046832, "latin": "Stasimopus robertsi",
+    "status": "region",
+    "place": "Pretoria district, South Africa",
+    "description": "A 2012 review confirmed four localities in Gauteng. The authors set aside several earlier reports because females of similar species can be hard to distinguish. These are records from a study, and current occupancy is uncertain.",
+    "sources": [
+      ["Engelbrecht and Prendini · Type material and diagnosis","https://repository.up.ac.za/server/api/core/bitstreams/0d5415a3-df08-4b02-aada-e1a057411eb1/content#page=9"],
+      ["Engelbrecht and Prendini · Verified records","https://repository.up.ac.za/server/api/core/bitstreams/0d5415a3-df08-4b02-aada-e1a057411eb1/content#page=19"],
+      ["American Museum Novitates · 2012 review","https://doi.org/10.1206/3732.2"]
+    ],
+    "sites": [
+      [28.17,-25.7,"Mayville",0],
+      [28.19,-25.69,"Wonderboompoort",1],
+      [28.24,-25.75,"Hatfield",1],
+      [28.3,-25.77,"Faerie Glen",1]
     ]
   },
   {

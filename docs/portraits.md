@@ -9,6 +9,7 @@ For example, select [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=
 ## Reading a plate
 
 - **Selected species** means the illustration is assigned to the selected taxon ID. Exact identity in this index still allows uncertainty about anatomy, sex, coloration, life stage and posture.
+- **Species complex** means a name has been used for more than one species. For example, the [ladybird spider](https://chrischuck.github.io/eon/?view=museum&filter=175337) illustrates a group of spotted males. The [taxonomic review](https://www.sssn.it/PDF/biblio_aracnidi/Rezac_Pekar_%26_Johannesen_2008_Zoo_37_263-287.pdf) explains why the name alone cannot identify one of them. Eon keeps this painting out of the pool of examples for other species.
 - **Species synonym** means a published treatment links two names. Some authorities disagree. Search the museum by the alternate scientific name or its NCBI ID to open that record with its shared painting. **Name history** opens the supporting reference.
 - **Genus, family or order example** means the named organism shares that branch. Eon also uses intermediate branches, such as a subfamily, and names the more specific shared branch in the explanation.
 - **Broader examples** can share only a class, phylum, larger clade or domain. They often look very different from the selection. Cell colors are illustrative.

@@ -17,7 +17,10 @@ const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
 // A reconstruction must never be the default for a living relative.
 // Keep the human journey separate from automatic primate comparisons.
 // The two contested Seychelles shell forms are illustrated for their own entries.
-export const ownOnly=new Set([9606,174718,175474])
+// The historical name Eresus cinnaberinus spans several species. Keep
+// its composite illustration and the explanatory label together.
+const nameLabels=new Map([[175337,'Species complex']])
+export const ownOnly=new Set([9606,174718,175474,...nameLabels.keys()])
 // Keep the gallery, viewer and map in agreement without loading geography
 // on each thumbnail. A historical record alone need not imply extinction.
 const historyLabels=new Map()
@@ -274,6 +277,10 @@ export function compileMuseum({ranks,record,label,path}){
  }
  clades.octopus=clades.octopuses
  Object.assign(portraits,supplemental)
+ for(const [id,label] of nameLabels)if(portraits[id]){
+  assert.ok(portraits[id][6]&&!historyLabels.has(id),'A disputed name needs its own field note '+id)
+  portraits[id][7]=label
+ }
  for(const [id,label] of historyLabels)if(portraits[id])portraits[id][7]=label
  // A shared painting carries the status into both the gallery and viewer.
  for(const [id,[target]] of Object.entries(synonyms)){
