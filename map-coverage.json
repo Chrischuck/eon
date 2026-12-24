@@ -58,8 +58,8 @@
     "clusters": 67122,
     "direct": 1595701,
     "historical": 518,
-    "nameLink": 1,
-    "relatives": 1048850,
+    "nameLink": 4225,
+    "relatives": 1044626,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -95,17 +95,23 @@
     "sealifebaseAlternate": 33143,
     "sealifebasePrimary": 3501
   },
+  "plantNames": {
+    "homotypic": 689,
+    "introduced": 8016,
+    "native": 34734,
+    "synonym": 3535
+  },
   "sharedRank": {
-    "clade": 6666,
+    "clade": 6647,
     "class": 19353,
     "domain": 58423,
-    "family": 96565,
-    "genus": 793866,
+    "family": 96447,
+    "genus": 789779,
     "kingdom": 11053,
     "order": 47889,
     "phylum": 15035
   },
-  "supportedBranches": 110950,
+  "supportedBranches": 110927,
   "threeViews": {
     "archive/aquatic/catalogue": 14,
     "archive/aquatic/inventory": 6,

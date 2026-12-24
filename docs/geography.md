@@ -148,6 +148,14 @@ Taxonomic issues and historical or captive-only status exclude a match. [Country
 
 Freshwater references locate countries or territories. For a marine country, the species, its FAO area and the country report must agree. The [boundary tool](../tools/map-waters.py) chooses a point in the overlap of the reported FAO area and the territory’s marine zone, checks it after rounding and omits contested and shared zones. When only a fishing area is supported, the map locates that whole region. Open **Records** to see the FAO code and scale of each marker. These broad areas do not establish the presence of a population at the marker. Up to 12 references are displayed for each species.
 
+### Regions under another botanical name
+
+Select [*Eucomis punctata*](https://chrischuck.github.io/eon/?q=Eucomis%20punctata&taxon=81749) and open **Records**. Kew files the plant as [*Eucomis comosa*](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:534992-1). Both names are based on the same type. The gold diamonds locate the Cape Provinces and KwaZulu-Natal. [*Cirrhaea loddigesii*](https://chrischuck.github.io/eon/?q=Cirrhaea%20loddigesii&taxon=1577546) likewise shares a type and a museum illustration with [*Cirrhaea dependens*](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:623130-1).
+
+The [Kew name table](../assets/geography/plant-names.tsv) connects 4,224 entries to the regions in WCVP 16. Of these, 689 names share a type. In the other 3,535 cases, Kew treats the name as a synonym but a different classification could split the species or narrow its distribution. For instance, [*Geum borisii*](https://chrischuck.github.io/eon/?q=Geum%20borisii&taxon=3763) shows the regions recorded for [*Geum coccineum*](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:725216-1) in that release. The live checklist may have newer reports. Blue diamonds denote introduced regions.
+
+The [name matcher](../tools/plant_regions.py) requires an unambiguous species name, matching family, original and accepted identifiers, and a native record. It excludes informal names, hybrids, disputed localities and regions flagged extinct. The accepted species can have a different genus. A new specimen, range or historical record takes priority. These maps never supply examples to other species. The coverage report counts them under `nameLink`.
+
 ### Historical plant records
 
 Compare two Hawaiian mints. [*Phyllostegia rockii*](https://chrischuck.github.io/eon/?q=Phyllostegia%20rockii&taxon=141779) has a single square on Maui. [*Phyllostegia variabilis*](https://chrischuck.github.io/eon/?q=Phyllostegia%20variabilis&taxon=141781) has three, on Kure Atoll, Midway Atoll and Laysan. Zoom in to separate nearby squares or open **Records** and select an island.
@@ -338,6 +346,17 @@ When GBIF differs from the original archive on family, the [authorship check](..
 Locality checks still apply. The [Arizona wildlife checklist](https://awcs.azgfd.com/appendices/appendix-c-master-species-list) and [Pima County survey](https://content.civicplus.com/api/assets/0d6990cf-1ea5-44f7-a0e1-134f5fa789e6#page=2) support records from Arizona. The Colorado label for *Sonorella insignis* and Oregon label for *S. sitiens* await confirmation. For [*Philalanka pirrieana*](https://chrischuck.github.io/eon/?q=Philalanka%20pirrieana&taxon=3210233), [Raheem and colleagues, account 129](https://www.academia.edu/129769638/A_Systematic_Revision_of_the_Land_Snails_of_the_Western_Ghats_of_India) identify the Western Ghats as its endemic region. The conflicting Cuba label remains on hold.
 
 Read `withheld.tsv` and inspect the proposed table, especially disagreements between island and country labels. The importer keeps one example per named area, preferring the latest unambiguous collection year. A country marker is suppressed when the specimen evidence already supplies a more specific area in that country. Review the source before replacing existing evidence. After review, copy all three proposed collection files to `assets/geography/` and run the packer below.
+
+### Check regional records under older plant names
+
+Use the same WCVP 16 archive as for the regional index. To verify only the published name matches, run `python3 tools/plant_regions.py`. For a fresh candidate table, use the complete map inputs so that records with their own evidence are excluded.
+
+```sh
+python3 tools/map-index.py "$geo" --birds "$birds" --review-plant-names "$geo/plant-names.tsv"
+diff -u assets/geography/plant-names.tsv "$geo/plant-names.tsv"
+```
+
+Check the changes before copying the table to `assets/geography/plant-names.tsv`. The final fields give the named relationship and separate lists of native and introduced botanical country codes. Preserve both Kew references. Confirm any shared illustration against the same type and the scientific name on the artwork.
 
 ### Pack and test
 

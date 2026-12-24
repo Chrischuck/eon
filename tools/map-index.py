@@ -18,6 +18,7 @@ import re
 import journey_catalog as c
 import fish_history
 import plant_history
+import plant_regions
 import collection_places
 from checklist_regions import bioregions, subdivisions
 from map_inventories import inventories
@@ -504,7 +505,7 @@ def match_groups(records, areas):
         if tid in exclude or not binomial.fullmatch(c.name(tid)):
             continue
         data = provenance(tid)
-        if data.startswith((b'["link"', b'["area","ioc"')):
+        if data.startswith((b'["link"', b'["plantName"', b'["area","ioc"')):
             continue
         for ancestor in c.ancestors(tid):
             if c.ranks[ancestor] not in RANKS or ancestor == 131567:
@@ -515,7 +516,7 @@ def match_groups(records, areas):
     # Unnamed species can carry direct ID-matched evidence. They can also
     # support a close group with no named species at all.
     for tid in sorted(candidates):
-        if tid in exclude or provenance(tid).startswith((b'["link"', b'["area","ioc"')):
+        if tid in exclude or provenance(tid).startswith((b'["link"', b'["plantName"', b'["area","ioc"')):
             continue
         for ancestor in c.ancestors(tid):
             if c.ranks[ancestor] in RANKS and ancestor != 131567 and ancestor not in examples:
@@ -538,7 +539,7 @@ def match_groups(records, areas):
                 counts['clusters'] += 1
             elif source == 'tagged':
                 counts['sampleLabels'] += 1
-            elif source == 'link':
+            elif source in ('link', 'plantName'):
                 counts['nameLink'] += 1
             else:
                 counts['direct'] += 1
@@ -692,8 +693,12 @@ def main():
     parser.add_argument('--preview', action='store_true')
     parser.add_argument('--review-collections', type=Path, metavar='DIR',
                         help='Stage new museum records in this archive folder without changing the app')
+    parser.add_argument('--review-plant-names', type=Path, metavar='FILE',
+                        help='Write Kew name matches for gaps left after all other sources')
     parser.add_argument('--birds', type=Path, help='Also verify Avibase IDs in the original metadata')
     args = parser.parse_args()
+    if args.review_plant_names and (args.preview or args.review_collections):
+        parser.error('Plant name preparation requires a complete map build')
     c.load()
     records = {}
     curated(records, args.birds)
@@ -734,8 +739,17 @@ def main():
             row.append(identities[tid])
         records[tid] = dump(row)
     print('Museum records', len(museums), 'species', sum(specimens.values()), 'areas', flush=True)
+    # Consult the name crosswalk only after direct, historical and
+    # specimen records. Do not displace any record or donate a linked map.
+    if args.review_plant_names:
+        rows = plant_regions.generate(lambda key: key not in records and key not in areas)
+        args.review_plant_names.write_text(''.join(rows), encoding='utf-8')
+        return
+    plant_links = plant_regions.pack(records, areas, dump)
+    print('Plant names', plant_links, flush=True)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
+    stats['plantNames'] = plant_links
     stats['cubeBatches'] = progress
     stats['collectionAreas'] = specimens
     stats['collectionAuthorities'] = len(identities)

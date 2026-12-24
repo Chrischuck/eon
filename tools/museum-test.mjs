@@ -173,6 +173,7 @@ try{
   assert.match(await page.innerText('.plateChoice'),/Shares plate with Colomesus psittacus/)
   // Old scientific names keep their own map even when the artwork is shared.
   for(const [query,original,source,word,historical] of [
+   ['Cirrhaea loddigesii',1577546,125097,'Cirrhaea dependens',null],
    ['Eucomis punctata',81749,3804943,'Eucomis comosa',null],
    ['Avicularia versicolor',446524,2053167,'Caribena',null],
    ['Misgolas hubbardi',196123,3398466,'Arbanitis rapax',null],

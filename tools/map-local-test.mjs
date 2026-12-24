@@ -52,6 +52,33 @@ try{
   await page.press('#query','Enter')
   await page.waitForFunction(()=>current?.id===3052905&&!loadingJourney&&mapAt(current)?.other?.type==='aquatic')
   assert.deepEqual(requests,standalone?[]:[6883%1024+'.js','0.js',3052905%1024+'.js'])
+  // Keep the selected taxon visible when Kew files its regions under
+  // another species name. These are regions, not occurrence coordinates.
+  for(const [id,latin,accepted,ref,key,home,away,scope] of [
+   [81749,'Eucomis punctata','Eucomis comosa','535001-1','534992-1',2,0,'same type'],
+   [3763,'Geum borisii','Geum coccineum','725190-1','725216-1',5,2,'narrower range']
+  ]){
+   await page.fill('#query',latin)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney,id)
+   const data=await page.evaluate(()=>{
+    const view=mapAt(current)
+    return [current.latin,view.type,view.points.every(p=>p.region),
+     view.points.filter(p=>!p.introduced).length,view.points.filter(p=>p.introduced).length,
+     current.aim,view.points[0].name]
+   })
+   assert.deepEqual(data,[latin,'plantName',true,home,away,id===81749?[20.8,-29.82]:[20.09,41.08],
+    id===81749?'Cape Provinces':'Albania'])
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   const details=await section.innerText()
+   assert.ok(details.includes(scope)&&details.includes(accepted)&&details.includes('Native region'))
+   assert.equal(details.includes('Introduced region'),!!away)
+   assert.equal(await section.locator('a[href$="names:'+key+'"]').count(),1)
+   assert.equal(await section.locator('a[href$="names:'+ref+'"]').count(),1)
+   assert.equal(await section.locator('.switchMap').count(),0)
+   await page.click('#close')
+  }
   // A database can file a species under a name that NCBI now lists
   // as a synonym. Check both kinds of water report and the alternate view.
   for(const [id,latin,alias,source,code] of [

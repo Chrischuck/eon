@@ -41,6 +41,7 @@ update('README.md',[
  ['match a reviewed synonym. The remaining ',' show a labeled relative',v.genus+v.family],
  ['Every searchable cellular record has a map. **',' entries**',maps.counts.direct],
  ['linked to the entry itself. Another ',' have historical maps',maps.counts.historical],
+ ['For ',' entries, the source uses a different name.',maps.counts.nameLink],
  ['the label says so. For ',' entries, Eon identifies',maps.counts.relatives],
  ['For ',' entries, **Records** lets you compare',sum(maps.comparisonEntries)],
  ['This view is available for ',' species. Diamonds',alternate+primary],
@@ -48,6 +49,9 @@ update('README.md',[
  ['cellular entries in a snapshot of ',' [NCBI Taxonomy]',portraits.total]
 ])
 update('docs/geography.md',[
+ ['connects ',' entries to the regions in WCVP 16.',maps.plantNames.homotypic+maps.plantNames.synonym],
+ ['Of these, ',' names share a type.',maps.plantNames.homotypic],
+ ['In the other ',' cases, Kew treats the name',maps.plantNames.synonym],
  ['The collection index covers ',' species in',maps.directSources.museum],
  [' species in ',' reporting areas across',sum(maps.collectionAreas)],
  [' reporting areas across ',' published datasets',Object.keys(maps.collectionAreas).length],

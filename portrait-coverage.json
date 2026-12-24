@@ -10,8 +10,8 @@
   },
   "modernPortraits": {
     "species": 19344,
-    "synonym": 25,
-    "genus": 595284,
+    "synonym": 26,
+    "genus": 595283,
     "family": 1156944,
     "order": 532383,
     "group": 411267,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 974082,
+    "binomials": 974081,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -61,8 +61,8 @@
     "Plants": {
       "records": 423350,
       "species": 3272,
-      "synonyms": 1,
-      "binomialsWaiting": 357393,
+      "synonyms": 2,
+      "binomialsWaiting": 357392,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {

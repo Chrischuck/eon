@@ -22,7 +22,7 @@ const table=code=>JSON.parse(gunzipSync(Buffer.from(code,'base64')))
 const [raw,areas,checklists]=table(mapIndex[0])[0]
 const bits=Buffer.from(raw,'base64'),present=id=>!!(bits[id>>>3]&(1<<(id&7)))
 assert.equal(bits.length,Math.ceil(n/8))
-const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic','inventory','museum']
+const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','plantName','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic','inventory','museum']
 const types=new Uint8Array(n),areaTypes=new Uint8Array(n)
 const supported=new Uint8Array(n)
 const byRank=['','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
@@ -336,6 +336,31 @@ for(const line of read('assets/geography/basin-review.tsv').trimEnd().split('\n'
 }
 assert(noInland.has(3352788)&&noInland.has(173244)&&noInland.has(445388))
 assert(!noInland.has(1747994))
+// Name links use the WGSRPD table. Political codes later in regions.js
+// can reuse three-letter codes, so only read the botanical countries.
+const botanical=new Map(Array.from(runInNewContext(read('regions.js')+';regions.slice(0,369)'),(r,i)=>[r[3],i]))
+assert.equal(botanical.size,369)
+const plantLinks={native:0,introduced:0},plantReferences=new Set()
+for(const line of read('assets/geography/plant-names.tsv').trimEnd().split(/\r?\n/)){
+ const [key,latin,family,old,ref,name,accepted,current,method,native,introduced,...extra]=line.split('\t')
+ const id=+key,ids=path(id)
+ assert(!extra.length&&!areaTypes[id]&&!byId.has(id)&&ranks[id]===1&&label(id)===latin&&ids.includes(58023))
+ assert(binomial.test(name)&&binomial.test(latin)&&latin!==name)
+ assert.deepEqual(ids.filter(i=>ranks[i]===3).map(label),[family])
+ assert.deepEqual(ids.filter(i=>ranks[i]===2).map(label),[latin.split(' ')[0]])
+ assert(/^\d+$/.test(old)&&/^\d+$/.test(accepted)&&old!==accepted)
+ assert(/^\d+-\d+$/.test(ref)&&/^\d+-\d+$/.test(current)&&ref!==current&&!plantReferences.has(ref))
+ assert(method==='synonym'||method==='homotypic')
+ plantReferences.add(ref)
+ const home=native.split(',').map(v=>botanical.get(v)),away=introduced==='-'?[]:introduced.split(',').map(v=>botanical.get(v))
+ const all=home.concat(away)
+ assert(home.length&&all.every(Number.isInteger)&&new Set(all).size===all.length)
+ plantLinks.native+=home.length
+ plantLinks.introduced+=away.length
+ inc(plantLinks,method)
+ byId.set(id,['plantName',ref,name,current,method,home,away])
+}
+assert.deepEqual(plantLinks,metadata.plantNames)
 const checked=new Set(),protectedHistory=new Set()
 function checkRow(id,row,depth=0,secondary=false){
  assert(depth<3)
@@ -354,6 +379,16 @@ function checkRow(id,row,depth=0,secondary=false){
  }else if(type==='link'){
   assert.equal(depth,0);assert.equal(label(x),y)
   checkURL(row[3]);checkRow(x,row[4],depth+1)
+ }else if(type==='plantName'){
+  assert.equal(depth,0,'Plant name maps cannot serve as relatives')
+  const view=readLocations(row,areas,checklists)
+  assert(view.area.includes(y)&&view.desc.includes(y)&&view.credits.length===3)
+  assert.equal(view.points.length,row[5].length+row[6].length)
+  for(const [,url]of view.credits)checkURL(url)
+  for(const [j,p]of view.points.entries()){
+   assert(p.name&&validXY(p.x,p.y)&&p.cite[1].endsWith(row[3])&&p.region)
+   assert.equal(p.introduced,j>=row[5].length)
+  }
  }else if(type==='past'){
   assert.equal(depth,0,'Former distributions cannot serve as examples for other species')
   assert(y.length)
@@ -629,7 +664,7 @@ function checkRow(id,row,depth=0,secondary=false){
    }
   }
  }
- if(!depth&&['voucher','study','past','checklist','museum'].includes(type)){
+ if(!depth&&['voucher','study','past','checklist','museum','plantName'].includes(type)){
   assert.deepEqual(row.slice(0,row.length-options.length),byId.get(id),'Map differs from vetted data for '+id)
   checked.add(id)
  }
@@ -671,7 +706,7 @@ for(let id=2;id<n;id++){
  assert.equal(present(id),!!types[id])
  if(ranks[id]!==1)continue
  const src=sources[(types[id]||areaTypes[id])-1]
- if(!src||protectedHistory.has(id)||collectionNames.has(id)||src==='link'||src==='historical'||src==='tagged'||src==='ioc'||[9606,436495,37349,9275,187135,13266].includes(id))continue
+ if(!src||protectedHistory.has(id)||collectionNames.has(id)||src==='link'||src==='plantName'||src==='historical'||src==='tagged'||src==='ioc'||[9606,436495,37349,9275,187135,13266].includes(id))continue
  for(const node of path(id).slice(1))if(node!==131567&&[2,3,4,5,6,7,8,10].includes(ranks[node]))supported[node]=1
 }
 for(let id=2;id<n;id++){
@@ -682,7 +717,7 @@ for(let id=2;id<n;id++){
  const source=sources[(types[id]||areaTypes[id])-1]
  let kind
  if(source){
-  kind=source==='historical'?'historical':source==='cluster'?'clusters':source==='tagged'?'sampleLabels':source==='link'?'nameLink':'direct'
+  kind=source==='historical'?'historical':source==='cluster'?'clusters':source==='tagged'?'sampleLabels':source==='link'||source==='plantName'?'nameLink':'direct'
   if(kind==='direct')inc(found,source)
  }else{
   kind='relatives'

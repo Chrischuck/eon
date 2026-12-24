@@ -116,13 +116,25 @@ export function compileMuseum({ranks,record,label,path}){
   assert.ok(!otherNames.has(id)&&names.length&&names.every(n=>n&&n.length<=80&&!/[<>]/.test(n)),'Malformed name list '+key)
   otherNames.set(id,names)
  }
+ // An accepted name can have a broader meaning than the selected one.
+ // Share a Kew plate only for a reviewed name based on the same type.
+ const sameType=new Map()
+ for(const line of read('assets/geography/plant-names.tsv').trim().split(/\r?\n/)){
+  const [old,former,,,ipni,accepted,,current,method]=line.split('\t')
+  if(method==='homotypic')sameType.set(old,{ipni,former,accepted,current})
+ }
+ const kewPlates=new Map()
  for(const line of read('assets/museum/synonyms.tsv').trim().split(/\r?\n/)){
   const [old,former,key,accepted,source,context,...extra]=line.split('\t')
   assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
   const wattleSource='https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=1268610'
-  const kewSource='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:535001-1'
-  if(source===kewSource)assert.ok(+old===81749&&+key===3804943&&!!context,'Wrong Eucomis reference')
-  else if(source!==wattleSource)assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
+  const kewSource='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
+  if(source.startsWith(kewSource)){
+   const pair=sameType.get(old)
+   assert.ok(pair&&former===pair.former&&accepted===pair.accepted&&source===kewSource+pair.ipni&&context,
+    'Check Kew species pair '+former)
+   kewPlates.set(+key,pair.current)
+  }else if(source!==wattleSource)assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
   if(context!==undefined)assert.ok(context.trim()&&context.length<=300&&!/[<>]/.test(context),'Bad name note '+old)
   // NCBI files the two names of the copper anole under different family
   // names. Keep the exception to the exact pair in the cited treatment.
@@ -290,9 +302,15 @@ export function compileMuseum({ranks,record,label,path}){
    credit.push(latin.toLowerCase().replace(' ','-'))
    mothNames.delete(id)
   }
+  if(kewPlates.has(id)){
+   const key=album==='lilies'?row.proof[1]:album==='commons'?row.proof[4]:null
+   assert.equal(kewPlates.get(id),key,'Check Kew plate identity '+latin)
+   kewPlates.delete(id)
+  }
   add(id,10000000+id,latin,display===latin&&english||display,credit)
   expected++
  }
+ assert.equal(kewPlates.size,0,'Missing plate for Kew synonym')
  assert.equal(mothNames.size,0,'Unmatched UKMoths name')
  assert.equal(linked.size,0,'Unlinked album names '+[...linked.keys()].join(', '))
  for(const {images} of readPacks())found+=Object.keys(images).length

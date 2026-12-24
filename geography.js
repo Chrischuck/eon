@@ -131,6 +131,24 @@ function readLayer(data,areas,checklists){
    area:'Diamonds mark representative locations within river basins. The fish may live in just one stream in a large drainage. Blue indicates an introduction.'+
     (count>points.length?' Showing '+points.length+' of '+count+' matching basins.':'')}
  }
+ if(type==='plantName'){
+  const [,older,latin,accepted,method,native,introduced]=data
+  const url='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
+  const cite=['Kew · '+latin,url+accepted]
+  const list=(ids,away)=>ids.map(id=>{
+   const [name,x,y]=regions[id]
+   return {name,x,y,region:true,cite,introduced:away,detail:away?'Introduced region':'Native region'}
+  })
+  const points=list(native,false).concat(list(introduced,true))
+  const place=points.length===1?points[0].name:points.length+' botanical regions'
+  const scope=method==='homotypic'?'Both names refer to the same type specimen or illustration.':
+   'Kew groups the selected name with this species. Other treatments may give it a narrower range.'
+  const area='Kew reports these regions under '+latin+'. '+scope+' Gold diamonds mark native regions and blue diamonds mark introductions. Each marker represents a region. Its position is approximate.'
+  const names=points.slice(0,3).map(p=>p.name).join(', ')
+  const rest=points.length-3
+  const desc='Kew accepts the name '+latin+'. Its published range includes '+names+(rest>0?' and '+rest+' more '+(rest===1?'region':'regions'):'')+'. '+scope
+  return {type,key:'Kew · Name match',place,desc,area,points,credits:[cite,['Name history',url+older],['Kew · WCVP 16',refs.kew[1]]]}
+ }
  if(type==='past'&&a.startsWith('kew:')){
   const entry=['Kew · Plants of the World Online','https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+a.slice(4)]
   const source=['World Checklist of Vascular Plants 16','https://doi.org/10.34885/egs6-cp24']
@@ -471,6 +489,7 @@ function mapCaption(s,region){
  if(s.extinct)return 'Extinct · historical range'
  if(data?.related)return data.type==='link'?'Name reference · '+data.related:'Related species · '+data.points.length+(data.points.length===1?' record':' records')
  if(data?.historical==='Historical records')return data.key
+ if(data?.type==='plantName')return data.key+' · '+data.place
  if(data?.type==='gard'||data?.type==='basin')return data.key
  if(data)return data.key+(data.historical?' · historical range':data.points.length>1?' · '+data.points.length+(data.type==='grid'||data.type==='ocean'||data.type==='voucher'?' records':' areas'):'')
  if(region){
