@@ -21,17 +21,29 @@ const heldPages=new Map([
  [8782112,'caption reports a historical misidentification'],
  [37526332,'historical homonym needs review'],
  [10866938,'verify the corrected determination in volume 110'],
- [9444961,'verify the corrected determination in volume 104']
+ [9444961,'verify the corrected determination in volume 104'],
+ [41709016,'figures too small to isolate'],
+ [41711845,'unresolved identification of a river shark'],
+ [41725815,'Australian species on a Japanese collection sheet'],
+ [41733162,'review the Japanese sawtail identification'],
+ [41736022,'different species named in the title and catalog caption']
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
+const publishers={1008:8457,1108:6752,2144:6683}
+export function printLineage(row,ids){
+ const book=commonsSlug(row.slug),[,,,,key,code]=row.proof
+ if(book==='kawahara'&&key.startsWith('col-'))return ids.includes(33208)&&ids.includes(publishers[code])
+ if(book==='raver'||book==='kawahara')return [7898,7777,7878,7745].some(k=>ids.includes(k))
+ return ids.includes(58023)
+}
 export function checkCommonsProof(row){
- const fish=commonsSlug(row.slug)==='raver'
+ const book=commonsSlug(row.slug)
  assert.ok(row.proof?.length===8&&row.proof.every(k=>typeof k==='string'&&k.length&&k.length<=190&&!/[\t<>\n\r]/.test(k)))
  const [name,title,family,basis,key,code,rights,original]=row.proof
  assert.ok(name===row.latin&&binomial.test(name)&&!unresolved.has(name))
@@ -39,10 +51,19 @@ export function checkCommonsProof(row){
  assert.ok(['title','caption','both'].includes(basis))
  if(basis!=='caption')assert.ok(new RegExp('(?<![a-z-])'+name+'(?![a-z-])','i').test(title))
  assert.match(original,/^[a-f0-9]{40}$/)
- if(fish){
+ if(book==='raver'||book==='kawahara'){
   assert.match(family,/^[A-Z][a-z]+idae$/)
+  if(book==='kawahara'){
+   assert.match(title,/^Naturalis Biodiversity Center - RMNH\.ART\.\d+ - .+ - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour\.jpeg$/)
+   assert.equal(rights,'PD-old-100-expired')
+   if(key.startsWith('col-')){
+    assert.match(key,/^col-[A-Z0-9]{2,12}$/)
+    assert.ok(Object.hasOwn(publishers,code))
+    return
+   }
+  }else assert.ok(fishRights.includes(rights))
   assert.match(key,/^[1-9]\d{0,6}$/)
-  assert.ok(code==='-'&&fishRights.includes(rights))
+  assert.equal(code,'-')
  }else{
   assert.match(family,/^[A-Z][a-z]+aceae$/)
   assert.match(key,/^\d+-\d+$/)
@@ -60,7 +81,8 @@ export function commonsURL(row){
  assert.ok((thumb||url.origin==='https://upload.wikimedia.org')&&!url.username&&!url.password&&!url.hash&&
   seq.length===(thumb?8:6)&&seq.slice(0,offset).join('/')===head&&
   /^[0-9a-f]$/.test(seq[offset])&&/^[0-9a-f]{2}$/.test(seq[offset+1])&&
-  seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(!thumb||seq[7]==='500px-'+name),
+  seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(!thumb||seq[7]==='500px-'+name)&&
+  (!row.slug.endsWith('-kawahara')||!thumb),
   'Unverified public file '+row.slug+' '+name)
  return url.href
 }
@@ -87,13 +109,13 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   }
   const line=ancestors(id)
   assert.ok(ranks[id]===1&&latin===label(id)&&line.some(k=>ranks[k]===3&&label(k)===family))
-  assert.ok(book==='raver'?[7898,7777,7878,7745].some(k=>line.includes(k)):line.includes(58023))
   assert.ok(kind==='jpg'||kind==='png')
-  const common=(book==='raver'&&record(id)[1])||item.common||record(id)[1]||latin
+  const common=(['raver','kawahara'].includes(book)&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:'page-'+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(book==='kawahara'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
+  assert.ok(printLineage(row,line),'Wrong biological group for '+latin)
   commonsURL(row)
   rows.push(row)
   seen.add(id)

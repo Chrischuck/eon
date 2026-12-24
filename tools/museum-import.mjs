@@ -9,6 +9,7 @@ import {onPaper,checkPrint} from './museum-albums.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {printSize} from './museum-regions.mjs'
 import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
@@ -37,7 +38,7 @@ async function encode(row){
  const input=sharp(file,{limitInputPixels:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
- const paper=onPaper(album)
+ const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
  if(album==='commons'){
   assert.ok(format===(row.file.endsWith('.png')?'png':'jpeg')&&(!pages||pages===1))
   const full=new URL(row.url).hostname==='upload.wikimedia.org'
@@ -45,13 +46,17 @@ async function encode(row){
    const digest=createHash('sha1').update(fs.readFileSync(file)).digest('hex')
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
-  assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
+  if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
+  else assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
  }else if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
  else if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
  const image=input.toColourspace('srgb')
  if(paper){
-  if(album==='batava'||album==='commons')image.resize(640,640,{fit:'inside',withoutEnlargement:true})
+  if(album==='batava'||album==='commons'){
+   const size=printSize(row.slug)
+   image.resize(size,size,{fit:'inside',withoutEnlargement:true})
+  }
   image.ensureAlpha()
  }else if(album==='bird'){
   assert.equal(Math.max(width,height),1070,'Review changed Bird Album export')

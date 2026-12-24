@@ -2,15 +2,15 @@
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines} from './museum-regions.mjs'
+import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles} from './museum-regions.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
 
 // Estimate the local color of the sheet from unprinted patches. A single
 // white threshold would mistake both foxing and pale petals for paper.
-function paperField(px,w,h){
- const step=24,nx=Math.ceil(w/step),ny=Math.ceil(h/step)
+function paperField(px,w,h,watercolour=false){
+ const step=watercolour?Math.max(26,Math.round(w*.043)):24,nx=Math.ceil(w/step),ny=Math.ceil(h/step)
  const grid=new Float32Array(nx*ny*3),tone=new Float32Array(nx*ny)
  const lum=new Uint8Array(w*h)
  for(let j=0;j<lum.length;j++){
@@ -43,7 +43,7 @@ function paperField(px,w,h){
  for(let j=0;j<tone.length;j++){
   const k=j*3
   const diff=Math.max(Math.abs(grid[k]-grid[k+1]-refRG),Math.abs(grid[k+1]-grid[k+2]-refGB))
-  reliable[j]=tone[j]>=base-34&&diff<15?1:0
+  reliable[j]=watercolour?+(tone[j]>=base-13&&diff<5):+(tone[j]>=base-34&&diff<15)
  }
  assert.ok(reliable.some(Boolean),'Unrecognized paper color')
  for(let d=1;reliable.includes(0);d++){
@@ -70,10 +70,68 @@ function paperField(px,w,h){
     const delta=t*(1-fy)+u*fy-px[j*4+c]
     hi=Math.max(hi,delta);lo=Math.min(lo,delta)
    }
-   score[j]=Math.min(255,Math.round(hi+.28*Math.max(0,hi-lo-6)))
+   // The white belly of a fish can be lighter and cooler than the sheet.
+   // Keep that signal as well as darker ink in the Naturalis watercolors.
+   const difference=watercolour?Math.max(hi,-lo*.85,(hi-lo-2)*1.25)*1.17:hi+.28*Math.max(0,hi-lo-6)
+   score[j]=Math.round(255*clamp(difference/255))
   }
  }
  return score
+}
+
+// Pencil contours can separate a nearly white belly from similarly
+// colored paper. Detect sustained changes on either side of a thin line,
+// averaging away individual paper grains before looking for an edge.
+function pencilEdges(px,score,w,h){
+ const n=w*h,gray=new Uint16Array(n),sample=new Uint16Array(n)
+ for(let j=0;j<n;j++)gray[j]=px[4*j]+2*px[4*j+1]+px[4*j+2]
+ for(let j=2*w+2;j<n-2*w-2;j++){
+  const sum=gray[j]*4+2*(gray[j-1]+gray[j+1]+gray[j-w]+gray[j+w])+
+    gray[j-w-1]+gray[j-w+1]+gray[j+w-1]+gray[j+w+1]
+  sample[j]=Math.round(sum/16)
+ }
+ for(let y=5;y<h-5;y++)for(let j=y*w+5;j<y*w+w-5;j++){
+  const dx=Math.abs(sample[j+2]-sample[j-2]),dy=Math.abs(sample[j+w*2]-sample[j-w*2])
+  const v=Math.max(dx,dy)+.35*Math.min(dx,dy)
+  if(v<=25||score[j]>=34||v>120&&score[j]<13)continue
+  score[j]=Math.max(score[j],Math.min(34,Math.round(v*.67-3)))
+ }
+}
+
+// Close short breaks in outlines before filling enclosed highlights.
+// Restrict this to profiles without openings between limbs or coils.
+function mendOutline(matte,w,h){
+ const n=w*h
+ for(const step of [1,w]){
+  for(let j=7*step;j<n;j++){
+   if(!matte[j]||matte[j-step])continue
+   for(let i=2;i<=7&&(step!==1||i<=j%w);i++)if(matte[j-i*step]){
+    for(let k=1;k<i;k++)matte[j-k*step]=192
+    break
+   }
+  }
+ }
+ const temp=matte.slice()
+ for(let j=w+1;j<n-w-1;j++){
+  if(temp[j]&&temp[j-1]&&temp[j+1]&&temp[j-w]&&temp[j+w])matte[j]=255
+ }
+}
+
+// A detected contour straddles the pencil line. On its outside, some
+// pixels are just unpainted paper. Use the earlier color measurement
+// within this narrow band, leaving even bright white interiors intact.
+function trimContour(matte,colour,w,h){
+ const n=w*h,depth=new Uint8Array(n)
+ for(let j=w+1;j<n-w-1;j++)if(matte[j])depth[j]=Math.min(5,1+Math.min(depth[j-1],depth[j-w]))
+ for(let j=n-w-2;j>=w+1;j--){
+  if(!depth[j])continue
+  const d=depth[j]=Math.min(depth[j],1+Math.min(depth[j+1],depth[j+w]))
+  if(d<5){
+   const pigment=clamp((colour[j]-13)/47)
+   const opacity=clamp((d-2.65)/2.3)
+   matte[j]=Math.round(matte[j]*Math.max(pigment,opacity))
+  }
+ }
 }
 
 // A shaded binding can join a specimen along one edge. Estimate a shadow
@@ -191,9 +249,11 @@ function selectSubject(score,w,h,fish,slug){
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
+ if(slug.endsWith('-kawahara')&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
  const seen=new Uint8Array(n)
+ const holeSize=slug==='2103615-curtis-82'?4:slug==='41714961-kawahara'?38:Math.max(38,n*.00038)
  for(let j=0;j<n;j++){
   if(matte[j]||seen[j])continue
   let start=0,end=1,outer=false
@@ -207,7 +267,7 @@ function selectSubject(score,w,h,fish,slug){
     seen[a]=1;queue[end++]=a
    }
   }
-  if(!outer&&(fish||end<(slug==='2103615-curtis-82'?4:Math.max(38,n*.00038))||fillDetail(slug,queue,end,w,h)))
+  if(!outer&&(fish||end<holeSize||fillDetail(slug,queue,end,w,h)))
    for(let i=0;i<end;i++)matte[queue[i]]=255
  }
  return {matte,l,r,t,b}
@@ -248,17 +308,20 @@ function applyDetails(shapes,score,w,h,keep){
 
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
- const fish=row.slug.endsWith('-raver')
+ const watercolour=row.slug.endsWith('-kawahara')
+ const fish=row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
  const paper=Buffer.from(px)
  for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
   const f=px[k+3]/255
   for(let c=0;c<3;c++)paper[k+c]=Math.round(px[k+c]*f+255*(1-f))
  }
- const score=paperField(paper,w,h)
- if(!fish)clearBinding(score,w,h)
+ const score=paperField(paper,w,h,watercolour)
+ const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
+ if(colour)pencilEdges(paper,score,w,h)
+ if(!fish||watercolour)clearBinding(score,w,h)
  // These engraved flowers and grasses are particularly light in the scan.
  const detail=fine.get(row.slug)||(!row.slug.startsWith('8706630-')&&pale.get(row.slug))
- if(detail){
+ if(detail&&!watercolour){
   const [x0,y0,x1,y1]=detail
   const faint=faintLines.has(row.slug)
   for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
@@ -303,6 +366,7 @@ export function cutPrint(px,w,h,album,row){
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
  const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug)
+ if(colour)trimContour(matte,colour,w,h)
  const width=r-l+1,height=b-t+1
  const rgba=Buffer.alloc(width*height*4)
  let visible=0,light=0
@@ -324,10 +388,12 @@ export function cutPrint(px,w,h,album,row){
  }
  const area=visible/(width*height),span=Math.max(width/w,height/h)
  assert.ok(area>.004&&area<.95&&span>.08,'Review silhouette area')
- const size=Math.max(width,height),pad=Math.round(size*.071)
- const xpad=Math.max(pad,Math.ceil((144-width)/2)),ypad=Math.max(pad,Math.ceil((144-height)/2))
+ const size=Math.max(width,height),scale=watercolour?Math.min(1,504/size):1
+ const pad=Math.round(size*scale*.071)
+ const xpad=Math.max(pad,Math.ceil((144-width*scale)/2)),ypad=Math.max(pad,Math.ceil((144-height*scale)/2))
  const image=sharp(rgba,{raw:{width,height,channels:4}})
-  .extend({left:xpad,right:xpad,top:ypad,bottom:ypad,background})
+ if(scale<1)image.resize(504,504,{fit:'inside'})
+ image.extend({left:xpad,right:xpad,top:ypad,bottom:ypad,background})
  return {image,stats:{l,r,t,b,area,span,visible,light:light/visible,width,height}}
 }
 

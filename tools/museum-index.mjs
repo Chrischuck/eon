@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
+import {printLineage} from './museum-commons.mjs'
 import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
 
@@ -141,7 +142,7 @@ export function compileMuseum({ranks,record,label,path}){
   const ids=path(id)
   const oldName=album==='flora'&&row.proof[3]==='nomenclator'
   const required={bird:8782,arcadia:2759,flora:oldName?2759:58023,
-   batava:row.proof?.[3]==='authority'?2759:58023,commons:slug.endsWith('-raver')?33208:58023}[album]
+   batava:row.proof?.[3]==='authority'?2759:58023,commons:2759}[album]
   assert.ok(required?ids.includes(required):album==='sea'&&!ids.includes(8782)&&
    [33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
   const credit=[album,slug],link=linked.get(id)
@@ -152,7 +153,7 @@ export function compileMuseum({ranks,record,label,path}){
   if(album==='commons'){
    const [,,family,,key,code]=row.proof
    assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong print family for '+latin)
-   if(slug.endsWith('-raver'))assert.ok([7898,7777,7878,7745].some(k=>ids.includes(k)))
+   assert.ok(printLineage(row,ids),'Wrong biological group for '+latin)
    const original={1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)

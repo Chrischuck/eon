@@ -16,6 +16,9 @@ export function matches(album,dir,{useLinks=true}={}){
  const read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'))
  const already=new Set(runInNewContext(fs.readFileSync('form-rules.js','utf8')+';Array.from(namedArt.keys())'))
  for(const line of fs.readFileSync('assets/museum/plates.tsv','utf8').trim().split(/\r?\n/))already.add(parseInt(line,10))
+ // Linked names deliberately share a reviewed plate. A second collection
+ // must not silently replace the link or count the same species twice.
+ for(const line of fs.readFileSync('assets/museum/synonyms.tsv','utf8').trim().split(/\r?\n/))already.add(parseInt(line,10))
  for(const other of albums)if(other!==album)for(const id of albumIndex(other).keys())already.add(id)
  if(album==='commons')return printMatches(dir,{ranks,label,path:lineage,record},already,albumIndex(album))
  if(album==='batava')return dutchMatches(dir,{n,ranks,label,path:lineage,record},already)

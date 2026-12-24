@@ -167,18 +167,21 @@ Review each full scan alongside the extracted specimen. The source identifier en
 
 ## Check public-domain natural history prints
 
-The [Commons reader](../tools/museum-commons.py) checks the artist or volume category, individual file rights, scientific subject category, and a second identification in the title or caption. It requires a unique local binomial in the correct genus and family. A vascular plant must be accepted without conflicting treatments in WCVP 16. A fish must have a matching species and family in FishBase. The [source evidence](../assets/museum/albums/commons/records.tsv) records the taxon ID, Commons page and collection, scientific name, file title, family, evidence type, Kew or FishBase key, optional USDA symbol, rights tag and original file fingerprint.
+The [Commons reader](../tools/museum-commons.py) checks the artist or volume category, individual file rights, scientific subject category, and a second identification in the title or caption. It requires a unique local binomial in the correct genus and family. A vascular plant must be accepted without conflicting treatments in WCVP 16. A fish must have a matching species and family in FishBase. The [source evidence](../assets/museum/albums/commons/records.tsv) records the taxon ID, Commons page and collection, scientific name, file title, family, evidence type, Kew, FishBase or Catalogue of Life key, optional USDA symbol or checklist ID, rights tag and original file fingerprint.
 
-Start with the local Kew and USDA inputs above and the FishBase tables from the [native waters build](geography.md#prepare-the-local-source-cache). Install PyArrow for the FishBase cross-check. Cache the metadata separately from the scans.
+Start with the local Kew and USDA inputs above and the FishBase tables from the [native waters build](geography.md#prepare-the-local-source-cache). Install PyArrow for the FishBase cross-check. For the Naturalis watercolors, use the pinned Catalogue of Life Base archive from the same build. Keep the metadata separate from the scans.
 
 ```sh
 dir=sources/studio/commons
 python3 tools/museum-commons.py sources/studio/commons-meta "$dir" \
-  --fetch --curtis 146 --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
+  --fetch --curtis 146 --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip \
+  --fish sources/studio/fish --catalogue sources/studio/geo/col-2026.zip
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
+
+The Naturalis import checks the collection, artist and dates, then verifies each original download against the Commons fingerprint. Fish use the FishBase check above. Other animals need one accepted Catalogue of Life name with a matching genus, family and source checklist. Eon also checks the local lineage against that checklist. The importer follows the pencil contours and pigment on the page so pale bodies and fins remain visible against the dark gallery.
 
 The [scan annotations](../tools/museum-regions.mjs) keep the original colors of pale flowers where the outline has faded and remove intrusive rulers and secondary figures. Coordinates are fractions of the original page from the top left. Inspect the extracted plate on navy next to the original before adding an entry. Run a full import after changing annotations for existing pages. The `--extend` option retains the older images.
 

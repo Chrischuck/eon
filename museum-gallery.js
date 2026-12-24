@@ -17,6 +17,7 @@ function paintedCatalog(){
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
 const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
+ kawahara:'kawahara',kawaharakeiga:'kawahara',keiga:'kawahara',naturalis:'kawahara',
  thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',
  bilderurnordensflora:'lindman',lindman:'lindman',curtissbotanicalmagazine:'curtis',curtisbotanicalmagazine:'curtis',
  botanicalmagazine:'curtis',thebotanicalmagazine:'curtis',curtis:'curtis'}

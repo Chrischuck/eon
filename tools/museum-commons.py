@@ -22,6 +22,12 @@ BOOKS = {
     'kohler': 'Köhlers Medizinal-Pflanzen',
     'lindman': 'Bilder ur Nordens Flora',
 }
+COLLECTIONS = {
+    'kawahara': 'Kawahara Collection at Naturalis Biodiversity Center',
+}
+# The animal watercolor collection contains many fish, as well as crabs,
+# shrimp and reptiles. Validate each checklist on its own biological branch.
+CHECKLISTS = {1008: 8457, 1108: 6752, 2144: 6683}
 BINOMIAL = r'[A-Z][a-z]+ [a-z][a-z-]+'
 SPECIES = re.compile('(' + BINOMIAL + ') - botanical illustrations')
 FISH = re.compile('(' + BINOMIAL + ')(?: illustrations)?')
@@ -33,11 +39,13 @@ HERE = Path(__file__).parent
 dutch = runpy.run_path(str(HERE / 'museum-batava.py'))
 
 
-def volumes(last):
+def volumes(last, collections=False):
     yield from BOOKS.items()
     for n in range(1, last + 1):
         title = 'The' if n < 15 else "Curtis's"
         yield 'curtis-' + str(n), title + ' Botanical Magazine, Volume ' + str(n)
+    if collections:
+        yield from COLLECTIONS.items()
 
 
 def pages(directory, title, fetch):
@@ -73,6 +81,7 @@ def candidate(page, book, category):
     def get(key):
         return extra.get(key, {}).get('value', '')
     groups = set(get('Categories').split('|'))
+    animal = book == 'kawahara'
     fish = book == 'raver'
     rights = next((v for v in (RAVER if fish else RIGHTS) if v in groups), None)
     if (not rights or category not in groups or get('License') != 'pd'
@@ -82,7 +91,14 @@ def candidate(page, book, category):
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
         return
-    if fish:
+    if animal:
+        if ('Media donated by Naturalis Biodiversity Center' not in groups or
+                rights != 'PD-old-100-expired' or 'CC-PD-Mark' not in groups or
+                not re.fullmatch(r'File:Naturalis Biodiversity Center - RMNH\.ART\.\d+ - .+ - '
+                                 r'Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour\.jpeg',
+                                 page['title'])):
+            return
+    elif fish:
         artist = label(get('Artist'))
         if not re.search(r'\bRaver\b', artist, re.I):
             return
@@ -90,10 +106,17 @@ def candidate(page, book, category):
             return
     elif 'CC-PD-Mark' not in groups and not rights.endswith('-expired'):
         return
-    if not (image.get('thumbwidth') == 500 and (88 if fish else 380) <= image['thumbheight'] <= 1360):
+    if not (image.get('thumbwidth') == 500 and (88 if fish or animal else 380) <= image['thumbheight'] <= 1360):
         return
-    url = image['thumburl']
-    if urlsplit(url).netloc == 'upload.wikimedia.org':
+    url = image['url' if animal else 'thumburl']
+    if animal:
+        # A watercolor can occupy a small part of the sheet. Use the museum
+        # file at its native size and verify it against the source digest.
+        if not (url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
+                and 640 <= min(image['width'], image['height'])
+                and max(image['width'], image['height']) <= 2048 and image['size'] < 1000000):
+            return
+    elif urlsplit(url).netloc == 'upload.wikimedia.org':
         # Small originals can be served directly instead of upscaled.
         if not (270 <= image['width'] <= 500 and 88 <= image['height'] <= 1360
                 and image['size'] < 1000000 and
@@ -104,11 +127,11 @@ def candidate(page, book, category):
         return
     names = set()
     for group in groups:
-        hit = (FISH if fish else SPECIES).fullmatch(group)
+        hit = (FISH if fish or animal else SPECIES).fullmatch(group)
         if not hit:
             continue
         name = hit[1]
-        if fish and name.split(' ')[1] in ('illustrations', 'images', 'fish', 'fishes', 'drawings'):
+        if (fish or animal) and name.split(' ')[1] in ('illustrations', 'images', 'fish', 'fishes', 'drawings', 'paintings'):
             continue
         names.add(name)
     if len(names) != 1:
@@ -138,10 +161,10 @@ def candidate(page, book, category):
                 basis=source, url=url, kind=kind, original=image['sha1'], caption=caption[:240])
 
 
-def sources(folder, through, fetch):
+def sources(folder, through, fetch, collections=False):
     folder.mkdir(parents=True, exist_ok=True)
     result, seen = [], set()
-    for book, title in volumes(through):
+    for book, title in volumes(through, collections):
         count = 0
         for row in pages(folder, title, fetch):
             count += 1
@@ -171,19 +194,59 @@ def checklist(directory, needed):
     return fish
 
 
-def prepare(rows, folder, kew, usda, fish):
+def catalogue_names(archive, wanted):
+    """Check binomial, status, family, kingdom and publisher in the pinned CoL release."""
+    from zipfile import ZipFile
+    rules = runpy.run_path(str(HERE / 'map-checklist.py'))
+    digest = hashlib.sha256()
+    with archive.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != rules['CHECKSUM']:
+        raise ValueError('Unknown Catalogue of Life edition')
+    found = defaultdict(list)
+    epithets = {name.split()[1].encode() for name in wanted}
+    with ZipFile(archive) as z:
+        sources = rules['metadata'](z)
+        with z.open('NameUsage.tsv') as stream:
+            size = rules['columns'](stream, {0: 'ID', 3: 'sourceID', 6: 'status', 7: 'scientificName',
+                                            9: 'rank', 10: 'notho', 13: 'genericName', 14: 'infragenericEpithet',
+                                            15: 'specificEpithet', 16: 'infraspecificEpithet', 46: 'extinct',
+                                            57: 'family', 65: 'kingdom'})
+            for line in stream:
+                row = line.rstrip(b'\r\n').split(b'\t')
+                if len(row) != size or row[15] not in epithets or row[6] != b'accepted' or row[9] != b'species':
+                    continue
+                if row[10] or row[16] or row[46] not in (b'', b'false'):
+                    continue
+                name = row[13] + b' ' + row[15]
+                if row[7] not in (name, row[13] + b' (' + row[14] + b') ' + row[15]):
+                    continue
+                latin = name.decode()
+                if latin not in wanted or not re.fullmatch(b'[A-Z0-9]{2,12}', row[0]):
+                    continue
+                publisher = int(row[3] or 0)
+                found[latin, row[65]].append((publisher, row[57].decode(), row[0].decode()))
+    return {pair: hits[0] for pair, hits in found.items() if len(hits) == 1
+            and hits[0][0] in sources and hits[0][0] in CHECKLISTS}
+
+
+def prepare(rows, folder, kew, usda, fish, archive=None):
     plant = runpy.run_path(str(HERE / 'museum-flora.py'))
     wanted = {row['latin'] for row in rows}
     taxa = plant['plant_names'](kew, wanted)['taxa']
     us_names = plant['common_names'](usda)
     fish_names = checklist(fish, wanted)
+    needed = {row['latin'] for row in rows if row['book'] in COLLECTIONS}
+    catalog = catalogue_names(archive, needed) if archive and needed else {}
     c.load()
     index = c.index(wanted, {1})
     output, rejected = [], Counter()
     for row in rows:
         name = row['latin']
-        aquatic = row['book'] == 'raver'
-        selected = [i for i in index[1, name] if (33208 if aquatic else 58023) in c.ancestors(i)]
+        animal = row['book'] in ('raver', 'kawahara')
+        root = 33208 if animal else 58023
+        selected = [i for i in index[1, name] if root in c.ancestors(i)]
         if len(selected) != 1:
             rejected['no unique local match'] += 1
             continue
@@ -196,7 +259,13 @@ def prepare(rows, folder, kew, usda, fish):
             continue
         family, = families
         common, code = None, '-'
-        if aquatic:
+        if row['book'] == 'kawahara' and not {7898, 7777, 7878, 7745}.intersection(lineage):
+            pub, group, taxon = catalog.get((name, b'Animalia'), (0, '', ''))
+            if CHECKLISTS.get(pub) not in lineage or group != family:
+                rejected['no unique checklist match'] += 1
+                continue
+            key, code = 'col-' + taxon, str(pub)
+        elif animal:
             candidates = fish_names.get(name, [])
             if not ({7898, 7777, 7878, 7745}.intersection(lineage) and len(candidates) == 1
                     and candidates[0][0] == family):
@@ -220,7 +289,9 @@ def prepare(rows, folder, kew, usda, fish):
                 common, code = choices[0]['english'], choices[0]['code']
         output.append(dict(**row, id=tid, key=key, family=family, code=code, common=common))
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / 'metadata.json').write_text(json.dumps(output, ensure_ascii=False), encoding='utf-8')
+    staged = folder / 'metadata.json.tmp'
+    staged.write_text(json.dumps(output, ensure_ascii=False), encoding='utf-8')
+    staged.replace(folder / 'metadata.json')
     print('Verified labels including duplicates', len(output), dict(rejected))
 
 
@@ -233,6 +304,7 @@ if __name__ == '__main__':
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--usda', type=Path, required=True)
     cli.add_argument('--fish', type=Path, required=True)
+    cli.add_argument('--catalogue', type=Path, help='CoL Base ZIP for the Naturalis collection')
     args = cli.parse_args()
-    prepare(sources(args.cache, args.curtis, args.fetch), args.directory,
-            args.kew, args.usda, args.fish)
+    prepare(sources(args.cache, args.curtis, args.fetch, bool(args.catalogue)), args.directory,
+            args.kew, args.usda, args.fish, args.catalogue)

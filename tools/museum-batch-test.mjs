@@ -13,7 +13,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,commonsURL} from './museum-commons.mjs'
+import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -103,6 +103,22 @@ for(const [i,value] of [[0,'Ameiurus melas'],[1,'Ameiurus melas.jpg'],[2,'Fabace
 }
 for(const url of [sunfish.url.replace('thumb.wikimedia.org','example.com'),sunfish.url.replace('500px-','100px-'),sunfish.url.replace('93','a3')]){
  assert.throws(()=>commonsURL({...sunfish,url}))
+}
+// A source-specific checklist and a compatible local lineage are both required.
+const crab={latin:'Pinnotheres pholadis',slug:'41709015-kawahara',
+ proof:['Pinnotheres pholadis','Naturalis Biodiversity Center - RMNH.ART.13 - Pinnotheres pholadis - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg',
+ 'Pinnotheridae','both','col-L2J3V','1108','PD-old-100-expired','b3d9f7f4b514c5cdaf75a9458055ac408060c97e']}
+crab.url='https://upload.wikimedia.org/wikipedia/commons/7/79/'+crab.proof[1].replaceAll(' ','_')
+checkCommonsProof(crab)
+assert.equal(commonsURL(crab),crab.url)
+assert.ok(printLineage(crab,[33208,6752]))
+assert.ok(!printLineage(crab,[33208,8457]))
+assert.ok(!printLineage(crab,[6752]))
+assert.throws(()=>commonsURL({...crab,url:crab.url.replace('upload.wikimedia.org','example.com')}))
+for(const [i,value] of [[1,crab.proof[1].replace('pholadis','pisum')],[1,'Pinnotheres pholadis.jpeg'],[4,'col-'],[5,'1000'],[6,'PD-author']]){
+ const proof=crab.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...crab,proof}))
 }
 const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
  proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],
