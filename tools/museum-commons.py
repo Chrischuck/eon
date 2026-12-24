@@ -31,6 +31,7 @@ BOOKS = {
     'masclef': 'Atlas des plantes de France',
     'wallich': 'Plantae Asiaticae Rariores',
     'raver': 'Duane Raver',
+    'clarke': 'Illustrations of fish by Frank Edward Clarke',
     'thome': 'Thomé, Flora von Deutschland',
     'kohler': 'Köhlers Medizinal-Pflanzen',
     'lindman': 'Bilder ur Nordens Flora',
@@ -140,13 +141,16 @@ def candidate(page, book, category):
         return extra.get(key, {}).get('value', '')
     groups = set(get('Categories').split('|'))
     animal = book == 'kawahara'
-    fish = book == 'raver'
+    clarke = book == 'clarke'
+    fish = book in ('raver', 'clarke')
     fungus = book == 'cooke'
     series, _, volume = book.partition('-')
     plantarum = series == 'plantarum'
     sylva = book == 'sylva'
     lindenia = series == 'lindenia'
     allowed = COOKE_RIGHTS if fungus else RAVER if fish else RIGHTS
+    if clarke:
+        allowed = ('PD-Art (PD-old-100)', 'PD-old-100')
     if plantarum:
         allowed = (ANON_SCAN,)
     if sylva:
@@ -199,6 +203,12 @@ def candidate(page, book, category):
                 or not re.match(r'^(?:188[1-9]|1890|between 1888 and 1890)(?:$|date QS:)', date)
                 or 'Cooke' not in page['title']):
             return
+    elif clarke:
+        if (label(get('Artist')) != 'Frank Edward Clarke'
+                or not {'PD-New Zealand', 'CC-PD-Mark', 'Paintings in Te Papa'} <= groups
+                or not re.fullmatch(r'https?://collections[.]tepapa[.]govt[.]nz/object/\d+/?',
+                                    label(get('Credit')), re.I)):
+            return
     elif fish:
         artist = label(get('Artist'))
         if not re.search(r'\bRaver\b', artist, re.I):
@@ -209,10 +219,18 @@ def candidate(page, book, category):
         return
     if not (image.get('thumbwidth') == 500 and (88 if fish or animal else 380) <= image['thumbheight'] <= 1360):
         return
-    original = animal or (fungus and 500 <= min(image['width'], image['height'])
+    original = animal or clarke or (fungus and 500 <= min(image['width'], image['height'])
                           and max(image['width'], image['height']) <= 2560 and image['size'] < 1000000)
     url = image['url' if original else 'thumburl']
-    if animal:
+    if clarke:
+        # The original keeps narrow fin rays legible even if only a small
+        # fraction of this sheet will be included in the final plate.
+        if not (url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
+                and image['mime'] == 'image/jpeg' and 800 <= min(image['width'], image['height'])
+                and max(image['width'], image['height']) <= 7800 and image['size'] < 5000000
+                and image['width'] * image['height'] <= 40000000):
+            return
+    elif animal:
         # A watercolor can occupy a small part of the sheet. Use the museum
         # file at its native size and verify it against the source digest.
         if not (url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
@@ -256,6 +274,14 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if clarke:
+        # Several files use the specimen's historical determination. Accept
+        # that only after review, never by assuming the modern category wins.
+        neutral = re.fullmatch(r'Southern Pacific fishes illustrations by F[.]E[.] Clarke \d+(?: \d+)?[.]jpg', title)
+        if (not in_caption or not (in_title or neutral)
+                or not re.search(r'\bFrank Edward Clarke\b', caption)
+                or re.search(r'\b(?:probably|possibly|attributed|unknown)\b', caption, re.I)):
+            return
     if lindenia:
         if (not re.fullmatch(r'Lindenia - Iconographie des Orchidees - plate \d{3}\.jpg', title)
                 or not in_caption or not re.search(r'LINDEN\s*I\s*A', caption[:80], re.I)):
@@ -433,7 +459,7 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
         if row['page'] in conflicts:
             rejected['conflicting plate labels'] += 1
             continue
-        animal = row['book'] in ('raver', 'kawahara')
+        animal = row['book'] in ('raver', 'clarke', 'kawahara')
         fungus = row['book'] == 'cooke'
         root = 4751 if fungus else 33208 if animal else 58023
         selected = [i for i in index[1, name] if root in c.ancestors(i)]

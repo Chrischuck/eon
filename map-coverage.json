@@ -9,7 +9,7 @@
   },
   "comparisonEntries": {
     "archive": 4992,
-    "basin": 9089,
+    "basin": 9088,
     "catalogue": 9652,
     "gard": 9275,
     "grid": 112302,
@@ -37,8 +37,8 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1591798,
-    "historical": 250,
+    "direct": 1591797,
+    "historical": 251,
     "nameLink": 1,
     "relatives": 1053021,
     "sampleLabels": 3055,
@@ -49,7 +49,7 @@
     "ants": 3362,
     "aquatic": 6685,
     "archive": 847259,
-    "basin": 10454,
+    "basin": 10453,
     "catalogue": 29361,
     "checklist": 83,
     "gard": 10390,

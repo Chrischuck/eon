@@ -59,7 +59,7 @@ Try the [deathstalker scorpion along the Nile](https://chrischuck.github.io/eon/
 
 The [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905) has both occurrence records and a native-water report. Open **Records** and choose **Show native waters** to compare them. This view is available for 59,518 species. Diamonds show the reporting region, which can be much larger than the habitat. For [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988), **Records** shows why SeaLifeBase uses the name *Patella adansonii*.
 
-For 148,714 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
+For 148,713 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
 
 Compare [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20ocellatus&taxon=3352788), a deep-water fish off Venezuela, with the [anchovy in the Orinoco Delta](https://chrischuck.github.io/eon/?q=Anchoviella%20perezi&taxon=3351935). A river checklist can include fish found near its mouth. Eon checks the habitat before placing a marker inland.
 
@@ -67,7 +67,7 @@ Compare the tails on [Allen’s squirrel galago](https://chrischuck.github.io/eo
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,591,798 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,053,021 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,591,797 entries** have geographic evidence linked to the entry itself. Another 251 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,053,021 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,235 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,257 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -108,6 +108,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 - Explore [cave fish](https://chrischuck.github.io/eon/?view=museum&filter=cave%20fish) from the United States, Mexico, Ecuador and Thailand. The [cave angel fish](https://chrischuck.github.io/eon/?view=museum&filter=2769383) uses its wide paired fins to climb against a current. Its map marks the limestone region where researchers observed it.
 - Compare the six [lungfishes](https://chrischuck.github.io/eon/?view=museum&filter=lungfish). The Australian species has broad, fleshy fins. Its African and South American relatives have thin, trailing ones. Try [sharks](https://chrischuck.github.io/eon/?view=museum&filter=sharks), [skates](https://chrischuck.github.io/eon/?view=museum&filter=skates) or the two [panrays](https://chrischuck.github.io/eon/?view=museum&filter=panrays) to see how body shapes differ within a group.
 - Compare the [zebra pleco](https://chrischuck.github.io/eon/?q=Hypancistrus%20zebra&taxon=1747994) from the Xingu River with the [stone loach](https://chrischuck.github.io/eon/?view=museum&filter=135647). Open **Records** on the pleco to compare its part of the Xingu with the much larger Amazon drainage.
+- Browse [22 watercolors by Frank Edward Clarke](https://chrischuck.github.io/eon/?view=museum&filter=clarke). The [New Zealand grayling](https://chrischuck.github.io/eon/?q=Prototroctes%20oxyrhynchus&taxon=2996152) is extinct. Its map shows former river records, including the [1889 Hokitika River catch](https://teara.govt.nz/en/artwork/11124/grayling) that Clarke painted.
 - See the [alligator gar](https://chrischuck.github.io/eon/?q=Atractosteus%20spatula&taxon=7917) and [24 other fish illustrated by Duane Raver](https://chrischuck.github.io/eon/?view=museum&filter=Duane%20Raver). Look for the [peanut](https://chrischuck.github.io/eon/?q=Arachis%20hypogaea&taxon=3818) in [Köhler’s botanical plates](https://chrischuck.github.io/eon/?view=museum&filter=K%C3%B6hler).
 - Browse [89 Japanese watercolors by Kawahara Keiga](https://chrischuck.github.io/eon/?view=museum&filter=Kawahara). Zoom in on the fins of the [Japanese soldierfish](https://chrischuck.github.io/eon/?q=Ostichthys%20japonicus&taxon=181437) or the claws of a [pea crab](https://chrischuck.github.io/eon/?q=Pinnotheres%20pholadis&taxon=2486895).
 
@@ -170,7 +171,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. Over 1.65 million have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,338 have their own plate and 22 match a reviewed synonym. The remaining 64,423 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. Over 1.70 million have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,396 have their own plate and 22 match a reviewed synonym. The remaining 64,365 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 

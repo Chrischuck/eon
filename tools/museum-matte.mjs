@@ -258,7 +258,7 @@ function selectSubject(score,w,h,fish,slug){
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
- if(slug.endsWith('-kawahara')&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
+ if(/-(kawahara|clarke)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
  const seen=new Uint8Array(n)
@@ -318,7 +318,7 @@ function applyDetails(shapes,score,w,h,keep){
 
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
- const watercolour=row.slug.endsWith('-kawahara')
+ const watercolour=/-(kawahara|clarke)$/.test(row.slug)
  const fish=row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
  const paper=Buffer.from(px)
  for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
@@ -327,6 +327,13 @@ export function cutPrint(px,w,h,album,row){
  }
  const guide=outlines.get(row.slug)
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):inkMask(px,paper,w,h,album,row,watercolour,fish)
+ // The anglerfish lure forks several times. Preserve each ink stroke and
+ // discard the pale paper enclosed by its branches above the dark bulb.
+ if(row.slug==='62174179-clarke')for(let j=0;j<Math.floor(h*.214)*w;j++){
+  if(!matte[j])continue
+  const c=j*4
+  matte[j]=Math.round(matte[j]*clamp((226-Math.min(paper[c],paper[c+1],paper[c+2]))/55))
+ }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
  return finishPrint(paper,w,h,watercolour||!!guide,fish,matte,l,r,t,b)
 }
@@ -404,7 +411,7 @@ const amberTop=new Set([
  '9449-thome','8566-thome','8930-thome','9032-thome','9494-thome',
  '9571-thome','9087-thome','9555031-hartinger','9555434-hartinger'
 ])
-const greenMargin=new Set(['8689-thome','8948-thome','9449-thome'])
+const greenMargin=new Set(['9001-thome','8689-thome','8948-thome','9449-thome'])
 function fadeBinding(score,paper,w,h,slug){
  const margin=greenMargin.has(slug)
  const top=amberTop.has(slug)
@@ -638,6 +645,32 @@ function paperStrip(data,w,l,r,t,b){
  return false
 }
 
+// A scan can have a transparent middle and still carry a page border.
+// Flag long thin rules at the edge of the subject, including dark bindings
+// and strips of paper which only survive along one side of the scan.
+function hasFrame(data,w,l,r,t,b){
+ const span=Math.max(r-l+1,b-t+1)
+ const strip=Math.max(3,Math.round(span*.026))
+ function side(start,step,inward,length,depth){
+  if(length<span*.56||depth<5*strip)return false
+  let hits=0,detached=0,aligned=0
+  const tolerance=Math.max(2,Math.round(span*.008))
+  for(let x=0;x<length;x++,start+=step){
+   let i=0
+   while(i<strip&&data[start+inward*i]<96)i++
+   if(i===strip)continue
+   hits++
+   if(i<tolerance)aligned++
+   if(data[start+inward*strip*2]<48&&data[start+inward*strip*3]<48)detached++
+  }
+  // Slightly bowed blades of grass and tails can also run along the rim.
+  return hits>length*.76&&aligned>length*.74&&detached>length*.44
+ }
+ const top=(t*w+l)*4+3,width=r-l+1,height=b-t+1,row=w*4
+ return side(top,4,row,width,height)||side(top+(b-t)*row,4,-row,width,height)||
+  side(top,row,4,height,width)||side(top+(r-l)*4,row,-4,height,width)
+}
+
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
  let l=w,t=h,r=-1,b=-1,visible=0,clear=0,edge=0,open=0
@@ -653,6 +686,7 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(visible>w*h*.005,'Blank painting for '+name)
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
  assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
+ assert.ok(!hasFrame(data,w,l,r,t,b),'Scan frame on '+name)
  assert.ok(!insetPanel(data,w,h,l,r,t,b),'Inset panel on '+name)
  return {straightMargin:paperStrip(data,w,l,r,t,b)}
 }

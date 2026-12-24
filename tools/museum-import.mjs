@@ -36,7 +36,8 @@ const issues=[],marginReview=[],signatures=[],prepared=new Map()
 let count=0,totalBytes=0
 async function encode(row){
  const file=path.join(dir,row.file)
- const input=sharp(file,{limitInputPixels:4096*4096})
+ const clarke=album==='commons'&&row.slug.endsWith('-clarke')
+ const input=sharp(file,{limitInputPixels:clarke?4e7:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
@@ -48,6 +49,7 @@ async function encode(row){
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
   if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
+  else if(clarke)assert.ok(full&&format==='jpeg'&&Math.min(width,height)>=800&&Math.max(width,height)<=7800,'Bad Te Papa scan')
   else if(row.slug.endsWith('-cooke')&&full)assert.ok(Math.min(width,height)>=500&&Math.max(width,height)<=2560,'Bad fungi scan')
   else assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
  }else if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')

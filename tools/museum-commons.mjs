@@ -54,7 +54,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|kawahara|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -64,7 +64,7 @@ export function printLineage(row,ids){
  const book=commonsSlug(row.slug),[,,,,key,code]=row.proof
  if(book==='cooke')return code==='2073'&&ids.includes(4751)&&ids.includes(155619)
  if(book==='kawahara'&&key.startsWith('col-'))return ids.includes(33208)&&ids.includes(publishers[code])
- if(book==='raver'||book==='kawahara')return [7898,7777,7878,7745].some(k=>ids.includes(k))
+ if(book==='raver'||book==='clarke'||book==='kawahara')return [7898,7777,7878,7745].some(k=>ids.includes(k))
  return ids.includes(58023)
 }
 export function checkCommonsProof(row){
@@ -84,7 +84,7 @@ export function checkCommonsProof(row){
   assert.match(key,/^col-[A-Z0-9]{2,12}$/)
   assert.equal(code,'2073')
   assert.ok(['PD Old','PD-old-100','PD-old-70-expired','Author died more than 100 years ago public domain images'].includes(rights))
- }else if(book==='raver'||book==='kawahara'){
+ }else if(book==='raver'||book==='clarke'||book==='kawahara'){
   assert.match(family,/^[A-Z][a-z]+idae$/)
   if(book==='kawahara'){
    assert.match(title,/^Naturalis Biodiversity Center - RMNH\.ART\.\d+ - .+ - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour\.jpeg$/)
@@ -94,6 +94,9 @@ export function checkCommonsProof(row){
     assert.ok(Object.hasOwn(publishers,code))
     return
    }
+  }else if(book==='clarke'){
+   assert.ok(['PD-Art (PD-old-100)','PD-old-100'].includes(rights))
+   assert.ok(basis==='both'||basis==='caption'&&/^Southern Pacific fishes illustrations by F[.]E[.] Clarke \d+(?: \d+)?[.]jpg$/.test(title))
   }else assert.ok(fishRights.includes(rights))
   assert.match(key,/^[1-9]\d{0,6}$/)
   assert.equal(code,'-')
@@ -129,7 +132,7 @@ export function commonsURL(row){
   seq.length===(thumb?8:6)&&seq.slice(0,offset).join('/')===head&&
   /^[0-9a-f]$/.test(seq[offset])&&/^[0-9a-f]{2}$/.test(seq[offset+1])&&
   seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(thumb?seq[7]===suffix:!plantarum)&&
-  (!row.slug.endsWith('-kawahara')||!thumb),
+  (!/-(kawahara|clarke)$/.test(row.slug)||!thumb),
   'Unverified public file '+row.slug+' '+name)
  return url.href
 }
@@ -157,9 +160,9 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   const line=ancestors(id)
   assert.ok(ranks[id]===1&&latin===label(id)&&line.some(k=>ranks[k]===3&&label(k)===family))
   assert.ok(kind==='jpg'||kind==='png')
-  const common=(['raver','kawahara'].includes(book)&&record(id)[1])||item.common||record(id)[1]||latin
+  const common=(['raver','clarke','kawahara'].includes(book)&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(book==='clarke'?'clarke-':book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
   assert.ok(printLineage(row,line),'Wrong biological group for '+latin)

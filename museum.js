@@ -69,7 +69,7 @@ const printSources={
  sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
- raver:'Duane Raver',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
+ raver:'Duane Raver',clarke:'Frank Edward Clarke',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
 }
 // Checklist credits for public-domain prints identified through CoL Base.
 const printChecklists={
@@ -104,7 +104,7 @@ function engravingInfo(credit){
 }
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
- if(credit?.[0]==='commons')return {kawahara:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -125,13 +125,14 @@ function museumCredit(credit,summary=false){
  if(album==='commons'){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
-  const watercolour=plateSource(credit)==='kawahara'
-  const sources=[link(print.url,watercolour?'Naturalis collection':'Original and credits')]
+  const collection=plateSource(credit)
+  const linkText={kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(record.startsWith('col-')){
    const [source,doi,rights]=printChecklists[credit[4]]
    sources.push(link('https://www.catalogueoflife.org/data/taxon/'+record.slice(4),'Catalogue of Life'))
    sources.push(link('https://doi.org/'+doi,esc(source))+' · '+rights)
-  }else if(watercolour||plateSource(credit)==='raver')sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
+  }else if(['kawahara','clarke','raver'].includes(collection))sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
   else{
    sources.push(link('https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+record,'Kew'))
    if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))

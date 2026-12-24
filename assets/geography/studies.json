@@ -77,6 +77,23 @@
     ]
   },
   {
+    "id": 2996152, "latin": "Prototroctes oxyrhynchus",
+    "status": "EX",
+    "place": "New Zealand",
+    "description": "The New Zealand grayling, or upokororo, once lived in rivers on both main islands. Frank Edward Clarke painted a fish caught in the Hokitika River in 1889. The markers identify historical drainage basins. The precise capture site is unknown.",
+    "sources": [
+      ["Te Ara · Grayling from the Hokitika River","https://teara.govt.nz/en/artwork/11124/grayling"],
+      ["Tedesco and colleagues · Freshwater fish by river basin","https://doi.org/10.6084/m9.figshare.c.3739145"],
+      ["New Zealand Department of Conservation · Extinct freshwater fish","https://www.doc.govt.nz/globalassets/documents/science-and-technical/nztcs24entire.pdf#page=12"],
+      ["Museum of New Zealand Te Papa Tongarewa · F. E. Clarke, 1889","https://collections.tepapa.govt.nz/object/231647"]
+    ],
+    "sites": [
+      [171.112,-42.95,"Hokitika River basin, 1889",0],
+      [175.493,-41.075,"Ruamāhanga River basin",1],
+      [175.51,-38.165,"Waikato River basin",1]
+    ]
+  },
+  {
     "id": 8811, "latin": "Anomalopteryx didiformis",
     "status": "EX",
     "place": "North and South Islands, New Zealand",

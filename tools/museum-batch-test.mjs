@@ -170,6 +170,11 @@ async function exerciseReview(file){
  const {image}=cutPrint(pixels,w,h,'commons',{slug:'1234-raver'})
  const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
  assert.ok(!checkPlateMask(data,info,'clear').straightMargin)
+ for(const color of [0x313230db,0xf6eddaff]){
+  const frame=Buffer.from(data)
+  for(let x=12;x<info.width-12;x++)for(let y=3;y<6;y++)frame.writeUInt32BE(color,4*(info.width*y+x))
+  assert.throws(()=>checkPlateMask(frame,info,'frame'),/Scan frame/)
+ }
  const binding=Buffer.from(data)
  for(let x=23;x<83;x++)if(x%5)binding.writeUInt32BE(0xe8ab5ab8,(15*info.width+x)*4)
  assert.ok(checkPlateMask(binding,info,'binding').straightMargin)
@@ -271,6 +276,19 @@ async function exerciseReview(file){
 
 // A historical caption can refer to a different name. Test the modern
 // figure and family, as well as the checks that can veto an assignment.
+const grayling={latin:'Prototroctes oxyrhynchus',slug:'99931322-clarke',
+ proof:['Prototroctes oxyrhynchus','Southern Pacific fishes illustrations by F.E. Clarke 100 1.jpg',
+  'Retropinnidae','caption','6200','-','PD-Art (PD-old-100)','971c7ea3d05d627f0a78598f8214e59de1c6e0b8'],
+ url:'https://upload.wikimedia.org/wikipedia/commons/d/d7/Southern_Pacific_fishes_illustrations_by_F.E._Clarke_100_1.jpg'}
+checkCommonsProof(grayling)
+assert.equal(commonsURL(grayling),grayling.url)
+assert.ok(printLineage(grayling,[33208,7898]))
+assert.ok(!printLineage(grayling,[33208,6752]))
+for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'col-123'],[6,'PD-author']]){
+ const proof=grayling.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
 const sunfish={latin:'Acantharchus pomotis',slug:'1161739-raver',
  proof:['Acantharchus pomotis','Acantharchus pomotis.jpg','Centrarchidae','both','3357','-','PD US FWS','9f91ae6c471d4e619277fcca01e31f136cd3be1a'],
  url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Acantharchus_pomotis.jpg/500px-Acantharchus_pomotis.jpg'}
