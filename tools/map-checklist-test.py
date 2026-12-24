@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import journey_catalog as c
 from aquatic_names import from_dump
 from checklist_names import ChecklistNames
+from checklist_authors import compare, reviewed
 from map_inventories import matched
 
 data = runpy.run_path(str(Path(__file__).with_name('map-checklist.py')))
@@ -96,3 +97,30 @@ with TemporaryDirectory() as d:
     assert not match(rows.replace('1818', '1819'))
     assert not match(rows + names_line('includes', alias, 10090))
 print('Checked checklist name ownership, family, kingdom, authorship and exclusions')
+
+
+# A cross-family transfer requires an exact name and authority, a phylum
+# and an order or class. A duplicate accepted usage disqualifies the record.
+def verify(fields=None, *, same=False, ambiguous=False, authors=None):
+    values = {6: b'accepted', 9: b'species', 60: b'Rodentia', 62: b'Mammalia',
+              64: b'Chordata', **(fields or {})}
+    row = [v.decode() for v in usage(values)]
+    lineage = {2: 'Sciurus', 4: 'Rodentia', 5: 'Mammalia', 6: 'Chordata'}
+    if same:
+        lineage[3] = 'Sciuridae'
+    return compare(1, 'Sciurus griseus', lineage, {'ord1818'} if authors is None else authors,
+                   [row] * (2 if ambiguous else 1), {2144})
+
+
+assert verify() and verify({60: b''}) and verify({62: b''})
+assert not verify(same=True) and not verify(ambiguous=True)
+assert not verify(authors=set()) and not verify(authors={'ord1818', 'ord1820'})
+for invalid in [{0: b'?'}, {3: b'000'}, {6: b'synonym'}, {7: b'Sciurus carolinensis'},
+                {8: b'Ord, 1817'}, {8: b'Ord'}, {9: b'variety'}, {10: b'hybrid'}, {13: b'Other'},
+                {16: b'colorata'}, {46: b'true'}, {60: b'', 62: b''}, {64: b'Arthropoda'},
+                {65: b'Plantae'}]:
+    assert not verify(invalid), invalid
+verified = list(reviewed())
+assert len(verified) >= 827
+assert all(tid not in {1031279, 3369954, 3369955} for tid, *_ in verified)
+print('Verified', len(verified), 'checklist records with different or missing families')

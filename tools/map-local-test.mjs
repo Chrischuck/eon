@@ -79,6 +79,42 @@ try{
   }
   // Taxonomic disagreements can hide usable cells. Check the direct
   // name, the name published by WoRMS and a microbial lineage.
+  for(const [query,id,word,code] of [
+   ['Mediorhynchus grandis',60536,'Gigantorhynchidae','3YPK8'],
+   ['Parartemia zietziana',91572,'Australasia','75R4D'],
+   ['Cambarincola holti',60936,'Hoffman, 1963','Q976'],
+   ['Mindarus victoria',441617,'Country of type specimen','43J8P'],
+   ['Peroryctes broadbentii',1031279,'Goldie River'],
+   ['Peroryctes raffrayanus',65628,'Hides Ridge'],
+   ['Echymipera davidi',3369954,'Kiriwina Island'],
+   ['Echymipera echinista',3369955,'Iamega']
+  ]){
+   await page.fill('#query',query)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney,id)
+   const layer=await page.evaluate(()=>mapAt(current))
+   assert.equal(layer.type,code?'catalogue':'study')
+   if(id===65628){
+    assert.deepEqual(layer.points.map(p=>[p.x,p.y,p.region]),[[133.1,-.95,true],[142.85,-6.1,true]])
+   }else if(!code){
+    assert(layer.points.every(p=>p.x>=142&&p.x<=152&&p.y>=-10&&p.y<=-8))
+    assert.equal(layer.points.length,id===1031279?4:1)
+   }
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   const copy=await section.innerText()
+   assert(copy.includes(word),query+' '+copy.slice(0,220))
+   if(code){
+    assert(copy.includes('authorship')&&!copy.includes('as a synonym'))
+    if(id===91572){
+     assert(copy.includes('New Guinea')&&copy.includes('ITIS region'))
+     assert.deepEqual([layer.points[0].x,layer.points[0].y],[145,-17])
+    }
+    assert.equal(await section.locator('a[href$="/taxon/'+code+'"]').count(),1)
+    assert.equal(await section.locator('a[href$="wwwtax.cgi?id='+id+'"]').count(),1)
+   }
+   await page.click('#close')
+  }
   for(const [query,id,aim,aphia,code,alias] of [
    ['Perknaster aurantiacus',655534,[-56.5,-63.5],234941,'4F655'],
    ['Lucilina pectinoides',3199423,[78.5,8.5],386300,'3WC4Z'],

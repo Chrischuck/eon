@@ -2911,5 +2911,55 @@
       [37.9,26.6,"AlUla, Saudi Arabia",0],
       [39.7,27.2,"Jabal Arnan, Saudi Arabia",0]
     ]
+  },
+  {
+    "id": 1031279, "latin": "Peroryctes broadbenti",
+    "place": "Southeastern Papua New Guinea",
+    "description": "Museum specimens document giant bandicoots from the Goldie and Brown river areas east to the Cape Vogel Peninsula. These historical localities show where specimens were found. Occupancy today is uncertain.",
+    "sources": [
+      ["Aplin and colleagues · Giant bandicoot localities (2010)","https://doi.org/10.1206/3696.2"],
+      ["Mammal Diversity Database · Peroryctes broadbentii","https://www.mammaldiversity.org/taxon/1000247/"]
+    ],
+    "sites": [
+      [147.37,-9.27,"Goldie River · type locality",0],
+      [147.08,-9.25,"Brown River · 1970",0],
+      [149.38,-9.7,"Peria Creek near Opaigwari",0],
+      [149.97,-9.77,"Cape Vogel Peninsula near Menapi",0]
+    ]
+  },
+  {
+    "id": 3369954, "latin": "Echymipera davidi",
+    "place": "Kiriwina Island, Papua New Guinea",
+    "description": "The type locality of this spiny bandicoot is on Kiriwina in the Trobriand Islands. The published coordinates are approximate. A single locality cannot establish its full distribution on the island.",
+    "sources": [
+      ["Mammal Diversity Database · Echymipera davidi","https://www.mammaldiversity.org/taxon/1000224/"]
+    ],
+    "sites": [
+      [151,-8.5,"Kiriwina Island · approximate type locality",0]
+    ]
+  },
+  {
+    "id": 3369955, "latin": "Echymipera echinista",
+    "place": "Western Province, Papua New Guinea",
+    "description": "The specimen used to describe this spiny bandicoot was collected near Iamega, in the Wipim area, in 1989. That record leaves the extent of its present range unresolved.",
+    "sources": [
+      ["Mammal Diversity Database · Echymipera echinista","https://www.mammaldiversity.org/taxon/1000225/"]
+    ],
+    "sites": [
+      [142.97,-8.85,"Wipim near Iamega · 1989",0]
+    ]
+  },
+  {
+    "id": 65628, "latin": "Peroryctes raffrayana", "status": "region",
+    "place": "New Guinea",
+    "description": "Raffray’s bandicoot was described from the Bird’s Head Peninsula in western New Guinea. Camera traps also recorded it in the Hides Ridge and Moro survey area of Papua New Guinea. The Mammal Diversity Database uses the spelling Peroryctes raffrayanus.",
+    "sources": [
+      ["Mammal Diversity Database · Type locality and spelling","https://www.mammaldiversity.org/taxon/1000248/"],
+      ["Hides Ridge and Moro · Camera trap survey","https://pacific-data.sprep.org/system/files/291b09c5-1c74-4bd7-8a7d-b48e3c5b1883/smaller-PMA3-biodiversity-report-PDF-version-Jan-2018.pdf#page=172"]
+    ],
+    "sites": [
+      [133.1,-0.95,"Bird’s Head Peninsula, Indonesia",0],
+      [142.85,-6.1,"Hides Ridge and Moro survey area, Papua New Guinea",1]
+    ]
   }
 ]

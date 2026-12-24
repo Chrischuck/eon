@@ -111,6 +111,25 @@ for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)
  waterNames.set(code,[+key,alias])
 }
 const checklistNames=new Map(),checklistOwners=new Set(),checklistSynonyms={}
+const itisCoverage=new Set(),itisRegions={}
+const checklistAuthors={},authorRows=new Map(),mappedAuthorities=new Set()
+const authoritySources=JSON.parse(read('assets/geography/author-sources.json'))
+for(const [key,src] of Object.entries(authoritySources))assert.deepEqual(checklists[key],src)
+for(const line of read('assets/geography/checklist-authors.tsv').trim().split(/\r?\n/)){
+ const [key,latin,code,writer,local,listed,phylum,rank,group,source,points,...rest]=line.split('\t')
+ const id=+key,chain=path(id)
+ assert(!rest.length&&/^[A-Z0-9]{2,12}$/.test(code)&&!authorRows.has(code)&&binomial.test(latin))
+ assert.equal(ranks[id],1)
+ assert.equal(label(id),latin)
+ const lineage=r=>chain.filter(i=>ranks[i]===r).map(label)
+ assert(chain.includes(33208)&&/^(4|5)$/.test(rank)&&/\d{4}/.test(writer)&&authoritySources[source])
+ assert.deepEqual(lineage(2),[latin.split(' ')[0]])
+ assert.deepEqual(lineage(3),local==='-'?[]:[local])
+ assert.deepEqual(lineage(+rank),[group])
+ assert.deepEqual(lineage(6),[phylum])
+ assert(listed==='-'||local!==listed)
+ authorRows.set(code,[[code,id,null,local,listed,writer,+source],JSON.parse(points)])
+}
 const mapNames={}
 function verifyAlias(id,alias){
  const names=mapNames[id]??=[]
@@ -288,7 +307,22 @@ function checkRow(id,row,depth=0,secondary=false){
  }else if(type==='catalogue'){
   const [code,taxon,alias]=Array.isArray(x)?x:[x]
   assert(/^[A-Z0-9]{2,12}$/.test(code)&&y.length>0&&y.length<=12)
-  if(Array.isArray(x)){
+  if(authorRows.has(code)){
+   const [expected,regions]=authorRows.get(code)
+   assert.deepEqual(x,expected)
+   assert.deepEqual(y,depth?regions.slice(0,1):regions)
+   assert.equal(taxon,id)
+   const loc=readLocations(row,areas,checklists)
+   assert(!loc.alias&&loc.area.includes('authorship')&&loc.area.includes(x[5].replace(/^\((.+)\)$/,'$1')))
+   assert(loc.credits.some(src=>src[1]===authoritySources[x[6]][1]))
+   assert(loc.credits.some(src=>src[1].endsWith('wwwtax.cgi?id='+id)))
+   assert(loc.credits.some(src=>src[1].endsWith('/taxon/'+code)))
+   if(!depth){
+    assert(!secondary&&!mappedAuthorities.has(id))
+    mappedAuthorities.add(id)
+    inc(checklistAuthors,y[0][1]===3?'type':'distribution')
+   }
+  }else if(Array.isArray(x)){
    assert.equal(x.length,3)
    assert.equal(taxon,id)
    assert.deepEqual([taxon,alias],checklistNames.get(code))
@@ -300,6 +334,21 @@ function checkRow(id,row,depth=0,secondary=false){
    if(!depth)verifyAlias(id,alias)
    if(!depth)inc(checklistSynonyms,secondary?'alternate':'primary')
   }else assert(!checklistNames.has(code))
+  if(y.some(p=>p[2]===2144)){
+   const loc=readLocations(row,areas,checklists)
+   assert(loc.divisions&&loc.credits.some(src=>src[1]==='https://itis.gov/data_definition.html'))
+   for(const [i,[region,,source]] of y.entries()){
+    if(source!==2144)continue
+    const point=loc.points[i]
+    assert(point.region&&point.name!=='Australia'&&validXY(point.x,point.y))
+    if(region===594)assert(point.name==='Australasia'&&loc.area.includes('New Guinea'))
+    if(region==='Southern Asia')assert.equal(point.name,'South, East and Southeast Asia')
+    if(!depth){
+     itisCoverage.add(id)
+     inc(itisRegions,point.name)
+    }
+   }
+  }
   assert.equal(new Set(y.map(p=>p[0])).size,y.length)
   for(const [region,flag,source] of y){
    assert(regionKey(region)&&[0,1,2,3].includes(flag))
@@ -459,6 +508,9 @@ assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
 assert.deepEqual(marineSupplement,metadata.marineSupplement)
 assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
+console.log('Checked ITIS regions for',itisCoverage.size,'species, including',itisRegions.Australasia,'in Australasia')
+assert.equal(mappedAuthorities.size,authorRows.size)
+assert.deepEqual(checklistAuthors,metadata.checklistAuthors)
 assert.deepEqual(mapNames,JSON.parse(read('map-names.js').trim().slice('const mapNames='.length,-1)))
 assert.deepEqual(totals,metadata.counts)
 console.log('Checked',noInland.size,'replacements for inland fish markers')

@@ -91,6 +91,16 @@ function readLocations(data,areas,checklists){
  }
  return primary
 }
+// ITIS geographic divisions can extend well beyond the named country.
+// These are regional reference points, never additional occurrences.
+// https://itis.gov/data_definition.html (Geographic_Division)
+const itisAreas={
+ Australia:['Australasia',145,-17],
+ 'Southern Asia':['South, East and Southeast Asia',103,22],
+ 'Europe and northern Asia outside China':['Europe, West and northern Asia',48,50],
+ Oceania:['Pacific islands',171,-12],
+ 'Middle America':['Mexico and Central America',-93,17]
+}
 function readLayer(data,areas,checklists){
  const [type,a,b,sources,sites,status]=data
  const placeFor=key=>typeof key==='string'?[key,...areas[key]]:regions[key]
@@ -160,27 +170,42 @@ function readLayer(data,areas,checklists){
  }
  if(type==='catalogue'){
   const oneType=b[0][1]===3
-  const [code,taxon,alias]=Array.isArray(a)?a:[a]
+  const [code,taxon,alias,local,listed,author,publisher]=Array.isArray(a)?a:[a]
   const meanings=['Reported region','Native','Introduced','Country of type specimen']
   const credits=[geographicSources.catalogue,[alias||'Taxon '+code,'https://www.catalogueoflife.org/data/taxon/'+code]]
-  if(alias)credits.push(['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
+  if(alias||author)credits.push(['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
   const refs=new Map()
+  let identity=''
+  if(author){
+   const [name,url,license]=checklists[publisher]
+   refs.set(publisher,[name+' · '+license,url])
+   credits.push(refs.get(publisher))
+   const difference=local==='-'||listed==='-'?'One or both catalogues omit a family for this species.':
+    'NCBI places this species in '+local+' and the Catalogue of Life lists it in '+listed+'.'
+   identity=difference+' The scientific name, authorship ('+author.replace(/^\((.+)\)$/,'$1')+'), phylum and at least one of class or order agree. '
+  }
+  const divisions=b.some(([,,id])=>id===2144)
+  if(divisions)credits.push(['ITIS · geographic divisions','https://itis.gov/data_definition.html'])
   const points=b.map(([key,status,id])=>{
-   const [name,x,y]=placeFor(key)
+   const place=placeFor(key)
+   const [name,x,y]=id===2144&&Object.hasOwn(itisAreas,place[0])?itisAreas[place[0]]:place
    if(id&&!refs.has(id)){
     const [label,url,license]=checklists[id]
     refs.set(id,[label+' · '+license,url])
    }
-   return {x,y,name,region:true,detail:meanings[status],introduced:status===2,cite:refs.get(id)||credits[1]}
+   return {x,y,name,region:true,detail:id===2144&&!status?'ITIS region':meanings[status],introduced:status===2,cite:refs.get(id)||credits[1]}
   })
   const place=points.length===1?points[0].name:points.length+' reporting areas'
   const desc=oneType?'The type specimen for this name was collected in '+place+'. This documents the origin of that specimen.':
     'The Catalogue of Life reports '+points.slice(0,3).map(p=>p.name).join(', ')+(points.length>3?' and '+(points.length-3)+' more areas':'')+'. Open Records for the regional sources.'
   const area=oneType?'The diamond locates the country associated with the type specimen. Its present distribution may differ.':
     'Diamonds mark selected regions listed in taxonomic checklists. Blue diamonds indicate introductions. A reference point within a region does not show the extent of occupancy.'
-  return {type,points,place,credits,alias,key:oneType?'Type specimen':'Checklist distribution',
+  const scope=divisions?'The ITIS regions are broad. '+(points.some(p=>p.name==='Australasia')?
+    'Australasia includes Australia, New Guinea, New Zealand and nearby island groups. ':'')+
+    'A region alone cannot establish which countries the species inhabits. ':''
+  return {type,points,place,credits,alias,author,divisions,key:oneType?'Type specimen':divisions?'ITIS regions':'Checklist distribution',
    desc:(alias?'The checklist uses the name '+alias+'. ':'')+desc,
-   area:(alias?'NCBI lists '+alias+' as a synonym of this species. The Catalogue of Life uses that name for these records. ':'')+area}
+   area:(alias?'NCBI lists '+alias+' as a synonym of this species. The Catalogue of Life uses that name for these records. ':identity)+scope+area}
  }
  if(type==='aquatic'){
   const fish=a>0,db=fish?'FishBase':'SeaLifeBase'
@@ -339,7 +364,7 @@ function interpretLocations(s,key,data,areas,checklists){
  const points=data[1].map(([id,latin,row])=>{
   const loc=readLocations(row,areas,checklists)
   return {...loc.points[0],id,donor:latin,via:loc.credits[0],
-   attribution:loc.type==='aquatic'||loc.alias||loc.registry?loc.credits.slice(1):null}
+   attribution:loc.type==='aquatic'||loc.alias||loc.registry||loc.author||loc.divisions?loc.credits.slice(1):null}
  })
  const one=points.length===1
  const desc=(one?'The map shows a record for '+points[0].donor:'The map shows records for '+points.length+' other species')+

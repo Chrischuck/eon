@@ -65,7 +65,7 @@ Compare [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20oc
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,590,443 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,054,376 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,591,274 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,053,545 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -86,7 +86,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,185 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,198 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -129,6 +129,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Birds, mammals and amphibians</strong></summary>
 
+- Compare the tail of the [greater bilby](https://chrischuck.github.io/eon/?view=museum&filter=92651) with that of the extinct [lesser bilby](https://chrischuck.github.io/eon/?view=museum&filter=2932461). Open [the giant bandicoot](https://chrischuck.github.io/eon/?q=Peroryctes%20broadbenti&taxon=1031279) to see four historical localities across southeastern Papua New Guinea.
 - Look for the white fringe on the [western gray squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=53278) and the orange tip on the [Junín red squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=1473562). Search for either animal under the name on its checklist or the one in the gallery.
 - Compare the feathered legs of the [upland moa](https://chrischuck.github.io/eon/?view=museum&filter=8813) with the bare legs of the [little bush moa](https://chrischuck.github.io/eon/?view=museum&filter=8811). Look up [*Dinornis giganteus*](https://chrischuck.github.io/eon/?view=museum&filter=147464) to see why two scientific names share a painting. The map for each name keeps its own geographic evidence.
 - Try the [kākāpō](https://chrischuck.github.io/eon/?view=museum&filter=2489341) or [Asian frogmouths](https://chrischuck.github.io/eon/?view=museum&filter=Batrachostomus). [Check how older scientific names connect to the same bird](docs/museum-batches.md#check-older-bird-names).

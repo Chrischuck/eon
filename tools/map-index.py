@@ -270,6 +270,19 @@ def marine_supplement(folder, records, areas, credits, preview):
     return dict(counts)
 
 
+def classified_records(records, areas, credits):
+    """Apply the author-verified table only to uncovered animal species."""
+    import checklist_authors as authors
+    for key, row in json.loads(authors.SOURCES.read_text()).items():
+        assert credits.setdefault(key, row) == row
+    counts = Counter()
+    for tid, ref, points in authors.reviewed():
+        assert tid not in records and tid not in areas, ('Review overlapping source', tid)
+        records[tid] = dump(['catalogue', ref, points])
+        counts['type' if points[0][1] == 3 else 'distribution'] += 1
+    return dict(counts)
+
+
 def checklist_synonyms(synonyms, records, additional):
     """Apply only after direct evidence, preserving the opening map and its focus."""
     counts = Counter()
@@ -574,7 +587,7 @@ def search_names(records):
                 published.add(layer[3][1])
             if layer[0] == 'ocean' and isinstance(layer[1], list) and layer[1][2]:
                 published.add(layer[1][2])
-            if layer[0] == 'catalogue' and isinstance(layer[1], list):
+            if layer[0] == 'catalogue' and isinstance(layer[1], list) and layer[1][2]:
                 published.add(layer[1][2])
         if published:
             assert published <= wanted[tid]
@@ -645,12 +658,14 @@ def main():
             records[tid] = record
     linked = checklist_synonyms(synonyms, records, additional)
     marine = marine_supplement(args.folder, records, areas, credits, args.preview)
+    classifications = classified_records(records, areas, credits)
     comparisons, triple = comparison_layers(records, additional)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
     stats['marineSupplement'] = marine
+    stats['checklistAuthors'] = classifications
     stats['nativeWaters'] = native
     stats['waterSynonyms'] = names
     stats['checklistSynonyms'] = linked

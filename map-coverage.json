@@ -1,4 +1,8 @@
 {
+  "checklistAuthors": {
+    "distribution": 822,
+    "type": 5
+  },
   "checklistSynonyms": {
     "alternate": 417,
     "primary": 256
@@ -33,10 +37,10 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1590443,
+    "direct": 1591274,
     "historical": 250,
     "nameLink": 1,
-    "relatives": 1054376,
+    "relatives": 1053545,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -46,7 +50,7 @@
     "aquatic": 6685,
     "archive": 847259,
     "basin": 10454,
-    "catalogue": 28010,
+    "catalogue": 28837,
     "checklist": 83,
     "gard": 10390,
     "grid": 332745,
@@ -56,7 +60,7 @@
     "material": 2701,
     "mdd": 6069,
     "ocean": 24182,
-    "study": 135,
+    "study": 139,
     "vert": 22,
     "voucher": 126
   },
@@ -75,13 +79,13 @@
     "clade": 6697,
     "class": 19355,
     "domain": 58423,
-    "family": 97833,
-    "genus": 798014,
+    "family": 97471,
+    "genus": 797619,
     "kingdom": 11053,
-    "order": 47966,
+    "order": 47892,
     "phylum": 15035
   },
-  "supportedBranches": 110625,
+  "supportedBranches": 110724,
   "threeViews": {
     "archive/aquatic/catalogue": 14,
     "archive/aquatic/inventory": 6,

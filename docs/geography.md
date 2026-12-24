@@ -67,6 +67,12 @@ For 80 living species with a comparison, the first view is a published study. Ot
 
 The [checklist importer](../tools/map-checklist.py) recognizes the four levels of [WGSRPD edition 2](https://github.com/tdwg/wgsrpd/tree/52da7828aba9d461dd133c27b3bd7a4407161f54/109-488-1-ED/2nd%20Edition). The [local code table](../assets/geography/tdwg.tsv) lists larger regions, level-four subdivisions and selected finer matches. Where an exact subdivision has no marker, Eon uses the enclosing botanical territory. The table accepts both Slovakia codes in the print and electronic editions. Compact codes in free text are restricted to the psyllid, whitefly and lace bug checklists (1054, 1142 and 1144). Malformed codes and ambiguous place names are skipped.
 
+A second check covers [827 animals whose family assignments differ or are missing](../assets/geography/checklist-authors.tsv). It requires an exact binomial and a unique accepted animal species. Both sources must agree on the naming authority and year, phylum, and either order or class. Of these 827, 822 have checklist distribution data. For the remaining five, the map shows only the country of a type specimen. Open Records to inspect the match. The [review code](../tools/checklist_authors.py) checks identities, but a taxonomic match cannot resolve a misleading geographic label.
+
+The [ITIS geographic divisions](https://itis.gov/data_definition.html) use broad regions. Its Australia division spans New Guinea, Australia, New Zealand and neighboring islands. The map calls this region Australasia. The ITIS Southern Asia division includes much of East and Southeast Asia. These labels and reference points apply only to ITIS records. Australia as a country remains a separate marker in sources that report it that way.
+
+Three New Guinea bandicoots illustrate that problem. A broad label would put all three near the center of Australia. Eon uses the locations in [Aplin and colleagues](https://doi.org/10.1206/3696.2) for the giant bandicoot and the published type localities of [*Echymipera davidi*](https://www.mammaldiversity.org/taxon/1000224/) and [*E. echinista*](https://www.mammaldiversity.org/taxon/1000225/). Current occupancy at each site is uncertain.
+
 For 256 species, a checklist under a verified synonym supplies the first species-level location. Another 417 retain their original map and offer a checklist comparison. Try the [western gray squirrel](https://chrischuck.github.io/eon/?q=Hesperosciurus%20griseus&taxon=53278). The Catalogue of Life uses *Sciurus griseus* and NCBI uses *Hesperosciurus griseus*. Search recognizes both. For the [demoiselle crane](https://chrischuck.github.io/eon/?q=Anthropoides%20virgo&taxon=9111), open **Records** to compare occurrence cells with a checklist published under *Grus virgo*.
 
 The [regional importer](../tools/map_inventories.py) verifies the original table and accepts only unique species concepts with matching binomial, genus, family and kingdom. Eon retains the TaiCOL identifier with the citation. Subspecies and homonyms cannot supply a regional record. The figures separate species with only a checklist from alternate views.
@@ -242,6 +248,14 @@ To reproduce the checklist matches, use the same pinned NCBI dump used for the w
 ```sh
 python3 tools/map-checklist.py "$geo" --names sources/studio/ncbi/names.dmp
 git diff --no-index assets/geography/checklist-names.tsv "$geo/checklist-names.tsv"
+```
+
+To reproduce the author and year checks, run the following commands. Add `--candidates ids.txt` to screen other species with one NCBI taxon number per line. Review new records against locality evidence and existing maps before replacing the checked-in files. This review excludes three bandicoots from the broad checklist pass because their cited localities are more precise.
+
+```sh
+python3 tools/checklist_authors.py "$geo" --names sources/studio/ncbi/names.dmp
+git diff --no-index assets/geography/checklist-authors.tsv "$geo/checklist-authors.tsv"
+git diff --no-index assets/geography/author-sources.json "$geo/author-sources.json"
 ```
 
 The matcher validates [the checked-in name pairs](../assets/geography/water-names.tsv) against the source databases. Each row gives the NCBI identifier, catalog name, signed source record number, synonym, family and authorship. FishBase numbers are positive and SeaLifeBase numbers are negative. To reproduce the pairs from the [NCBI taxonomy dump](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/) used here, provide its extracted `names.dmp`. The script verifies the file digest in [aquatic_names.py](../tools/aquatic_names.py) and writes a separate review file. Check any changes in taxonomic usage before replacing the pairs.
