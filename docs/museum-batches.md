@@ -260,6 +260,8 @@ python3 tools/museum-commons.py sources/studio/commons-meta "$dir" \
   --fish sources/studio/fish --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-shells.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-insects.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
@@ -268,6 +270,8 @@ node tools/museum-import.mjs commons "$dir" --check
 For [*Illustrated Index of British Shells*](https://archive.org/details/illustratedindex00sowe) (1859), one sheet can contain dozens of different species. [The shell reader](../tools/museum-shells.py) checks G. B. Sowerby II’s authorship, the file, the numbered caption and the corresponding species category. Each name must resolve to a single animal in [MolluscaBase](https://doi.org/10.48580/d3cz.v94) (CC BY) and match the genus and family in Eon. The original index and sheet resolve two transcription errors in the online key, the heading of plate XIX and the number of *Otina* on XVI.
 
 Only [reviewed figures](../tools/sowerby-reviewed.tsv) enter the album. Each row contains a taxon ID, file and figure identifier, scientific name, checklist key, original SHA-1 and a rectangle in source pixels (left, top, width, height). Compare the printed number and the book’s description, hold uncertain historical names, then inspect the transparent figure on navy. Keep just one view of a species. [Reviewed lookalikes](../tools/museum-similar.tsv) group similar drawings by review number, species and the exact SHA-256 of each exported WebP. A changed file must pass the similarity check again.
+
+John Curtis’s [*British Entomology*](https://www.biodiversitylibrary.org/bibliography/8148) often shows an insect, a flowering plant and several anatomical studies on the same sheet. [The reader](../tools/museum-insects.py) checks the volume, artist, public domain declaration and library credit. It looks for the insect name in both the category and the insect caption, then checks the accepted binomial, genus and family against the Catalogue of Life and Eon’s insect lineage. The [review file](../tools/curtis-reviewed.tsv) uses the same columns as the shells. Choose one identifiable adult and check the wing membranes, legs and antennae on a dark background. Leave out uncertain identities and any figures that cannot be separated from the plant.
 
 For [*Lindenia*](https://www.biodiversitylibrary.org/bibliography/52302), the reader checks the five year categories from 1892 through 1896. It requires a dated Biodiversity Heritage Library file, the matching editorial credit, public domain mark, numbered plate and full scientific name in the caption. Only accepted orchids whose name and family agree with Kew and the local taxonomy qualify. When preparing additional plates, inspect the pale lips of the flowers, gaps between leaves and any separate pot or pencil study. A gray wash was printed around some flowers, so check those plates on the dark viewer background before adding their identifiers to `orchidWash`.
 

@@ -428,7 +428,7 @@ export function cutPrint(px,w,h,album,row){
   finishMargins(matte,paper,w,h,row.slug)
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- return finishPrint(paper,w,h,watercolour||shell||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
+ return finishPrint(paper,w,h,watercolour||shell||row.slug.includes('-insects-')||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
 }
 
 // Keep the colored sprig without its overlapping pencil study.
@@ -612,8 +612,57 @@ function watercolorSheet(score,w,h,slug,paper){
  }
 }
 
+// A narrow strip of the pale paper can stay attached to beetles or the
+// hairline edges of a wing. Look for a darker stroke a few pixels inward.
+// Preserve lightly colored interiors and isolated lines without a dark core.
+function featherInk(paper,matte,score,w,h,l,r,t,b){
+ const old=matte.slice(),sample=Buffer.from(paper)
+ const dirs=[1,-1,w,-w,1+w,1-w,w-1,-w-1]
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const i=y*w+x
+  if(!old[i]||score[i]>166||!score[i])continue
+  let peak=0,near=i
+  for(const d of dirs){
+   if(old[i+d]>64&&old[i+2*d]>64)continue
+   for(let k=1;k<=3;k++){
+    const j=i-k*d
+    if(!old[j])break
+    const weight=score[j]-(k-1)*25
+    if(weight>peak){peak=weight;near=j}
+   }
+  }
+  if(peak<=score[i])continue
+  const depth=clamp((peak-45)/92)
+  const ink=clamp((score[i]-13)/Math.min(170,peak-6))
+  const mix=depth*(1-ink)
+  matte[i]=Math.round(old[i]*(1-mix))
+  for(let c=0;c<3;c++)paper[i*4+c]=Math.round(sample[i*4+c]*(1-mix)+sample[near*4+c]*mix)
+ }
+}
+
+// Adjust the ink threshold on discolored sheets before tracing the wings.
+const insectInk=new Map([
+ ['10736000-insects-1-32',[1.3,0]],
+ ['10727157-insects-1-6',[1.25,0]],
+ ['10864145-insects-1-43',[1,6]],
+ ['10785206-insects-2-104',[1,60]],
+ ['10785274-insects-2-766',[1,29]],
+ ['10820605-insects-2-746',[1,36]],
+ ['10851130-insects-3-133',[1.17,0]],
+ ['10851156-insects-3-194',[1.24,0]],
+ ['10851167-insects-3-198',[1.64,4]],
+ ['10851276-insects-3-257',[1.2,0]],
+ ['10850253-insects-3-385',[1.85,0]],
+ ['10851408-insects-3-411',[1.28,1]],
+ ['10851106-insects-3-73',[1.4,2]]
+])
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
- const score=paperField(paper,w,h,watercolour||album==='walcott')
+ const insect=row.slug.includes('-insects-')
+ const score=paperField(paper,w,h,insect||watercolour||album==='walcott')
+ if(insect){
+  const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
+  for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))
+ }
  if(album==='walcott')watercolorSheet(score,w,h,row.slug,paper)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
  if(colour)pencilEdges(paper,score,w,h)
@@ -682,7 +731,12 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
   if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
- const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug)
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect)
+ if(insect){
+  softenWatercolor(matte,w,h,l,r,t,b)
+  featherInk(paper,matte,score,w,h,l,r,t,b)
+  applyDetails(omitMasks.get(row.slug),matte,w,h,false)
+ }
  if(colour)trimContour(matte,colour,w,h)
  return {matte,l,r,t,b}
 }

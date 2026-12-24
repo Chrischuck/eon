@@ -427,6 +427,43 @@ def checklist(directory, needed):
     return fish
 
 
+def prepare_figures(rows, directory, archive, collection, clade, publishers):
+    """Join reviewed collections to a unique accepted species in the expected lineage."""
+    wanted = {r['latin'] for r in rows}
+    if not wanted:
+        raise ValueError('No eligible labels for ' + collection)
+    taxa = catalogue_names(archive, wanted, publishers)
+    c.load()
+    index = c.index(wanted, {1})
+    report = Counter()
+    result = []
+    for row in rows:
+        latin = row['latin']
+        source, family, key = taxa.get((latin, b'Animalia'), (None, '', ''))
+        if source not in publishers:
+            report['no unique accepted species'] += 1
+            continue
+        ids = [tid for tid in index[1, latin] if clade in c.ancestors(tid)]
+        if len(ids) != 1:
+            report['no unique local species'] += 1
+            continue
+        tid, = ids
+        lineage = c.ancestors(tid)
+        if ([c.name(i) for i in lineage if c.ranks[i] == 3] != [family]
+                or [c.name(i) for i in lineage if c.ranks[i] == 2] != [latin.split()[0]]):
+            report['classification mismatch'] += 1
+            continue
+        result.append(dict(**row, id=tid, key='col-' + key, family=family, code=str(source)))
+    if not result:
+        raise ValueError('No figures passed the species checks')
+    result.sort(key=lambda x: tuple(int(i) for i in re.findall(r'\d+', x['book'])))
+    directory.mkdir(parents=True, exist_ok=True)
+    temporary = directory / f'{collection}.json.tmp'
+    temporary.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+    temporary.replace(directory / f'{collection}.json')
+    print(len(result), 'verified figures for', len({r['id'] for r in result}), 'species', dict(report))
+
+
 def catalogue_names(archive, wanted, publishers=CHECKLISTS):
     """Check binomial, status, family, kingdom and publisher in the pinned CoL release."""
     from zipfile import ZipFile

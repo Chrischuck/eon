@@ -17,7 +17,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,checkedShell,commonsURL,printLineage} from './museum-commons.mjs'
+import {checkCommonsProof,reviewedFigure,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -336,13 +336,31 @@ async function exerciseReview(file){
 
 // A historical caption can refer to a different name. Test the modern
 // figure and family, as well as the checks that can veto an assignment.
+const danceFly={id:1403661,latin:'Empis borealis',slug:'10735824-insects-1-18',
+ proof:['Empis borealis','Britishentomologyvolume1Plate18.jpg','Empididae','caption','col-8BZMG',
+  '1101','PD Old','220bfe7f3a4d47a6c5fe00d279bfed5d36dee44c'],
+ url:'https://upload.wikimedia.org/wikipedia/commons/9/94/Britishentomologyvolume1Plate18.jpg'}
+checkCommonsProof(danceFly)
+assert.equal(commonsURL(danceFly),danceFly.url)
+assert.deepEqual(reviewedFigure(danceFly),{left:81,top:714,width:476,height:442})
+assert.ok(printLineage(danceFly,[33208,50557]))
+assert.ok(!printLineage(danceFly,[33208,6447]))
+assert.throws(()=>checkCommonsProof({...danceFly,id:45954}))
+for(const slug of ['10735824-insects-2-18','10735824-insects-1-19','10735824-insects-0-18']){
+ assert.throws(()=>checkCommonsProof({...danceFly,slug}))
+}
+for(const [i,value] of [[0,'Taxus baccata'],[1,'Other insect.jpg'],[4,'col-22'],[5,'1130'],[6,'PD-author'],[7,'1'.repeat(40)]]){
+ const proof=danceFly.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...danceFly,proof}))
+}
 const mussel={id:45954,latin:'Dreissena polymorpha',slug:'27213686-shells-7-5',
  proof:['Dreissena polymorpha','Illustrated Index of British Shells Plate 07.jpg','Dreissenidae',
   'caption','col-37M79','1130','PD-old-100-expired','353251f7871e3136681f7fcea70a1a9ed82f8e9b'],
  url:'https://upload.wikimedia.org/wikipedia/commons/8/8b/Illustrated_Index_of_British_Shells_Plate_07.jpg'}
 checkCommonsProof(mussel)
 assert.equal(commonsURL(mussel),mussel.url)
-assert.deepEqual(checkedShell(mussel),{left:174,top:784,width:307,height:340})
+assert.deepEqual(reviewedFigure(mussel),{left:174,top:784,width:307,height:340})
 assert.ok(printLineage(mussel,[33208,6447]))
 assert.ok(!printLineage(mussel,[33208,7898]))
 assert.throws(()=>checkCommonsProof({...mussel,id:6579}))

@@ -23,6 +23,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  lindenia:'lindenia',lindeniaiconographiedesorchidees:'lindenia',iconographiedesorchidees:'lindenia',
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',
  sylva:'sylva',northamericansylva:'sylva',thenorthamericansylva:'sylva',redoute:'sylva',pierrejosephredoute:'sylva',
+ britishentomology:'insects',johncurtis:'insects',
  britishshells:'shells',illustratedindexofbritishshells:'shells',georgebrettinghamsowerbyii:'shells',gbsowerbyii:'shells',
  englishbotany:'sowerby',sowerby:'sowerby',jamessowerby:'sowerby',
  edwards:'edwards',edwardsbotanicalregister:'edwards',edwardssbotanicalregister:'edwards',botanicalregister:'edwards',

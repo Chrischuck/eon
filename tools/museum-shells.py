@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Identify numbered figures in G. B. Sowerby II's Illustrated Index of British Shells."""
 from argparse import ArgumentParser
-from collections import Counter
-import json
 from pathlib import Path
 import re
 import runpy
-
-import journey_catalog as c
 
 C = runpy.run_path(str(Path(__file__).with_name('museum-commons.py')))
 TITLE = 'Illustrated Index of British Shells'
@@ -77,42 +73,6 @@ def figures(page):
                        url=image['url'].split('?')[0], kind='jpg')
 
 
-def prepare(rows, directory, archive):
-    wanted = {r['latin'] for r in rows}
-    if not wanted:
-        raise ValueError('No eligible shell labels found')
-    taxa = C['catalogue_names'](archive, wanted, {MOLLUSCABASE})
-    c.load()
-    index = c.index(wanted, {1})
-    report = Counter()
-    result = []
-    for row in rows:
-        latin = row['latin']
-        source, family, key = taxa.get((latin, b'Animalia'), (None, '', ''))
-        if source != MOLLUSCABASE:
-            report['no unique MolluscaBase species'] += 1
-            continue
-        ids = [tid for tid in index[1, latin] if 6447 in c.ancestors(tid)]
-        if len(ids) != 1:
-            report['no unique local mollusc'] += 1
-            continue
-        tid, = ids
-        lineage = c.ancestors(tid)
-        if ([c.name(i) for i in lineage if c.ranks[i] == 3] != [family]
-                or [c.name(i) for i in lineage if c.ranks[i] == 2] != [latin.split()[0]]):
-            report['classification mismatch'] += 1
-            continue
-        result.append(dict(**row, id=tid, key='col-' + key, family=family, code=str(source)))
-    if not result:
-        raise ValueError('No shell figures passed the species checks')
-    result.sort(key=lambda x: tuple(map(int, x['book'].split('-')[1:])))
-    directory.mkdir(parents=True, exist_ok=True)
-    temporary = directory / 'shells.json.tmp'
-    temporary.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
-    temporary.replace(directory / 'shells.json')
-    print(len(result), 'verified figures for', len({r['id'] for r in result}), 'species', dict(report))
-
-
 if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
     cli.add_argument('cache', type=Path)
@@ -121,4 +81,4 @@ if __name__ == '__main__':
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Commons metadata')
     args = cli.parse_args()
     labels = [r for page in C['pages'](args.cache, TITLE, args.fetch) for r in figures(page)]
-    prepare(labels, args.directory, args.catalogue)
+    C['prepare_figures'](labels, args.directory, args.catalogue, 'shells', 6447, {MOLLUSCABASE})

@@ -66,13 +66,41 @@ function museumURL(tile){
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott'}
 const printSources={
  amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
- shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
+ insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
  raver:'Duane Raver',clarke:'Frank Edward Clarke',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
 }
 // Checklist credits for public-domain prints identified through CoL Base.
 const printChecklists={
+ 1005:['Catalogue of Craneflies of the World','10.48580/d37p.v15','CC0'],
+ 1021:['Orthoptera Species File','10.48580/d388.v60','CC BY'],
+ 1031:['Tineidae NHM','10.48580/d38l.v6','CC BY'],
+ 1032:['Cerambycidae database','10.48580/d38m','CC BY'],
+ 1037:['Vespidae','10.48580/d38s','CC BY'],
+ 1039:['WTaxa','10.48580/d38v.v16','CC BY'],
+ 1055:['Neuropterida Species of the World','10.48580/d39f.v11','CC BY'],
+ 1065:['Plecoptera Species File','10.48580/d39r.v51','CC BY'],
+ 1068:['Taxapad Ichneumonoidea','10.48580/d39v.v10','CC BY'],
+ 1101:['Systema Dipterorum','10.48580/d3bz','CC BY'],
+ 1103:['World Strepsiptera Database','10.48580/d3c3.v89','CC BY'],
+ 1120:['FADA Ephemeroptera','10.48580/d3cn.v7','CC BY'],
+ 1133:['Psocodea Species File','10.48580/d3d4.v50','CC BY'],
+ 1146:['Carabcat database','10.48580/d3dk.v11','CC BY'],
+ 1190:['The World of Jewel Beetles','10.48580/d3g3.v8','CC BY'],
+ 1204:['StaphBase','10.48580/d3gk','CC BY'],
+ 2141:['HymIS Pompilidae','10.48580/d4kv.v11','CC BY'],
+ 2207:['Alucitoidea','10.48580/d4n5.v90','CC0'],
+ 2362:['Catalogue of World Gelechiidae','10.48580/d4th.v223','CC0'],
+ 54937:['AntCat','10.48580/d49cf.v91','CC BY'],
+ 55353:['Sesiidae','10.48580/d49tr','CC BY'],
+ 55434:['Global Lepidoptera Index','10.48580/d49xk.v194','CC BY'],
+ 124661:['UCD','10.48580/d758p.v23','CC BY'],
+ 125101:['The World Odonata List','10.48580/d75rv.v53','CC BY'],
+ 185410:['Online Taxonomic Facility of Geometridae','10.48580/d9mhh.v27','CC BY'],
+ 219318:['World Catalogue of the Tortricidae','10.48580/dbzsq.v27','CC BY'],
+ 307245:["Háva's Catalogue",'10.48580/dgmcp','CC BY'],
+ 315660:['Blattodea Species File','10.48580/dgycv','CC BY'],
  1008:['The Reptile Database','10.48580/d37s.v34','CC BY'],
  1108:['World List of marine Brachyura','10.48580/d3c8.v99','CC BY'],
  1130:['MolluscaBase','10.48580/d3cz.v94','CC BY'],
@@ -99,7 +127,8 @@ function engravingInfo(credit){
  }
  if(credit[0]==='commons'){
   const [id,key,v,figure]=credit[1].split('-')
-  const name=key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
+  const name=key==='insects'?'John Curtis · Vol. '+v+', plate '+figure:
+   key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
    printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:'')
   return {name,url:'https://commons.wikimedia.org/?curid='+id}
  }
@@ -118,7 +147,7 @@ function engravingInfo(credit){
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -152,8 +181,9 @@ function museumCredit(credit,summary=false){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
-  const linkText={shells:'Original sheet',amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={insects:'Original sheet',shells:'Original sheet',amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
+  if(collection==='insects')sources.push(link('https://www.biodiversitylibrary.org/bibliography/8148',printSources.insects))
   if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))
   if(record.startsWith('col-')){
    const [source,doi,rights]=printChecklists[credit[4]]

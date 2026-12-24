@@ -72,41 +72,52 @@ export function clippingDigest(slug){
 }
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|kawahara|amsterdam|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|kawahara|amsterdam|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
-// Each source page contains several species, sometimes at different scales.
-// Bind the crop to the precise file and independent name and catalogue IDs.
-const shellFigures=new Map(),shellPlateIDs=new Map(),shellCrops=new Set(),shellTaxa=new Set()
-for(const line of fs.readFileSync(new URL('./sowerby-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
- const [id,slug,name,key,original,...box]=line.split('\t')
- const [page,,plate]=slug.split('-')
- assert.ok(commonsSlug(slug).startsWith('shells-')&&!shellFigures.has(slug))
- assert.ok(/^[1-9]\d{0,9}$/.test(id)&&!shellTaxa.has(id)&&binomial.test(name))
- assert.match(original,/^[a-f0-9]{40}$/)
- assert.match(key,/^col-[A-Z0-9]{2,12}$/)
- const sheet=page+'-'+original,crop=page+'-'+box.join('-')
- assert.ok(!shellPlateIDs.has(plate)||shellPlateIDs.get(plate)===sheet)
- assert.ok(!shellCrops.has(crop)&&box.length===4&&box.every(s=>/^[1-9]\d{0,3}$/.test(s)))
- const [left,top,width,height]=box.map(Number)
- assert.ok(Math.min(width,height)>=50&&Math.max(width,height)<=1280&&left+width<=1600&&top+height<=2600)
- shellPlateIDs.set(plate,sheet)
- shellCrops.add(crop)
- shellTaxa.add(id)
- shellFigures.set(slug,{id:+id,name,key,original,box:{left,top,width,height}})
+// Bind each reviewed crop to the original scan, species and checklist entry.
+// Different Sowerby figures can share a sheet. Each Curtis plate contributes
+// just one insect, even when there are several life stages or views.
+const figures=new Map(),taxa=new Set(),sheets=new Map(),regions=new Set()
+function reviewFigures(file,collection){
+ const shell=collection==='shells'
+ for(const line of fs.readFileSync(new URL(file,import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+  const [id,slug,name,key,original,...box]=line.split('\t')
+  const [page,,volume,number]=slug.split('-')
+  assert.ok(commonsSlug(slug).startsWith(collection+'-')&&!figures.has(slug))
+  assert.ok(/^[1-9]\d{0,9}$/.test(id)&&!taxa.has(id)&&binomial.test(name))
+  assert.match(original,/^[a-f0-9]{40}$/)
+  assert.match(key,/^col-[A-Z0-9]{2,12}$/)
+  const label=shell?'shells-'+volume:'insects-'+number
+  const sheet=page+'-'+original,crop=page+'-'+box.join('-')
+  assert.ok(!sheets.has(label)||shell&&sheets.get(label)===sheet)
+  assert.ok(!regions.has(crop)&&box.length===4&&box.every(s=>/^[1-9]\d{0,3}$/.test(s)))
+  const [left,top,width,height]=box.map(Number)
+  assert.ok(Math.min(width,height)>=50&&Math.max(width,height)<=1280)
+  assert.ok(left+width<=(shell?1600:2400)&&top+height<=(shell?2600:4000))
+  sheets.set(label,sheet)
+  regions.add(crop)
+  taxa.add(id)
+  figures.set(slug,{id:+id,name,key,original,box:{left,top,width,height}})
+ }
 }
-export function checkedShell(row){
- const fig=shellFigures.get(row.slug)
+reviewFigures('./sowerby-reviewed.tsv','shells')
+reviewFigures('./curtis-reviewed.tsv','insects')
+export function reviewedFigure(row){
+ const fig=figures.get(row.slug)
  assert.ok(fig&&fig.id===row.id&&fig.name===row.latin&&fig.key===row.proof[4]&&fig.original===row.proof[7],
-  'Unverified shell figure '+row.slug)
+  'Unverified figure '+row.slug)
  return {...fig.box}
 }
 
 const publishers={1008:8457,1108:6752,2144:6683}
+const insectSources=new Set([1005,1021,1031,1032,1037,1039,1055,1065,1068,1101,1103,1120,1133,1146,
+ 1190,1204,2141,2144,2207,2362,54937,55353,55434,124661,125101,185410,219318,307245,315660])
 export function printLineage(row,ids){
  const book=commonsSlug(row.slug),[,,,,key,code]=row.proof
+ if(book.startsWith('insects-'))return insectSources.has(+code)&&key.startsWith('col-')&&ids.includes(33208)&&ids.includes(50557)
  if(book.startsWith('shells-'))return code==='1130'&&key.startsWith('col-')&&ids.includes(33208)&&ids.includes(6447)
  if(book==='amsterdam')return key.startsWith('col-')&&['1108','2144'].includes(code)&&ids.includes(33208)&&ids.includes(publishers[code])
  if(book==='cooke')return code==='2073'&&ids.includes(4751)&&ids.includes(155619)
@@ -131,7 +142,15 @@ export function checkCommonsProof(row){
   assert.match(family,/^[A-Z][a-z]+idae$/)
   assert.equal(code,'1130')
   assert.equal(rights,'PD-old-100-expired')
-  checkedShell(row)
+  reviewedFigure(row)
+ }else if(book.startsWith('insects-')){
+  const [,volume,number]=book.split('-')
+  assert.equal(title,'Britishentomologyvolume'+volume+'Plate'+number+'.jpg')
+  assert.equal(basis,'caption')
+  assert.match(family,/^[A-Z][a-z]+idae$/)
+  assert.ok(String(+code)===code&&insectSources.has(+code))
+  assert.ok(['PD Old','Author died more than 100 years ago public domain images'].includes(rights))
+  reviewedFigure(row)
  }else if(book==='amsterdam'){
   const lead=name+' - - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBAINV0274 '
   assert.ok(title.startsWith(lead)&&/^\d{3} \d{2} \d{4}\.tif$/.test(title.slice(lead.length)))
@@ -197,17 +216,18 @@ export function commonsURL(row){
   seq.length===(thumb?8:6)&&seq.slice(0,offset).join('/')===head&&
   /^[0-9a-f]$/.test(seq[offset])&&/^[0-9a-f]{2}$/.test(seq[offset+1])&&
   seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(thumb?seq[7]===suffix:!plantarum&&!mounted)&&
-  (!/-(kawahara|clarke)$/.test(row.slug)&&!row.slug.includes('-shells-')||!thumb),
+  (!/-(kawahara|clarke)$/.test(row.slug)&&!figures.has(row.slug)||!thumb),
   'Unverified public file '+row.slug+' '+name)
  return url.href
 }
 
 export function printMatches(dir,{ranks,label,path:ancestors,record},already,previous){
  const data=JSON.parse(fs.readFileSync(path.join(dir,'metadata.json'),'utf8'))
- const shellFile=path.join(dir,'shells.json')
- if(fs.existsSync(shellFile)){
-  const extra=JSON.parse(fs.readFileSync(shellFile,'utf8'))
-  assert.ok(extra.every(x=>x.book.startsWith('shells-')))
+ for(const collection of ['shells','insects']){
+  const file=path.join(dir,collection+'.json')
+  if(!fs.existsSync(file))continue
+  const extra=JSON.parse(fs.readFileSync(file,'utf8'))
+  assert.ok(extra.every(x=>x.book.startsWith(collection+'-')))
   data.push(...extra)
  }
  const rows=[],seen=new Set(),reasons={},skipped=[],pages=new Set()
@@ -219,10 +239,11 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
  // additional sources contain another illustration of the same subject.
  for(const item of data){
   const {id,book,page,latin,title,basis,family,key,code,rights,original,url,kind}=item
-  const slug=page+'-'+book,shell=book.startsWith('shells-'),source=shell?slug:page
+  const slug=page+'-'+book,figure=/^(shells|insects)-/.test(book)
+  const source=book.startsWith('shells-')?slug:page
   assert.ok(Number.isSafeInteger(page)&&!pages.has(source))
   pages.add(source)
-  if(shell&&!shellFigures.has(slug)){reject(item,'shell figure awaiting review');continue}
+  if(figure&&!figures.has(slug)){reject(item,'figure awaiting review');continue}
   if(book==='amsterdam'&&!mountedPrints.has(page)){reject(item,'mounted print awaiting review');continue}
   if(heldPages.has(page)){reject(item,heldPages.get(page));continue}
   if(already.has(id)){reject(item,'existing Eon plate');continue}
@@ -235,7 +256,7 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   assert.ok(kind==='jpg'||kind==='png')
   const common=(['raver','clarke','kawahara'].includes(book)&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(book==='amsterdam'?'amsterdam-':book==='clarke'?'clarke-':shell||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(book==='amsterdam'?'amsterdam-':book==='clarke'?'clarke-':figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
   assert.ok(printLineage(row,line),'Wrong biological group for '+latin)
