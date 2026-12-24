@@ -6,6 +6,7 @@ import path from 'node:path'
 import os from 'node:os'
 import assert from 'node:assert/strict'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
+import {priorities,priorityRows} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
@@ -267,6 +268,15 @@ for(const sample of [{locality:'Fish market'},{habitat:'aquarium'},{taxonKey:124
 }
 assert.deepEqual(samples(fish,1245,[voucher,{...voucher,year:1998,key:456}]).map(r=>[r[2],r[3],r[5]]),[[76.5,10.5,1998]])
 
+// Priority lists are generated from the real packed geography. Feed one
+// straight back into the planner in an isolated folder without approving it.
+assert.throws(()=>priorities(33208,{rank:'class'}),/genus, family or order/)
+assert.throws(()=>priorities(33208,{limit:-1}),/positive limit/)
+const candidates=priorities(33208,{limit:4})
+const sources=JSON.parse(fs.readFileSync('map-coverage.json','utf8')).directSources
+assert.equal(new Set(candidates.map(row=>row.group)).size,4)
+assert.ok(candidates.every((row,i)=>row.rank==='family'&&row.records>0&&
+ (!i||row.records<=candidates[i-1].records)&&Object.hasOwn(sources,row.evidence)))
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)
@@ -276,6 +286,9 @@ try{
  const plates='assets/museum/plates.tsv'
  fs.mkdirSync('assets/museum/paintings',{recursive:true})
  fs.writeFileSync(plates,'')
+ fs.writeFileSync('priority.tsv',priorityRows(candidates))
+ const [proposed]=plan('prioritized',{input:'priority.tsv',branch:33208,grid:2})
+ assert.deepEqual(JSON.parse(fs.readFileSync(proposed+'/plan.json','utf8')).cells.map(row=>row.id),candidates.map(row=>row.id))
  const name='Batrachostomus chaseni'
  const record={usage:{canonicalName:name,rank:'SPECIES',key:'6101172',status:'ACCEPTED',type:'SCIENTIFIC'},
   classification:[{rank:'CLASS',name:'Aves'}],diagnostics:{confidence:100,matchType:'EXACT'}}

@@ -82,10 +82,11 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,172 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,190 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
+- Look for the toothed crest on the [wheel bug](https://chrischuck.github.io/eon/?view=museum&filter=72517), the twig-like wing tips of a [buff-tip moth](https://chrischuck.github.io/eon/?view=museum&filter=753216) and the pointed head of a [conehead termite soldier](https://chrischuck.github.io/eon/?view=museum&filter=52233).
 - Try the [kākāpō](https://chrischuck.github.io/eon/?view=museum&filter=2489341) or [Asian frogmouths](https://chrischuck.github.io/eon/?view=museum&filter=Batrachostomus). [Check how older scientific names connect to the same bird](docs/museum-batches.md#check-older-bird-names).
 - See the [alligator gar](https://chrischuck.github.io/eon/?q=Atractosteus%20spatula&taxon=7917) and [24 other fish illustrated by Duane Raver](https://chrischuck.github.io/eon/?view=museum&filter=Duane%20Raver). Look for the [peanut](https://chrischuck.github.io/eon/?q=Arachis%20hypogaea&taxon=3818) in [Köhler’s botanical plates](https://chrischuck.github.io/eon/?view=museum&filter=K%C3%B6hler).
 - Explore [1,346 original engravings from *Flora Danica*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Danica). Enlarge a plate and follow its library credit to see the original scan.
@@ -106,7 +107,7 @@ Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20sim
 
 <a href="https://chrischuck.github.io/eon/?view=museum"><img src="docs/images/museum.png" width="445" alt="Eon’s museum gallery with twelve illustrations, including a leopard gecko, deathstalker scorpion, pea puffer and red-footed tortoise"></a>
 
-[See coverage by group](portrait-coverage.json) · [Improve a plate](docs/portraits.md) · [Generate and review a batch](docs/museum-batches.md)
+[See coverage by group](portrait-coverage.json) · [Improve a plate](docs/portraits.md) · [Prioritize missing families](docs/museum-batches.md#prioritize-missing-groups) · [Generate and review a batch](docs/museum-batches.md)
 
 ## Coverage and sources
 

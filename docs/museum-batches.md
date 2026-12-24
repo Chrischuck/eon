@@ -34,6 +34,26 @@ Check the species and add distinguishing features and references in the third an
 node tools/museum-batch.mjs plan sources/studio/scorpion-drawings --input sources/studio/scorpions.tsv --branch 6855 --grid 4
 ```
 
+## Prioritize missing groups
+
+To bring a closer illustration to as many records as possible, start with the largest animal families still missing a plate. You can also choose a different rank and branch, such as mammal genera.
+
+```sh
+mkdir -p sources/studio
+node tools/museum-batch.mjs priorities 33208 --limit 9 > sources/studio/animal-families.tsv
+node tools/museum-batch.mjs priorities 40674 --rank genus --common --limit 12
+```
+
+Each comment gives the proposed species, group, number of records in the selected branch and source of the species’ own geographic evidence. The counts include provisional records that could use the closer example. They describe catalog coverage, not the number of accepted species. Use `--rank order`, `--rank family` (default) or `--rank genus`. By default the command lists up to 25 groups.
+
+The planner skips groups that already have a plate. It proposes one two-part name per group with its own geographic record in Eon. It prefers evidence beyond a sequence archive locality, then species with a common name. A lower taxon ID breaks ties. Use `--common` to require a common name. A recorded locality alone cannot establish a native range or verify an illustration.
+
+Check the identity, life stage and diagnostic features against independent references. You can replace any suggested species. Add the traits and reference URL in the third and fourth columns and pass the list to `plan`.
+
+```sh
+node tools/museum-batch.mjs plan sources/studio/animal-art --input sources/studio/animal-families.tsv --branch 33208 --grid 3
+```
+
 ## Choose a batch
 
 This example reserves up to twelve uncovered scorpions. For pufferfish use `31031`, for flowering plants use `3398`, or omit `--branch` for all cellular life. Use `--grid 1` for a single detailed illustration.

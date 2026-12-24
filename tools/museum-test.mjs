@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=15633&&!stats.links)
+  assert(stats.direct>=17190&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -38,6 +38,17 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
+  await page.fill('#plateQuery','buff-tip moth')
+  assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'753216')
+  await page.fill('#plateQuery','wheel bug')
+  await page.click('.plateChoice[data-taxon="72517"]')
+  await page.waitForFunction(()=>current.id===72517&&!loadingJourney&&!panel.open)
+  assert.deepEqual(await page.evaluate(()=>[form[6]?.kind,form[1]]),['species',10072517])
+  await page.click('#life')
+  await page.waitForSelector('.studioMuseum .museumNote')
+  assert.match(await page.innerText('.studioMuseum'),/Arilus cristatus/)
+  assert.match(await page.innerText('.studioMuseum'),/stout teeth/)
+  await page.getByRole('button',{name:'Browse museum plates'}).click()
   await page.fill('#plateQuery','Travancore tortoise')
   assert.equal(await page.locator('.plateChoice').count(),1)
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'260633')

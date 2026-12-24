@@ -11,7 +11,7 @@ export const binomial=/^[A-Z][a-z-]+ [a-z][a-z-]+$/
 export function registry(){
  return runInNewContext(text('museum-index.js')+';({museumPortraits,museumBranches,museumSynonyms})')
 }
-function coveredIds({museumPortraits,museumSynonyms}){
+export function coveredIds({museumPortraits,museumSynonyms}){
  const plates=new Set(Object.keys(museumPortraits).map(Number).filter(Number.isInteger))
  const synonyms=new Set(Object.keys(museumSynonyms).map(Number))
  // An apply --defer can leave the compiled registry a batch behind.
@@ -22,7 +22,7 @@ function coveredIds({museumPortraits,museumSynonyms}){
  }
  return {plates,synonyms}
 }
-function checkBranch(catalog,branch){
+export function checkBranch(catalog,branch){
  assert.ok(Number.isSafeInteger(branch)&&branch>1&&branch<catalog.n&&
   catalog.path(branch).includes(131567),'Choose a cellular branch by NCBI ID')
 }

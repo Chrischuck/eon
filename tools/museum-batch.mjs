@@ -165,11 +165,16 @@ export async function apply(dir,file){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const {values,positionals:[cmd,dir,arg,...extra]}=parseArgs({allowPositionals:true,options:{
   input:{type:'string'},branch:{type:'string'},grid:{type:'string'},sheets:{type:'string'},note:{type:'string'},renderer:{type:'string'},defer:{type:'boolean'},
-  common:{type:'boolean'},limit:{type:'string'}
+  common:{type:'boolean'},limit:{type:'string'},rank:{type:'string'}
  }})
- assert.ok(dir&&!extra.length&&(cmd==='apply'||!arg),'Use survey|gaps <taxon ID> or plan|render|review|apply|status|remaining <folder> [review.json] [options]')
- if(cmd!=='gaps')assert.ok(!values.common&&values.limit===undefined,'Use --common and --limit with gaps')
- if(cmd==='survey'||cmd==='gaps'){
+ assert.ok(dir&&!extra.length&&(cmd==='apply'||!arg),'Use survey|gaps|priorities <taxon ID> or plan|render|review|apply|status|remaining <folder> [review.json] [options]')
+ if(cmd!=='priorities')assert.ok(values.rank===undefined,'Use --rank with priorities')
+ if(cmd!=='gaps'&&cmd!=='priorities')assert.ok(!values.common&&values.limit===undefined,'Use --common and --limit with gaps or priorities')
+ if(cmd==='priorities'){
+  assert.ok(Object.keys(values).every(k=>['common','rank','limit'].includes(k)),'Give one taxon ID after priorities')
+  const {priorities,priorityRows}=await import('./museum-priorities.mjs')
+  process.stdout.write(priorityRows(priorities(dir,values)))
+ }else if(cmd==='survey'||cmd==='gaps'){
   assert.ok(Object.keys(values).every(k=>k==='common'||k==='limit'),'Give one taxon ID after survey or gaps')
   if(cmd==='survey')console.log(JSON.stringify(await survey(dir),null,2))
   else await survey(dir,values,async chunk=>{

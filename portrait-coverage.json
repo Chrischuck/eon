@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17172,
-    "ncbi": 17171,
+    "plates": 17190,
+    "ncbi": 17189,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17171,
+    "species": 17189,
     "synonym": 14,
-    "genus": 523924,
-    "family": 968658,
-    "order": 775094,
+    "genus": 525897,
+    "family": 1016842,
+    "order": 724919,
     "group": 430386,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 108663
   },
   "collections": {
-    "eon": 978,
+    "eon": 996,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 976266,
+    "binomials": 976248,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -72,9 +72,9 @@
     },
     "Other animals": {
       "records": 267401,
-      "species": 756,
+      "species": 758,
       "synonyms": 0,
-      "binomialsWaiting": 130029,
+      "binomialsWaiting": 130027,
       "otherNamesWaiting": 136616
     },
     "Fungi": {
@@ -86,23 +86,23 @@
     },
     "Mollusks": {
       "records": 116878,
-      "species": 601,
+      "species": 603,
       "synonyms": 0,
-      "binomialsWaiting": 85472,
+      "binomialsWaiting": 85470,
       "otherNamesWaiting": 30805
     },
     "Insects": {
       "records": 829369,
-      "species": 108,
+      "species": 121,
       "synonyms": 0,
-      "binomialsWaiting": 196116,
+      "binomialsWaiting": 196103,
       "otherNamesWaiting": 633145
     },
     "Arachnids": {
       "records": 85939,
-      "species": 77,
+      "species": 78,
       "synonyms": 0,
-      "binomialsWaiting": 19363,
+      "binomialsWaiting": 19362,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -185,34 +185,14 @@
   },
   "largestFamiliesWithoutClosePlates": [
     {
-      "id": 1446258,
-      "family": "Hybotidae",
-      "count": 4202
-    },
-    {
       "id": 81852,
       "family": "Enterococcaceae",
       "count": 4112
     },
     {
-      "id": 127399,
-      "family": "Agromyzidae",
-      "count": 3791
-    },
-    {
-      "id": 83226,
-      "family": "Camaenidae",
-      "count": 3767
-    },
-    {
       "id": 84642,
       "family": "Aeromonadaceae",
       "count": 3593
-    },
-    {
-      "id": 92248,
-      "family": "Anystidae",
-      "count": 3587
     },
     {
       "id": 1903411,
@@ -250,16 +230,6 @@
       "count": 2967
     },
     {
-      "id": 57992,
-      "family": "Oecophoridae",
-      "count": 2921
-    },
-    {
-      "id": 43823,
-      "family": "Limoniidae",
-      "count": 2862
-    },
-    {
       "id": 76892,
       "family": "Caulobacteraceae",
       "count": 2815
@@ -273,21 +243,6 @@
       "id": 2070,
       "family": "Pseudonocardiaceae",
       "count": 2772
-    },
-    {
-      "id": 46569,
-      "family": "Termitidae",
-      "count": 2743
-    },
-    {
-      "id": 6400,
-      "family": "Megascolecidae",
-      "count": 2617
-    },
-    {
-      "id": 62784,
-      "family": "Tettigoniidae",
-      "count": 2552
     },
     {
       "id": 7489,
@@ -305,29 +260,9 @@
       "count": 2506
     },
     {
-      "id": 36141,
-      "family": "Isotomidae",
-      "count": 2495
-    },
-    {
-      "id": 108385,
-      "family": "Aphelinidae",
-      "count": 2492
-    },
-    {
       "id": 2762318,
       "family": "Weeksellaceae",
       "count": 2485
-    },
-    {
-      "id": 66236,
-      "family": "Philopteridae",
-      "count": 2480
-    },
-    {
-      "id": 48991,
-      "family": "Ephydridae",
-      "count": 2430
     },
     {
       "id": 683158,
@@ -345,11 +280,6 @@
       "count": 2369
     },
     {
-      "id": 71195,
-      "family": "Lycidae",
-      "count": 2328
-    },
-    {
       "id": 681950,
       "family": "Glomerellaceae",
       "count": 2315
@@ -360,29 +290,99 @@
       "count": 2288
     },
     {
-      "id": 41030,
-      "family": "Hydropsychidae",
-      "count": 2268
-    },
-    {
       "id": 393868,
       "family": "Eupodidae",
       "count": 2266
     },
     {
-      "id": 27479,
-      "family": "Reduviidae",
-      "count": 2218
+      "id": 29051,
+      "family": "Encyrtidae",
+      "count": 2179
     },
     {
-      "id": 55731,
-      "family": "Hydrobiidae",
-      "count": 2216
+      "id": 31002,
+      "family": "Loricariidae",
+      "count": 2176
     },
     {
-      "id": 37571,
-      "family": "Notodontidae",
-      "count": 2206
+      "id": 44353,
+      "family": "Figitidae",
+      "count": 2149
+    },
+    {
+      "id": 1639121,
+      "family": "Haemoproteidae",
+      "count": 2136
+    },
+    {
+      "id": 30009,
+      "family": "Elateridae",
+      "count": 2106
+    },
+    {
+      "id": 99213,
+      "family": "Parasitidae",
+      "count": 2106
+    },
+    {
+      "id": 187607,
+      "family": "Bourletiellidae",
+      "count": 2089
+    },
+    {
+      "id": 116933,
+      "family": "Dactylogyridae",
+      "count": 2030
+    },
+    {
+      "id": 72275,
+      "family": "Alteromonadaceae",
+      "count": 2012
+    },
+    {
+      "id": 92103,
+      "family": "Erythraeidae",
+      "count": 1985
+    },
+    {
+      "id": 452563,
+      "family": "Cladosporiaceae",
+      "count": 1927
+    },
+    {
+      "id": 186818,
+      "family": "Caryophanaceae",
+      "count": 1919
+    },
+    {
+      "id": 252141,
+      "family": "Symbiodiniaceae",
+      "count": 1881
+    },
+    {
+      "id": 229841,
+      "family": "Ceratozetidae",
+      "count": 1869
+    },
+    {
+      "id": 1903414,
+      "family": "Morganellaceae",
+      "count": 1860
+    },
+    {
+      "id": 253718,
+      "family": "Crabronidae",
+      "count": 1846
+    },
+    {
+      "id": 27818,
+      "family": "Clausiliidae",
+      "count": 1840
+    },
+    {
+      "id": 2681869,
+      "family": "Depressariidae",
+      "count": 1833
     }
   ]
 }
