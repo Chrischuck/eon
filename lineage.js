@@ -68,7 +68,7 @@ function shadedRelief(key,maskUrl){
 function sprite(el,id){
  if(el.dataset.tile===String(id))return
  el.dataset.tile=String(id)
- el.classList.toggle('historicPrint',isMuseumSheet(id))
+ el.classList.toggle('museumArt',typeof id==='number'&&id>=museumOffset)
  el.style.maskImage='none';el.style.backgroundColor='transparent';el.style.backgroundImage='none'
  el.dataset.wide='no'
  el.classList.toggle('gap',id==null)
@@ -106,7 +106,7 @@ function sprite(el,id){
   }
   if(typeof url==='string')apply(url)
   else url.then(apply)
-  el.style.backgroundSize=isMuseumSheet(id)?'contain':'100% 100%'
+  el.style.backgroundSize='contain'
   el.style.backgroundPosition='center'
   return
  }

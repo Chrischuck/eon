@@ -1,0 +1,238 @@
+"""Find explicitly public-domain natural history prints at build time.
+
+Only query the named collections. A file category, an independent label
+(title or caption), a biological checklist and local taxonomy must agree.
+The browser uses the resulting, locally reviewed collection without a network.
+"""
+import argparse
+from collections import Counter, defaultdict
+import hashlib
+import html
+import json
+from pathlib import Path
+import re
+import runpy
+from urllib.parse import urlencode, urlsplit
+
+import journey_catalog as c
+
+BOOKS = {
+    'raver': 'Duane Raver',
+    'thome': 'Thomé, Flora von Deutschland',
+    'kohler': 'Köhlers Medizinal-Pflanzen',
+    'lindman': 'Bilder ur Nordens Flora',
+}
+BINOMIAL = r'[A-Z][a-z]+ [a-z][a-z-]+'
+SPECIES = re.compile('(' + BINOMIAL + ') - botanical illustrations')
+FISH = re.compile('(' + BINOMIAL + ')(?: illustrations)?')
+RIGHTS = ('PD-old-100-expired', 'PD-old-95-expired', 'PD-old-90-expired',
+          'PD-old-80-expired', 'PD-old-70-expired', 'PD-scan (PD-old-auto-expired)',
+          'PD-Art (PD-old-auto-expired)', 'PD Old')
+RAVER = ('PD US FWS', 'PD US Government', 'PD US NOAA', 'PD-author')
+HERE = Path(__file__).parent
+dutch = runpy.run_path(str(HERE / 'museum-batava.py'))
+
+
+def volumes(last):
+    yield from BOOKS.items()
+    for n in range(1, last + 1):
+        title = 'The' if n < 15 else "Curtis's"
+        yield 'curtis-' + str(n), title + ' Botanical Magazine, Volume ' + str(n)
+
+
+def pages(directory, title, fetch):
+    """Read the Commons API cache in its original pagination order."""
+    tag = hashlib.sha256(title.encode()).hexdigest()[:12]
+    continuation = {}
+    seen = set()
+    for i in range(1, 32):
+        query = dict(dutch['QUERY'], gcmtitle='Category:' + title, gcmlimit=40, **continuation)
+        file = directory / f'scan-{tag}-{i}.json'
+        raw = json.loads(dutch['get'](file, dutch['API'] + '?' + urlencode(query), fetch))
+        # Some volume categories contain no files at the top level.
+        if raw == {'batchcomplete': True} and raw['batchcomplete'] is True:
+            return
+        for page in raw['query']['pages']:
+            if page['ns'] != 6 or page['pageid'] in seen:
+                raise ValueError('Invalid file in ' + file.name)
+            seen.add(page['pageid'])
+            yield page
+        if 'continue' not in raw:
+            return
+        continuation = raw['continue']
+    raise ValueError('Unexpected number of records for ' + title)
+
+
+def label(value):
+    return ' '.join(html.unescape(re.sub('<[^>]*>', '', value)).split())
+
+
+def candidate(page, book, category):
+    image, = page['imageinfo']
+    extra = image['extmetadata']
+    def get(key):
+        return extra.get(key, {}).get('value', '')
+    groups = set(get('Categories').split('|'))
+    fish = book == 'raver'
+    rights = next((v for v in (RAVER if fish else RIGHTS) if v in groups), None)
+    if (not rights or category not in groups or get('License') != 'pd'
+            or get('LicenseShortName') != 'Public domain' or get('Copyrighted') != 'False'
+            or get('Restrictions') or image['mime'] not in ('image/jpeg', 'image/png')):
+        return
+    if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
+           for g in groups):
+        return
+    if fish:
+        artist = label(get('Artist'))
+        if not re.search(r'\bRaver\b', artist, re.I):
+            return
+        if rights == 'PD-author' and 'Fish and Wildlife Service' not in artist:
+            return
+    elif 'CC-PD-Mark' not in groups and not rights.endswith('-expired'):
+        return
+    if not (image.get('thumbwidth') == 500 and (88 if fish else 380) <= image['thumbheight'] <= 1360):
+        return
+    url = image['thumburl']
+    if urlsplit(url).netloc == 'upload.wikimedia.org':
+        # Small originals can be served directly instead of upscaled.
+        if not (270 <= image['width'] <= 500 and 88 <= image['height'] <= 1360
+                and image['size'] < 1000000 and
+                urlsplit(url).path == urlsplit(image['url']).path and
+                url.startswith('https://upload.wikimedia.org/wikipedia/commons/')):
+            return
+    elif not url.startswith('https://thumb.wikimedia.org/wikipedia/commons/thumb/'):
+        return
+    names = set()
+    for group in groups:
+        hit = (FISH if fish else SPECIES).fullmatch(group)
+        if not hit:
+            continue
+        name = hit[1]
+        if fish and name.split(' ')[1] in ('illustrations', 'images', 'fish', 'fishes', 'drawings'):
+            continue
+        names.add(name)
+    if len(names) != 1:
+        return
+    latin, = names
+    title = page['title'].removeprefix('File:')
+    if len(title) > 190 or any(s in title for s in ('/', '<', '>', '#', '|', '\t')):
+        return
+    caption = label(get('ImageDescription'))
+    if re.search(r'(?:\b(?:subsp|ssp|var|cf|aff|hybrid|hybrids|cultivar|aggregate)\b|×|\?)',
+                 title + ' ' + caption[:120], re.I):
+        return
+    # Require a complete binomial. File numbers may immediately follow.
+    match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
+    in_title = match.search(title)
+    in_caption = match.search(caption[:180])
+    if not (in_title or in_caption):
+        return
+    # Multiple subjects, dissected details and plates identified only
+    # by a common name are poor candidates for a whole-organism portrait.
+    if re.search(r'\b(?:details?|dissected|skull|cross.section|hybrid|collage|'
+                 r'composite image|montage|seeds only|detailansicht)\b', title, re.I):
+        return
+    source = 'both' if in_title and in_caption else 'title' if in_title else 'caption'
+    kind = 'png' if image['mime'] == 'image/png' else 'jpg'
+    return dict(latin=latin, book=book, title=title, page=page['pageid'], rights=rights,
+                basis=source, url=url, kind=kind, original=image['sha1'], caption=caption[:240])
+
+
+def sources(folder, through, fetch):
+    folder.mkdir(parents=True, exist_ok=True)
+    result, seen = [], set()
+    for book, title in volumes(through):
+        count = 0
+        for row in pages(folder, title, fetch):
+            count += 1
+            item = candidate(row, book, title)
+            if item and item['page'] not in seen:
+                result.append(item)
+                seen.add(item['page'])
+        print(book, count, 'files', len(result), 'cumulative candidate labels', flush=True)
+    return result
+
+
+def checklist(directory, needed):
+    import pyarrow.parquet as pq
+    pinned = runpy.run_path(str(HERE / 'map-aquatic.py'))['HASHES']
+    def data(file, fields):
+        name = file + '.parquet'
+        path = directory / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != pinned['fish/' + name]:
+            raise ValueError('Changed FishBase snapshot ' + name)
+        return pq.read_table(path, columns=fields.split()).to_pylist()
+    families = {r['FamCode']: r['Family'] for r in data('families', 'FamCode Family')}
+    fish = defaultdict(list)
+    for r in data('species', 'SpecCode Genus Species FamCode TaxIssue FBname'):
+        name = f"{r['Genus']} {r['Species']}"
+        if name in needed and not r['TaxIssue']:
+            fish[name].append([families[r['FamCode']], str(r['SpecCode']), r['FBname']])
+    return fish
+
+
+def prepare(rows, folder, kew, usda, fish):
+    plant = runpy.run_path(str(HERE / 'museum-flora.py'))
+    wanted = {row['latin'] for row in rows}
+    taxa = plant['plant_names'](kew, wanted)['taxa']
+    us_names = plant['common_names'](usda)
+    fish_names = checklist(fish, wanted)
+    c.load()
+    index = c.index(wanted, {1})
+    output, rejected = [], Counter()
+    for row in rows:
+        name = row['latin']
+        aquatic = row['book'] == 'raver'
+        selected = [i for i in index[1, name] if (33208 if aquatic else 58023) in c.ancestors(i)]
+        if len(selected) != 1:
+            rejected['no unique local match'] += 1
+            continue
+        tid, = selected
+        lineage = c.ancestors(tid)
+        families = [c.name(i) for i in lineage if c.ranks[i] == 3]
+        genera = [c.name(i) for i in lineage if c.ranks[i] == 2]
+        if len(families) != 1 or genera != [name.split(' ')[0]]:
+            rejected['genus or family'] += 1
+            continue
+        family, = families
+        common, code = None, '-'
+        if aquatic:
+            candidates = fish_names.get(name, [])
+            if not ({7898, 7777, 7878, 7745}.intersection(lineage) and len(candidates) == 1
+                    and candidates[0][0] == family):
+                rejected['no exact family match in FishBase'] += 1
+                continue
+            key, common = candidates[0][1:]
+        else:
+            local = [t for t in taxa.get(name, []) if t['rank'] == 'Species']
+            eligible = [t for t in local if t['family'] == family and t['status'] == 'Accepted'
+                        and t['id'] == t['accepted'] and re.fullmatch(r'\d+-\d+', t['key'])]
+            if len(eligible) != 1:
+                rejected['no accepted Kew match'] += 1
+                continue
+            known, = eligible
+            if any(t['family'] != family or t['accepted'] != known['id'] for t in local):
+                rejected['ambiguous botanical name'] += 1
+                continue
+            key = known['key']
+            choices = [n for n in us_names.get(name, []) if n['family'] == family]
+            if len(choices) == 1 and choices[0]['english'] != name:
+                common, code = choices[0]['english'], choices[0]['code']
+        output.append(dict(**row, id=tid, key=key, family=family, code=code, common=common))
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'metadata.json').write_text(json.dumps(output, ensure_ascii=False), encoding='utf-8')
+    print('Verified labels including duplicates', len(output), dict(rejected))
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('cache', type=Path, help='Local Commons API cache')
+    cli.add_argument('directory', type=Path, help='Local plate cache')
+    cli.add_argument('--curtis', type=int, default=0, choices=range(147), metavar='0–146')
+    cli.add_argument('--fetch', action='store_true')
+    cli.add_argument('--kew', type=Path, required=True)
+    cli.add_argument('--usda', type=Path, required=True)
+    cli.add_argument('--fish', type=Path, required=True)
+    args = cli.parse_args()
+    prepare(sources(args.cache, args.curtis, args.fetch), args.directory,
+            args.kew, args.usda, args.fish)

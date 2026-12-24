@@ -109,6 +109,12 @@ git diff --no-index assets/museum/album-names.tsv sources/studio/name-review.tsv
 
 This NCBI join checks for a single documented synonym, compatible epithets and the correct branch. The few reviewed exceptions to the epithet check require an exact match on both names and the NCBI ID. Bird name changes in this step must retain their family and taxon concept. Inspect changes before updating the table and re-running the fetch and import. The curation record for alternate names is distinct from [reviewed synonyms within Eon](../assets/museum/synonyms.tsv).
 
+## Review transparent artwork
+
+Every plate shares the same dark background in the gallery and the timeline. For scans, [the importer](../tools/museum-matte.mjs) estimates the paper color across the page, removes binding shadows and scale bars, and selects the main connected figure. It retains light details inside the subject, adjusts contrast and centers the artwork with a transparent margin. The original scan stays in the build cache. The library or Commons credit opens the unaltered source.
+
+Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Rebuild the affected collection without `--extend` after changing an existing cutout. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
+
 ## Check Flora Danica
 
 The [Royal Danish Library](https://loar.kb.dk/handle/1902/49102) supplies an index and scans of 3,240 engraved plates. Start with the original [WCVP 16 archive](https://doi.org/10.34885/egs6-cp24) in `sources/wcvp.zip` and the matching NCBI `names.dmp` from the taxonomy build. These commands download public data at build time.
@@ -134,7 +140,7 @@ The [metadata reader](../tools/museum-flora.py) validates the catalog and extrac
 | `autonym` or `variety` | A repeated epithet with no second author, an accepted parent with matching author and no conflicting treatment |
 | `nomenclator` | The library quotes Lange’s name. Its authors match the unique NCBI authority within the corresponding biological group. |
 
-For a new release, review the plates, source identifications and any differences against the [manifest](../assets/museum/albums/flora/manifest.tsv). Run `node tools/museum-import.mjs flora "$dir" --extend` to add eligible sheets. Run `--check` again and rebuild below. The gallery preserves the whole page and offers a link to the original. Each variety or subspecies illustrates its parent species and retains the finer identification in the credit.
+For a new release, review the plates, source identifications and any differences against the [manifest](../assets/museum/albums/flora/manifest.tsv). Run `node tools/museum-import.mjs flora "$dir" --extend` to add eligible sheets. Run `--check` again and rebuild below. The gallery shows the main specimen and links to the original page. Each variety or subspecies illustrates its parent species and retains the finer identification in the credit.
 
 ## Check Flora Batava
 
@@ -150,7 +156,26 @@ node tools/museum-import.mjs batava "$dir" --check
 
 The [reader](../tools/museum-batava.py) checked 1,623 Commons file records in volume categories 1–21 against 2,400 library links. It requires an unambiguous page in the same volume and a public-domain statement on the individual file. The [matcher](../tools/museum-batava.mjs) excludes species with existing plates. For vascular plants, the library name, current caption and accepted Kew species must agree with the local family. An earlier title needs a synonym based on the same type, also cited in the caption. Other groups require a matching NCBI author citation. The [evidence table](../assets/museum/albums/batava/records.tsv) keeps the indexed name, older title, family, method, verification key, USDA symbol if used, and caption name.
 
-Review new scans as full pages. The source identifier encodes the Commons page ID, year, volume number and library page number in that order. Use `node tools/museum-import.mjs batava "$dir" --extend` to add verified plates, repeat the check and rebuild below.
+Review each full scan alongside the extracted specimen. The source identifier encodes the Commons page ID, year, volume number and library page number in that order. Use `node tools/museum-import.mjs batava "$dir" --extend` to add verified plates, repeat the check and rebuild below.
+
+## Check public-domain natural history prints
+
+The [Commons reader](../tools/museum-commons.py) checks the artist or volume category, individual file rights, scientific subject category, and a second identification in the title or caption. It requires a unique local binomial in the correct genus and family. A vascular plant must be accepted without conflicting treatments in WCVP 16. A fish must have a matching species and family in FishBase. The [source evidence](../assets/museum/albums/commons/records.tsv) records the taxon ID, Commons page and collection, scientific name, file title, family, evidence type, Kew or FishBase key, optional USDA symbol, rights tag and original file fingerprint.
+
+Start with the local Kew and USDA inputs above and the FishBase tables from the [native waters build](geography.md#prepare-the-local-source-cache). Install PyArrow for the FishBase cross-check. Cache the metadata separately from the scans.
+
+```sh
+dir=sources/studio/commons
+python3 tools/museum-commons.py sources/studio/commons-meta "$dir" \
+  --fetch --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
+node tools/museum-import.mjs commons "$dir" --preview
+node tools/museum-fetch.mjs commons "$dir"
+node tools/museum-import.mjs commons "$dir" --check
+```
+
+Omit `--fetch` once the public catalog files are cached. Review the images before extending the [manifest](../assets/museum/albums/commons/manifest.tsv). Check the depiction, captions, artist and source, including changes in how a scientific name has been applied. For example, these [two bass species](https://myfwc.com/news/all-news/florida-bass-224/) require more information than the older binomial supplies. The [matcher](../tools/museum-commons.mjs) holds these files for review. The importer accepts only the corresponding Commons file or its 500-pixel preview, verifies unscaled originals against the recorded fingerprint and isolates the main specimen.
+
+After review, use `node tools/museum-import.mjs commons "$dir" --extend`, repeat the check, and rebuild the atlas. A reviewed plate retains priority when another collection depicts the same species.
 
 ## Check older bird names
 

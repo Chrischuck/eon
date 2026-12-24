@@ -198,6 +198,20 @@ try{
   await page.click('.inspectPrint')
   await page.waitForSelector('.printTools button:enabled')
   assert.equal(await page.innerText('#printHeading'),'Cloudberry')
+  assert(await page.evaluate(()=>{
+   const img=document.querySelector('.printMedia img'),canvas=document.createElement('canvas')
+   canvas.width=canvas.height=96
+   const ctx=canvas.getContext('2d')
+   ctx.drawImage(img,0,0,96,96)
+   const data=ctx.getImageData(0,0,96,96).data
+   let clear=0,solid=0
+   for(let i=3;i<data.length;i+=4){
+    if(data[i]<24)clear++
+    if(data[i]>=128)solid++
+   }
+   const sameBackground=['.printMedia','#life','.studioViewport'].map(sel=>getComputedStyle(document.querySelector(sel)).backgroundImage)
+   return clear>96*96*.4&&solid>100&&new Set(sameBackground).size===1&&sameBackground[0].includes('radial-gradient')
+  }),'Cloudberry should use a transparent specimen in all three views')
   assert.match(await page.getAttribute('.printMedia img','alt'),/Rubus chamaemorus/)
   assert.match(await page.getAttribute('.printTools a','href'),/^https:\/\/kb-images\.kb\.dk\/.*!1600,1600/)
   await page.click('.printTools button')
@@ -228,6 +242,41 @@ try{
   assert.equal(await page.getAttribute('.printTools button','aria-pressed'),'true')
   await page.click('.printHeading button')
   await page.waitForSelector('.printViewer',{state:'detached'})
+  await page.click('#close')
+  await page.evaluate(()=>openMuseum('Duane Raver'))
+  await page.waitForSelector('.plateChoice')
+  assert(await count()>=25)
+  await page.fill('#plateQuery','')
+  await page.selectOption('#plateGroup',{label:'Duane Raver'})
+  assert(await count()>=25)
+  await page.fill('#plateQuery','alligator gar')
+  await page.click('.plateChoice[data-taxon="7917"]')
+  await page.waitForFunction(()=>current.id===7917&&!loadingJourney&&form[6].source===7917)
+  assert.equal(await page.evaluate(()=>form[6].kind),'species')
+  assert(await page.evaluate(async()=>!!await morphSurfaceCache.load(form[1])))
+  await page.click('#life')
+  await page.waitForSelector('.studioMuseum .inspectPrint')
+  assert.match(await page.innerText('.studioMuseum .plateCredit'),/Duane Raver.*Public domain/)
+  await page.click('.inspectPrint')
+  await page.waitForSelector('.printTools button:enabled')
+  assert.equal(await page.getAttribute('.printTools a','href'),'https://commons.wikimedia.org/?curid=24859406')
+  await page.click('.printTools button')
+  assert(await page.evaluate(()=>{
+   const el=document.querySelector('.printMedia')
+   return el.scrollWidth>el.clientWidth&&el.scrollWidth<el.clientWidth*2.1
+  }))
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('.printViewer',{state:'detached'})
+  await page.click('#close')
+  await page.evaluate(()=>openMuseum('Peanut'))
+  await page.selectOption('#plateGroup',{label:'Köhler'})
+  await page.click('.plateChoice[data-taxon="3818"]')
+  await page.waitForFunction(()=>current.id===3818&&!loadingJourney&&form[6].source===3818)
+  assert.equal(await page.evaluate(()=>form[6].kind),'species')
+  await page.click('#life')
+  await page.waitForSelector('.studioMuseum .inspectPrint')
+  assert.match(await page.innerText('.studioMuseum .plateCredit'),/Köhler.*Public domain/)
+  assert(await page.locator('.studioMuseum .plateCredit a[href*="powo.science.kew.org"]').count())
   assert.deepEqual(errors,[])
   console.log(file,width,stats,'gallery, search, correct identity, tilt, offline access and historical labels passed')
   await context.close()

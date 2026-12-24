@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
+import {printMatches} from './museum-commons.mjs'
 import {dutchMatches} from './museum-batava.mjs'
 import {plantMatches} from './museum-flora.mjs'
 import {taxonomy} from './taxonomy.mjs'
@@ -16,6 +17,7 @@ export function matches(album,dir,{useLinks=true}={}){
  const already=new Set(runInNewContext(fs.readFileSync('form-rules.js','utf8')+';Array.from(namedArt.keys())'))
  for(const line of fs.readFileSync('assets/museum/plates.tsv','utf8').trim().split(/\r?\n/))already.add(parseInt(line,10))
  for(const other of albums)if(other!==album)for(const id of albumIndex(other).keys())already.add(id)
+ if(album==='commons')return printMatches(dir,{ranks,label,path:lineage,record},already,albumIndex(album))
  if(album==='batava')return dutchMatches(dir,{n,ranks,label,path:lineage,record},already)
  if(album==='flora')return plantMatches(dir,{n,ranks,label,path:lineage,record},already)
  const input=new Map(),reasons={},skipped=[]

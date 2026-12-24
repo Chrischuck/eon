@@ -11,12 +11,52 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
+import {cutPrint,checkPlateMask} from './museum-matte.mjs'
+import {checkCommonsProof,commonsURL} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
 
+// A white subject is valid. A white rectangular sheet, even on transparent
+// padding, is not. A blank picture and a cream scanner backing fail as well.
+{
+ const w=250,h=194,raw={width:w,height:h,channels:4}
+ const pixels=Buffer.alloc(w*h*4)
+ assert.throws(()=>checkPlateMask(pixels,raw,'blank'),/Blank painting/)
+ for(let y=28;y<h-28;y++)for(let x=35;x<w-35;x++)pixels.writeUInt32BE(0xffffffff,(y*w+x)*4)
+ assert.throws(()=>checkPlateMask(pixels,raw,'padded'),/Rectangular backing/)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const r=((x-w/2)/95)**2+((y-h/2)/46)**2
+  const color=r<.6?0xffffffff:r<1?0x327453ff:0xf6eddaff
+  pixels.writeUInt32BE(color,(y*w+x)*4)
+ }
+ assert.throws(()=>checkPlateMask(pixels,raw,'opaque'),/Opaque background/)
+ const {image}=cutPrint(pixels,w,h,'commons',{slug:'1234-raver'})
+ const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
+ checkPlateMask(data,info,'clear')
+ assert.equal(data[3],0)
+ const center=(Math.floor(info.height/2)*info.width+Math.floor(info.width/2))*4
+ assert.equal(data.readUInt32BE(center),0xffffffff,'White markings must remain opaque')
+ assert.throws(()=>cutPrint(Buffer.alloc(w*h*4,255),w,h,'flora',{slug:'1234-1810'}),/No distinct specimen/)
+}
+
 // A historical caption can refer to a different name. Test the modern
 // figure and family, as well as the checks that can veto an assignment.
+const sunfish={latin:'Acantharchus pomotis',slug:'1161739-raver',
+ proof:['Acantharchus pomotis','Acantharchus pomotis.jpg','Centrarchidae','both','3357','-','PD US FWS','9f91ae6c471d4e619277fcca01e31f136cd3be1a'],
+ url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Acantharchus_pomotis.jpg/500px-Acantharchus_pomotis.jpg'}
+checkCommonsProof(sunfish)
+assert.equal(commonsURL(sunfish),sunfish.url)
+assert.throws(()=>checkCommonsProof({...sunfish,slug:'1161739-thome'}))
+assert.throws(()=>checkCommonsProof({...sunfish,slug:'1161739-curtis-147'}))
+for(const [i,value] of [[0,'Ameiurus melas'],[1,'Ameiurus melas.jpg'],[2,'Fabaceae'],[3,'category'],[4,'1234-8'],[6,'Unknown'],[7,'abcd']]){
+ const proof=sunfish.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...sunfish,proof}))
+}
+for(const url of [sunfish.url.replace('thumb.wikimedia.org','example.com'),sunfish.url.replace('500px-','100px-'),sunfish.url.replace('93','a3')]){
+ assert.throws(()=>commonsURL({...sunfish,url}))
+}
 const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
  proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],
  url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg/500px-Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg'}

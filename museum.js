@@ -63,12 +63,22 @@ function museumURL(tile){
  return museumPending.get(src).then(local)
 }
 
-const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava'}
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
+const printSources={
+ raver:'Duane Raver',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
+}
+function plateSource(credit){
+ return credit?.[0]==='commons'?credit[1].split('-')[1]:credit?.[0]||'eon'
+}
 function isMuseumSheet(tile){
  const album=typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]
- return album==='flora'||album==='batava'
+ return album==='flora'||album==='batava'||album==='commons'
 }
 function engravingInfo(credit){
+ if(credit[0]==='commons'){
+  const [id,key,v]=credit[1].split('-')
+  return {name:printSources[key]+(v?' · Vol. '+v:''),url:'https://commons.wikimedia.org/?curid='+id}
+ }
  if(credit[0]==='batava'){
   const [id,year,v,page]=credit[1].split('-')
   return {name:'Volume '+v+' · '+year,url:'https://commons.wikimedia.org/?curid='+id,
@@ -82,12 +92,15 @@ function engravingInfo(credit){
  return {name:(sup?'Supplement, plate ':'Plate ')+n+' · '+year,url}
 }
 function museumMedium(id){
+ const credit=museumPortraits[id]?.[5]
+ if(credit?.[0]==='commons')return plateSource(credit)==='raver'?'Fish illustration':'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
 }
 function museumAttribution(album){
  if(!album)return ''
+ if(album==='commons')return 'Wikimedia Commons · Public domain'
  if(album==='batava')return 'Flora Batava · Wikimedia Commons · Public domain'
  if(album==='flora')return 'Flora Danica · Royal Danish Library · Public domain'
  const name=museumAlbums[album]+(album==='bird'?' by Huashu':'')
@@ -98,6 +111,16 @@ function museumCredit(credit,summary=false){
  const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='commons'){
+  if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
+  const print=engravingInfo(credit)
+  const fish=plateSource(credit)==='raver'
+  const sources=[link(print.url,'Original and credits')]
+  if(fish)sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
+  else sources.push(link('https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+record,'Kew'))
+  if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
+  return '<small class="plateCredit">'+also+esc(print.name)+' · Public domain<br>'+sources.join(' · ')+'</small>'
+ }
  if(album==='batava'){
   const source=link('https://www.kb.nl/en/ontdekken-bewonderen/topstukken/flora-batava-bladerboeken','Flora Batava')
   const origin=source+' · Wikimedia Commons · Public domain'
@@ -204,13 +227,13 @@ function museumNote(stage){
  const name=plate.latin
  const role=plate.kind==='species'?'Species plate':stage[4]
  const color=plate.microbe?' Cell colors are illustrative.':''
- const print=isMuseumSheet(stage[1])
+ const print=isMuseumSheet(stage[1]),scan=museumPortraits[id]?.[5]?.[0]==='commons'
  const field=plate.kind==='species'&&museumPortraits[id]?.[6]
  const reference=field?' <a class="synonymLink" target="_blank" rel="noopener noreferrer" href="'+esc(field[1])+'">Species reference ↗</a>':plate.reference?' <a class="synonymLink" target="_blank" rel="noopener" href="'+esc(plate.reference)+'">Name history ↗</a>':''
  const text=plate.kind==='species'
-  ?(field?.[0]||(print?'The sheet keeps its original layout. The date marks publication.':'An artist’s interpretation of the selected species. Colors and proportions are illustrative.'))
+  ?(field?.[0]||(print?'Adapted from a published illustration. Open the original to compare details and colors.':'An artist’s interpretation of the selected species. Colors and proportions are illustrative.'))
   :plate.note+color
  return '<aside class="museumNote"><div>'+esc(role)+' · '+museumMedium(id)+'</div>'+
   '<a target="_blank" rel="noopener" href="'+taxonURL(id)+'">'+esc(name)+' ↗</a><p>'+esc(text)+reference+'</p>'+museumCredit(museumPortraits[id]?.[5])+
-  (print?'<button type="button" class="pillBtn inspectPrint" data-print="'+stage[1]+'">Inspect engraving</button>':'')+'</aside>'
+  (print?'<button type="button" class="pillBtn inspectPrint" data-print="'+stage[1]+'">Inspect '+(scan?'illustration':'engraving')+'</button>':'')+'</aside>'
 }

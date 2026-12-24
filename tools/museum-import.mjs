@@ -4,14 +4,16 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
+import {cutPrint,checkPlateMask} from './museum-matte.mjs'
 import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
 assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
- 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava source-folder [--preview|--check|--extend]')
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons source-folder [--preview|--check|--extend]')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
 const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&fs.existsSync(path.join(dir,r.file)))
@@ -34,15 +36,23 @@ async function encode(row){
  const file=path.join(dir,row.file)
  const input=sharp(file,{limitInputPixels:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
- // Historical plates are published whole, with their scale and lettering.
+ // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album)
- if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
+ if(album==='commons'){
+  assert.ok(format===(row.file.endsWith('.png')?'png':'jpeg')&&(!pages||pages===1))
+  const full=new URL(row.url).hostname==='upload.wikimedia.org'
+  if(full){
+   const digest=createHash('sha1').update(fs.readFileSync(file)).digest('hex')
+   assert.equal(digest,row.proof[7],'Original scan differs from catalog')
+  }
+  assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
+ }else if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
  else if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
  const background='#00000000'
  const image=input.toColourspace('srgb')
  if(paper){
-  if(album==='batava')image.resize(640,640,{fit:'inside',withoutEnlargement:true})
+  if(album==='batava'||album==='commons')image.resize(640,640,{fit:'inside',withoutEnlargement:true})
   image.ensureAlpha()
  }
  else image.resize(288,288,{fit:'contain',background}).extend({left:16,right:16,top:16,bottom:16,background})
@@ -55,10 +65,14 @@ async function encode(row){
  if(paper){
   let ink=0
   for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]<495)ink++
-  assert.ok(visible===size&&ink>size*.002&&ink<size*.7,'Blank or unreadable scan')
+  assert.ok(visible>=size*.005&&ink>size*.002&&(hasAlpha||ink<size*.7),'Blank or unreadable scan')
  }else assert.ok(visible>0.005*size&&visible<0.78*size,'Empty or opaque artwork')
- const bytes=await sharp(data,{raw:{channels,width:info.width,height:info.height}})
-  .webp({quality:85,alphaQuality:92,effort:4}).toBuffer()
+ const subject=paper?cutPrint(data,info.width,info.height,album,row).image:
+  sharp(data,{raw:{channels,width:info.width,height:info.height}})
+ const bytes=await subject.webp(paper?{quality:88,alphaQuality:94,effort:4}:
+  {quality:85,alphaQuality:92,effort:4}).toBuffer()
+ const decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ checkPlateMask(decoded.data,decoded.info,row.latin)
  fs.writeFileSync(work+'/'+row.id+'.webp',bytes,{flag:'wx'})
  totalBytes+=bytes.length
  prepared.set(row.id,{...row,hash:sha(bytes)})

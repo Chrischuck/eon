@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {commonsURL} from './museum-commons.mjs'
 import {batavaURL} from './museum-batava.mjs'
 import {onPaper} from './museum-albums.mjs'
 import {floraImage} from './museum-flora.mjs'
@@ -14,11 +15,12 @@ const [, ,album,dir,limitArg]=process.argv
 const locations={
  flora:['','','metadata.json',''],
  batava:['','','metadata.json',''],
+ commons:['','','metadata.json',''],
  sea:['https://seaalbum.com/','search.json','catalog.json','img/s/'],
  arcadia:['https://arcadia-science.github.io/organism-illustration-library/','','index.html','previews/']
 }
 const limit=Number(limitArg??Infinity)
-assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava cache-folder [limit]')
+assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava|commons cache-folder [limit]')
 fs.mkdirSync(dir,{recursive:true})
 const [site,index,metadata,images]=locations[album]
 let next=0
@@ -29,7 +31,7 @@ async function get(url,file){
  const max=catalog?5e6:1e6
  for(let attempt=0;attempt<3;attempt++){
   await pause(Math.max(0,next-Date.now()))
-  next=Date.now()+(album==='batava'?1800:1000)
+  next=Date.now()+(album==='commons'?2300:album==='batava'?1800:1000)
   try{
    const response=await fetch(site+url,{redirect:'error',signal:AbortSignal.timeout(25000),headers:{'User-Agent':'EonMuseum/1.0 (+https://github.com/Chrischuck/eon)'}})
    if(response.status===404){await response.body?.cancel();console.warn('Unavailable',file);return false}
@@ -52,6 +54,7 @@ async function get(url,file){
    }
    const bytes=Buffer.concat(chunks)
    if(catalog)assert.ok(album==='arcadia'?bytes.includes('application/ld+json'):Array.isArray(JSON.parse(bytes)))
+   else if(album==='commons'&&file.endsWith('.png'))assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
    else if(onPaper(album))assert.ok(bytes.readUInt16BE(0)===0xffd8&&bytes.readUInt16BE(size-2)===0xffd9,'Invalid scan '+file)
    else assert.ok(bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)+8===size)
    const tmp=target+'.'+process.pid+'.tmp'
@@ -72,7 +75,7 @@ console.log(rows.length,'eligible',reasons)
 let count=0
 for(const row of rows){
  const {file,slug}=row
- const url=album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
+ const url=album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
  if(await get(url,file)){
   count++
   if(count%50===0||count===1)console.log('Cached',count,file)

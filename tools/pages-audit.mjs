@@ -6,6 +6,7 @@ import {gunzipSync} from 'node:zlib'
 import {readPaintings} from './museum-art.mjs'
 import {albums,albumIndex,sha} from './museum-albums.mjs'
 import sharp from 'sharp'
+import {checkPlateMask} from './museum-matte.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
 const base=read('sw.js').toString().match(/^const base="([^"]+)"/)[1]
@@ -84,10 +85,7 @@ for(const [key,[tile,latin,,, ,source]] of cards){
   imported.delete(id)
  }else if(extra)assert.deepEqual(bytes,Buffer.from(paintings[key],'base64'))
  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
- assert.ok(info.width>=128&&info.height>=128&&info.channels===4,'Bad size for '+latin)
- let visible=0
- for(let i=3;i<data.length;i+=4)visible+=data[i]>=96
- assert.ok(visible>info.width*info.height*.005,'Blank painting for '+latin)
+ checkPlateMask(data,info,latin)
 }
 assert.equal(imported.size,0,'Unlinked album artwork')
 for(const [key,[target,,,latin]] of Object.entries(source.museumSynonyms)){
@@ -98,4 +96,4 @@ for(const [key,[target,,,latin]] of Object.entries(source.museumSynonyms)){
  assert.equal(response.hits[0].id,taxon,'Lost alternate record '+latin)
  assert.equal(response.hits[0].latin,latin)
 }
-console.log('Verified all',Object.keys(registry).length,'gallery selections and paintings')
+console.log('Verified all',Object.keys(registry).length,'gallery selections and transparent paintings')

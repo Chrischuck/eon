@@ -1,0 +1,315 @@
+// Prepare historical illustrations at import time. All clients consume the
+// same transparent WebP. No pixel reads, white color key or blend mode in CSS.
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+
+const clamp=x=>Math.max(0,Math.min(1,x))
+const background='#00000000'
+
+// Estimate the local color of the sheet from unprinted patches. A single
+// white threshold would mistake both foxing and pale petals for paper.
+function paperField(px,w,h){
+ const step=24,nx=Math.ceil(w/step),ny=Math.ceil(h/step)
+ const grid=new Float32Array(nx*ny*3),tone=new Float32Array(nx*ny)
+ const lum=new Uint8Array(w*h)
+ for(let j=0;j<lum.length;j++){
+  const k=4*j
+  lum[j]=(px[k]+2*px[k+1]+px[k+2]+2)>>2
+ }
+ for(let y=0,c=0;y<ny;y++)for(let x=0;x<nx;x++,c++){
+  const x0=x*step,y0=y*step,x1=Math.min(w,x0+step),y1=Math.min(h,y0+step)
+  const bins=new Uint16Array(256)
+  for(let b=y0;b<y1;b++)for(let j=b*w+x0;j<b*w+x1;j++)bins[lum[j]]++
+  let n=(x1-x0)*(y1-y0)*.24,v=255
+  while(v>0&&n>bins[v])n-=bins[v--]
+  let r=0,g=0,blue=0,hits=0
+  for(let b=y0;b<y1;b++)for(let j=b*w+x0;j<b*w+x1;j++)if(Math.abs(lum[j]-v)<=3){
+   r+=px[j*4];g+=px[j*4+1];blue+=px[j*4+2];hits++
+  }
+  grid.set([r/hits,g/hits,blue/hits],c*3)
+  tone[c]=v
+ }
+ const sorted=tone.slice().sort(),base=sorted[Math.floor(tone.length*.70)]
+ assert.ok(base>=148,'The paper cannot be separated from the illustration')
+ // Discard tiles occupied by ink. Fill the holes from adjacent paper to
+ // keep colors continuous over broad leaves, shadows and binding gradients.
+ const reliable=new Uint8Array(tone.length)
+ let refRG=0,refGB=0,nt=0
+ for(let j=0;j<tone.length;j++)if(Math.abs(tone[j]-base)<8){
+  refRG+=grid[j*3]-grid[j*3+1];refGB+=grid[j*3+1]-grid[j*3+2];nt++
+ }
+ refRG/=nt;refGB/=nt
+ for(let j=0;j<tone.length;j++){
+  const k=j*3
+  const diff=Math.max(Math.abs(grid[k]-grid[k+1]-refRG),Math.abs(grid[k+1]-grid[k+2]-refGB))
+  reliable[j]=tone[j]>=base-34&&diff<15?1:0
+ }
+ assert.ok(reliable.some(Boolean),'Unrecognized paper color')
+ for(let d=1;reliable.includes(0);d++){
+  for(let j=0;j<tone.length;j++){
+   if(reliable[j])continue
+   let n=0,r=0,g=0,b=0
+   for(const i of [j-nx,j+nx,j%nx?j-1:-1,(j+1)%nx?j+1:-1]){
+    if(!reliable[i]||reliable[i]>d)continue
+    r+=grid[i*3];g+=grid[i*3+1];b+=grid[i*3+2];n++
+   }
+   if(n){grid.set([r/n,g/n,b/n],j*3);reliable[j]=d+1}
+  }
+ }
+ const score=new Uint8Array(w*h)
+ for(let y=0;y<h;y++){
+  const a=Math.max(0,(y+.5)/step-.5),y0=Math.floor(a),y1=Math.min(ny-1,y0+1),fy=a-y0
+  for(let x=0;x<w;x++){
+   const b=Math.max(0,(x+.5)/step-.5),x0=Math.floor(b),x1=Math.min(nx-1,x0+1),fx=b-x0
+   const j=y*w+x
+   let hi=0,lo=255
+   for(let c=0;c<3;c++){
+    const t=grid[(y0*nx+x0)*3+c]*(1-fx)+grid[(y0*nx+x1)*3+c]*fx
+    const u=grid[(y1*nx+x0)*3+c]*(1-fx)+grid[(y1*nx+x1)*3+c]*fx
+    const delta=t*(1-fy)+u*fy-px[j*4+c]
+    hi=Math.max(hi,delta);lo=Math.min(lo,delta)
+   }
+   score[j]=Math.min(255,Math.round(hi+.28*Math.max(0,hi-lo-6)))
+  }
+ }
+ return score
+}
+
+// A shaded binding can join a specimen along one edge. Estimate a shadow
+// only when it extends most of the length of that margin.
+function clearBinding(ink,w,h){
+ const lines=new Uint32Array(256)
+ for(const reverse of [false,true]){
+  const side=reverse?w-1:0,step=reverse?-1:1
+  let quiet=0
+  for(let offset=0;offset<Math.min(w*.17,62)&&quiet<5;offset++){
+   const x=side+offset*step
+   lines.fill(0)
+   for(let j=x;j<w*h;j+=w)lines[ink[j]]++
+   let v=0,count=.32*h
+   while(count>lines[v]&&v<255)count-=lines[v++]
+   if(v<12)quiet++
+   else{
+    quiet=0
+    for(let j=x;j<w*h;j+=w)ink[j]=Math.max(0,ink[j]-v-4)
+   }
+  }
+ }
+}
+
+// The library placed its scale on different edges of different sheets.
+// Locate the band of red printer's ink instead of chopping off all roots.
+function removeScale(px,w,h,ink){
+ for(const side of ['bottom','left','right']){
+  const vertical=side!=='bottom',len=vertical?h:w,depth=vertical?w:h
+  let best=0,line=0
+  const at=(i,k)=>vertical?i*w+(side==='left'?k:w-k-1):(h-1-k)*w+i
+  const red=j=>px[4*j]>px[4*j+1]+36&&px[4*j]>px[4*j+2]+32&&px[4*j+1]<193
+  for(let k=0;k<depth*.12;k++){
+   let n=0
+   for(let i=0;i<len;i++)if(red(at(i,k)))n++
+   if(n>best){best=n;line=k}
+  }
+  if(best<Math.max(8,len*.032))continue
+  let l=len,r=-1
+  for(let i=0;i<len;i++)for(let k=Math.max(0,line-3);k<=line+3;k++){
+   if(red(at(i,k))){l=Math.min(l,i);r=Math.max(r,i)}
+  }
+  const span=r-l+1
+  if(span<len*.092||span>len*.8)continue
+  const a=Math.max(0,l-Math.ceil(span*.075)),b=Math.min(len,r+Math.ceil(span*.075))
+  for(let k=Math.max(0,line-Math.ceil(span*.17));k<line+Math.ceil(span*.18);k++)
+   for(let i=a;i<b;i++)ink[at(i,k)]=0
+ }
+}
+
+// Label connected ink. Keep the main illustration, including separated
+// pieces where thin engraved stems briefly disappear into the paper.
+function selectSubject(score,w,h,fish){
+ const n=w*h,labels=new Uint32Array(n),queue=new Uint32Array(n)
+ const strong=fish?25:33,threshold=fish?14:20
+ const parts=[]
+ let id=0
+ for(let j=0;j<n;j++){
+  if(labels[j]||score[j]<strong)continue
+  id++
+  let l=w,r=-1,t=h,b=-1,mass=0,start=0,end=1,core=0
+  labels[j]=id;queue[0]=j
+  while(start<end){
+   const k=queue[start++],x=k%w,y=(k-x)/w
+   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
+   mass+=Math.min(1,score[k]/80)
+   if(score[k]>=55)core++
+   for(let dy=-1;dy<=1;dy++)for(let a=k+dy*w-1;a<=k+dy*w+1;a++){
+    if(labels[a]||score[a]<threshold)continue
+    labels[a]=id;queue[end++]=a
+   }
+  }
+  const dx=r-l+1,dy=b-t+1
+  if(end<10||!core||Math.max(dx,dy)<5)continue
+  if(!fish){
+   if(r<w*.068||l>w*.932||b<h*.057||t>h*.923)continue
+   if((t>h*.84||b<h*.105)&&dx>4*dy)continue
+   if((r<w*.14||l>w*.86)&&dy>5*dx)continue
+   if(core<end*.028)continue
+  }
+  const offset=Math.max(Math.abs((l+r)/w-1),Math.abs((t+b)/h-1))
+  const weight=mass*(1-.51*offset)*(1+Math.max(dx/w,dy/h))
+  parts.push({id,l,r,t,b,dx,dy,end,mass,weight})
+ }
+ parts.sort((a,b)=>b.weight-a.weight)
+ const first=parts[0]
+ assert.ok(first&&first.mass>n*.00045,'No distinct specimen found')
+ const keep=new Uint8Array(id+1)
+ keep[first.id]=1
+ // A page often contains enlarged seeds or dissections inside the bounding
+ // box of the plant. Use distances to ink, not distances to rectangles.
+ const nearby=new Uint8Array(n),eligible=new Uint8Array(id+1)
+ for(const p of parts)if(p.mass>Math.max(10,first.mass*.00065))eligible[p.id]=1
+ let last=0
+ for(let j=0;j<n;j++)if(labels[j]===first.id){queue[last++]=j;nearby[j]=1}
+ for(let next=0;next<last;next++){
+  const j=queue[next]
+  if(nearby[j]>(fish?2:5))continue
+  for(let dy=-1;dy<=1;dy++)for(let k=j+dy*w-1;k<=j+dy*w+1;k++){
+   if(k<0||k>=n||nearby[k]||Math.abs(k%w-j%w)>1)continue
+   nearby[k]=nearby[j]+1;queue[last++]=k
+   if(eligible[labels[k]])keep[labels[k]]=1
+  }
+ }
+ const matte=new Uint8Array(n)
+ let l=w,r=0,t=h,b=0
+ for(let j=0;j<n;j++)if(keep[labels[j]]){
+  const x=j%w,y=(j-x)/w
+  if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
+  matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
+ }
+ // Restore enclosed highlights without filling open water or the gaps
+ // between leaves. Light petals can be nearly the color of the sheet.
+ const seen=new Uint8Array(n)
+ for(let j=0;j<n;j++){
+  if(matte[j]||seen[j])continue
+  let start=0,end=1,outer=false
+  queue[0]=j;seen[j]=1
+  while(start<end){
+   const k=queue[start++]
+   if(k<w||k>=n-w||k%w===0||k%w===w-1)outer=true
+   for(let v=0;v<4;v++){
+    const a=k+(v===0?-w:v===1?w:v===2?-1:1)
+    if(a<0||a>=n||seen[a]||matte[a])continue
+    seen[a]=1;queue[end++]=a
+   }
+  }
+  if(!outer&&(fish||end<Math.max(38,n*.00038)))for(let i=0;i<end;i++)matte[queue[i]]=255
+ }
+ return {matte,l,r,t,b}
+}
+
+// Reviewed regions for pages where a detail is larger than the plant,
+// or the binding shadow touches the illustration. Coordinates are fractions.
+const fine=new Map([
+ ['0001-1761',[.45,.038,.618,.117]],
+ ['s0003-1853',[.10,.034,.55,.81]],
+ ['5968655-lindman',[.16,.008,.86,.26]]
+])
+const focus=new Map([
+ ['0165-1764',[.025,.127,.38,.992]],
+ ['9194-thome',[.015,.011,1,.954]],
+ ['2289-1840',[.28,.12,.82,.43]],
+ ['2503-1849',[.015,.16,.35,.57]],
+ ['5983603-lindman',[.43,0,1,1]]
+])
+
+export function cutPrint(px,w,h,album,row){
+ assert.equal(px.length,w*h*4)
+ const fish=row.slug.endsWith('-raver')
+ const paper=Buffer.from(px)
+ for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
+  const f=px[k+3]/255
+  for(let c=0;c<3;c++)paper[k+c]=Math.round(px[k+c]*f+255*(1-f))
+ }
+ const score=paperField(paper,w,h)
+ if(!fish)clearBinding(score,w,h)
+ // These engraved flowers and grasses are particularly light in the scan.
+ if(fine.has(row.slug)){
+  const [x0,y0,x1,y1]=fine.get(row.slug)
+  for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
+   const j=y*w+x
+   score[j]=Math.min(255,Math.round(Math.max(0,score[j]-4)*2.2))
+  }
+ }
+ if(row.slug==='9194-thome'){
+  // Keep the fruiting branch. The flowers below are a separate figure.
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const a=x/w,b=y/h
+   if(b>.19&&a<.115||b>.36&&a<.32||b>.70||b>.59&&a<.36||b<.23&&a>.74)score[y*w+x]=0
+  }
+ }
+ if(row.slug==='8736-thome'){
+  for(let y=Math.floor(.82*h);y<h;y++)for(let x=Math.floor(.8*w);x<w;x++)score[y*w+x]=0
+ }
+ if(row.slug==='8950-thome'){
+  for(let y=0;y<h;y++)for(let x=0;x<w*.26;x++){
+   const j=y*w+x
+   if(paper[j*4]>paper[j*4+1]+2||x<.032*w||y>.78*h)score[j]=0
+  }
+ }
+ if(album==='flora')removeScale(paper,w,h,score)
+ if(row.slug==='8950-thome'){
+  for(let y=Math.floor(.654*h);y<h;y++)for(let x=Math.ceil(.70*w);x<w;x++)score[y*w+x]=0
+ }
+ const crop=focus.get(row.slug)||[0,0,1,1]
+ // Reserve a blank boundary so neighboring rows cannot wrap in the flood.
+ const border=fish?1:Math.max(2,Math.round(w*.012))
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=y*w+x
+  if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
+    x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
+ }
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish)
+ const width=r-l+1,height=b-t+1
+ const rgba=Buffer.alloc(width*height*4)
+ let visible=0,light=0
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const j=y*w+x,a=matte[j]
+  if(!a)continue
+  const k=j*4,i=((y-t)*width+x-l)*4
+  const red=paper[k],green=paper[k+1],blue=paper[k+2]
+  const lum=(red+green*2+blue)/4
+  const lift=fish?1:1.12
+  for(let c=0;c<3;c++){
+   const v=paper[k+c]
+   // A slight tonal lift keeps dark engraved details legible against navy.
+   const value=v+(v-lum)*(fish?.07:.16)+Math.max(0,185-lum)*(lift-1)
+   rgba[i+c]=Math.round(255*clamp(value/255))
+  }
+  rgba[i+3]=a
+  if(a>100){visible++;if(Math.min(red,green,blue)>190)light++}
+ }
+ const area=visible/(width*height),span=Math.max(width/w,height/h)
+ assert.ok(area>.004&&area<.95&&span>.08,'Review silhouette area')
+ const size=Math.max(width,height),pad=Math.round(size*.071)
+ const xpad=Math.max(pad,Math.ceil((144-width)/2)),ypad=Math.max(pad,Math.ceil((144-height)/2))
+ const image=sharp(rgba,{raw:{width,height,channels:4}})
+  .extend({left:xpad,right:xpad,top:ypad,bottom:ypad,background})
+ return {image,stats:{l,r,t,b,area,span,visible,light:light/visible,width,height}}
+}
+
+// A transparent margin alone does not make a transparent specimen. Reject a
+// white page inset inside a clear WebP as well as a fully opaque background.
+export function checkPlateMask(data,{width:w,height:h,channels},name){
+ assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
+ let l=w,t=h,r=-1,b=-1,visible=0,clear=0,edge=0,open=0
+ const rim=Math.max(2,Math.floor(Math.min(w,h)*.035))
+ for(let j=0;j<w*h;j++){
+  const x=j%w,y=(j-x)/w,a=data[j*4+3]
+  if(a<24)clear++
+  if(x<rim||x>=w-rim||y<rim||y>=h-rim){edge++;if(a<24)open++}
+  if(a<96)continue
+  visible++
+  if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
+ }
+ assert.ok(visible>w*h*.005,'Blank painting for '+name)
+ assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
+ assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
+}

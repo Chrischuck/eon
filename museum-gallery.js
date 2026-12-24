@@ -16,9 +16,11 @@ function paintedCatalog(){
   return {...p,display,names}
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
+const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
+ thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',
+ bilderurnordensflora:'lindman',lindman:'lindman',curtissbotanicalmagazine:'curtis'}
 function matchesPlate(p,term){
- if(term==='florabatava')return p.credit?.[0]==='batava'
- if(term==='floradanica')return p.credit?.[0]==='flora'
+ if(Object.hasOwn(sourceTerms,term))return plateSource(p.credit)===sourceTerms[term]
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
  if(Object.hasOwn(museumSynonyms,term))return museumSynonyms[term][0]===p.id
  return !term||p.names.some(n=>n.includes(term))||String(p.id)===term
@@ -36,11 +38,15 @@ function finishMuseumSelection(data){
 function openMuseum(initial=''){
  hits.hidden=true;query.blur();pendingSearch='';clearTimeout(timer)
  const groups=[...new Set(museumList.map(p=>p.category))].sort()
+ const available=new Set(museumList.map(p=>plateSource(p.credit)))
+ const sources={eon:'Eon',...museumAlbums,...printSources}
+ const collections=Object.entries(sources).filter(([key])=>available.has(key))
  openPanel('Museum plates',
-  '<p>Choose a species to explore its lineage. Most plates are AI illustrations.</p>'+
+  '<p>Browse by group or collection. Choose a plate to follow its lineage. Most plates are AI illustrations.</p>'+
   '<div class="plateFilters"><input type="search" id="plateQuery" aria-label="Search museum plates" placeholder="Common or scientific name" autocomplete="off">'+
-  '<select id="plateGroup" aria-label="Filter by group"><option value="">All groups</option>'+
-  groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div>'+
+  '<select id="plateGroup" aria-label="Filter by group or collection"><option value="">All groups</option>'+
+  '<optgroup label="Collections">'+collections.map(([key,name])=>'<option value="collection:'+key+'">'+esc(name)+'</option>').join('')+
+  '</optgroup><optgroup label="Groups">'+groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</optgroup></select></div>'+
   '<div class="platePages"><small role="status" id="plateStatus"></small><button id="platePrev" aria-label="Previous plates">←</button>'+
   '<button id="plateNext" aria-label="Next plates">→</button></div><div id="plateGrid"></div>'+
   '<form id="plateJump" hidden><label>Page <input type="number" min="1" step="1" required inputmode="numeric" aria-label="Museum page"></label><span></span><button>Go →</button></form>'+
@@ -83,8 +89,8 @@ function openMuseum(initial=''){
  function render(n=0){
   observer.disconnect();grid.replaceChildren();requestedPlate=null
   const term=foldName(filter.value),linked=links.get(term)
-  const filtered=list.filter(p=>(!group.value||p.category===group.value)&&
-   matchesPlate(p,term))
+  const value=group.value,album=value.startsWith('collection:')&&value.slice(11)
+  const filtered=list.filter(p=>(!value||(album?plateSource(p.credit)===album:p.category===value))&&matchesPlate(p,term))
   // Put exact common or scientific names before partial matches. For
   // example, offer the deathstalker itself before other Leiurus species.
   if(term&&filtered.length>1){
@@ -118,7 +124,8 @@ function openMuseum(initial=''){
    if(p.credit){
     const source=document.createElement('span')
     source.className='plateOrigin'
-    source.textContent=isMuseumSheet(p.tile)?museumAlbums[p.credit[0]]+' · '+p.credit[1].split('-')[1]:
+    source.textContent=p.credit[0]==='commons'?printSources[plateSource(p.credit)]:
+     isMuseumSheet(p.tile)?museumAlbums[p.credit[0]]+' · '+p.credit[1].split('-')[1]:
      museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
     button.append(source)
    }
@@ -141,8 +148,8 @@ function openMuseum(initial=''){
  panel.addEventListener('close',()=>{observer.disconnect();requestedPlate=null},{once:true})
  render()
 }
-// Keep an intact scan available at reading size, even in airplane mode.
-// The full-resolution library link is the only way to leave the local copy.
+// Magnify the same transparent plate used on the timeline. Only the
+// explicit source link opens the complete page at its original archive.
 document.getElementById('inside').addEventListener('click',async event=>{
  const trigger=event.target.closest('button.inspectPrint')
  if(!trigger)return
@@ -158,7 +165,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
   '<button class="pillBtn" autofocus>Close</button></div>'+
   '<div class="printMedia" tabindex="0" aria-label="Plate image"><img draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+
-  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(credit[0]==='batava'?'Original scan':'Library scan')+' ↗</a></div>'
+  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(credit[0]==='flora'?'Library scan':'Original scan')+' ↗</a></div>'
  document.body.append(dialog)
  const close=dialog.querySelector('.printHeading button'),zoom=dialog.querySelector('.printTools button')
  const media=dialog.querySelector('.printMedia'),img=media.firstChild
@@ -171,15 +178,16 @@ document.getElementById('inside').addEventListener('click',async event=>{
   img.src=await museumURL(tile)
   await img.decode()
  }catch{
-  media.textContent='The scan is unavailable on this device. Reconnect to load it.'
+  media.textContent='The illustration is unavailable on this device. Reconnect to load it.'
   return
  }
  if(!dialog.open)return
+ media.classList.toggle('widePrint',img.naturalWidth>img.naturalHeight)
  zoom.disabled=false
  function expand(x=.5,y=.5){
   const on=!media.classList.contains('expanded')
   media.classList.toggle('expanded',on)
-  zoom.textContent=on?'Fit page':'Zoom in'
+  zoom.textContent=on?'Fit plate':'Zoom in'
   zoom.setAttribute('aria-pressed',String(on))
   if(on){
    media.scrollLeft=media.scrollWidth*x-media.clientWidth/2

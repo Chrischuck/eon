@@ -4,13 +4,16 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {checkCommonsProof,commonsSlug} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug} from './museum-batava.mjs'
 import {checkPlantProof} from './museum-flora.mjs'
 
-export const albums=['bird','arcadia','sea','flora','batava']
-export const onPaper=album=>album==='flora'||album==='batava'
-export const checkPrint=(album,row)=>album==='batava'?checkDutchProof(row):checkPlantProof(row)
+export const albums=['bird','arcadia','sea','flora','batava','commons']
+export const onPaper=album=>album==='flora'||album==='batava'||album==='commons'
+export const checkPrint=(album,row)=>album==='commons'?checkCommonsProof(row):
+ album==='batava'?checkDutchProof(row):checkPlantProof(row)
 export function checkSlug(album,slug){
+ if(album==='commons'){commonsSlug(slug);return}
  if(album==='batava'){batavaSlug(slug);return}
  if(album==='flora'){
   assert.match(slug,/^s?\d{4}-(?:17[6-9]\d|18[0-8]\d)$/)
@@ -85,12 +88,12 @@ export function albumIndex(album){
   for(const line of fs.readFileSync(root+'/'+album+'/records.tsv','utf8').trimEnd().split(/\r?\n/)){
    const [id,slug,...proof]=line.split('\t')
    const row=rows.get(+id),plate=slug.split('-')[0]
-   assert.ok(row&&row.slug===slug&&String(row.id)===id&&!checked.has(row.id)&&!plates.has(plate),'Mismatched plant sheet '+id)
+   assert.ok(row&&row.slug===slug&&String(row.id)===id&&!checked.has(row.id)&&!plates.has(plate),'Mismatched print '+id)
    row.proof=proof
    checkPrint(album,row)
    checked.add(row.id);plates.add(plate)
   }
-  assert.equal(checked.size,rows.size,'Missing plant identifications')
+  assert.equal(checked.size,rows.size,'Missing print identifications')
  }
  return rows
 }

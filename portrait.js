@@ -12,12 +12,12 @@ const morphSurfaceCache=(()=>{
   return code instanceof Uint8Array?code:Uint8Array.fromBase64?Uint8Array.fromBase64(code):Uint8Array.from(atob(code),c=>c.charCodeAt(0))
  }
 
- function buildFromMask(img,painted=false,paper=false){
+ function buildFromMask(img,painted=false){
   const w=192,h=192
   const off=document.createElement('canvas');off.width=w;off.height=h
   const ctx=off.getContext('2d',{willReadFrequently:true})
   const scale=Math.min(w/img.width,h/img.height)
-  const iw=paper?Math.round(img.width*scale):w,ih=paper?Math.round(img.height*scale):h
+  const iw=Math.round(img.width*scale),ih=Math.round(img.height*scale)
   const ox=Math.floor((w-iw)/2),oy=Math.floor((h-ih)/2)
   ctx.drawImage(img,ox,oy,iw,ih)
   const px=ctx.getImageData(0,0,w,h).data
@@ -25,13 +25,8 @@ const morphSurfaceCache=(()=>{
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
    const j=y*w+x
    if(px[j*4+3]<128)continue
-   // Keep the complete print at rest. For the interactive relief, sample
-   // the engraved lines and color washes, avoiding the paper and scale bar.
-   if(paper){
-    if(y<oy+ih*.045||y>oy+ih*.925||x<ox+iw*.021||x>ox+iw*.979)continue
-    const r=px[j*4],g=px[j*4+1],b=px[j*4+2]
-    if(r+g+b>528&&Math.max(r,g,b)-Math.min(r,g,b)<64)continue
-   }
+   // The same alpha mask defines the still and sculpted relief, including
+   // white feathers and flowers on a transparent background.
    field[j]=Math.min(field[j-w]+1,field[j-1]+1,field[j-w-1]+1.414,field[j-w+1]+1.414)
    parts.push(j)
   }
@@ -99,7 +94,7 @@ const morphSurfaceCache=(()=>{
       const img=new Image()
       img.src=await museumURL(id)
       await img.decode()
-      const surf=buildFromMask(img,true,isMuseumSheet(id))
+      const surf=buildFromMask(img,true)
       return surf?store(id,surf):null
      }
      if(window.eonWeb){
@@ -213,6 +208,7 @@ const transitionPortrait=(()=>{
 
  function show(id){
   sprite(still,id)
+  mini.classList.toggle('museumArt',still.classList.contains('museumArt'))
   mini.dataset.tile=String(id);mini.dataset.wide=still.dataset.wide||'no'
  }
 
