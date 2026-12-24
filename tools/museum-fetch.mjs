@@ -33,7 +33,8 @@ async function get(url,file){
  if(fs.existsSync(target))return false
  const catalog=file===metadata
  const fullFish=album==='commons'&&/^clarke-[1-9]\d+\.jpg$/.test(file)
- const max=catalog||fullFish?5e6:1e6
+ const magazine=album==='commons'&&/^magazine-[1-9]\d+\.(?:jpg|png)$/.test(file)
+ const max=catalog||fullFish||magazine?5e6:1e6
  for(let attempt=0;attempt<3;attempt++){
   await pause(Math.max(0,next-Date.now()))
   next=Date.now()+(album==='commons'||album==='lilies'?2300:album==='batava'?1800:1000)

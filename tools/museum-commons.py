@@ -136,7 +136,7 @@ def sylva_name(caption):
     return printed_name(match[1]) if match else None
 
 
-def candidate(page, book, category):
+def candidate(page, book, category, *, magazine=False):
     image, = page['imageinfo']
     extra = image['extmetadata']
     def get(key):
@@ -160,6 +160,14 @@ def candidate(page, book, category):
         allowed = (ANON_SCAN,)
     if sylva:
         allowed = (OLD_ART,)
+    if magazine:
+        # Separately reviewed, early volumes. Keep these editions out of
+        # the general print queue until the actual cutouts are checked.
+        if (series != 'curtis' or not 1 <= int(volume) <= 146 or 'CC-PD-Mark' not in groups
+                or get('Attribution') or not get('Credit') or not get('Artist')
+                or any(v in groups for v in RIGHTS)):
+            return
+        allowed = ('PD-Art (PD-old-70)', 'PD-Art (PD-old-100)')
     rights = next((v for v in allowed if v in groups), None)
     if (not rights or category not in groups or get('License') != 'pd'
             or get('LicenseShortName') != 'Public domain' or get('Copyrighted') != 'False'

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
+import {magazinePrint,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -60,7 +60,12 @@ async function encode(row){
    const digest=createHash('sha1').update(fs.readFileSync(file)).digest('hex')
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
-  if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
+  const engraving=magazinePrint(row)
+  if(engraving){
+   assert.equal(width,engraving.width)
+   assert.ok(height>=300&&height<=3482)
+   assert.equal(sha(fs.readFileSync(file)),engraving.digest,'Changed botanical scan '+row.slug)
+  }else if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
   else if(row.slug.endsWith('-amsterdam')){
    assert.ok(!full&&format==='jpeg'&&width===1280&&height>=970&&height<=3483,'Bad Amsterdam scan')
    assert.equal(sha(fs.readFileSync(file)),clippingDigest(row.slug),'Mounted print changed since review')
@@ -89,7 +94,7 @@ async function encode(row){
  const image=input.toColourspace('srgb')
  if(paper){
   if(album!=='flora'){
-   const size=album==='lilies'&&width===1280?1280:printSize(row.slug)
+   const size=(album==='lilies'&&width===1280||album==='commons'&&magazinePrint(row))?1280:printSize(row.slug)
    image.resize(size,size,{fit:'inside',withoutEnlargement:true})
   }
   image.ensureAlpha()

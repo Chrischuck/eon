@@ -77,6 +77,35 @@ export function commonsSlug(slug){
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
+// Only these reviewed Curtis sheets may use the two historical PD-Art tags.
+// Keep both Kew identifiers together with the approved reproduction.
+const magazineRights=['PD-Art (PD-old-70)','PD-Art (PD-old-100)']
+const magazineScans=new Map(),magazineIDs=new Set()
+for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [id,slug,latin,family,key,earlier,old,basis,rights,original,width,digest,title,...extra]=line.split('\t')
+ assert.ok(!extra.length&&commonsSlug(slug).startsWith('curtis-')&&!magazineScans.has(slug))
+ assert.ok(/^[1-9]\d{0,9}$/.test(id)&&!magazineIDs.has(id)&&binomial.test(latin))
+ assert.match(family,/^[A-Z][a-z]+aceae$/)
+ assert.match(key,/^\d+-\d+$/)
+ if(earlier==='-')assert.equal(old,'-')
+ else assert.ok(binomial.test(earlier)&&earlier!==latin&&/^\d+-\d+$/.test(old)&&old!==key)
+ assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
+ assert.match(original,/^[a-f0-9]{40}$/)
+ assert.match(digest,/^[a-f0-9]{64}$/)
+ assert.ok(/^\d{3,4}$/.test(width)&&(+width===1280||+width>=270&&+width<=500))
+ const proof=[latin,title,family,basis,key,'-',rights,original]
+ magazineScans.set(slug,{id:+id,proof,earlier,old,width:+width,digest})
+ magazineIDs.add(id)
+}
+export function magazinePrint(row){
+ const scan=magazineScans.get(row.slug)
+ if(!scan&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
+ assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified Curtis print '+row.slug)
+ assert.deepEqual(row.proof,scan.proof,'Changed Curtis print '+row.slug)
+ const {earlier,old,width,digest}=scan
+ return {earlier,old,width,digest}
+}
+
 // Bind each reviewed crop to the original scan, species and checklist entry.
 // Different Sowerby figures can share a sheet. Each Curtis plate contributes
 // just one insect, even when there are several life stages or views.
@@ -243,7 +272,7 @@ export function checkCommonsProof(row){
   }else if(book==='sylva'){
    assert.equal(rights,'Author died more than 100 years ago public domain images')
    assert.ok(basis==='both'&&/^NAS-\d{3} /.test(title)&&title.slice(8)===name+'.png')
-  }else assert.ok(plantRights.includes(rights))
+  }else if(!magazinePrint(row))assert.ok(plantRights.includes(rights))
  }
 }
 export function commonsURL(row){
@@ -254,7 +283,9 @@ export function commonsURL(row){
  // complete title check on the path and permit this only for Plantarum.
  const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
  const mounted=/-(amsterdam|bleeker|wings)$/.test(row.slug)
- const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':'500px-'+name
+ const magazine=magazinePrint(row)
+ if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
+ const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':(magazine?.width||500)+'px-'+name
  const seq=decodeURIComponent(url.pathname).split('/')
  const head=thumb?'/wikipedia/commons/thumb':'/wikipedia/commons'
  const offset=thumb?4:3
@@ -269,11 +300,12 @@ export function commonsURL(row){
 
 export function printMatches(dir,{ranks,label,path:ancestors,record},already,previous){
  const data=JSON.parse(fs.readFileSync(path.join(dir,'metadata.json'),'utf8'))
- for(const collection of ['shells','insects','bleeker','wings']){
+ for(const collection of ['shells','insects','bleeker','wings','magazine']){
   const file=path.join(dir,collection+'.json')
   if(!fs.existsSync(file))continue
   const extra=JSON.parse(fs.readFileSync(file,'utf8'))
-  assert.ok(extra.every(x=>['wings','bleeker'].includes(collection)?x.book===collection:x.book.startsWith(collection+'-')))
+  assert.ok(extra.every(x=>collection==='magazine'?magazineScans.has(x.page+'-'+x.book):
+   ['wings','bleeker'].includes(collection)?x.book===collection:x.book.startsWith(collection+'-')))
   data.push(...extra)
  }
  const rows=[],seen=new Set(),reasons={},skipped=[],pages=new Set()
@@ -302,7 +334,7 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   assert.ok(kind==='jpg'||kind==='png')
   const common=(['raver','clarke','kawahara'].includes(book)&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(magazineScans.has(slug)?'magazine-':['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
   assert.ok(printLineage(row,line),'Wrong biological group for '+latin)

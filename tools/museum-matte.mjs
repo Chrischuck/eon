@@ -6,6 +6,9 @@ import {traceSpecimen} from './museum-contours.mjs'
 import {outlines} from './museum-outlines.mjs'
 import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
 
+// Preserve the subtle etched lines in white petals on these sheets.
+const paleEngravings=new Set(['11435184-curtis-42','8571802-curtis-53'])
+const magazine=row=>row.slug.includes('-curtis-')&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
 
@@ -201,7 +204,7 @@ const antennae=new Map([
 
 // Label connected ink. Keep the main illustration, including separated
 // pieces where thin engraved stems briefly disappear into the paper.
-function selectSubject(score,w,h,fish,slug,single=false){
+function selectSubject(score,w,h,fish,slug,single=false,printed=false){
  const n=w*h,labels=new Uint32Array(n),queue=new Uint32Array(n)
  const strong=fish?25:33,threshold=fish?14:20
  const parts=[]
@@ -277,7 +280,7 @@ function selectSubject(score,w,h,fish,slug,single=false){
  // Some pale moths have very faint pigment between their wing veins.
  // Close only reviewed outlines, away from open antennae and legs.
  const gap=insectInk.get(slug)?.[2]
- if(slug.includes('-lilies-')&&pale.has(slug))mendOutline(matte,w,h,3,pale.get(slug))
+ if((slug.includes('-lilies-')||printed)&&pale.has(slug))mendOutline(matte,w,h,3,pale.get(slug))
  if(gap)mendOutline(matte,w,h,gap,insectInk.get(slug)[3])
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
@@ -449,7 +452,7 @@ export function cutPrint(px,w,h,album,row){
   finishMargins(matte,paper,w,h,row.slug)
  }
  // Remove the light rim on aged sheets while keeping the pale petals.
- if(album==='lilies'){
+ if(album==='lilies'||magazine(row)){
   if(pale.has(row.slug)&&(!row.slug.endsWith('-enhanced')||fine.has(row.slug))){
    const strength=paperField(paper,w,h,true)
    for(let i=0;i<strength.length;i++)strength[i]=Math.min(255,Math.max(0,strength[i]-5)*3)
@@ -458,7 +461,7 @@ export function cutPrint(px,w,h,album,row){
   softenWatercolor(matte,w,h,l,r,t,b)
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
+ const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||magazine(row)||!!guide||row.slug.endsWith('-amsterdam')
  return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
 }
 
@@ -830,16 +833,18 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
  fadeBinding(score,paper,w,h,row.slug)
  // White petals can be brighter than the paper. Retain the faint
  // outlines inside the flower bounds without admitting the whole page.
- if(album==='lilies'&&pale.has(row.slug)){
+ if((album==='lilies'||magazine(row))&&pale.has(row.slug)){
   const [x0,y0,x1,y1]=pale.get(row.slug)
   const colour=paperField(paper,w,h,true)
   const lines=colour.slice()
   pencilEdges(paper,lines,w,h)
   const clean=row.slug.endsWith('-enhanced')
+  const dark=magazine(row)&&!paleEngravings.has(row.slug)
   for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
    const j=y*w+x
    const signal=clean?colour[j]*3.25:Math.max(0,colour[j]-4)*2.2
-   score[j]=Math.max(score[j],Math.min(255,Math.round(signal)),colour[j]>6?lines[j]:0)
+   if(dark)score[j]=Math.max(score[j],Math.min(255,Math.round(Math.max(0,colour[j]-7)*1.72)),colour[j]>13?lines[j]:0)
+   else score[j]=Math.max(score[j],Math.min(255,Math.round(signal)),colour[j]>6?lines[j]:0)
   }
  }
  if(orchidWash.has(row.slug))fadeOrchidWash(paper,score)
@@ -857,7 +862,7 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
   if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
- const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted)
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted,magazine(row))
  if(insect){
   softenWatercolor(matte,w,h,l,r,t,b)
   featherInk(paper,matte,score,w,h,l,r,t,b)

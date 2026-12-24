@@ -18,7 +18,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {magazinePrint,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -387,6 +387,22 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  const proof=grayling.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
+// A historical Curtis name must resolve to the same reviewed scan and
+// accepted species. A change to the license, key or source fails closed.
+const norfolk=albumIndex('commons').get(183274)
+checkCommonsProof(norfolk)
+const norfolkReview=magazinePrint(norfolk)
+assert.equal(norfolkReview.earlier,'Hibiscus patersonius')
+assert.equal(norfolkReview.old,'560617-1')
+assert.equal(norfolkReview.width,500)
+assert.equal(norfolkReview.digest,'c001b529e03866803e9fa27065aad4d6dc586804a71889b6ef6c24753cc895c0')
+assert.throws(()=>checkCommonsProof({...norfolk,id:1234}))
+assert.throws(()=>checkCommonsProof({...norfolk,slug:'17241672-curtis-21'}))
+for(const [column,value] of [[1,'Lagunaria patersonia.jpg'],[3,'caption'],[4,'560617-1'],[6,'PD Old'],[7,'0'.repeat(40)]]){
+ const proof=norfolk.proof.slice()
+ proof[column]=value
+ assert.throws(()=>checkCommonsProof({...norfolk,proof}))
 }
 // Keep public-domain originals and share-alike editions distinct across builds.
 assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())

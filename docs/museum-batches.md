@@ -265,6 +265,28 @@ Omit `--fetch` for cached metadata. Read the original captions and compare the c
 node --input-type=module -e "import {lilyCredits} from './tools/museum-lilies.mjs';process.stdout.write(lilyCredits())" > docs/redoute-credits.md
 ```
 
+## Review additional plates from Curtis’s Botanical Magazine
+
+Use the [Curtis review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)` or `PD-Art (PD-old-100)` on Wikimedia Commons. The importer verifies the volume, public-domain status, artist and credit fields. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
+
+After preparing the Commons metadata and Kew archive described below, use a separate folder for discovery.
+
+```sh
+python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --fetch --review
+```
+
+This produces `magazine-candidates.json`. It leaves the published list and image cache alone. Compare a candidate with the original sheet, confirm the identification, and inspect the specimen at high magnification on navy. Check the space between stems, the inside of pale flowers and the tips of leaves. Preserve white tissue. Remove paper, lettering, page edges and detached pencil diagrams. Record any necessary outlines in [museum-regions.mjs](../tools/museum-regions.mjs). Leave uncertain identifications and incomplete cutouts out of the ledger.
+
+Use `line(record, digest)` in [museum-magazine.py](../tools/museum-magazine.py) to format an approved record with the SHA-256 digest of its reviewed scan. To rebuild the approved collection alongside the existing Commons sources, run
+
+```sh
+python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/commons --kew sources/wcvp.zip --fetch
+node tools/museum-fetch.mjs commons sources/studio/commons
+node tools/museum-import.mjs commons sources/studio/commons --check
+```
+
+Use `--extend` in place of `--check` to add new approved plates. Inspect the finished WebP on the museum grid, in the lower-right portrait and in the enlarged view. The scan digest, original Commons file fingerprint and Kew identifiers are checked independently.
+
 ## Check public-domain natural history prints
 
 The [Commons reader](../tools/museum-commons.py) checks the artist or volume category, individual file rights, scientific subject category, and a second identification in the title or caption. It requires a unique local binomial in the correct genus and family. A vascular plant must be accepted without conflicting treatments in WCVP 16. A fish must have a matching species and family in FishBase. The [source evidence](../assets/museum/albums/commons/records.tsv) records the taxon ID, Commons page and collection, scientific name, file title, family, evidence type, Kew, FishBase or Catalogue of Life key, optional USDA symbol or checklist ID, rights tag and original file fingerprint.

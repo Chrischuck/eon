@@ -222,7 +222,9 @@ function museumCredit(credit,summary=false){
    sources.push(link('https://doi.org/'+doi,esc(source))+' · '+rights)
   }else if(['kawahara','clarke','raver'].includes(collection))sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
   else{
-   sources.push(link('https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+record,'Kew'))
+   const kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
+   sources.push(link(kew+record,'Kew'))
+   if(collection==='curtis'&&credit[5])sources.push(link(kew+credit[5],'Earlier name'))
    if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
   }
   return '<small class="plateCredit">'+also+esc(print.name)+' · Public domain<br>'+sources.join(' · ')+'</small>'
