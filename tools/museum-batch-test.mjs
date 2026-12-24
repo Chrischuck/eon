@@ -16,6 +16,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
+import {findFold,repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {magazinePrint,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
@@ -387,6 +388,37 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  const proof=grayling.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
+// A crease across a full sheet is a review hint. Do not erase short
+// markings or repair unregistered files by thresholding their colors.
+{
+ const w=500,h=604,buffer=Buffer.alloc(w*h*4,100)
+ for(let j=3;j<buffer.length;j+=4)buffer[j]=255
+ const draw=(start,end)=>{
+  for(let x=start;x<end;x++){
+   const y=Math.round(405+8*x/(w-1))
+   const k=4*(y*w+x)
+   buffer.fill(232,k,k+3)
+  }
+ }
+ draw(0,100)
+ assert.equal(findFold(buffer,w,h),null)
+ draw(100,w)
+ const found=findFold(buffer,w,h)
+ assert.ok(found&&Math.abs(found.left-405)<=1&&Math.abs(found.right-413)<=1)
+ const intact=Buffer.from(buffer)
+ repairFold(buffer,w,h,'unlisted')
+ assert.deepEqual(buffer,intact)
+ const slug='17241671-curtis-56'
+ assert.throws(()=>repairFold(buffer,w-1,h,slug),/resized sheet/)
+ const alpha=4*(405*w+1)+3,edge=4*(405*w+2)
+ buffer[alpha]=44
+ buffer[edge-12*w]=11
+ repairFold(buffer,w,h,slug)
+ assert.equal(buffer[4*(409*w+250)],100)
+ assert.equal(buffer[edge],232)
+ assert.equal(buffer[alpha],44)
+ assert.equal(buffer[0],100)
 }
 // A historical Curtis name must resolve to the same reviewed scan and
 // accepted species. A change to the license, key or source fails closed.

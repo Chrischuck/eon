@@ -15,13 +15,19 @@ import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {printSize} from './museum-regions.mjs'
 import {readPaintings} from './museum-art.mjs'
 
-const [, ,album,dir,mode]=process.argv
-assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
- 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons|walcott|lilies source-folder [--preview|--check|--extend]')
+const [, ,album,dir,mode,...taxa]=process.argv
+const refresh=mode==='--refresh'
+const requested=new Set(taxa.map(Number))
+assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'||refresh),
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons|walcott|lilies source-folder [--preview|--check|--extend|--refresh taxon ...]')
+assert.ok(refresh?onPaper(album)&&taxa.length>0&&requested.size===taxa.length&&taxa.every(id=>/^[1-9]\d{0,9}$/.test(id)):!taxa.length,
+ 'Specify one or more unique species IDs with --refresh for a print collection')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
-const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&
+if(refresh)for(const id of requested)assert.ok(previous.has(id),'Not in this collection '+id)
+const selected=rows.filter(r=>(refresh?requested.has(r.id):mode!=='--extend'||!previous.has(r.id))&&
  (album!=='walcott'||reviewedWalcott(r))&&fs.existsSync(path.join(dir,r.file)))
+if(refresh)assert.equal(selected.length,requested.size,'Missing approved source for a requested species')
 assert.equal(new Set(rows.map(r=>r.id)).size,rows.length,'Two source images claim the same species')
 console.log({album,eligible:rows.length,available:selected.length,previous:previous.size,reasons})
 if(mode==='--preview')process.exit(0)
@@ -143,15 +149,16 @@ async function encode(row){
 }
 const queue=selected.values()
 try{
- if(mode==='--extend'&&previous.size){
+ if((mode==='--extend'||refresh)&&previous.size){
   const byId=new Map(rows.map(row=>[row.id,row]))
   for(const pack of readPacks())if(pack.album===album)for(const [key,encoded] of Object.entries(pack.images)){
    const old=previous.get(+key),row=byId.get(+key)
    assert.ok(old&&row&&old.latin===row.latin&&old.slug===row.slug&&old.display===row.display,'Metadata changed. Review '+key)
+   if(onPaper(album))assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
+   if(requested.has(+key))continue
    const bytes=Buffer.from(encoded,'base64')
    fs.writeFileSync(work+'/'+key+'.webp',bytes,{flag:'wx'})
    if(onPaper(album)){
-    assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
     const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
     signatures.push(printSignature(data,info,old.latin,old.hash))
    }

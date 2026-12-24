@@ -2,12 +2,17 @@
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {outlines} from './museum-outlines.mjs'
 import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
 
 // Preserve the subtle etched lines in white petals on these sheets.
-const paleEngravings=new Set(['11435184-curtis-42','8571802-curtis-53'])
+const paleEngravings=new Set([
+ '8629611-curtis-57','8657815-curtis-60','8660338-curtis-62','8676517-curtis-62',
+ '8676788-curtis-62','3564698-curtis-64','8729538-curtis-66','9609151-curtis-68',
+ '3106714-curtis-69','12135179-curtis-77','8705811-curtis-65',
+ '11435184-curtis-42','8571802-curtis-53'])
 const magazine=row=>row.slug.includes('-curtis-')&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
@@ -436,6 +441,7 @@ export function cutPrint(px,w,h,album,row){
   const f=px[k+3]/255
   for(let c=0;c<3;c++)paper[k+c]=Math.round(px[k+c]*f+255*(1-f))
  }
+ repairFold(paper,w,h,row.slug)
  const guide=outlines.get(row.slug)
  const shell=row.slug.includes('-shells-')
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):
@@ -485,6 +491,7 @@ const coloredSprigs=new Set([
 // Remove neutral hatching on these sheets only. Keep dark contours that
 // touch colored ink, and leave the interior of white flowers alone.
 const grayscaleStudies=new Set([
+ '8693853-curtis-63','15496701-curtis-73','3093048-curtis-63','5187189-curtis-63',
  '75325947-lilies-enhanced', // Chasmanthe aethiopica
  '5864907-blanco', // Canna indica
  '5959163-blanco', // Pangium edule

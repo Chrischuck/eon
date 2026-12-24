@@ -277,6 +277,8 @@ python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/revi
 
 This produces `magazine-candidates.json`. It leaves the published list and image cache alone. Compare a candidate with the original sheet, confirm the identification, and inspect the specimen at high magnification on navy. Check the space between stems, the inside of pale flowers and the tips of leaves. Preserve white tissue. Remove paper, lettering, page edges and detached pencil diagrams. Record any necessary outlines in [museum-regions.mjs](../tools/museum-regions.mjs). Leave uncertain identifications and incomplete cutouts out of the ledger.
 
+Run `node tools/museum-folds.mjs sources/studio/commons/magazine-*.jpg` on local scans to find possible horizontal paper folds. Each result gives the left and right heights on the resized sheet, a score and the number of supporting sections across the image. Check each line against the source. A confirmed crease can be entered in the `folds` table with the exact dimensions and the half-width of the damaged strip. The repair fills only that strip where the colors on both sides agree. It preserves opacity, skips contrasting edges and rejects unexpected dimensions. Review the cropped plate again at full size.
+
 Use `line(record, digest)` in [museum-magazine.py](../tools/museum-magazine.py) to format an approved record with the SHA-256 digest of its reviewed scan. To rebuild the approved collection alongside the existing Commons sources, run
 
 ```sh
@@ -284,6 +286,8 @@ python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/comm
 node tools/museum-fetch.mjs commons sources/studio/commons
 node tools/museum-import.mjs commons sources/studio/commons --check
 ```
+
+For a correction to a published cutout, run `node tools/museum-import.mjs commons sources/studio/commons --refresh 142311` with the affected species ID or several space-separated IDs. The importer verifies the source and identity, then reuses all other approved artwork. Follow with a full `--check` to confirm independent regeneration.
 
 Use `--extend` in place of `--check` to add new approved plates. Inspect the finished WebP on the museum grid, in the lower-right portrait and in the enlarged view. The scan digest, original Commons file fingerprint and Kew identifiers are checked independently.
 
