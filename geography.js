@@ -337,6 +337,27 @@ function readLayer(data,areas,checklists){
     overview?'Diamonds identify regions covered by the source. Individual sightings and precise range boundaries are not shown.':
     'Gold markers locate the published study areas approximately. The full range may extend beyond these places.'}
  }
+ if(type==='museum'){
+  // A country on a specimen label may include coastal waters. Never use
+  // the museum's address or present an area reference as a collecting site.
+  const credits=[],seen=new Set()
+  const points=a.map(([anchor,year,source,number,occurrence])=>{
+   const [name,x,y]=placeFor(anchor)
+   if(!seen.has(source)){
+    const [credit,url,license]=checklists['museum:'+source]
+    credits.push([credit+' · '+license,url])
+    seen.add(source)
+   }
+   return {x,y,name,year,region:true,detail:'Specimen · '+number,
+    cite:['GBIF record '+occurrence,'https://www.gbif.org/occurrence/'+occurrence]}
+  })
+  const names=points.map(p=>p.name)
+  const place=names.length<=2?names.join(' and '):names[0]+' and '+(names.length-1)+' other areas'
+  return {type,points,place,credits,key:'Collection areas',
+   desc:names.length===1?'A museum specimen has a collection record from '+place+'. Its present range is uncertain.':
+    'Museums hold specimens from '+place+'. Their labels give clues to where the species has lived. Its present range is uncertain.',
+   area:'Each diamond marks an area on a specimen label. Coastal waters may be included. Dates show when specimens were collected. These records do not establish the exact site or present range.'}
+ }
  let key,area,points,credits=[]
  if(type==='voucher'){
   key='Museum specimens'

@@ -129,6 +129,43 @@ try{
    assert.equal(check[3],'type')
    if(id===130033)assert.deepEqual(check.slice(1,3),[1,'Kalimantan Timur, Indonesia'])
   }
+  // Dates, country names, public identifiers and the museum location
+  // can all differ. Navigate using only the area on the specimen label.
+  for(const [id,name,areas,code,gbif,doi] of [
+   [37799,'Albinaria hohorsti',['Greece · 2011'],'RMNH.MOL.333746',2444200738,'yefvnk'],
+   [3169234,'Amastra biplicata',['Hawaii · 1940'],'153972',2451492005,'lfwzak'],
+   [3182187,'Cyclophorus pearsoni',['India','Bhutan'],'RMNH.MOL.452079',5291584807,'yefvnk']
+  ]){
+   await page.fill('#query',name)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney&&mapAt(current)?.type==='museum',id)
+   const summary=await page.evaluate(()=>{
+    snapView()
+    const m=mapAt(current)
+    return [m.key,m.points.map(p=>p.name+(p.year?' · '+p.year:'')),m.points.every(p=>p.region)]
+   })
+   assert.deepEqual(summary,['Collection areas',areas,true])
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   const content=await section.innerText()
+   assert(content.includes(code)&&content.includes('present range'),content)
+   assert.equal(await section.locator('a[href="https://www.gbif.org/occurrence/'+gbif+'"]').count(),1)
+   assert.equal(await section.locator('a[href="https://doi.org/10.15468/'+doi+'"]').count(),1)
+   assert.equal(await section.locator('.row').count(),areas.length)
+   await section.locator('.row').last().click()
+   await page.waitForFunction(()=>{
+    const {x,y}=mapAt(current).points.at(-1)
+    return !panel.open&&!following&&!panGoal&&Math.abs(deltaAngle(lon,x))<1e-6&&Math.abs(lat-y)<1e-6
+   })
+   await page.click('#reset')
+  }
+  await page.fill('#query','Amastra albolabris')
+  await page.press('#query','Enter')
+  await page.waitForFunction(()=>current?.id===3169227&&!loadingJourney&&mapAt(current))
+  assert.deepEqual(await page.evaluate(()=>{
+   const record=mapAt(current)
+   return [record.historical,record.points[0].name,record.points.length]
+  }),['Historical records','Oʻahu · Hawaiian Islands',1])
   assert.deepEqual(errors,[])
   console.log(width,'complete checklists, camera, source regions and controls passed')
   await ctx.close()

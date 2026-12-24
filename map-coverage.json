@@ -7,6 +7,16 @@
     "alternate": 1434,
     "primary": 780
   },
+  "collectionAreas": {
+    "aarhus": 103,
+    "dmnh": 613,
+    "kznm": 570,
+    "lacm": 86,
+    "naturalis": 1954,
+    "nhmd": 109,
+    "nmns": 257,
+    "uwbm": 32
+  },
   "comparisonEntries": {
     "archive": 4961,
     "basin": 9088,
@@ -37,10 +47,10 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1592020,
-    "historical": 516,
+    "direct": 1595289,
+    "historical": 517,
     "nameLink": 1,
-    "relatives": 1052533,
+    "relatives": 1049263,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -59,6 +69,7 @@
     "kew": 316143,
     "material": 2684,
     "mdd": 6069,
+    "museum": 3269,
     "ocean": 24178,
     "study": 139,
     "vert": 22,
@@ -77,15 +88,15 @@
   },
   "sharedRank": {
     "clade": 6667,
-    "class": 19355,
+    "class": 19353,
     "domain": 58423,
-    "family": 97217,
-    "genus": 796891,
+    "family": 96659,
+    "genus": 794184,
     "kingdom": 11053,
-    "order": 47892,
+    "order": 47889,
     "phylum": 15035
   },
-  "supportedBranches": 110814,
+  "supportedBranches": 110940,
   "threeViews": {
     "archive/aquatic/catalogue": 14,
     "archive/aquatic/inventory": 6,

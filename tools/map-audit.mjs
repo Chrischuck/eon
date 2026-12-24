@@ -22,7 +22,7 @@ const table=code=>JSON.parse(gunzipSync(Buffer.from(code,'base64')))
 const [raw,areas,checklists]=table(mapIndex[0])[0]
 const bits=Buffer.from(raw,'base64'),present=id=>!!(bits[id>>>3]&(1<<(id&7)))
 assert.equal(bits.length,Math.ceil(n/8))
-const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic','inventory']
+const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic','inventory','museum']
 const types=new Uint8Array(n),areaTypes=new Uint8Array(n)
 const supported=new Uint8Array(n)
 const byRank=['','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
@@ -111,12 +111,46 @@ const validXY=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&M
 const validCell=c=>Number.isInteger(c)&&c>0&&c<=64800
 const regionKey=key=>(Number.isInteger(key)&&key>=0&&key<regionCount)||Object.hasOwn(areas,key)
 for(const [x,y] of Object.values(areas))assert(validXY(x,y))
+const collections=JSON.parse(read('assets/geography/collection-sources.json'))
+const collectionAreas={},collectionRefs=new Set()
+for(const line of read('assets/geography/collection-specimens.tsv').trim().split('\n')){
+ const [key,latin,family,phylum,src,num,ref,year,location,iso,anchor,division,gbif,...rest]=line.split('\t')
+ const id=+key,ids=path(id),region=/^\d+$/.test(anchor)?+anchor:anchor
+ assert(!rest.length&&regionKey(region)&&(location||iso)&&!areaTypes[id])
+ assert.equal(label(id),latin)
+ assert(binomial.test(latin)&&ids.includes(33208)&&ranks[id]===1)
+ for(const [rank,expected] of [[2,latin.split(' ')[0]],[3,family],[6,phylum]]){
+  assert(ids.some(i=>ranks[i]===rank&&label(i)===expected))
+ }
+ assert(!division||/^(?:island|islandGroup|stateProvince|county|locality)=[^=]+$/.test(division))
+ assert(collections[src]&&checklists['museum:'+src])
+ assert(/^[a-zA-Z0-9][a-zA-Z0-9 .:/_-]{0,64}$/.test(num))
+ assert((/^[a-f0-9-]{36}$/.test(ref)||src==='naturalis'&&ref==='https://data.biodiversitydata.nl/naturalis/specimen/'+num)&&!collectionRefs.has(ref))
+ assert(!reported.has(gbif)&&Number.isSafeInteger(+gbif)&&+gbif>0)
+ assert(year==='0'||/^\d{4}$/.test(year)&&+year>=1700&&+year<=2026)
+ reported.add(gbif)
+ collectionRefs.add(ref)
+ if(!byId.has(id))byId.set(id,['museum',[]])
+ const [kind,rows]=byId.get(id)
+ assert(kind==='museum'&&!rows.some(r=>r[0]===region))
+ rows.push([region,+year,src,num,+gbif])
+ inc(collectionAreas,src)
+}
+assert.deepEqual(collectionAreas,metadata.collectionAreas)
 for(const [key,[name,url,license,region,note]] of Object.entries(checklists)){
  if(region!==undefined){
   assert.equal(key,'taiwan')
   assert.equal(url,'https://doi.org/10.48580/d4gj')
   assert.equal(region,'Taiwan and offshore islands')
   assert(regionKey(region)&&note)
+ }else if(key.startsWith('museum:')){
+  const id=key.slice(7),info=collections[id]
+  assert(info&&collectionAreas[id]>0)
+  assert.equal(url,'https://doi.org/'+info.doi)
+  assert.equal(name,info.attribution)
+  assert.equal(license,info.license)
+  assert(/^[a-f0-9-]{36}$/.test(info.dataset)&&/^[a-f0-9]{64}$/.test(info.sha256))
+  checkURL(info.archive)
  }else assert(/^\d+$/.test(key))
  assert(name&&['CC0','CC BY'].includes(license))
  checkURL(url)
@@ -487,6 +521,17 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(!year||year>=1800&&year<=2026)
    assert(/^[A-Z0-9]{3,24}-\d{2}$/.test(tag))
   }
+ }else if(type==='museum'){
+  const expected=byId.get(id),view=readLocations(row,areas,checklists)
+  assert(expected&&expected[0]==='museum'&&view.key==='Collection areas'&&view.credits.length)
+  assert(x.length>0&&x.length===view.points.length&&(!depth||x.length===1))
+  for(let i=0;i<x.length;i++){
+   const [anchor,year,src,num,gbif]=x[i],p=view.points[i],credit=checklists['museum:'+src]
+   assert.deepEqual(x[i],expected[1][i])
+   assert(regionKey(anchor)&&p.region&&p.year===year&&p.detail==='Specimen · '+num)
+   assert.equal(p.cite[1],'https://www.gbif.org/occurrence/'+gbif)
+   assert(view.credits.some(([name,url])=>name.includes(credit[2])&&url===credit[1]))
+  }
  }else if(type==='archive'){
   assert(x.length>0&&x.length<=12)
   for(const [r,cell,year,key,source] of x){
@@ -552,11 +597,11 @@ function checkRow(id,row,depth=0,secondary=false){
    }
   }
  }
- if(!depth&&['voucher','study','past','checklist'].includes(type)){
+ if(!depth&&['voucher','study','past','checklist','museum'].includes(type)){
   assert.deepEqual(row.slice(0,row.length-options.length),byId.get(id),'Map differs from vetted data for '+id)
   checked.add(id)
  }
- if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic','inventory'].includes(type))){
+ if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic','inventory','museum'].includes(type))){
   inc(sampled,type)
   for(const p of readLocations(row,areas,checklists).points){
    assert(p.name&&validXY(p.x,p.y))

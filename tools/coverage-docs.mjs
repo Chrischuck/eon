@@ -48,6 +48,9 @@ update('README.md',[
  ['cellular entries in a snapshot of ',' [NCBI Taxonomy]',portraits.total]
 ])
 update('docs/geography.md',[
+ ['The collection index covers ',' species in',maps.directSources.museum],
+ [' species in ',' reporting areas across',sum(maps.collectionAreas)],
+ [' reporting areas across ',' published datasets',Object.keys(maps.collectionAreas).length],
  ['The coverage report counts ',' entries with two',sum(maps.comparisonEntries)],
  ['Of these entries, ',' have three views',sum(maps.threeViews)],
  ['For ',' entries, **Show type specimen country**',sum(maps.typeCountries)],

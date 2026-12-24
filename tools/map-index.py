@@ -18,6 +18,7 @@ import re
 import journey_catalog as c
 import fish_history
 import plant_history
+import collection_places
 from checklist_regions import bioregions, subdivisions
 from map_inventories import inventories
 
@@ -442,7 +443,7 @@ def single_record(data):
     if row[0] in ('study', 'checklist'):
         row[4] = row[4][:1]
         del row[6:]
-    elif row[0] in ('voucher', 'archive', 'ants', 'inventory'):
+    elif row[0] in ('voucher', 'archive', 'ants', 'inventory', 'museum'):
         row[1] = row[1][:1]
         del row[2:]
     elif row[0] == 'gard':
@@ -490,6 +491,10 @@ def match_groups(records, areas):
             return (0, tid)
         if row.startswith(b'["archive"'):
             return (2, tid)
+        if row.startswith(b'["museum"'):
+            # Country-level specimens can be examples for a closer group.
+            # Keep more precise sources first within the same group.
+            return (3, tid)
         return (1, tid)
     for tid in sorted(candidates, key=priority):
         if tid in exclude or not binomial.fullmatch(c.name(tid)):
@@ -681,6 +686,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--review-collections', type=Path, metavar='DIR',
+                        help='Stage new museum records in this archive folder without changing the app')
     parser.add_argument('--birds', type=Path, help='Also verify Avibase IDs in the original metadata')
     args = parser.parse_args()
     c.load()
@@ -712,9 +719,17 @@ def main():
     for tid, latin, _, _, ref, _, sites in plant_history.reviewed():
         assert tid not in records and tid not in areas, f'Review new evidence for {latin}'
         records[tid] = dump(['past', 'kew:' + ref, sites])
+    if args.review_collections:
+        collection_places.collect(args.review_collections, records, areas)
+        return
+    museums, specimens = collection_places.reviewed(records, areas, credits)
+    for tid, listings in museums.items():
+        records[tid] = dump(['museum', listings])
+    print('Museum records', len(museums), 'species', sum(specimens.values()), 'areas', flush=True)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
+    stats['collectionAreas'] = specimens
     stats['marineSupplement'] = marine
     stats['checklistAuthors'] = classifications
     stats['nativeWaters'] = native

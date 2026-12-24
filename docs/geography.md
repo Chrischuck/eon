@@ -57,6 +57,14 @@ The last category answers **where have members of this group been recorded?** It
 
 The [bat tick](https://chrischuck.github.io/eon/?q=Alectorobius%20kelleyi&taxon=471497) shows three regions with published records. Each marker links to its source. The [survey in Delaware](https://pmc.ncbi.nlm.nih.gov/articles/PMC12271736/) confirmed specimens there and left open whether a population is established.
 
+### Reading a museum label
+
+The collection index covers 3,269 species in 3,724 reporting areas across 8 published datasets. Eon shows one cited specimen for each species and area. A diamond marks a named region, which can include coastal waters. A year shows when the specimen was collected. A blank date means the archive gave no single usable year.
+
+Open **Records** for [*Cyclophorus pearsoni*](https://chrischuck.github.io/eon/?q=Cyclophorus%20pearsoni&taxon=3182187). The India and Bhutan entries come from separate collections. Select **Locate** beside either specimen to move the globe. The GBIF link opens that specimen's public record. The collection credit links to the dataset. The atlas works offline without opening those links.
+
+The collection area can be a long way from the building where the shell is stored. For instance, [*Albinaria hohorsti*](https://chrischuck.github.io/eon/?q=Albinaria%20hohorsti&taxon=37799) was collected in Greece in 2011 and is held by Naturalis in the Netherlands. A collecting record alone cannot establish today's distribution, a migration route or population size. [*Amastra albolabris*](https://chrischuck.github.io/eon/?q=Amastra%20albolabris&taxon=3169227) has a separate historical account for Oʻahu. Its records stay out of maps for living relatives.
+
 ### Comparing a checklist with other evidence
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
@@ -305,11 +313,29 @@ git diff --no-index assets/geography/water-names.tsv "$geo/water-names.tsv"
 python3 tools/map-aquatic-test.py
 ```
 
+### Review preserved specimens
+
+The [publisher register](../assets/geography/collection-sources.json) lists archive URLs, releases, checksums, dataset DOIs, credits and licenses. The [reviewed table](../assets/geography/collection-specimens.tsv) holds public catalogue identifiers, country labels, approved regional names and collection years. Both ship in the source tree so you can rebuild offline. Only the compact region references, years, catalogue numbers and citations go to the app.
+
+To prepare a fresh review, put the cited Darwin Core archives in one folder under their register keys, for example `naturalis.zip`. Compare the byte count and SHA-256 before replacing an archive. A publisher may have updated a file at the same address. Inspect any changed metadata, license and field definitions before updating its fingerprint. Use an empty review folder for each new release so old verification results cannot mask changes.
+
+```sh
+review=sources/studio/collections
+python3 tools/map-index.py "$geo" --birds "$birds" --review-collections "$review"
+python3 tools/map-collections.py "$review" --verify
+git diff --no-index assets/geography/collection-specimens.tsv "$review/collection-specimens.tsv"
+```
+
+The first command scans for unambiguous species with no stronger map. It requires the species name, genus, family and phylum to agree with Eon's local taxonomy. It excludes doubtful identifications and records marked as captive or fossil. The second command checks public catalogue identifiers, classification, licenses and country codes against GBIF. It caches just the verification fields in `specimen-links.jsonl`. Omit `--verify` to rerun those checks from a complete cache.
+
+Read `withheld.tsv` and inspect the proposed table, especially disagreements between island and country labels. The importer keeps one example per named area, preferring the latest unambiguous collection year. A country marker is suppressed when the specimen evidence already supplies a more specific area in that country. Review the source before replacing existing evidence. After review, copy the proposed table to `assets/geography/collection-specimens.tsv` and run the packer below.
+
 ### Pack and test
 
 ```sh
 python3 tools/map-index.py "$geo" --birds "$birds"
 node tools/map-audit.mjs --plates
+python3 tools/map-collections-test.py
 node tools/coverage-docs.mjs --write
 node tools/package.mjs
 node tools/pages.mjs

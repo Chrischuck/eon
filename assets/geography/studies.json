@@ -3002,5 +3002,18 @@
     "sites": [
       [-158.01,21.5,"Oʻahu · Hawaiian Islands",0]
     ]
+  },
+  {
+    "id": 3169227, "latin": "Amastra albolabris", "status": "historical",
+    "place": "Oʻahu, Hawaiian Islands",
+    "description": "The first description of this land snail came from Waiʻanae on Oʻahu. The Bishop Museum holds shells collected on the island. The IUCN listed the species as extinct in 1996. NatureServe describes it as likely extinct.",
+    "sources": [
+      ["NatureServe · Original locality and status","https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.114348/Amastra_albolabris"],
+      ["Bishop Museum · Specimen history","https://explore.bishopmuseum.org/taxa/Amastra_albolabris"],
+      ["IUCN · 1996 assessment","https://doi.org/10.2305/IUCN.UK.1996.RLTS.T989A13100821.en"]
+    ],
+    "sites": [
+      [-158.01,21.5,"Oʻahu · Hawaiian Islands",0]
+    ]
   }
 ]

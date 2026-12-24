@@ -1,0 +1,112 @@
+{
+  "naturalis": {
+    "title": "Naturalis Biodiversity Center (NL) - Mollusca",
+    "doi": "10.15468/yefvnk",
+    "dataset": "d962a7dc-2183-4824-bb88-5e0ba14ec62d",
+    "license": "CC0",
+    "release": "2026-11-11",
+    "archive": "https://api.biodiversitydata.nl/v2/specimen/dwca/getDataSet/mollusca",
+    "bytes": 27149664,
+    "sha256": "7ca02c356c7baabbb766041d987c40170d64256f98ee1a001c4a07e866d3cfc6",
+    "attribution": "Bakker H, Gill A, Creuwels J (2026). Naturalis Biodiversity Center (NL) - Mollusca. Naturalis Biodiversity Center."
+  },
+  "dmnh": {
+    "title": "Delaware Museum of Nature and Science – Mollusks",
+    "doi": "10.15468/lfwzak",
+    "dataset": "3ee66eb3-4786-4bda-b7f1-c145b1a57a6b",
+    "license": "CC0",
+    "release": "2026-12-02",
+    "archive": "https://invertebase.org/portal/content/dwca/DMNH-Mollusk_DwC-A.zip",
+    "bytes": 43746570,
+    "sha256": "18074232af4d8651a74e09d52bff0c48cc7a09c422856da2fc7d7511af767ed4",
+    "attribution": "Delaware Museum of Nature & Science (2026). Delaware Museum of Nature and Science – Mollusks."
+  },
+  "aarhus": {
+    "title": "Natural History Museum Aarhus Malacology Collection",
+    "doi": "10.15468/htttws",
+    "dataset": "137fbdbd-3c31-4fba-b6b6-4489ad39a6c4",
+    "license": "CC BY",
+    "release": "2026-12-11",
+    "archive": "https://specify-nhma.science.ku.dk/static/depository/export_feed/DwCA-M.zip",
+    "bytes": 3751105,
+    "sha256": "33e27fd3b4644e206eab8419b4007b7e0cffa4d42c670959ccdef7db898b3fb2",
+    "attribution": "Natural History Museum Aarhus (2026). Natural History Museum Aarhus Malacology Collection."
+  },
+  "uwbm": {
+    "title": "UWBM Malacology Collection",
+    "doi": "10.15468/hbb2ng",
+    "dataset": "f3e441df-2d69-474c-9edd-12c7fe7b0fde",
+    "license": "CC BY",
+    "release": "2026-12-22",
+    "archive": "https://www.burkemuseum.org/malacology/specify/static/depository/export_feed/uwbm-malacology-dwc.zip",
+    "bytes": 2026541,
+    "sha256": "20223d06856d8f232f73050afa33710b0401952482b43b792ffa6ca937443a1e",
+    "attribution": "Frey M (2026). UWBM Malacology Collection. University of Washington Burke Museum."
+  },
+  "lacm": {
+    "title": "LACM Malacology",
+    "doi": "10.15468/xxm2eb",
+    "dataset": "ec0ad39f-3370-4d51-a663-cb27abd2a6bb",
+    "license": "CC0",
+    "release": "2026-07-22",
+    "archive": "https://ipt.gbif.us/archive.do?r=lacm-mollusks",
+    "bytes": 10823569,
+    "sha256": "379705a5c6058c7b102ae99afb284a3a37cdc13cc426f4ae416afe333a792f11",
+    "attribution": "Groves L, Mertz W (2026). LACM Malacology. Version 1.26. Natural History Museum of Los Angeles County."
+  },
+  "kznm": {
+    "title": "KwaZulu-Natal Museum Mollusca Collection",
+    "doi": "10.15468/qa3rqm",
+    "dataset": "9c7d241a-7325-44bf-ae11-e4cb4d851a16",
+    "license": "CC BY",
+    "release": "2026-11-03",
+    "archive": "https://ipt.kznm.saiab.ac.za/archive.do?r=kznm_mollusca_collection",
+    "bytes": 16496194,
+    "sha256": "d2b7899e1725db2f651edb67736115ba4ada97d830bd07e4bdfc2ef852b60cb8",
+    "attribution": "Midgley J, Zamisa S (2026). KwaZulu-Natal Museum Mollusca Collection. Version 1.2. KwaZulu-Natal Museum."
+  },
+  "gnm": {
+    "title": "Molluscs of the Gothenburg Natural History Museum (GNM)",
+    "doi": "10.15468/ikisyu",
+    "dataset": "7fcf98b0-0c63-11dd-84d0-b8a03c50a862",
+    "license": "CC0",
+    "release": "2026-12-21",
+    "archive": "https://www.gbif.se/ipt/archive.do?r=gnm-molluscs",
+    "bytes": 22293362,
+    "sha256": "a81d72b178e62fbe2192b45b7068033d176d5e26a298fbc004bb1933a6c2eb73",
+    "attribution": "Jonsson C, Isenvadh C (2026). Molluscs of the Gothenburg Natural History Museum (GNM). Gothenburg Natural History Museum (GNM)."
+  },
+  "saitama": {
+    "title": "Mollusca Collection of Saitama Museum of Natural History",
+    "doi": "10.15468/xfcrjt",
+    "dataset": "7a574f10-f762-11e1-a439-00145eb45e9a",
+    "license": "CC BY",
+    "release": "2026-03-30",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1041-101",
+    "bytes": 50720,
+    "sha256": "833a660a27653a6aa75621fe22435449d265aa8e54ad33b68fb8cae4019e6992",
+    "attribution": "Hanada H, Handa H (2026). Mollusca Collection of Saitama Museum of Natural History. National Museum of Nature and Science, Japan."
+  },
+  "nmns": {
+    "title": "Mollusca collection of National Museum of Nature and Science",
+    "doi": "10.15468/jbf6dz",
+    "dataset": "0991f9af-8ff9-4e34-a8b9-990bb522dc0c",
+    "license": "CC BY",
+    "release": "2026-07-13",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1188-124",
+    "bytes": 4889319,
+    "sha256": "f0fcca1d975061a4ab069f0593bcc18571d1e09aa27ad61d13338fd0e56b0772",
+    "attribution": "Saito H (2026). Mollusca collection of National Museum of Nature and Science. Version 1.8. National Museum of Nature and Science, Japan."
+  },
+  "nhmd": {
+    "title": "NHMD Invertebrate Zoology Collection",
+    "doi": "10.15468/wodhis",
+    "dataset": "58fc397b-eee4-4138-8a5f-50f9dfb00216",
+    "license": "CC BY",
+    "release": "2026-12-11",
+    "archive": "https://specify-snm.science.ku.dk/static/depository/export_feed/DwCA-IV.zip",
+    "bytes": 8255300,
+    "sha256": "78b34e0a3d4fd1bf5aabbb0d2f3dd8e9ad66a0c10298b0f25ba0fcb8c874a277",
+    "attribution": "Eibye-Jacobsen D, Pavesi L, Schiøtte T, Sørensen M V, Olesen J (2026). NHMD Invertebrate Zoology Collection. Natural History Museum of Denmark."
+  }
+}
