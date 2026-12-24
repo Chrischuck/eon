@@ -11,7 +11,8 @@ import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
-import {checkTransparency,cellBackground} from './pack-museum.mjs'
+import sharp from 'sharp'
+import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -19,6 +20,100 @@ import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
+
+async function exerciseReview(file){
+ const {chromium}=await import('playwright')
+ const {pathToFileURL}=await import('node:url')
+ const browser=await chromium.launch()
+ try{
+  for(const width of [360,1180]){
+   const context=await browser.newContext({offline:true,viewport:{width,height:780},isMobile:width<600,hasTouch:width<600})
+   const page=await context.newPage(),errors=[]
+   page.setDefaultTimeout(9000)
+   page.on('pageerror',e=>errors.push(e.message))
+   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+   await page.goto(pathToFileURL(path.resolve(file)).href)
+   const first=page.locator('article:has(input:enabled)').first()
+   const preview=first.locator('.preview')
+   const box=first.locator('input')
+   assert.equal(await box.isChecked(),false)
+   assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+   await preview.click()
+   const dialog=page.getByRole('dialog')
+   assert.equal(await dialog.locator('h2').innerText(),await first.locator('em').innerText())
+   assert.equal(await box.isChecked(),false)
+   assert.ok(await dialog.evaluate(d=>d.getBoundingClientRect().right<=innerWidth&&d.getBoundingClientRect().bottom<=innerHeight))
+   const frame=dialog.locator('.frame')
+   assert.match(await frame.evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/)
+   await dialog.getByRole('button',{name:'Zoom 2×'}).click()
+   assert.ok(await frame.evaluate(el=>el.scrollWidth>=el.clientWidth*1.98&&el.scrollLeft>0))
+   await dialog.getByRole('button',{name:'Fit to window'}).click()
+   assert.ok(await frame.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await page.keyboard.press('Escape')
+   assert.equal(await box.isChecked(),false)
+   await box.check()
+   await preview.click()
+   await dialog.getByRole('button',{name:'Close'}).click()
+   assert.equal(await box.isChecked(),true)
+   const saved=page.waitForEvent('download')
+   await page.locator('#save').click()
+   const download=await saved
+   const review=JSON.parse(fs.readFileSync(await download.path(),'utf8'))
+   assert.deepEqual(review.approvals.flatMap(a=>a.ids),[Number(await box.getAttribute('data-id'))])
+   assert.deepEqual(errors,[])
+   await context.close()
+   console.log('Offline review, zoom and selection passed at',width)
+  }
+ }finally{await browser.close()}
+}
+
+// A wing from the second cell crosses into the first by much more than
+// the old fixed gutter. It must stay whole and with its own specimen.
+{
+ const side=480,raw={width:side,height:side,channels:4},rgba=Buffer.alloc(side*side*4)
+ for(let y=0;y<240;y++)for(let x=0;x<480;x++){
+  const d=(x-77)**2+(y-120)**2
+  const body=((x-361)/71)**2+((y-120)/73)**2
+  const dx=x-167,dy=y-120
+  const color=d<54**2?0xe53623ff:body<1||x>159&&x<363&&Math.abs(dy)<13?0x234ebfff:0
+  rgba.writeUInt32BE(dx*dx+dy*dy<14**2?0x3ae545ff:color,(y*side+x)*4)
+ }
+ const atlas=await sharp(rgba,{raw}).png().toBuffer()
+ const warnings=[]
+ const plates=await encodeSheet(atlas,['1','2','-','-'],(id,msg)=>warnings.push([id,msg]))
+ assert.deepEqual(warnings,[])
+ assert.deepEqual(plates.map(x=>x[0]),['1','2'])
+ for(const [id,bytes] of plates){
+  const colors={red:0,green:0,blue:0}
+  const pixels=await sharp(bytes).ensureAlpha().raw().toBuffer()
+  for(let i=0;i<pixels.length;i+=4){
+   if(pixels[i+3]<160)continue
+   const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]]
+   colors[r>g&&r>b?'red':g>b?'green':'blue']++
+  }
+  if(id==='1')assert.ok(colors.red>10000&&!colors.blue&&!colors.green)
+  else assert.ok(colors.blue>10000&&colors.green>450&&!colors.red,'Wing tip missing or mixed with the next specimen')
+ }
+}
+
+// A faint, sheared-off haze around whiskers may leave a vertical line
+// against navy. Softening this fringe must preserve opaque white detail.
+{
+ const w=156,h=164,raw={width:w,height:h}
+ for(const axis of [0,1]){
+  const pixels=Buffer.alloc(4*w*h)
+  for(let i=14;i<=96;i++)for(let j=15;j<=70;j++){
+   const a=axis?i*w+j:j*w+i
+   pixels.writeUInt32BE(j<30?0xf7f7f742:0xffffffff,a*4)
+  }
+  assert.ok(fringeSpan(pixels,raw)>=80)
+  softenFringe(pixels,w,14,14,98,98,11)
+  const alpha=j=>pixels[(axis?44*w+j:j*w+44)*4+3]
+  assert.ok(alpha(15)<alpha(27)&&alpha(27)<=66)
+  assert.equal(alpha(45),255)
+  assert.equal(pixels.readUInt32BE((44*w+44)*4),0xffffffff)
+ }
+}
 
 // A white subject is valid. A white rectangular sheet, even on transparent
 // padding, is not. A blank picture and a cream scanner backing fail as well.
@@ -364,6 +459,7 @@ try{
  assert.deepEqual(await render(dir,renderer),{created:2,retained:0})
  assert.deepEqual(await render(dir,renderer),{created:0,retained:2})
  assert.equal((await review(dir)).sheets,2)
+ if(process.argv.includes('--browser'))await exerciseReview(dir+'/review.html')
  const blank=read(dir+'/blank-review.json')
  assert.ok(blank.approvals.every(d=>d.ids.length===0))
  const file='approved.json'

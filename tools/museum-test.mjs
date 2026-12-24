@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17302&&!stats.links)
+  assert(stats.direct>=17338&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -38,7 +38,7 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }

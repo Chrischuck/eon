@@ -86,7 +86,7 @@ async function inspect(folder,catalog){
  const digest=sha(Buffer.concat([Buffer.from(JSON.stringify(job)),file]))
  const {encodeSheet}=await import('./pack-museum.mjs')
  const warnings=new Map()
- const plates=new Map(await encodeSheet(file,job.cells.map(c=>String(c.id)),(id,msg)=>warnings.set(id,msg)))
+ const plates=new Map(await encodeSheet(file,job.cells.map(c=>String(c.id)),(id,msg)=>warnings.set(id,[warnings.get(id),msg].filter(Boolean).join(' · '))))
  return {job,digest,plates,warnings}
 }
 function controls(){
@@ -94,6 +94,29 @@ function controls(){
  function status(){
   document.querySelector('output').textContent=boxes.filter(b=>b.checked).length+' of '+boxes.length+' selected'
  }
+ const viewer=document.getElementById('inspect')
+ const frame=viewer.querySelector('.frame')
+ const zoom=viewer.querySelector('.zoom')
+ function magnify(on){
+  frame.classList.toggle('zoomed',on)
+  zoom.setAttribute('aria-pressed',String(on))
+  zoom.textContent=on?'Fit to window':'Zoom 2×'
+  frame.scrollLeft=(frame.scrollWidth-frame.clientWidth)/2
+  frame.scrollTop=(frame.scrollHeight-frame.clientHeight)/2
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('.preview')
+  if(!button)return
+  const article=button.closest('article'),image=button.querySelector('img').cloneNode()
+  image.loading='eager'
+  viewer.querySelector('h2').textContent=article.querySelector('em').textContent
+  frame.replaceChildren(image)
+  viewer.showModal()
+  magnify(false)
+ })
+ zoom.onclick=()=>magnify(!frame.classList.contains('zoomed'))
+ viewer.querySelector('.close').onclick=()=>viewer.close()
+ viewer.addEventListener('close',()=>frame.replaceChildren())
  document.addEventListener('change',status)
  document.querySelector('#save').onclick=()=>{
   const approvals=[...document.querySelectorAll('section')].map(s=>({
@@ -122,8 +145,8 @@ export async function review(dir){
    if(bytes)known.add(sha(bytes))
    const warning=duplicate?'Repeated artwork':warnings.get(id)||''
    cards.push('<article><label><input type="checkbox" data-id="'+id+'" '+(!bytes||duplicate?'disabled':'')+'>'+
-    'Approve '+escape(c.display)+(bytes?'<img alt="" loading="lazy" src="data:image/webp;base64,'+bytes.toString('base64')+'">':'')+
-    '<em>'+escape(c.latin)+'</em></label><b>'+escape(warning)+'</b><p>'+escape(c.traits)+'</p>'+
+    'Approve '+escape(c.display)+'</label>'+(bytes?'<button class="preview" aria-label="Enlarge '+escape(c.display)+'"><img alt="'+escape(c.display)+'" loading="lazy" src="data:image/webp;base64,'+bytes.toString('base64')+'"></button>':'')+
+    '<em>'+escape(c.latin)+'</em><b>'+escape(warning)+'</b><p>'+escape(c.traits)+'</p>'+
     '<a target="_blank" rel="noopener noreferrer" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id+'">Taxon '+id+'</a>'+
     (c.reference?' · <a target="_blank" rel="noopener noreferrer" href="'+escape(c.reference)+'">Reference</a>':'')+'</article>')
   }
@@ -133,7 +156,9 @@ export async function review(dir){
  const file=path.join(dir,'review.html')
  fs.writeFileSync(file,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>Eon · Plate review</title><style>body{margin:0 auto;max-width:1200px;background:#07111d;color:white;font:15px/1.5 system-ui;padding:1rem}header{position:sticky;top:0;background:#07111df5;display:flex;align-items:center;gap:1rem;padding:12px 0;z-index:1}h1,h2,em{font-family:Georgia,serif;font-weight:400}h1{font-size:26px;margin:0 auto 0 0}button{padding:12px 16px;border:0;color:#07111d;background:#ffcb74;border-radius:24px;font-weight:700;cursor:pointer}article{border:1px solid #32465c;border-radius:16px;padding:14px;overflow-wrap:anywhere}article:has(:checked){border-color:#ffcb74;background:#ffcb740b}.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}img{width:100%;display:block}label{display:block;cursor:pointer}input{accent-color:#ffcb74}a,output{color:#ffcb74}em{font-size:19px}b{display:block;color:#ffa790}p{color:#b9c8d7}@media(max-width:880px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{display:block}article{margin-top:1rem}h1{display:none}}</style>'+
-  '<header><h1>Eon · Plate review</h1><output></output><button id="save">Save review</button></header><p>Compare each painting with the named species. Check the anatomy, markings and edges. Leave uncertain cells unchecked.</p>'+
+  '<style>:root{--mount:radial-gradient(ellipse at 50% 41%,#233345 0%,#142130 43%,#09131f 80%);color-scheme:dark}.preview,.frame{background:var(--mount);border-radius:12px}.preview{cursor:zoom-in;display:block;width:100%;padding:0;margin:.6rem auto}.preview img,.frame img{filter:drop-shadow(0 6px 6px #01060980)}dialog{background:#07111d;color:white;max-width:90vw;max-height:94dvh;border:1px solid #32465c;border-radius:18px;box-sizing:border-box;padding:14px}dialog::backdrop{background:#010914dc}dialog h2{margin:0 0 .6rem;font-size:20px}.frame{width:min(76vw,62dvh,640px);aspect-ratio:1;overflow:auto;overscroll-behavior:contain}.frame.zoomed img{width:200%}footer{display:flex;justify-content:space-between;gap:8px;padding-top:12px}.zoom{background:#26394d;color:white}.grid article b:empty{display:none}</style>'+
+  '<dialog id="inspect" aria-labelledby="inspectName"><h2 id="inspectName"></h2><div class="frame" id="detail" tabindex="0" role="region" aria-labelledby="inspectName"></div><footer><button class="zoom" aria-controls="detail">Zoom 2×</button><button class="close" autofocus>Close</button></footer></dialog>'+
+  '<header><h1>Eon · Plate review</h1><output></output><button id="save">Save review</button></header><p>Open each painting to check its anatomy, markings and edges. Use the checkbox to approve it. Leave uncertain cells unchecked.</p>'+
   cards.join('')+'<script>('+controls.toString()+')()</script></html>')
  fs.writeFileSync(path.join(dir,'blank-review.json'),JSON.stringify({version:1,approvals:sheets},null,2)+'\n')
  return {file,sheets:sheets.length}

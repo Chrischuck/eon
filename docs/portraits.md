@@ -88,6 +88,8 @@ node tools/portrait-audit.mjs
 node tools/package.mjs
 ```
 
+The crop follows each connected shape, even if a wing or a tail reaches into the next square. Very faint straight edges can show up against the dark mount. The importer checks the encoded image for those edges, then recovers extra pixels from the source and softens the translucent fringe when needed. In the batch review, inspect warnings about joined specimens, boundary contact or residual haze at full size. Two subjects that touch need a new source with space between them.
+
 The importer adds one WebP in a small local script under [paintings](../assets/museum/paintings/) and a row in [plates.tsv](../assets/museum/plates.tsv) for each species. Existing IDs and duplicate images are rejected. The original sheets keep their [tile numbers](../form-rules.js). Stage the new scripts, registry, generated index and coverage report together. Keep source sheets and the generated `Eon.html` out of Git.
 
 5. Open `index.html?view=museum` or use **Museum plates** in the search field. Check the crop and identifying traits on a dark background. Select a close relative, inspect the relationship label and scrub through the relevant dates. Inspect every cell of a batch. Correct or withhold any questionable painting.

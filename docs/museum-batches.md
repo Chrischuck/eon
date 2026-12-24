@@ -87,9 +87,9 @@ node tools/museum-batch.mjs render sources/studio/scorpion-study --renderer /abs
 node tools/museum-batch.mjs review sources/studio/scorpion-study
 ```
 
-You can also pass `--renderer` to `plan` to run planning, rendering and review preparation together. A supplied PNG skips the rendering step. The review step needs no network. It extracts individual subjects and displays the actual encoded crops on a dark background.
+You can also pass `--renderer` to `plan` to run planning, rendering and review preparation together. A supplied PNG skips the rendering step. The review step needs no network. It extracts individual subjects and shows the encoded WebP on the same dark background as the museum. With Playwright installed locally, run `node tools/museum-batch-test.mjs --browser` to check review, zoom and saved selections on both phone and laptop screens.
 
-1. Open `review.html` in the working directory. Compare each crop against its taxon, references and diagnostic features. Check appendage counts, edge fragments and transparency. Leave every doubtful crop unchecked.
+1. Open `review.html` in the working directory. Open a painting and choose **Zoom 2×** to inspect its edges. Close the viewer and use the checkbox to approve the painting. Compare it with the taxon, references and diagnostic features. Check appendage counts, edge fragments and transparency. Leave every doubtful crop unchecked.
 2. Choose **Save review**. Put the downloaded `review.json` beside `review.html`. The selections are bound to the sheet and its metadata. Review again if either has changed.
 3. Import the approved cells. Matching reruns are harmless. A conflicting ID, altered label or duplicate painting stops the import.
 

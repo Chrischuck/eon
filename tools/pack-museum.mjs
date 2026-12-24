@@ -34,6 +34,46 @@ export function cellBackground(pixels,width,x0,y0,x1,y1){
  return clear>=(x1-x0)*(y1-y0)*.1&&blank>=edge*.45
 }
 
+// A soft crop can look transparent on a light viewer but form a visible
+// straight ledge on the navy mount. Look for a sustained band at the same
+// depth, rather than scattered bright whiskers or individual white marks.
+export function fringeSpan(data,{width:w,height:h}){
+ let best=0
+ for(const [length,depth,origin,along,inward] of [[w,h,0,1,w],[w,h,w*(h-1),1,-w],[h,w,0,w,1],[h,w,w-1,w,-1]]){
+  const last=new Int32Array(depth).fill(-10),span=new Int32Array(depth)
+  const stride=inward*4
+  for(let x=0;x<length;x++){
+   let k=(origin+x*along)*4+3
+   for(let j=0;j+5<depth;j++,k+=stride){
+    if(data[k]<10)continue
+    if(data[k]<135&&data[k+stride]<158&&data[k+stride*2]<168&&data[k+stride*3]<180&&data[k+stride*2]>=11&&data[k+stride*4]>=10){
+     for(let a=j;a<=j+1;a++){
+      span[a]=x-last[a]<=2?span[a]+1:1
+      last[a]=x
+      best=Math.max(best,span[a])
+     }
+    }
+    break
+   }
+  }
+ }
+ return best
+}
+
+export function softenFringe(pixels,w,l,t,r,b,pad){
+ const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const k=4*(w*y+x)+3,a=pixels[k]
+  if(a===0||a>=150)continue
+  const edge=Math.min(x-l,r-x,y-t,b-y)
+  // Attenuate diffuse low-alpha patches while retaining fine, denser
+  // anatomical features, including translucent fins and insect wings.
+  const keep=smooth((a-24)/126)
+  const falloff=smooth(edge/(pad+2))
+  pixels[k]=Math.round(a*(keep+(1-keep)*falloff*smooth(a/96)))
+ }
+}
+
 export async function encodeSheet(file,ids,onIssue){
  const n=Math.sqrt(ids.length)
  assert.ok(Number.isInteger(n)&&n>0&&ids.length<65535,'Invalid grid')
@@ -46,6 +86,10 @@ export async function encodeSheet(file,ids,onIssue){
  const pixels=await image.toColourspace('srgb').ensureAlpha().raw().toBuffer()
  checkTransparency(pixels)
  const owner=new Uint16Array(width*height),queue=new Int32Array(owner.length)
+ // Track the entire assigned silhouette, including any wing, spine or tail
+ // that extends beyond the usual gutter. A faint fringe alone must not
+ // expand the crop or pull in an adjacent specimen.
+ const bounds=ids.map(()=>({l:width,t:height,r:-1,b:-1}))
  const ink=j=>pixels[j*4+3]>=48
  const unit=width/n
  for(let start=0;start<owner.length;start++){
@@ -63,7 +107,15 @@ export async function encodeSheet(file,ids,onIssue){
    }
   }
   const cell=1+Math.floor(xsum/end/unit)+n*Math.floor(ysum/end/unit)
-  for(let j=0;j<end;j++)owner[queue[j]]=cell
+  const box=bounds[cell-1]
+  for(let i=0;i<end;i++){
+   const j=queue[i]
+   owner[j]=cell
+   if(pixels[j*4+3]<70)continue
+   const x=j%width,y=(j-x)/width
+   box.l=Math.min(box.l,x);box.r=Math.max(box.r,x)
+   box.t=Math.min(box.t,y);box.b=Math.max(box.b,y)
+  }
  }
  const output=[]
  for(const [i,id] of ids.entries()){
@@ -74,8 +126,15 @@ export async function encodeSheet(file,ids,onIssue){
    if(onIssue){onIssue(id,'Background extends into the margin');continue}
    throw Error('Check transparency at '+id)
   }
-  const x0=Math.max(0,Math.round(unit*x)-pad),y0=Math.max(0,Math.round(unit*y)-pad)
-  const w=Math.min(width,Math.round(unit*(x+1))+pad)-x0,h=Math.min(height,Math.round(unit*(y+1))+pad)-y0
+  const {l,t,r,b}=bounds[i]
+  const x0=Math.max(0,Math.min(Math.round(unit*x)-pad,l-2))
+  const y0=Math.max(0,Math.min(Math.round(unit*y)-pad,t-2))
+  const w=Math.min(width,Math.max(Math.round(unit*(x+1))+pad,r+3))-x0
+  const h=Math.min(height,Math.max(Math.round(unit*(y+1))+pad,b+3))-y0
+  if(r-l>unit*1.35||b-t>unit*1.35){
+   if(onIssue)onIssue(id,'Check for joined specimens')
+   else console.warn('Check for joined specimens at '+id)
+  }
   const rgba=Buffer.alloc(w*h*4)
   for(let row=0;row<h;row++){
    for(let col=0;col<w;col++){
@@ -108,11 +167,31 @@ export async function encodeSheet(file,ids,onIssue){
   }
   left=Math.max(0,left-2);top=Math.max(0,top-2)
   right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
-  const bytes=await sharp(rgba,{raw:{width:w,height:h,channels:4}})
+  const extent=()=>Math.max(right-left+1,bottom-top+1)
+  const size=extent()
+  const pack=(border=21)=>sharp(rgba,{raw:{width:w,height:h,channels:4}})
    .extract({left,top,width:right-left+1,height:bottom-top+1})
-   .resize(342,342,{fit:'contain',background:'#00000000'})
-   .extend({left:21,top:21,right:21,bottom:21,background:'#00000000'})
+   .resize(384-2*border,384-2*border,{fit:'contain',background:'#00000000'})
+   .extend({left:border,top:border,right:border,bottom:border,background:'#00000000'})
    .webp({quality:93,alphaQuality:95,effort:5}).toBuffer()
+  let bytes=await pack()
+  const decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+  if(fringeSpan(decoded.data,decoded.info)>=28){
+   // A run of faint, aligned pixels can be the edge of cropped fur.
+   // Recover the outer pixels from the original sheet, then reduce only
+   // low-opacity ink near the edge. Never feather opaque white markings.
+   const pad=Math.ceil(size*.035)
+   left=Math.max(0,left-pad);right=Math.min(w-1,right+pad)
+   top=Math.max(0,top-pad);bottom=Math.min(h-1,bottom+pad)
+   softenFringe(rgba,w,left,top,right,bottom,pad)
+   // The extra pixels come out of the clear surround, so paintings
+   // with soft edges keep the same visual scale as crisp ones.
+   bytes=await pack(Math.max(8,Math.round((384-342*extent()/size)/2)))
+   if(onIssue){
+    const final=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+    if(fringeSpan(final.data,final.info)>=28)onIssue(id,'Inspect translucent edge')
+   }
+  }
   output.push([id,bytes])
  }
  return output
