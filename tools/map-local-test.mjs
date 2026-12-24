@@ -74,6 +74,12 @@ try{
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
+   ['Hemiodopsis gracilis',270556,[-60.7,-3.2],'Published regions','',/Hemiodus gracilis/],
+   ['Crenichthys baileyi',28760,[-115.16,37.55],'Published regions','',/Moapa/],
+   ['Liobagrus kingi',262081,[102.68,24.82],'Published regions','',/Dianchi/],
+   ['Lophiosilurus alexandri',490146,[-44.36,-14.1],'Published regions','',/Rio Doce/],
+   ['Telmatherina celebensis',270534,[121.51,-2.77],'Published regions','',/Towuti/],
+   ['Apricaphanius iberus',3363530,[.73,40.69],'Published regions','',/Ebro Delta/],
    ['Cryptotora thamicola',2769383,[98.2,19.5],'Published regions','',/Pang Mapha/],
    ['Typhlias pearsei',1843780,[-88.5,20.5],'Published regions','',/Yucatán/],
    ['Astroblepus pholeter',2291069,[-77.8,-.9],'Published regions','',/Napo/],
@@ -139,9 +145,13 @@ try{
     assert.equal(await page.evaluate(()=>regional),null)
    }
    if(status&&status!=='Conservation history')assert.equal(await page.locator('.switchMap').count(),0)
+   if([28760,270534,3363530].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['aquatic','grid'])
+   }
+   if(id===262081)assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['basin','archive'])
    if(id===2769383)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'basin')
    if(id===1843780)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'archive')
-   if([2291069,8005,585400].includes(id)){
+   if([2291069,8005,585400,490146].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['basin','grid'])
    }
    if(id===1898127)assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['gard'])

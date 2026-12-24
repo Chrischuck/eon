@@ -59,7 +59,7 @@ The last category answers **where have members of this group been recorded?** It
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-The coverage report lists 83,942 entries in `comparisons`. Of these, 7,728 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
+The coverage report lists 83,951 entries in `comparisons`. Of these, 7,736 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
 For 54 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
@@ -93,6 +93,8 @@ One example is the [ghost snake](https://chrischuck.github.io/eon/?q=Madagascaro
 The [Round Island burrowing boa](https://chrischuck.github.io/eon/?q=Bolyeria%20multocarinata&taxon=1542753) went extinct. Eon keeps only its historical island record. The [Tongan ground skink](https://chrischuck.github.io/eon/?q=Tachygyia%20microlepis&taxon=1545933) also has only historical locations here. For that species the label describes the dates of the evidence and leaves its survival open.
 
 ### Native waters
+
+The [cave angel fish](https://chrischuck.github.io/eon/?q=Cryptotora%20thamicola&taxon=2769383) opens in the limestone region of northern Thailand where researchers observed it. The river basin view places those observations within the wider drainage. The [electric eel](https://chrischuck.github.io/eon/?q=Electrophorus%20electricus&taxon=8005) opens on the Guiana Shield. Its older basin and occurrence records can include animals assigned to other species since the [2019 revision](https://www.nature.com/articles/s41467-019-11690-z).
 
 Try [*Girella mezina*](https://chrischuck.github.io/eon/?q=Girella%20mezina&taxon=163148) off Japan and South Korea, the brachiopod [*Terebratella sanguinea*](https://chrischuck.github.io/eon/?q=Terebratella%20sanguinea&taxon=13284) off New Zealand, or [striped gambusia](https://chrischuck.github.io/eon/?q=Gambusia%20melapleura&taxon=37279) in Jamaica. For the [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905), **Records → Show native waters** switches from occurrence cells to a report for waters off Seychelles. A specimen can come from a different place than a native range report.
 

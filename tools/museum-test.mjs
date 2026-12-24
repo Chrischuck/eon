@@ -30,7 +30,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17740&&!stats.links)
+  assert(stats.direct>=17776&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -48,7 +48,7 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['Reticulated hillstream loach','516038'],['Peters elephantnose fish','42645'],['Cave angelfish','2769383'],['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['Fartet','3363530'],['Hemiodus gracilis','270556'],['Pacman catfish','490146'],['Reticulated hillstream loach','516038'],['Peters elephantnose fish','42645'],['Cave angelfish','2769383'],['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }

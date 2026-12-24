@@ -170,6 +170,21 @@
     ]
   },
   {
+    "id": 28760, "latin": "Crenichthys baileyi",
+    "status": "region",
+    "place": "Eastern and southern Nevada, United States",
+    "description": "Separate groups of desert springs support different populations. The painting follows the Moapa form, which lives near warm springs in the upper Muddy River. Markers identify regions containing springs.",
+    "sources": [
+      ["FishBase · White River springfish","https://www.fishbase.org/FieldGuide/FieldGuideSummary.php?GenusName=Crenichthys&SpeciesName=baileyi&print=&sps="],
+      ["Clark County · Moapa White River springfish","https://www.mojavemax.com/wp-content/uploads/2017/01/species-account-manual-fish.pdf#page=7"]
+    ],
+    "sites": [
+      [-115.16,37.55,"Pahranagat Valley area",0],
+      [-115.06,38.94,"Preston area",0],
+      [-114.71,36.71,"Moapa headwaters",1]
+    ]
+  },
+  {
     "id": 30344, "latin": "Pelodryas caerulea",
     "status": "region",
     "place": "Australia and New Guinea",
@@ -961,6 +976,46 @@
     ]
   },
   {
+    "id": 262081, "latin": "Liobagrus kingi",
+    "status": "region",
+    "place": "Southwestern China",
+    "description": "The original specimen came from Lake Dianchi in Yunnan. The Catalog of Fishes also lists the upper Yangtze basin. The lake marker identifies a historical collecting region. Recent presence there is uncertain.",
+    "sources": [
+      ["Zootaxa · Redescription of Liobagrus kingi","https://mapress.com/zt/article/download/zootaxa.4476.1.6/15984#page=4"],
+      ["Eschmeyer’s Catalog of Fishes · Liobagrus kingi","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=52857"]
+    ],
+    "sites": [
+      [102.68,24.82,"Lake Dianchi, Yunnan",0],
+      [104.45,28.71,"Upper Yangtze basin",1]
+    ]
+  },
+  {
+    "id": 270534, "latin": "Telmatherina celebensis",
+    "status": "region",
+    "place": "Lake Towuti, South Sulawesi, Indonesia",
+    "description": "A survey in Lake Towuti found that the distribution of this fish varied with water depth and aquatic vegetation. The marker represents the lake as a whole.",
+    "sources": [
+      ["Jurnal Penelitian Perikanan Indonesia · Lake Towuti survey","https://ejournal-balitbang.kkp.go.id/index.php/jppi/article/view/3783/0"]
+    ],
+    "sites": [
+      [121.51,-2.77,"Lake Towuti",0]
+    ]
+  },
+  {
+    "id": 270556, "latin": "Hemiodopsis gracilis",
+    "status": "region",
+    "place": "Amazon and Orinoco basins, South America",
+    "description": "FishBase lists the slender hemiodus under Hemiodus gracilis. Its records include the Orinoco and the Amazon river system, including the Negro, Madeira and Tapajós drainages. The markers represent large river basins.",
+    "sources": [
+      ["FishBase · Hemiodus gracilis","https://www.fishbase.org/summary/13113"],
+      ["NCBI Taxonomy · Hemiodopsis gracilis","https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=270556"]
+    ],
+    "sites": [
+      [-60.7,-3.2,"Central Amazon basin",0],
+      [-66.3,7.7,"Orinoco basin",0]
+    ]
+  },
+  {
     "id": 284147, "latin": "Cyanoramphus erythrotis",
     "status": "EX",
     "place": "Macquarie Island, Australia",
@@ -1214,6 +1269,18 @@
     ],
     "sites": [
       [143.88,-9.14,"Bramble Cay, Torres Strait",0]
+    ]
+  },
+  {
+    "id": 490146, "latin": "Lophiosilurus alexandri",
+    "status": "region",
+    "place": "São Francisco basin, Brazil",
+    "description": "This catfish is native to the São Francisco basin. The Catalog of Fishes also reports an introduction to the Rio Doce. Open the river basin records to compare native and introduced waters.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Lophiosilurus alexandri","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=5720"]
+    ],
+    "sites": [
+      [-44.36,-14.1,"São Francisco basin",0]
     ]
   },
   {
@@ -2454,6 +2521,20 @@
     ],
     "sites": [
       [113.6,-25.7,"Shark Bay, Western Australia",0]
+    ]
+  },
+  {
+    "id": 3363530, "latin": "Apricaphanius iberus",
+    "status": "region",
+    "place": "Mediterranean coast of Spain",
+    "description": "Small populations of the Spanish toothcarp survive in separated coastal habitats, including marshes, springs and salt ponds. Many studies use the earlier name Aphanius iberus. The markers show examples along the coast.",
+    "sources": [
+      ["Scientific Reports · Spanish toothcarp conservation genetics","https://www.nature.com/articles/s41598-025-31909-y"]
+    ],
+    "sites": [
+      [0.73,40.69,"Ebro Delta, Catalonia",0],
+      [-0.34,39.36,"Valencian coast",0],
+      [-0.8,37.75,"Murcia coast",0]
     ]
   },
   {
