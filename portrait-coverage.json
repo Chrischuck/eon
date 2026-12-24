@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17190,
-    "ncbi": 17189,
+    "plates": 17266,
+    "ncbi": 17265,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17189,
+    "species": 17265,
     "synonym": 14,
-    "genus": 525897,
-    "family": 1016842,
-    "order": 724919,
+    "genus": 529701,
+    "family": 1030326,
+    "order": 707555,
     "group": 430386,
     "gap": 0,
     "viral": 103421,
@@ -28,17 +28,17 @@
     "group": 108663
   },
   "collections": {
-    "eon": 996,
+    "eon": 1005,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
     "flora": 1346,
-    "commons": 1283,
+    "commons": 1350,
     "batava": 123,
     "bird": 10587
   },
   "backlog": {
-    "binomials": 976248,
+    "binomials": 976172,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -58,9 +58,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 2760,
+      "species": 2827,
       "synonyms": 0,
-      "binomialsWaiting": 357906,
+      "binomialsWaiting": 357839,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {
@@ -86,30 +86,30 @@
     },
     "Mollusks": {
       "records": 116878,
-      "species": 603,
+      "species": 604,
       "synonyms": 0,
-      "binomialsWaiting": 85470,
+      "binomialsWaiting": 85469,
       "otherNamesWaiting": 30805
     },
     "Insects": {
       "records": 829369,
-      "species": 121,
+      "species": 126,
       "synonyms": 0,
-      "binomialsWaiting": 196103,
+      "binomialsWaiting": 196098,
       "otherNamesWaiting": 633145
     },
     "Arachnids": {
       "records": 85939,
-      "species": 78,
+      "species": 79,
       "synonyms": 0,
-      "binomialsWaiting": 19362,
+      "binomialsWaiting": 19361,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
       "records": 74008,
-      "species": 1582,
+      "species": 1584,
       "synonyms": 12,
-      "binomialsWaiting": 36403,
+      "binomialsWaiting": 36401,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -245,11 +245,6 @@
       "count": 2772
     },
     {
-      "id": 7489,
-      "family": "Trichogrammatidae",
-      "count": 2527
-    },
-    {
       "id": 186803,
       "family": "Lachnospiraceae",
       "count": 2516
@@ -298,11 +293,6 @@
       "id": 29051,
       "family": "Encyrtidae",
       "count": 2179
-    },
-    {
-      "id": 31002,
-      "family": "Loricariidae",
-      "count": 2176
     },
     {
       "id": 44353,
@@ -370,19 +360,29 @@
       "count": 1860
     },
     {
-      "id": 253718,
-      "family": "Crabronidae",
-      "count": 1846
+      "id": 81835,
+      "family": "Linyphiidae",
+      "count": 1830
     },
     {
-      "id": 27818,
-      "family": "Clausiliidae",
-      "count": 1840
+      "id": 35587,
+      "family": "Myxobolidae",
+      "count": 1794
     },
     {
-      "id": 2681869,
-      "family": "Depressariidae",
-      "count": 1833
+      "id": 2887365,
+      "family": "Marinobacteraceae",
+      "count": 1791
+    },
+    {
+      "id": 2507902,
+      "family": "Trebouxiaceae",
+      "count": 1789
+    },
+    {
+      "id": 85015,
+      "family": "Nocardioidaceae",
+      "count": 1785
     }
   ]
 }

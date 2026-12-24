@@ -16,6 +16,10 @@ const unresolved=new Set(['Micropterus salmoides','Rubus fruticosus'])
 // different Acianthera species. Both source pages remain outside the atlas.
 // Other ambiguous historical determinations need independent confirmation.
 const heldPages=new Map([
+ [55115913,'uncolored study crosses the flowering branch'],
+ [8931500,'flower tips cut off on both edges of the scan'],
+ [8931442,'overlapping bulb, leaf and inflorescence sections'],
+ [2406749,'monochrome print only'],[43120129,'separate growth stages on overlapping vines'],
  // The two scans use one engraving with different accepted names.
  [9530345,'conflicting Alyssum identification'],[42714405,'conflicting Alyssum identification'],
  [9554769,'blossoms at edge of crop'],[9554770,'flower head cut off at top of sheet'],
@@ -44,7 +48,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]

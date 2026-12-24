@@ -73,6 +73,7 @@ try{
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
+   ['Hypancistrus zebra',1747994,[-52.2,-3.2],'Published regions','',/Altamira/],
    ['Chelonoidis abingdonii',106734,[-90.75,.59],'Extinct','Extinct',/Lonesome George/],
    ['Dipsochelys hololissa',174718,[55.647,-4.363],'Conservation history','',/Cousine/],
    ['Dipsochelys daudinii',175475,[55.5,-4.6],'Extinct','Extinct',/possible region of origin/],
@@ -87,6 +88,10 @@ try{
    const details=await page.innerText('#inside .locationRecords')
    assert.match(details,line)
    assert.ok(details.includes(expected))
+   if(id===1747994){
+    assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'basin')
+    assert.match(details,/Xingu/)
+   }
    await page.click('#close')
   }
   assert.deepEqual(errors,[])

@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17190&&!stats.links)
+  assert(stats.direct>=17266&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -33,7 +33,7 @@ try{
   await page.waitForTimeout(200)
   assert(await page.evaluate(()=>$('panel').scrollWidth<=$('panel').clientWidth+1))
   await page.screenshot({path:'sources/museum/gallery'+width+'.png'})
-  for(const [book,term,min] of [['Atlas der Alpenflora','Anton Hartinger',87],['Flora de Filipinas','Blanco',167],['Flora Japonica','Flora Japonica',41],['Atlas des plantes de France','Masclef',7],['Plantae Asiaticae Rariores','Wallich',4]]){
+  for(const [book,term,min] of [['Edwards’s Botanical Register','Botanical Register',60],['English Botany','Sowerby',7],['Atlas der Alpenflora','Anton Hartinger',87],['Flora de Filipinas','Blanco',167],['Flora Japonica','Flora Japonica',41],['Atlas des plantes de France','Masclef',7],['Plantae Asiaticae Rariores','Wallich',4]]){
    await page.fill('#plateQuery',term)
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)

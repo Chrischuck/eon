@@ -1107,6 +1107,19 @@
     ]
   },
   {
+    "id": 1747994, "latin": "Hypancistrus zebra",
+    "status": "region",
+    "place": "Xingu River, Pará, Brazil",
+    "description": "Zebra plecos shelter among submerged rocks in a short reach of the Xingu River around Altamira. The marker locates the region. The Amazon basin layer gives the wider drainage, well beyond the fish’s known range.",
+    "sources": [
+      ["Brazil · Distribution of Hypancistrus zebra (2022)","https://cites.org/sites/default/files/documents/E-CoP19-Prop-41_0.pdf#page=2"],
+      ["Neotropical Ichthyology · Hypancistrus in the Xingu (2025)","https://www.ni.bio.br/1982-0224-2024-0080/"]
+    ],
+    "sites": [
+      [-52.2,-3.2,"Altamira region, Xingu River",0]
+    ]
+  },
+  {
     "id": 1774217, "latin": "Leiurus abdullahbayrami",
     "place": "Southern Türkiye and Syria",
     "description": "The species description compares material from southern Türkiye and northern Syria.",

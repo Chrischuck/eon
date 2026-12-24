@@ -30,6 +30,10 @@ BOOKS = {
 # A collection name alone is insufficient for these historical atlases.
 # Use the creator or publisher credit recorded on each source file.
 FLORA_CREDITS = {
+    'sowerby': r'James Sowerby|Sowerby, James; Boswell, John T[.].*Sowerby, John E.*',
+    'edwards': (r'(?:J[.]|John )?Lindley(?:, John; Ridgway, James| [(].*[)])?|'
+                r'Botanical Register(?:, Sarah Ann Drake)?|Sarah (?:Ann |Anne )?Drake(?: [(]1803–1857[)])?|'
+                r'Sarah Elizabeth Hay-Williams|M[.] ?Hart'),
     'hartinger': r'Anton Hartinger|Dalla Torre, K[.] W[.] von; Deutscher Alpenverein .*',
     'blanco': r'Francisco Manuel Blanco .*|Fr[.] Manuel Blanco .*',
     'japonica': r'Philipp Franz von Siebold and Joseph Gerhard Zuccarini',
@@ -60,6 +64,10 @@ def volumes(last, collections=False):
     for n in range(1, last + 1):
         title = 'The' if n < 15 else "Curtis's"
         yield 'curtis-' + str(n), title + ' Botanical Magazine, Volume ' + str(n)
+    for edition in (1863, 1867):
+        yield 'sowerby', f'English botany, or, Coloured figures of British plants ({edition})'
+    for n in range(15, 34):
+        yield f'edwards-{n}', f"Edwards's Botanical Register, vol. {n}"
     if collections:
         yield from COLLECTIONS.items()
 
@@ -109,7 +117,8 @@ def candidate(page, book, category):
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
         return
-    if book in FLORA_CREDITS and not re.fullmatch(FLORA_CREDITS[book], label(get('Artist'))):
+    series = book.split('-')[0]
+    if series in FLORA_CREDITS and not re.fullmatch(FLORA_CREDITS[series], label(get('Artist'))):
         return
     if animal:
         if ('Media donated by Naturalis Biodiversity Center' not in groups or
@@ -181,6 +190,13 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if series == 'edwards':
+        # Some plates are cross-listed in multiple volumes or have a
+        # disputed determination in the description.
+        volume = re.search(r'Edwards (?:vol|v)[.]? (\d+)', title)
+        if (volume and book != 'edwards-' + volume[1]) or re.search(
+                r'\b(?:not|confused|misidentified|erroneous|misapplied)\b', caption, re.I):
+            return
     if fungus:
         # These editions often juxtapose unrelated species and varieties.
         # Require the name in the file title and the plate description.
@@ -206,6 +222,12 @@ def candidate(page, book, category):
 
 def title_taxon(row):
     """The printed binomial may differ from a modern identification."""
+    if row['book'].startswith('edwards-'):
+        old = re.search(r'\b(?:Orig[.]|as) (' + BINOMIAL + r')\b', row['title'] + ' ' + row['caption'])
+        if not old:
+            old = re.match(r'(' + BINOMIAL + r'),?\s*=', row['caption'])
+        if old:
+            return old[1]
     if row['book'] in ('blanco', 'hartinger') and row['basis'] == 'caption':
         old = re.match(r'(' + BINOMIAL + r') (?:Atlas Alpenflora|Blanco)', row['title'])
         if old:
@@ -245,7 +267,7 @@ def sources(folder, through, fetch, collections=False):
             if item and item['page'] not in seen:
                 result.append(item)
                 seen.add(item['page'])
-        if book in ('hartinger', 'blanco'):
+        if book in ('hartinger', 'blanco', 'sowerby') or book.startswith('edwards-'):
             result[start:] = sorted(result[start:], key=quality)
         print(book, count, 'files', len(result), 'cumulative candidate labels', flush=True)
     return result

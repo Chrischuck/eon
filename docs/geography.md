@@ -6,6 +6,8 @@ At the present day, open **Records** to see what each marker means. Select **Loc
 
 Try the [deathstalker](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestriatus&taxon=6883), whose localities come from two studies. Compare the [pea puffer](https://chrischuck.github.io/eon/?q=Carinotetraodon%20travancoricus&taxon=1220767), with a switch between field evidence and river basins. Zoom in on the [red-footed tortoise](https://chrischuck.github.io/eon/?species=redfoot) to see a published range. The [Socorro dove](https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&taxon=115709) has a historical wild range. Captive birds elsewhere cannot establish a wild range.
 
+The [zebra pleco](https://chrischuck.github.io/eon/?q=Hypancistrus%20zebra&taxon=1747994) shows why scale matters. Its [published distribution](https://cites.org/sites/default/files/documents/E-CoP19-Prop-41_0.pdf#page=2) covers a short stretch of Brazil’s Xingu River. The diamond marks the Altamira region. Switch to the drainage layer to see how much larger the Amazon basin is.
+
 <p>
   <img src="images/map-redfoot.png" width="23%" alt="The shaded range of the red-footed tortoise in South America">
   <img src="images/map-nile.png" width="23%" alt="Deathstalker localities along the Nile">

@@ -180,6 +180,14 @@ for(const [i,value] of [[1,'Lactarius quietus-larger-Cooke.jpg'],[3,'title'],[5,
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...cap,proof}))
 }
+const crinum={latin:'Crinum latifolium',slug:'22993270-edwards-15',
+ proof:['Crinum latifolium','Crinum latifolium 2.jpg','Amaryllidaceae','both','63951-1','-','PD Old','94b504dca16342908ab67a7180b66b22379320c0']}
+checkCommonsProof(crinum)
+assert.ok(printLineage(crinum,[58023,33090]))
+assert.ok(!printLineage(crinum,[33208]))
+for(const slug of ['22993270-edwards-14','22993270-edwards-34','8931442-edwards-28','55115913-sowerby']){
+ assert.throws(()=>checkCommonsProof({...crinum,slug}))
+}
 const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
  proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],
  url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg/500px-Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg'}
