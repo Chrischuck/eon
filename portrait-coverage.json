@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17987,
-    "ncbi": 17986,
+    "plates": 18023,
+    "ncbi": 18022,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17986,
+    "species": 18022,
     "synonym": 22,
-    "genus": 542269,
-    "family": 1051862,
-    "order": 678705,
+    "genus": 548475,
+    "family": 1090959,
+    "order": 633366,
     "group": 424403,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 106459
   },
   "collections": {
-    "eon": 1664,
+    "eon": 1700,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975443,
+    "binomials": 975407,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -93,9 +93,9 @@
     },
     "Insects": {
       "records": 829369,
-      "species": 126,
+      "species": 162,
       "synonyms": 0,
-      "binomialsWaiting": 196098,
+      "binomialsWaiting": 196062,
       "otherNamesWaiting": 633145
     },
     "Arachnids": {
@@ -535,11 +535,6 @@
       "count": 2385
     },
     {
-      "id": 7190,
-      "family": "Simuliidae",
-      "count": 2378
-    },
-    {
       "id": 267890,
       "family": "Shewanellaceae",
       "count": 2369
@@ -560,24 +555,9 @@
       "count": 2266
     },
     {
-      "id": 29051,
-      "family": "Encyrtidae",
-      "count": 2179
-    },
-    {
-      "id": 44353,
-      "family": "Figitidae",
-      "count": 2149
-    },
-    {
       "id": 1639121,
       "family": "Haemoproteidae",
       "count": 2136
-    },
-    {
-      "id": 30009,
-      "family": "Elateridae",
-      "count": 2106
     },
     {
       "id": 99213,
@@ -653,6 +633,26 @@
       "id": 85015,
       "family": "Nocardioidaceae",
       "count": 1785
+    },
+    {
+      "id": 1812776,
+      "family": "Sporocadaceae",
+      "count": 1782
+    },
+    {
+      "id": 118882,
+      "family": "Brucellaceae",
+      "count": 1767
+    },
+    {
+      "id": 65055,
+      "family": "Lejeuneaceae",
+      "count": 1764
+    },
+    {
+      "id": 4777,
+      "family": "Peronosporaceae",
+      "count": 1754
     }
   ]
 }

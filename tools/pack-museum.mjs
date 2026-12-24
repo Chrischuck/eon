@@ -5,6 +5,7 @@ import {taxonomy} from './taxonomy.mjs'
 import {runInNewContext} from 'node:vm'
 import {appendPaintings,paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import sharp from 'sharp'
+import {checkPlateMask} from './museum-matte.mjs'
 import assert from 'node:assert/strict'
 
 import {pathToFileURL} from 'node:url'
@@ -175,7 +176,7 @@ export async function encodeSheet(file,ids,onIssue){
    .extend({left:border,top:border,right:border,bottom:border,background:'#00000000'})
    .webp({quality:93,alphaQuality:95,effort:5}).toBuffer()
   let bytes=await pack()
-  const decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+  let decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
   if(fringeSpan(decoded.data,decoded.info)>=28){
    // A run of faint, aligned pixels can be the edge of cropped fur.
    // Recover the outer pixels from the original sheet, then reduce only
@@ -187,10 +188,17 @@ export async function encodeSheet(file,ids,onIssue){
    // The extra pixels come out of the clear surround, so paintings
    // with soft edges keep the same visual scale as crisp ones.
    bytes=await pack(Math.max(8,Math.round((384-342*extent()/size)/2)))
-   if(onIssue){
-    const final=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
-    if(fringeSpan(final.data,final.info)>=28)onIssue(id,'Inspect translucent edge')
-   }
+   decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+   if(onIssue&&fringeSpan(decoded.data,decoded.info)>=28)onIssue(id,'Inspect translucent edge')
+  }
+  // Apply the Pages rules to the exact bytes shown in review. A rectangle
+  // on a clear sheet can pass the gutter checks and still carry its paper.
+  try{
+   checkPlateMask(decoded.data,decoded.info,id)
+  }catch(error){
+   if(!onIssue||!(error instanceof assert.AssertionError))throw error
+   onIssue(id,error.message)
+   continue
   }
   output.push([id,bytes])
  }

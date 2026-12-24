@@ -115,6 +115,24 @@ async function exerciseReview(file){
  }
 }
 
+// Transparent gutters can hide a rectangular scrap of light paper.
+// The review must disable only the affected specimen. A direct import
+// without a review callback must reject the entire sheet before writing.
+{
+ const side=480,raw={width:side,height:side,channels:4},rgba=Buffer.alloc(side*side*4)
+ for(let y=44;y<196;y++)for(let x=44;x<196;x++){
+  const specimen=(x-120)**2+(y-120)**2<48**2
+  rgba.writeUInt32BE(specimen?0x305142ff:0xf9f5edff,(y*side+x)*4)
+  if(specimen)rgba.writeUInt32BE(0xffffffff,(y*side+x+240)*4)
+ }
+ const atlas=await sharp(rgba,{raw}).png().toBuffer(),warnings=[]
+ const ids=['1','2','-','-']
+ const plates=await encodeSheet(atlas,ids,(id,msg)=>warnings.push([id,msg]))
+ assert.deepEqual(plates.map(([id])=>id),['2'])
+ assert.deepEqual(warnings,[['1','Rectangular backing for 1']])
+ await assert.rejects(encodeSheet(atlas,ids),/Rectangular backing for 1/)
+}
+
 // A white subject is valid. A white rectangular sheet, even on transparent
 // padding, is not. A blank picture and a cream scanner backing fail as well.
 {

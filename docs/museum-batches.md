@@ -107,6 +107,10 @@ node tools/museum-batch.mjs review sources/studio/scorpion-study
 
 You can also pass `--renderer` to `plan` to run planning, rendering and review preparation together. A supplied PNG skips the rendering step. The review step needs no network. It extracts individual subjects and shows the encoded WebP on the same dark background as the museum. With Playwright installed locally, run `node tools/museum-batch-test.mjs --browser` to check review, zoom and saved selections on both phone and laptop screens.
 
+The packer tests the final image against the same transparency rules as the published site. A sheet can have transparent margins and still contain an opaque rectangle behind one specimen. In that case the reviewer disables that cell and keeps the others available. A direct import without a review file rejects the sheet before writing any plates. White scales, fur and feathers can stay opaque.
+
+Automatic planning groups beetles, true flies, Hymenoptera and Lepidoptera by order. A supplied list retains its row order. The prompt includes a suggested pose and anatomical details alongside your species notes. Check the published descriptions for the life stage and sex you chose, especially in groups with wingless females.
+
 1. Open `review.html` in the working directory. Open a painting and choose **Zoom 2×** to inspect its edges. Close the viewer and use the checkbox to approve the painting. Compare it with the taxon, references and diagnostic features. Check appendage counts, edge fragments and transparency. Leave every doubtful crop unchecked.
 2. Choose **Save review**. Put the downloaded `review.json` beside `review.html`. The selections are bound to the sheet and its metadata. Review again if either has changed.
 3. Import the approved cells. Matching reruns are harmless. A conflicting ID, altered label or duplicate painting stops the import.

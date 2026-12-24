@@ -75,6 +75,12 @@ const groupHints=[
  [8782,'Natural history bird plates in characteristic adult plumage. Closed wings, side view, both feet shown, no branches.'],
  [40674,'Adult mammal in a natural pose. Fur or skin, markings, head profile, limbs and tail are diagnostic.'],
  [7742,'Natural adult posture with the full silhouette visible, characteristic scales, fin or limb proportions and markings.'],
+ // Keep like poses together in new batches. Dorsal views help reviewers
+ // distinguish attached legs, antennae and wing pairs from nearby cells.
+ [7147,'True flies in dorsal view with the head at the top. Show three legs on each side of the thorax. Winged adults have one pair of flight wings. Leave antennae and tarsi clear of the edge.'],
+ [7041,'Adult beetles in dorsal view, head at the top. Three pairs of jointed legs and two antennae. Show the shape, texture and actual coverage of the closed wing cases.'],
+ [7399,'Adult Hymenoptera in dorsal view, head at the top. Three legs on each side. On winged forms show a smaller hindwing behind each forewing. Check sex, waist and antennae.'],
+ [7088,'Adult moths and butterflies in dorsal view, head at the top. Respect the sex and seasonal form. On winged adults show the full upper surfaces of both pairs, including fringes.'],
  [50557,'Adult entomological specimen, six legs and one pair of antennae. Reproduce wing shape, wing pattern, venation and body proportions.'],
  [6854,'Adult arachnid. Four pairs of walking legs, no antennae. Pay close attention to the mouthparts and body segments.'],
  [6447,'Natural view of a living specimen with the characteristic shell or soft anatomy visible.'],
@@ -104,7 +110,7 @@ function workOrder(catalog,ids,grid,note,details){
   commonHint,note,
   ...Array.from({length:grid},(_,row)=>'Row '+(row+1)+' from left to right. '+cells.slice(row*grid,(row+1)*grid).map((c,x)=>
    'Column '+(x+1)+'. '+c.latin+(c.display===c.latin?'':' ('+c.display+')')+
-   (c.family?', '+c.family:'')+'. '+(c.traits||(!commonHint?c.hint:''))).join('  ')),
+   (c.family?', '+c.family:'')+'. '+[!commonHint&&c.hint,c.traits].filter(Boolean).join(' ')).join('  ')),
   'Count all '+ids.length+' independent positions. No labels. Deliver isolated RGBA cutouts for display on a dark navy mount. All empty space must have zero alpha, including the gaps between tails, limbs or leaves. No paper, solid fill, gradient, checkerboard or cast shadow.'
  ].filter(Boolean).join('\n')
  return {version:1,grid,cells:cells.map(({hint,...c})=>c),prompt}
