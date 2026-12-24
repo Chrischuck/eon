@@ -108,5 +108,115 @@
     "bytes": 8255300,
     "sha256": "78b34e0a3d4fd1bf5aabbb0d2f3dd8e9ad66a0c10298b0f25ba0fcb8c874a277",
     "attribution": "Eibye-Jacobsen D, Pavesi L, Schiøtte T, Sørensen M V, Olesen J (2026). NHMD Invertebrate Zoology Collection. Natural History Museum of Denmark."
+  },
+  "naturalis-hemiptera": {
+    "title": "Naturalis Biodiversity Center (NL) - Hemiptera",
+    "doi": "10.15468/aw4q6q",
+    "dataset": "8b42bbf1-b287-40a0-ab3a-88fb7928f8e2",
+    "license": "CC0",
+    "release": "2026-11-11",
+    "archive": "https://api.biodiversitydata.nl/v2/specimen/dwca/getDataSet/hemiptera",
+    "bytes": 1390216,
+    "sha256": "8f2fc44eeaca6162e9ebff958fa96323fae01418070485cb566d015c19fb815a",
+    "attribution": "Hartong C, Willemse L, Creuwels J (2026). Naturalis Biodiversity Center (NL) - Hemiptera. Naturalis Biodiversity Center."
+  },
+  "nhmd-entomology": {
+    "title": "NHMD Entomology Collection",
+    "doi": "10.15468/nnobcm",
+    "dataset": "e0459621-92c2-40ac-9934-72b3b1384dc3",
+    "license": "CC BY",
+    "release": "2026-12-11",
+    "archive": "https://specify-snm.science.ku.dk/static/depository/export_feed/DwCA-EN.zip",
+    "bytes": 21829024,
+    "sha256": "7c69989c46f138b397469da411b1875e7067073432b66b76e65be0d79b306c7e",
+    "attribution": "Scharff N, Pape T, Solodovnikov A, Vilhelmsen L, Enghoff H, Illum A A, Selvantharan S G, Pedersen J (2026). NHMD Entomology Collection. Natural History Museum of Denmark."
+  },
+  "naturalis-lepidoptera": {
+    "title": "Naturalis Biodiversity Center (NL) - Lepidoptera",
+    "doi": "10.15468/n4q0sa",
+    "dataset": "f3130a8a-4508-42b4-9737-fbda77748438",
+    "license": "CC0",
+    "release": "2026-11-11",
+    "archive": "https://api.biodiversitydata.nl/v2/specimen/dwca/getDataSet/lepidoptera",
+    "bytes": 24029620,
+    "sha256": "6e8f63aded501e40eba0aa953cbb31e51c2511a80bc1e5abb55f12da2c3e8d7d",
+    "attribution": "de Vos R, Creuwels J (2026). Naturalis Biodiversity Center (NL) - Lepidoptera. Naturalis Biodiversity Center."
+  },
+  "naturalis-diptera": {
+    "title": "Naturalis Biodiversity Center (NL) - Diptera",
+    "doi": "10.15468/cl6p3l",
+    "dataset": "6a0a95c6-c07a-4c35-9e9f-f776e8730fd4",
+    "license": "CC0",
+    "release": "2026-11-11",
+    "archive": "https://api.biodiversitydata.nl/v2/specimen/dwca/getDataSet/diptera",
+    "bytes": 2818489,
+    "sha256": "50b467a2e90f049b2eddbe3cd606ec0072b7204b51ef1109c79c1449a1463443",
+    "attribution": "Ciliberti P, Creuwels J (2026). Naturalis Biodiversity Center (NL) - Diptera. Naturalis Biodiversity Center."
+  },
+  "nmns-coleoptera": {
+    "title": "Coleoptera collection of National Museum of Nature and Science",
+    "doi": "10.15468/83vxgr",
+    "dataset": "b08b5ce4-b157-4fa5-b904-afa1ac982e1a",
+    "license": "CC BY",
+    "release": "2026-07-13",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1188-113",
+    "bytes": 2674170,
+    "sha256": "0b17ea68a822646e1dca720db7ab68102380b0868393fec3056f621d7d1856f5",
+    "attribution": "Nomura S (2026). Coleoptera collection of National Museum of Nature and Science. Version 1.9. National Museum of Nature and Science, Japan."
+  },
+  "nmns-arachnida": {
+    "title": "Other Arachnida collection of National Museum of Nature and Science",
+    "doi": "10.15468/fnezzs",
+    "dataset": "a799fd82-0b29-44d9-92e0-9fd71abd9d2a",
+    "license": "CC BY",
+    "release": "2026-03-30",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1188-103",
+    "bytes": 13251,
+    "sha256": "3f63a9b7450953ce358654ed47615380cc8241b735e5aec09d233be4644b913f",
+    "attribution": "Okumura K (2026). Other Arachnida collection of National Museum of Nature and Science. Version 1.7. National Museum of Nature and Science, Japan."
+  },
+  "nmns-diptera": {
+    "title": "Diptera collection of National Museum of Nature and Science",
+    "doi": "10.15468/unihp5",
+    "dataset": "6018941d-c361-456d-a615-c3d34a033f6f",
+    "license": "CC BY",
+    "release": "2026-07-13",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1188-114",
+    "bytes": 796412,
+    "sha256": "70b4f22868ff80c30bce1d7b762501aeee58cc2b56174d8abaf1d4c0b650a642",
+    "attribution": "Ide T (2026). Diptera collection of National Museum of Nature and Science. Version 1.9. National Museum of Nature and Science, Japan."
+  },
+  "saitama-insects": {
+    "title": "Insect Collection of Saitama Museum of Natural History",
+    "doi": "10.15468/aoypzn",
+    "dataset": "81037ec4-f762-11e1-a439-00145eb45e9a",
+    "license": "CC BY",
+    "release": "2026-03-30",
+    "archive": "https://ipt.kahaku.go.jp/archive.do?r=snet-1041-106",
+    "bytes": 581943,
+    "sha256": "e43a91364f657d0b21ebcf8a1b80c8bd4dee32d7bffd03debbcab74d5d7dd212",
+    "attribution": "Hanada H, Handa H (2026). Insect Collection of Saitama Museum of Natural History. National Museum of Nature and Science, Japan."
+  },
+  "aarhus-entomology": {
+    "title": "Natural History Museum Aarhus Entomology Collection",
+    "doi": "10.15468/67tmqy",
+    "dataset": "ab38a0f2-fe39-42d8-92e1-97d2e0a5e2f6",
+    "license": "CC BY",
+    "release": "2026-12-11",
+    "archive": "https://specify-nhma.science.ku.dk/static/depository/export_feed/DwCA-E.zip",
+    "bytes": 25148936,
+    "sha256": "7f92a0b9710a42dd826712ec9b0abe15a30751be8e51182fa5abaf710f94a3ed",
+    "attribution": "Natural History Museum Aarhus (2026). Natural History Museum Aarhus Entomology Collection."
+  },
+  "naturalis-hymenoptera": {
+    "title": "Naturalis Biodiversity Center (NL) - Hymenoptera",
+    "doi": "10.15468/jgywgc",
+    "dataset": "03f2256a-e548-43d7-a731-253302f4aa34",
+    "license": "CC0",
+    "release": "2026-11-11",
+    "archive": "https://api.biodiversitydata.nl/v2/specimen/dwca/getDataSet/hymenoptera",
+    "bytes": 9719728,
+    "sha256": "c2dc2114a53c1e01b30c6fa2377614b80e5cab0fdf7519979cc6b96d71b5ff6e",
+    "attribution": "Bakker F, Creuwels J (2026). Naturalis Biodiversity Center (NL) - Hymenoptera. Naturalis Biodiversity Center."
   }
 }

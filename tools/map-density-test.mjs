@@ -132,6 +132,7 @@ try{
   // Dates, country names, public identifiers and the museum location
   // can all differ. Navigate using only the area on the specimen label.
   for(const [id,name,areas,code,gbif,doi] of [
+   [104012,'Aclitus obscuripennis',['Netherlands · 1998'],'RMNH.INS.1531514',6550178339,'jgywgc'],
    [37799,'Albinaria hohorsti',['Greece · 2011'],'RMNH.MOL.333746',2444200738,'yefvnk'],
    [3169234,'Amastra biplicata',['Hawaii · 1940'],'153972',2451492005,'lfwzak'],
    [3182187,'Cyclophorus pearsoni',['India','Bhutan'],'RMNH.MOL.452079',5291584807,'yefvnk']

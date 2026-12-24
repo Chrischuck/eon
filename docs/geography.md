@@ -59,7 +59,7 @@ The [bat tick](https://chrischuck.github.io/eon/?q=Alectorobius%20kelleyi&taxon=
 
 ### Reading a museum label
 
-The collection index covers 3,269 species in 3,724 reporting areas across 8 published datasets. Eon shows one cited specimen for each species and area. A diamond marks a named region, which can include coastal waters. A year shows when the specimen was collected. A blank date means the archive gave no single usable year.
+The collection index covers 3,361 species in 3,819 reporting areas across 15 published datasets. Eon shows one cited specimen for each species and area. A diamond marks a named region, which can include coastal waters. A year shows when the specimen was collected. A blank date means the archive gave no single usable year.
 
 Open **Records** for [*Cyclophorus pearsoni*](https://chrischuck.github.io/eon/?q=Cyclophorus%20pearsoni&taxon=3182187). The India and Bhutan entries come from separate collections. Select **Locate** beside either specimen to move the globe. The GBIF link opens that specimen's public record. The collection credit links to the dataset. The atlas works offline without opening those links.
 
@@ -326,7 +326,7 @@ python3 tools/map-collections.py "$review" --verify
 git diff --no-index assets/geography/collection-specimens.tsv "$review/collection-specimens.tsv"
 ```
 
-The first command scans for unambiguous species with no stronger map. It requires the species name, genus, family and phylum to agree with Eon's local taxonomy. It excludes doubtful identifications and records marked as captive or fossil. The second command checks public catalogue identifiers, classification, licenses and country codes against GBIF. It caches just the verification fields in `specimen-links.jsonl`. Omit `--verify` to rerun those checks from a complete cache.
+The first command scans for unambiguous species with no stronger map. The species name, genus, family and phylum must match between Eon and the public specimen record. If a Naturalis insect archive omits the phylum, the archive title, specimen and Eon must all agree on the insect order. The importer excludes doubtful identifications and records marked as captive or fossil. The second command checks public catalogue identifiers, classification, licenses and country codes against GBIF. It caches just the verification fields in `specimen-links.jsonl`. Omit `--verify` to rerun those checks from a complete cache.
 
 Read `withheld.tsv` and inspect the proposed table, especially disagreements between island and country labels. The importer keeps one example per named area, preferring the latest unambiguous collection year. A country marker is suppressed when the specimen evidence already supplies a more specific area in that country. Review the source before replacing existing evidence. After review, copy the proposed table to `assets/geography/collection-specimens.tsv` and run the packer below.
 

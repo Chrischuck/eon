@@ -8,7 +8,7 @@ import collection_places as cp
 check = runpy.run_path(str(Path(__file__).with_name('map-collections.py')))['rejected']
 sources = cp.publisher_info()
 names, countries = cp.region_names()
-identity = (42, 'Amastridae', 'Mollusca')
+identity = (42, 'Amastridae', 'Mollusca', 'Stylommatophora')
 latin = 'Amastra biplicata'
 record = dict(basisOfRecord='PreservedSpecimen', catalogNumber='123',
               occurrenceID='aabbccdd-1234-5678-abcd-3456789abcde', taxonRank='species',
@@ -68,6 +68,24 @@ class TestCollection(unittest.TestCase):
         url = 'https://data.biodiversitydata.nl/naturalis/specimen/'
         self.assertTrue(collect('naturalis', occurrenceID=url+'123'))
         self.assertIsNone(collect('naturalis', occurrenceID=url+'124'))
+
+    def test_order_archive(self):
+        # The Naturalis insect files sometimes omit phylum. Dataset,
+        # specimen and the local order must still agree unambiguously.
+        def insect(order='Hymenoptera', **patch):
+            data = dict(record, kingdom='Animalia', phylum='', family='Braconidae',
+                        scientificName='Aclitus obscuripennis', order='Hymenoptera',
+                        country='Netherlands', countryCode='NL', stateProvince='',
+                        occurrenceID='https://data.biodiversitydata.nl/naturalis/specimen/123')
+            data.update(patch)
+            return cp.specimen('naturalis-hymenoptera', (104012, 'Braconidae', 'Arthropoda', order),
+                               'Aclitus obscuripennis', lambda key: data.get(key, ''))
+        self.assertTrue(insect())
+        self.assertIsNone(insect('Diptera'))
+        self.assertIsNone(insect(phylum='Mollusca'))
+        self.assertIsNone(insect(**{'class': 'Arachnida'}))
+        self.assertIsNone(insect(kingdom=''))
+        self.assertIsNone(insect(occurrenceID='https://example.com/123'))
 
     def test_public_link(self):
         info = sources['dmnh']

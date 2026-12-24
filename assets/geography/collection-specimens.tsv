@@ -1,4 +1,5 @@
 27820	Albinaria turrita	Clausiliidae	Mollusca	aarhus	35430	92b6b56d-6697-47a4-b11f-3a6198b50b1d	0	Greece		523		3416268379
+34661	Pemphigus microsetosus	Aphididae	Arthropoda	nhmd-entomology	NHMD000294105	9af1a121-c528-4c11-a333-a89d4e951414	0	Japan		504		3458638968
 37799	Albinaria hohorsti	Clausiliidae	Mollusca	naturalis	RMNH.MOL.333746	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.333746	2011	Greece		523		2444200738
 65090	Choanomphalus amauronius	Planorbidae	Mollusca	dmnh	76902	47ee55ab-3f93-4e62-97bc-07227d2225ed	0	Russian Federation	RU	444		2451477770
 69419	Albinaria jaeckeli	Clausiliidae	Mollusca	naturalis	RMNH.MOL.335151	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.335151	0	Greece		523		2444607261
@@ -11,18 +12,23 @@
 87848	Mandarina exoptata	Camaenidae	Mollusca	nmns	73947	5817eaa4-dc91-49f3-8288-76c68dd08468	0	Japan		504		5060585773
 87852	Mandarina polita	Camaenidae	Mollusca	nmns	73948	7bb5ecaa-9fce-4154-ad06-9145765307e1	0	Japan		504		5060586020
 96458	Valvata hokkaidoensis	Valvatidae	Mollusca	nmns	64321	ce0b7cbe-de36-471c-ad2b-46f7d7060e2b	1981	Japan		504		3328646347
+104012	Aclitus obscuripennis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1531514	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1531514	1998	Netherlands		465		6550178339
 123915	Albinaria wiesei	Clausiliidae	Mollusca	naturalis	RMNH.MOL.617943	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.617943	2016	Greece		523		5837548267
 127726	Isabellaria lutracana	Clausiliidae	Mollusca	naturalis	RMNH.MOL.618177	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.618177	1997	Greece		523		5837537356
 127727	Albinaria campylauchen	Clausiliidae	Mollusca	naturalis	RMNH.MOL.333641	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.333641	2011	Greece		523		2444200728
+133070	Cinara dubia	Aphididae	Arthropoda	nhmd-entomology	NHMD000269946	d2bd8964-f2ae-41ab-92ae-0288e1f935a8	0	United States		351	stateProvince=Washington	3458602318
 145152	Leptachatina lepida	Amastridae	Mollusca	dmnh	152198	9f86a51c-8043-48ed-9a6c-ed6e113edc4d	0	United States	US	128	stateProvince=Hawaii	2451483921
 149965	Samoana ganymedes	Partulidae	Mollusca	dmnh	154756	307e67bd-5223-4918-9912-ae750e9dc359	0	Polynesie Francaise		534		2451491597
 152256	Pseudomulleria dalyi	Etheriidae	Mollusca	dmnh	173153	6a58d676-5bcf-40ff-a868-afac9ac35189	0	Republic of India		513		2451469031
 159953	Biomphalaria andecola	Planorbidae	Mollusca	naturalis	RMNH.MOL.46201	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.46201	0	Bolivia		582		2443778224
 169126	Ophryotrocha socialis	Dorvilleidae	Annelida	nhmd	NHMD000108907	a7015521-ce47-41cf-833e-e0902ce9d8ee	1986	Denmark EB		552		2012923988
+173633	Apoplania valdiviana	Neopseustidae	Arthropoda	nhmd-entomology	NHMD000062768	9d945288-11a0-41a2-abdb-12fed29933f6	0	Chile		567		3458627152
+184758	Anopheles mediopunctatus	Culicidae	Arthropoda	naturalis-diptera	RMNH.INS.1538689	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1538689	1955	Suriname		419		3901427221
 193146	Mastus itanosensis	Enidae	Mollusca	naturalis	RMNH.MOL.57067	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.57067	0	Greece		523		2443791939
 218533	Jagora dactylus	Pachychilidae	Mollusca	naturalis	RMNH.MOL.329716	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.329716	2013	Philippines		449		2444202379
 229617	Corbicula loehensis	Cyrenidae	Mollusca	naturalis	ZMA.MOLL.135159	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.135159	1910	Indonesia		306	stateProvince=Celebes	2444714586
 234978	Chloritis siamensis	Camaenidae	Mollusca	naturalis	ZMA.MOLL.71886	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.71886	0	Thailand		411		2443914879
+240542	Thereva mirabilis	Therevidae	Arthropoda	nhmd-entomology	NHMD000063638	6b1639ec-1e37-4bca-a238-7d02bae23ae4	0	Tunisia		406		3458642258
 246309	Tylomelania carbo	Pachychilidae	Mollusca	naturalis	RMNH.MOL.44276	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.44276	0	Indonesia		512		2444619643
 246317	Tylomelania kuli	Pachychilidae	Mollusca	naturalis	RMNH.MOL.46049	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.46049	0	Indonesia		512		2443778208
 249284	Sulcospira agrestis	Pachychilidae	Mollusca	dmnh	50555	d6b9edce-95e8-463f-9c34-d4238cadc5e0	1937	Malaysia	MY	37	stateProvince=Sabah	2451477265
@@ -38,14 +44,17 @@
 265335	Mastus procax	Enidae	Mollusca	naturalis	RMNH.MOL.618406	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.618406	1995	Greece		523		5837548454
 265340	Mastus subaii	Enidae	Mollusca	naturalis	RMNH.MOL.618454	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.618454	2016	Greece		523		5837549354
 265341	Mastus butoti	Enidae	Mollusca	naturalis	RMNH.MOL.101033	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.101033	0	Greece		523		2444437673
+273950	Figulus boninensis	Lucanidae	Arthropoda	nmns-coleoptera	511LC0001H	86dd8969-3f32-47ee-9be8-75bd20182275	0	Japan		248	county=Bonin Islands	893296339
 278018	Georissa monterosatiana	Hydrocenidae	Mollusca	kznm	NMSA-Mol 0L2525	cfa6e0ea-9966-4cf0-bc89-d73b7e6b67c6	1995	Malaysia		484		6415135918
 278020	Georissa semisculpta	Hydrocenidae	Mollusca	naturalis	RMNH.MOL.89300	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.89300	1976	Malaysia		484		2443834997
 313653	Theodoxus valentinus	Neritidae	Mollusca	aarhus	37066	21e96405-b131-4f3e-a7d8-630420e39edf	0	Spain		423		3416295228
+321198	Sarcophaga sericea	Sarcophagidae	Arthropoda	nmns-diptera	7209	34240137-6aa5-431f-8fe6-fa70f792a121	1973	Indonesia		512		1934261796
 356143	Glyptophysa gibbosa	Planorbidae	Mollusca	dmnh	168941	b90c0b48-f686-43d7-b4f5-4d0af7d5b334	0	Commonwealth of Australia		297	locality=South Australia	2451478978
 356143	Glyptophysa gibbosa	Planorbidae	Mollusca	dmnh	25224	cbd75795-6b29-4e4d-b733-d8d230813593	0	Commonwealth of Australia		345	stateProvince=State of Victoria	2451475228
 356143	Glyptophysa gibbosa	Planorbidae	Mollusca	dmnh	81529	a59e2751-372c-49ba-af32-6272b09ff0a6	0	Commonwealth of Australia		268	stateProvince=State of Queensland	2451477412
 356143	Glyptophysa gibbosa	Planorbidae	Mollusca	naturalis	RMNH.MOL.236930	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.236930	0	Indonesia		512		2444119336
 399059	Polysaccus japonicus	Polysaccidae	Arthropoda	nhmd	NHMD000084776	f3d8973a-9f6d-4e85-94ef-18164fee9a8f	1992	Japan NWP		504		2012904339
+487491	Brachycaudus mimeuri	Aphididae	Arthropoda	nhmd-entomology	NHMD000267355	1da0ad3d-0e71-463f-b1a7-5b9b34401b5e	0	Bulgaria		577		3458655954
 494610	Epifungium adgravis	Epitoniidae	Mollusca	naturalis	RMNH.MOL.95031	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.95031	2001	Indonesia		306	stateProvince=South Sulawesi	2443847577
 494610	Epifungium adgravis	Epitoniidae	Mollusca	naturalis	RMNH.MOL.66858	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.66858	0	Philippines		449		2444622566
 494612	Epifungium hartogi	Epitoniidae	Mollusca	naturalis	RMNH.MOL.96003	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.96003	2003	Thailand		411		2444643556
@@ -68,6 +77,7 @@
 494927	Cyclophorus subcarinatus	Cyclophoridae	Mollusca	dmnh	15337	851f9239-4165-47d2-90ab-cb4ea6565088	0	People's Republic of China		564		2451525764
 501555	Valvata klemmi	Valvatidae	Mollusca	naturalis	RMNH.MOL.335150	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.335150	1962	Greece		523		3079401303
 522337	Kerkophorus phaedimus	Urocyclidae	Mollusca	kznm	NMSA-Mol 0W7120	40e1fd47-7c01-46d7-a6bf-03ff72701c13	2010	South Africa		425		6415089199
+527567	Aphis eugeniae	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.860025	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.860025	1977	Indonesia		147	stateProvince=Java	2432805130
 527795	Asolene pulchella	Ampullariidae	Mollusca	nmns	48092	3d764459-54ce-41b3-a516-82dc56bea1e5	1968	Uruguay		377		3328638091
 527797	Pomacea dolioides	Ampullariidae	Mollusca	naturalis	ZMA.MOLL.59088	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.59088	1993	Thailand		411		2443905665
 527797	Pomacea dolioides	Ampullariidae	Mollusca	naturalis	RMNH.MOL.157297	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.157297	1945	Suriname		419		2444012836
@@ -81,8 +91,13 @@
 563731	Palaina moussoni	Diplommatinidae	Mollusca	naturalis	ZMA.MOLL.33809	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.33809	0	Palau		454		2444675897
 563733	Palaina scalarina	Diplommatinidae	Mollusca	naturalis	RMNH.MOL.156344	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.156344	0	Micronesia		378		2444011697
 575550	Rupestrella occulta	Chondrinidae	Mollusca	naturalis	ZMA.MOLL.377944	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.377944	0	Italy		506		2444821137
+583251	Sarcophaga serrata	Sarcophagidae	Arthropoda	nmns-diptera	10203	80c273d4-2628-47d8-a267-a49b316e599c	1985	Taiwan		414		3325085395
 586604	Chondrina klemmi	Chondrinidae	Mollusca	naturalis	RMNH.MOL.102331	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.102331	0	Morocco		472		2444439015
 586608	Chondrina marmouchana	Chondrinidae	Mollusca	naturalis	RMNH.MOL.102332	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.102332	0	Morocco		472		2444438881
+601553	Nomada glaberrima	Apidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1532064	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1532064	1980	Greece		523		6550169375
+611517	Limnophyes groenlandiensis	Chironomidae	Arthropoda	nhmd-entomology	NHMD000066550	a390b52c-78f0-459e-81ca-f551e4a93ad1	0	Greenland		550		3458684671
+611598	Psectrocladius armatus	Chironomidae	Arthropoda	nhmd-entomology	NHMD000063183	5b6cc382-d9e9-43f0-8140-a24a47241e49	0	Greenland		550		3458599711
+611669	Smittia polymorpha	Chironomidae	Arthropoda	nhmd-entomology	NHMD000063770	873daae1-a6d0-4698-96ea-a241e87fdeb5	0	Greenland		550		3458675775
 620043	Buccinum byssinum	Buccinidae	Mollusca	nmns	125542	d557d769-88b8-4bcf-9c14-c036e22d0483	0	Russia		444		4522238588
 620093	Buccinum lischkeanum	Buccinidae	Mollusca	nmns	125546	5981fb12-0a71-4401-b811-ab3c31526239	0	Russia		444		4522241450
 620093	Buccinum lischkeanum	Buccinidae	Mollusca	nmns	125547	93c65959-6044-442f-99d5-1cd4e8476554	0	Japan		504		4522235721
@@ -113,11 +128,18 @@
 643870	Sulcospira circumstriata	Pachychilidae	Mollusca	naturalis	ZMA.MOLL.328893	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.328893	0	Malaysia		37	stateProvince=Sarawak	2444320860
 643871	Sulcospira tourannensis	Pachychilidae	Mollusca	naturalis	RMNH.MOL.170034	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.170034	0	Indonesia		512		2444487778
 660579	Lanistes nasutus	Ampullariidae	Mollusca	kznm	NMSA-Mol 0K0562	74e029d2-ea3e-4a0d-bc02-dd1897655b64	0	Malawi		485		6415119118
+670584	Blaesoxipha setosa	Sarcophagidae	Arthropoda	nhmd-entomology	NHMD000049801	787eb20d-8c88-4ee2-993c-ec38900edf82	0	Tunisia		406		3458685063
+680341	Aphis argrimoniae	Aphididae	Arthropoda	nhmd-entomology	NHMD000234876	d7954a69-373e-464e-84e6-c692c4fea425	0	Japan		504		3458658337
+683965	Japanagromyza salicifolii	Agromyzidae	Arthropoda	naturalis-diptera	ZMA.INS.925143	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.INS.925143	1999	Jordan		503		2433946867
 721802	Tyrrheniberus ridens	Helicidae	Mollusca	aarhus	33685	11049278-f228-40eb-abb8-1777e6a97115	0	Sweden		417		3416280296
 721802	Tyrrheniberus ridens	Helicidae	Mollusca	dmnh	78241	0ae08598-5536-4532-b3ee-ae89bed18020	0	Repubblica Italiana		506		2451532323
 721803	Tyrrheniberus villicus	Helicidae	Mollusca	naturalis	ZMA.MOLL.405657	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.405657	0	Italy		506		2444396267
 766214	Sinoennea ridleyi	Diapheridae	Mollusca	dmnh	77536	cec2e710-2bdf-43b2-ad51-130aef7c3bca	0	Republic of Indonesia		512		2451506546
 768618	Systrophia eatoni	Scolodontidae	Mollusca	dmnh	145121	dde29e51-9a16-4371-88cd-750ceca065da	0	Federative Republic of Brazil		579		2451506157
+796217	Macrosiphum cornifoliae	Aphididae	Arthropoda	nhmd-entomology	NHMD000286414	bf6b6f38-d26d-48bf-95ab-3d85a58f0ec8	0	Japan		504		3458670101
+796222	Cavariella heraclei	Aphididae	Arthropoda	nhmd-entomology	NHMD000270517	a9bcca21-0ce5-4086-8346-4716a85d3e9c	0	Japan		504		3458655458
+796234	Macrosiphoniella hikosanensis	Aphididae	Arthropoda	nhmd-entomology	NHMD000285926	334ffb9a-0459-40aa-be66-b994b735566e	0	Japan		504		3458643054
+796274	Hydronaphis impatiens	Aphididae	Arthropoda	nhmd-entomology	NHMD000284523	239d896d-e797-4fce-87d9-fa66437cb248	0	Japan		504		3458634707
 906723	Clavatula xanteni	Clavatulidae	Mollusca	nhmd	NHMD000091142	a5bd5d6f-6aec-4028-9838-4886adbaff38	0	Angola TEA		602		2012910203
 928744	Diplommatina acme	Diplommatinidae	Mollusca	naturalis	ZMA.MOLL.68362	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.68362	1960	Malaysia		484		2444734906
 928747	Diplommatina centralis	Diplommatinidae	Mollusca	naturalis	RMNH.MOL.335178	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.335178	2013	Malaysia		37	stateProvince=Sabah	2444607929
@@ -143,18 +165,43 @@
 940830	Gulella planidens	Streptaxidae	Mollusca	kznm	NMSA-Mol 0L5885	8b26f4d0-6280-4277-bece-d7b31cc09069	1963	Mozambique		471		6415186929
 940830	Gulella planidens	Streptaxidae	Mollusca	kznm	NMSA-Mol 0L0734	680d54df-a9c1-48c3-8702-2ff33f6a9390	0	Malawi		485		6415177595
 948725	Muticaria neuteboomi	Clausiliidae	Mollusca	naturalis	RMNH.MOL.618143	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.618143	1998	Italy		506		5837546147
+995263	Arixyleborus hirsutulus	Curculionidae	Arthropoda	nmns-coleoptera	924CU155Ta	f0704e4b-5527-464a-bd4c-4ab60978afa4	1967	Philippines		449		4522176771
+995265	Arixyleborus imitator	Curculionidae	Arthropoda	nmns-coleoptera	924CU156Ta	81419057-bd4e-44aa-8ee3-aead418bbc6a	1963	Philippines		449		4522185499
+995283	Arixyleborus subsimilis	Curculionidae	Arthropoda	nmns-coleoptera	924CU157Ta	1cf72e74-d8f4-4e2c-ba16-83670615bf14	1967	Papua New Guinea		452		4522177632
+995507	Webbia obtusipennis	Curculionidae	Arthropoda	nmns-coleoptera	924CU197Ta	baa95261-39ba-4f78-84f2-3afc640715ba	1962	Philippines		449		4522188135
+995510	Webbia orbicularis	Curculionidae	Arthropoda	nmns-coleoptera	924CU198Ta	9002b690-0782-46c8-ad83-a87c1e2a682e	1966	Malaysia		37	stateProvince=Sarawak	4522183890
+995523	Webbia spinipennis	Curculionidae	Arthropoda	nmns-coleoptera	924CU199Ta	e2e20e6f-d5cb-453e-a993-b9bfc108b5ae	1969	Malaysia		37	stateProvince=Sabah	4522179764
+1008835	Anaulaciulus golovatchi	Julidae	Arthropoda	nhmd-entomology	NHMD000050811	99db4d50-2b58-48db-860b-5999fd60d256	0	Russian Federation		444		3458652726
+1008859	Kopidoiulus continentalis	Mongoliulidae	Arthropoda	nhmd-entomology	NHMD000050805	4ac26f73-fb20-4b9e-900f-e29f1707f2c1	0	Russian Federation		444		3458622267
+1008868	Pacifiiulus amurensis	Julidae	Arthropoda	nhmd-entomology	NHMD000050807	a9e2a471-6136-4c4e-97cb-1447f7916d15	0	Russian Federation		444		3458658580
 1042462	Aiteng ater	Aitengidae	Mollusca	naturalis	ZMA.MOLL.179180	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.179180	0	Thailand		411		2444734755
+1048868	Chaetocladius oyabevenustus	Chironomidae	Arthropoda	nmns-diptera	4632	d602ce22-636d-4beb-8fef-81603a3fe56f	1987	Japan		504		1934259811
+1080857	Meteorus angiclypealis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.5280285	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.5280285	2025	Netherlands		465		6407071306
+1080857	Meteorus angiclypealis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.763117	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.763117	1990	Switzerland		416		2443210940
+1118586	Ceratosolen bianchii	Agaonidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1678596	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1678596	1920	Fiji		539		6158990798
 1133818	Cheungbeia robusta	Pseudomelatomidae	Mollusca	naturalis	ZMA.MOLL.364035	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.364035	0	Indonesia		512		2444815300
+1150246	Sarcophaga borneensis	Sarcophagidae	Arthropoda	nmns-diptera	7144	0fe2a429-54d6-4d44-bd4a-577e5385ae46	1973	Indonesia		512		1934261781
+1150252	Sarcophaga lopesi	Sarcophagidae	Arthropoda	nmns-diptera	10938	7e936112-96fc-4494-bb2d-2d9a2f67145a	1975	Singapore		431		3325087664
 1168088	Onithochiton gotoi	Chitonidae	Mollusca	nmns	72997	be1374c2-222d-4592-b708-7ee13c1e6967	2000	Japan		504		3328649782
 1177106	Scintilla hydatina	Galeommatidae	Mollusca	aarhus	38489	9c9d0a06-2117-4895-b1d5-36f60d8b77a3	0	Thailand		411		3416287484
+1179745	Dysaphis reaumuri	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.839935	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.839935	0	Italy		506		2432768906
+1179745	Dysaphis reaumuri	Aphididae	Arthropoda	nhmd-entomology	NHMD000272392	b522d3f5-3134-488d-bee8-1aa6aa512b51	0	Tajikistan		413		3458680280
 1188065	Funa fourlinniei	Pseudomelatomidae	Mollusca	kznm	NMSA-Mol 0L9435	47935c8c-abfe-49cb-8653-85e1515dd1cd	0	Madagascar		486		6415110764
+1214261	Aedes nishikawai	Culicidae	Arthropoda	nmns-diptera	3931	b27b41df-23db-4e0e-b63a-6be331407e49	1970	Japan		230	stateProvince=Okinawa	1934261286
+1219283	Pemphigus dorocola	Aphididae	Arthropoda	nhmd-entomology	NHMD000294078	340c880d-fd54-4853-ae2f-e3149599e01f	0	Japan		504		3458626833
+1266488	Metopia inermis	Sarcophagidae	Arthropoda	nhmd-entomology	NHMD000049578	3b37a13c-e6e8-4160-abd4-00ed979ae436	0	United States		259	stateProvince=Pennsylvania	3458672193
 1308586	Rhagada solorensis	Camaenidae	Mollusca	naturalis	RMNH.MOL.289342	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.289342	1891	Indonesia		512		2444161490
+1308595	Kaltenbachiella japonica	Aphididae	Arthropoda	nhmd-entomology	NHMD000285243	54dbe88a-0bca-453d-9d30-a852785279bd	0	Japan		504		3458615186
+1323485	Prociphilus kuwanai	Aphididae	Arthropoda	nhmd-entomology	NHMD000295468	9aafbdae-218c-4c8a-9895-a5176475e6ee	0	Japan		504		3458634024
 1348349	Oxychilus atlanticus	Oxychilidae	Mollusca	naturalis	RMNH.MOL.279050	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.279050	0	Portugal		447		2444157477
 1367071	Pachydrobia munensis	Pomatiopsidae	Mollusca	naturalis	ZMA.MOLL.136262	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.136262	0	Thailand		411		2444715408
 1399156	Coelorus cavitectum	Camaenidae	Mollusca	dmnh	100279	9cc31c48-697a-413a-ba77-14a902d6b3ea	0	Japan	JP	504		2451515251
+1425471	Aphis tirucallis	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.839038	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.839038	1974	Angola		602		2432801815
+1425471	Aphis tirucallis	Aphididae	Arthropoda	nhmd-entomology	NHMD000264183	ca9b2fc3-b530-49ee-aa4c-3d187bbf76ac	0	Macedonia		487		3458666528
 1437511	Craspedochiton tesselatus	Acanthochitonidae	Mollusca	naturalis	ZMA.MOLL.138586	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.138586	0	Philippines		449		2444246094
 1437511	Craspedochiton tesselatus	Acanthochitonidae	Mollusca	naturalis	ZMA.MOLL.138589	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.138589	0	Timor-Leste		410		2444716656
 1437511	Craspedochiton tesselatus	Acanthochitonidae	Mollusca	naturalis	ZMA.MOLL.138590	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.138590	0	Indonesia		306	stateProvince=Celebes	2444716563
+1439378	Scepticus minowai	Curculionidae	Arthropoda	nmns-coleoptera	924CU142P	aaa240ee-e49b-46c5-856f-8b98a8c6332a	0	Japan		504		893342774
 1473157	Partula arguta	Partulidae	Mollusca	dmnh	142137	713adb50-5838-45dd-adb6-9f8f9cccc41a	0	Polynesie Francaise		534		2451493373
 1473161	Partula emersoni	Partulidae	Mollusca	dmnh	81817	86831dd2-4f02-4555-b5b1-7ad838863c32	0	Federated States of Micronesia		378		2451494716
 1473168	Samoana decussatula	Partulidae	Mollusca	dmnh	141150	438e1eb4-3ec2-4209-a6f4-5e9880edc190	0	Polynesie Francaise		534		2451489848
@@ -171,7 +218,11 @@
 1491423	Leiostyla cheilogona	Lauriidae	Mollusca	dmnh	26190	9f1647cb-f5c0-4e52-bae8-e185ddcdf091	1855	Portuguese Republic		185	stateProvince=Madeira	2451489311
 1494030	Tylos albidus	Tylidae	Arthropoda	nhmd	NHMD000079536	15d593ef-a4fd-41a4-af5b-02a7ef360c82	0	Nicobar Islands EIO		217		2012899894
 1502556	Cheilea pileopsis	Hipponicidae	Mollusca	nmns	62850	9ab184bd-77df-486a-98f1-491b2572fcdb	1983	Tonga		408		6428830313
+1522020	Nepalmatoiulus generalis	Julidae	Arthropoda	nhmd-entomology	NHMD000051079	bf1ef3c4-17fc-4c32-9211-9b0e32d7f7d6	0	Nepal		468		3458646088
 1582023	Chloraea virgo	Camaenidae	Mollusca	dmnh	118857	a027673b-0e62-4712-b713-43a1d962aa85	1946	Republic of the Philippines		449		2451512477
+1603181	Tainiterma pachytarsis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.769143	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.769143	1999	Viet Nam		372		2443208563
+1611553	Phycus lacteipennis	Therevidae	Arthropoda	nhmd-entomology	NHMD000060408	812ead4b-8a45-4331-bb6f-10fc4f3793a4	0	Morocco		472		3458664342
+1615616	Monoctonus ligustri	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1631106	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1631106	1971	Netherlands		465		5291583374
 1634494	Melanoides nsendweensis	Thiaridae	Mollusca	kznm	NMSA-Mol 0J8480	67a2cdd6-56e3-4842-8c37-586bd9100b55	0	Democratic Republic of the Congo		560		6415107225
 1663688	Cochlostoma cinerascens	Cochlostomatidae	Mollusca	naturalis	ZMA.MOLL.68691	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.68691	1979	Croatia		557		2444734075
 1663695	Cochlostoma affine	Cochlostomatidae	Mollusca	naturalis	ZMA.MOLL.33875	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.33875	0	Syria		415		2443876184
@@ -179,6 +230,7 @@
 1792659	Cardiolucina macassari	Lucinidae	Mollusca	naturalis	ZMA.MOLL.16241	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.16241	1984	Indonesia		147	stateProvince=Jawa	2443860665
 1792659	Cardiolucina macassari	Lucinidae	Mollusca	naturalis	ZMA.MOLL.6117	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.6117	0	Thailand		411		2443713295
 1792659	Cardiolucina macassari	Lucinidae	Mollusca	naturalis	ZMA.MOLL.8129	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.8129	0	Oman		456		2444618341
+1807993	Apharinodes papageno	Staphylinidae	Arthropoda	nmns-coleoptera	427ST100Pa	08246f55-430e-47e2-a2eb-e57b692a7bf9	1986	Japan		504		4522176399
 1849093	Melanochlamys chabanae	Aglajidae	Mollusca	lacm	LACM 3431	d60e6b2c-8582-4f18-8b9a-f5ae0adde8bf	2014	Russia		444		2594509831
 1882664	Georissa bangueyensis	Hydrocenidae	Mollusca	naturalis	RMNH.MOL.152746	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.152746	0	Indonesia		512		2444012400
 1882664	Georissa bangueyensis	Hydrocenidae	Mollusca	naturalis	ZMA.MOLL.315545	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.315545	0	Malaysia		37	stateProvince=Sabah	2444790986
@@ -209,9 +261,12 @@
 1885874	Megalophaedusa pilsbryana	Clausiliidae	Mollusca	nmns	65734	b851dd2f-2fd7-4e1c-a647-98ddf6230076	1978	Japan		504		5060575814
 1885891	Zaptyx nakanoshimana	Clausiliidae	Mollusca	nmns	10114	d0d8eed0-2e8c-44a8-8e75-563f02150f74	0	Japan		504		3328628688
 1891255	Clithon mertonianum	Neritidae	Mollusca	dmnh	165790	db55ee15-fb7e-4601-9ac2-f1e412c7f5ba	0	Democratic Socialist Republic of Sri Lanka		422		3962543332
+1898142	Cavariella nipponica	Aphididae	Arthropoda	nhmd-entomology	NHMD000270561	fb9601bc-e289-4e19-b485-be2c9ea004df	0	Japan		504		3458625439
 1898968	Camaena hahni	Camaenidae	Mollusca	naturalis	ZMA.MOLL.88696	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.88696	1999	Viet Nam		372		2443924162
 1920668	Lienardia koyamai	Clathurellidae	Mollusca	kznm	NMSA-Mol 0L9436	4dbe827e-1e19-48c4-aefb-e4e0ffa1d3ef	0	Madagascar		486		6415086073
 1993898	Albinaria ariadne	Clausiliidae	Mollusca	naturalis	RMNH.MOL.5008733	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.5008733	0	Greece		523		2444443059
+2005489	Allothoracaphis piyananensis	Aphididae	Arthropoda	nhmd-entomology	NHMD000234329	0d8102f8-af78-4a72-8cce-14c777d8ef14	0	Japan		504		3458624263
+2011020	Aphis danielae	Aphididae	Arthropoda	nhmd-entomology	NHMD000235502	ca7bdbc3-37ef-4224-b982-2fe7caa81467	0	Chile		567		3458609341
 2021768	Vertigo farquhari	Vertiginidae	Mollusca	kznm	NMSA-Mol 0P2118	fbfb4766-086c-4100-850b-15151ea24527	2022	South Africa		425		6415126237
 2021768	Vertigo farquhari	Vertiginidae	Mollusca	kznm	NMSA-Mol 0L5790	652a5acb-19ff-4463-97c0-1e98b57a433a	2002	Mozambique		471		6415085792
 2021771	Vertigo griqualandica	Vertiginidae	Mollusca	kznm	NMSA-Mol 0P2508	7c6634f2-2b5b-417c-925f-5cbdddbebcf1	2022	South Africa		425		6415137857
@@ -219,13 +274,16 @@
 2073130	Hirasea nesiotica	Charopidae	Mollusca	naturalis	RMNH.MOL.276569	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.276569	0	Japan		248	island=Bonin Islands	2444157229
 2217916	Nodularia jourdyi	Unionidae	Mollusca	dmnh	146475	c7217352-c531-4243-908d-d9c6f547c5c1	0	Socialist Republic of Vietnam		372		2451468420
 2315433	Chloritis leithi	Camaenidae	Mollusca	naturalis	RMNH.MOL.289184	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.289184	0	India		513		2444578348
+2498304	Polypedilum okigrandis	Chironomidae	Arthropoda	nmns-diptera	4909	a8f4736e-923b-4d19-ba95-2276aa71c0f3	1993	Japan		230	stateProvince=Okinawa	1934260110
 2546247	Landouria intumescens	Camaenidae	Mollusca	aarhus	30607	3ce1c47e-50bb-459d-bf5c-438335bc467a	0	Indonesia		512		3416277551
 2651315	Ptychascus barnwelli	Sacculinidae	Arthropoda	nhmd	NHMD000083622	958e20d5-dbe7-4ee4-890c-b2ecad51c849	0	Costa Rica TWA		559		2012903192
 2666030	Gyrocotyle confusa	Gyrocotylidae	Platyhelminthes	nhmd	NHMD000676560	10c989c3-d96d-4ffb-94c1-22a7a61c54c7	0	Denmark Pal		552		4055555243
 2675414	Terebra albomarginata	Terebridae	Mollusca	nmns	127616	f9b568b7-91e5-4721-94b5-925a80131810	0	Japan		504		4522233329
 2681931	Phacussa helmsi	Charopidae	Mollusca	naturalis	RMNH.MOL.276589	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.276589	0	New Zealand		462		2444160251
+2684863	Lasioptera berlesiana	Cecidomyiidae	Arthropoda	naturalis-diptera	ZMA.INS.921486	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.INS.921486	1961	Israel		507		2433937948
 2694817	Sophina schistostelis	Helicarionidae	Mollusca	naturalis	ZMA.MOLL.393998	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.393998	0	Myanmar		574		2444386136
 2704378	Angulyagra costata	Viviparidae	Mollusca	naturalis	RMNH.MOL.42235	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.42235	0	Indonesia		512		2443772879
+2704476	Therioaphis astragali	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.862371	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.862371	1957	Russia		444		2432769370
 2712857	Echiniscus masculinus	Echiniscidae	Tardigrada	nhmd	NHMD000872593	2b5f46c9-3102-4508-9e8e-083c99acd298	2016	Indonesia CIP		512		4055554685
 2712939	Echiniscus tantulus	Echiniscidae	Tardigrada	nhmd	NHMD000872591	4793079c-1265-45f0-bc6c-98abb200a6a6	2018	Tanzania Et		412		4055553820
 2723833	Heteroteuthis nordopacifica	Sepiolidae	Mollusca	nmns	85943	2e291447-cca5-4a59-9736-5156163a4f23	2024	Japan		504		5060581078
@@ -234,29 +292,46 @@
 2728052	Discartemon roebeleni	Streptaxidae	Mollusca	naturalis	RMNH.MOL.273784	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.273784	0	Thailand		411		2444147952
 2728052	Discartemon roebeleni	Streptaxidae	Mollusca	naturalis	ZMA.MOLL.388492	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.388492	0	Malaysia		484		2444394612
 2728076	Oophana atopospira	Streptaxidae	Mollusca	naturalis	ZMA.MOLL.137253	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.137253	0	Malaysia		484		2444715689
+2735695	Matsumuraja rubiphila	Aphididae	Arthropoda	nhmd-entomology	NHMD000287588	57ea8b0c-3a7f-4343-b08f-706a0dc9f36b	0	Japan		504		3458684096
 2739571	Testudinella reflexa	Testudinellidae	Rotifera	nhmd	NHMD000110774	e1c260b8-82cd-4e7b-a891-be8f4c19857f	0	France Pal		529		2012925821
 2746909	Heleobia lacustris	Cochliopidae	Mollusca	naturalis	RMNH.MOL.46207	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.46207	0	Bolivia		582		2444604145
 2746912	Heleobia stiphra	Cochliopidae	Mollusca	naturalis	RMNH.MOL.46211	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.46211	0	Bolivia		582		2443780231
 2751836	Kalamantania whiteheadi	Dyakiidae	Mollusca	naturalis	RMNH.MOL.335204	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.335204	2013	Malaysia		37	stateProvince=Sabah	2444608217
+2754709	Subsaltusaphis ornata	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.862432	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.862432	1979	Nederland		465		2432805371
 2758083	Gittenedouardia meridionalis	Cerastidae	Mollusca	kznm	NMSA-Mol 0L9193	94e44dd3-ec69-4c21-a6d8-1180a9057627	2013	Mozambique		471		6415158161
 2758083	Gittenedouardia meridionalis	Cerastidae	Mollusca	kznm	NMSA-Mol 0W9149	042a325f-0a97-4163-a1cb-c5862d0d7b00	2012	South Africa		425		6415055050
 2783837	Oestophora barrelsi	Trissexodontidae	Mollusca	naturalis	RMNH.5003978	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.5003978	0	Portugal		447		2444437025
+2793028	Nyctobrya segunai	Noctuidae	Arthropoda	nhmd-entomology	NHMD000062997	09217a9e-28e8-4517-93e9-12f9d71840b7	0	Malta		481		3458663946
+2811580	Parachironomus tobaquartus	Chironomidae	Arthropoda	nmns-diptera	4780	1b4db943-dec2-4fb8-97b3-cfd55ba4a5c9	1987	Indonesia		512		1934259968
+2815177	Fannia conspecta	Fanniidae	Arthropoda	nhmd-entomology	NHMD000290554	a4f2b21d-16ce-44b4-8d50-99bdb57bb251	0	Denmark		552		3458610335
 2820875	Lampadia webbiana	Helicidae	Mollusca	aarhus	18205	2d8595af-cc17-4f7d-bc43-b182f2e1d3cb	0	Portugal		185	locality=Porto Santo	3416262269
+2843484	Myzocallis glandulosa	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.864672	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.864672	0	Palestine		508		2432814595
 2853808	Scaphander attenuatus	Scaphandridae	Mollusca	naturalis	ZMA.MOLL.138504	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.138504	0	Indonesia		175	stateProvince=Nusa Tenggara Timur	2444246086
+2855429	Anopheles shannoni	Culicidae	Arthropoda	naturalis-diptera	RMNH.INS.1469483	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1469483	1951	Suriname		419		3901433711
+2875525	Anopheles omorii	Culicidae	Arthropoda	nmns-diptera	3898	b4cc874f-9a20-4a8b-8c97-c27a7288b4a8	1958	Japan		504		1934261276
 2875622	Arabivitrina jansseni	Vitrinidae	Mollusca	naturalis	RMNH.MOL.59064	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.59064	0	Saudi Arabia		436		2443790059
 2893110	Cyclophorus acutimarginatus	Cyclophoridae	Mollusca	naturalis	RMNH.MOL.154242	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.154242	1897	Philippines		449		2444477833
+2897725	Greenidea brideliae	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.840355	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.840355	1918	Hong Kong		566		2432804948
+2899831	Colophina arma	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.839899	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.839899	0	Japan		504		2432805904
 2905119	Cocculina ovata	Cocculinidae	Mollusca	naturalis	ZMA.MOLL.135774	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.135774	1900	Indonesia		175	stateProvince=Nusa Tenggara Barat	2444236831
+2930928	Psylliodes wollastoni	Chrysomelidae	Arthropoda	nhmd-entomology	NHMD000040676	3d51effe-d58c-4372-9a0d-ca91176629dd	0	Portugal		185	stateProvince=Madeira	3458638851
+2943196	Telodeinopus aoutii	Spirostreptidae	Arthropoda	nhmd-entomology	NHMD000053034	273a0945-64ad-4902-8377-8835b83b335d	0	Ghana		524		3458650844
 2968078	Donax semisulcatus	Donacidae	Mollusca	dmnh	16107	5042228f-c8e4-4952-91a0-d1db91ce6959	0	Republic of South Africa		425		3816020636
 2968078	Donax semisulcatus	Donacidae	Mollusca	dmnh	84894	95ab7bd1-138e-485e-86b7-5ed1403957de	0	Democratic Socialist Republic of Sri Lanka		422		3815941508
 2968078	Donax semisulcatus	Donacidae	Mollusca	kznm	NMSA-Mol 0H6481	1215c849-6173-4241-b31d-116a9cb102af	0	France		529		6415076775
+2969905	Apulicallis trojanae	Aphididae	Arthropoda	nhmd-entomology	NHMD000265445	bc39cad1-cdf3-403e-a902-6ba6ba3b2ec6	0	Italy		506		3458688166
+2969906	Hoplocallis ruperti	Aphididae	Arthropoda	nhmd-entomology	NHMD000274121	0c18dfa6-d754-4c22-92e4-7a140a9f3dd0	0	Slovakia		429		3458634509
 2980113	Rhiostoma asiphon	Cyclophoridae	Mollusca	kznm	NMSA-Mol 0L2511	a74b5fde-1209-4f3f-b5cc-8f5f931eba8e	1996	Malaysia		484		6415155745
 2980121	Rhiostoma simplicilabre	Cyclophoridae	Mollusca	dmnh	79179	e42e29cd-46bd-4eb0-bac9-e3eb034c6f84	0	Socialist Republic of Vietnam		372		2451532715
 2980121	Rhiostoma simplicilabre	Cyclophoridae	Mollusca	naturalis	ZMA.MOLL.33524	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.33524	0	Cambodia		573		2443874155
+2994050	Archispirostreptus divergens	Spirostreptidae	Arthropoda	nhmd-entomology	NHMD000050505	cc014452-7a92-4726-a043-9aada2962624	0	Kenya		501		3458671131
 3021295	Diplommatina paxillus	Diplommatinidae	Mollusca	dmnh	79062	13fda378-58d9-4385-9132-a6362b424487	0	Republic of Korea		424		2451541979
 3021295	Diplommatina paxillus	Diplommatinidae	Mollusca	naturalis	RMNH.MOL.156219	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.156219	0	China		564		2444013717
 3021297	Diplommatina sculptilis	Diplommatinidae	Mollusca	naturalis	RMNH.MOL.156239	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.156239	0	China		564		2444478811
+3026472	Astrotischeria chilei	Tischeriidae	Arthropoda	nhmd-entomology	NHMD000062875	bd93cbe5-1d0a-46d8-a1ed-7df14074d8ec	0	Chile		567		3458632393
 3029319	Fusceulimoides kohtsukai	Eulimidae	Mollusca	nmns	79365	7dc34d9f-1856-46eb-bf57-f8fbc813d214	2020	Japan		504		5060571093
 3036378	Insulivitrina oromii	Vitrinidae	Mollusca	naturalis	RMNH.MOL.55865	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.55865	0	Canary Islands		72		2443791830
+3062386	Tuberolachnus scleratus	Aphididae	Arthropoda	naturalis-hemiptera	RMNH.INS.863625	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.863625	1977	Indonesia		512		2432775481
 3069239	Nodularia dorri	Unionidae	Mollusca	naturalis	RMNH.MOL.325998	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.325998	0	Viet Nam		372		2444602894
 3082551	Gabbia orcula	Bithyniidae	Mollusca	dmnh	80023	0899f6dc-3e54-45d8-bc8a-636ce8810c66	0	Republic of India		513		2451478124
 3089253	Diclidophora palmata	Diclidophoridae	Platyhelminthes	nhmd	NHMD000654051	56c7264e-d8de-466a-b00f-c67b857d1fa0	1861	Ireland EB		509		4055551661
@@ -3227,6 +3302,7 @@
 3228603	Zonites labiosus	Zonitidae	Mollusca	naturalis	ZMA.MOLL.2280111	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.2280111	0	Greece		523		2444485809
 3228609	Zonites sariae	Zonitidae	Mollusca	naturalis	RMNH.MOL.47955	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.47955	0	Greece		523		2443787444
 3228657	Zygoceras okutanii	Haloceratidae	Mollusca	nmns	133440	21184a0e-0a3c-4775-b2e7-ef93f9132c7f	2013	Philippines		449		6428831490
+3241134	Kibakoganea vernicata	Scarabaeidae	Arthropoda	nmns-coleoptera	517SC073Pa	3dda71ac-32c3-46c2-a359-d4d61b7e186b	1995	Vietnam		372		4522173810
 3243892	Syrnola modica	Pyramidellidae	Mollusca	naturalis	ZMA.MOLL.367373	https://data.biodiversitydata.nl/naturalis/specimen/ZMA.MOLL.367373	0	Hong Kong		566		2444358565
 3243914	Tropidophora mauritiana	Pomatiidae	Mollusca	kznm	NMSA-Mol 0F1400	b5f7565e-e0c3-4eba-81d1-24302630cca9	0	Mauritius		479		6415054531
 3243939	Astralium danieli	Turbinidae	Mollusca	naturalis	RMNH.MOL.669056	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.MOL.669056	0	Indonesia		512		6550204927
@@ -3722,3 +3798,22 @@
 3340766	Echiniscus rackae	Echiniscidae	Tardigrada	nhmd	NHMD000113975	e5e1051f-ab57-4fa3-914c-f3ffe8ef9f22	1981	Nepal		468		2012928904
 3341096	Isohypsibius brulloi	Isohypsibiidae	Tardigrada	nhmd	NHMD000112057	321ac24a-b2d3-4a4a-8d8a-fbbb729864e0	1985	Morocco Et		472		2012927065
 3341237	Isohypsibius undulatus	Isohypsibiidae	Tardigrada	nhmd	NHMD000112575	852eeaed-67f8-4fdd-9401-be3ed25c1487	0	Sweden EB		417		2012927586
+3402266	Aedes sasai	Culicidae	Arthropoda	nmns-diptera	3917	71844ada-4a80-4abd-b7b3-e80b81a4da65	1972	Japan		504		1934261337
+3418444	Chelonus sinensis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1561228	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1561228	2008	China		564		4863274803
+3438501	Blastobasis bassii	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062528	634afc05-ec80-445c-87f9-ab7203d61fe5	0	Portugal		185	stateProvince=Madeira	3458599114
+3438506	Blastobasis laurisilvae	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062536	35ee7d8a-3b87-4a38-92ad-f48350cd1e77	0	Portugal		185	stateProvince=Madeira	3458673582
+3438516	Blastobasis serradaguae	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062539	4d8d59c2-5d1f-4c26-ab87-645624f6c4d3	0	Portugal		185	stateProvince=Madeira	3458669961
+3438518	Blastobasis splendens	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062540	b27bbd0b-ff28-4a27-875b-62355c7ad66b	0	Portugal		185	stateProvince=Madeira	3458606652
+3438519	Blastobasis subdivisus	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062541	acd9379c-e45f-486e-8048-88ea81b49936	0	Portugal		185	stateProvince=Madeira	3458635774
+3438521	Blastobasis virgatella	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062542	5bd76968-6ead-4658-bf11-5090eaa50ef4	0	Portugal		185	stateProvince=Madeira	3458621923
+3438522	Blastobasis walsinghami	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062543	d3250b70-0efe-4239-bf86-8ff59c67fcd6	0	Portugal		185	stateProvince=Madeira	3458639498
+3438523	Blastobasis wollastoni	Blastobasidae	Arthropoda	nhmd-entomology	NHMD000062545	b4ecc993-e466-4022-a023-515d73892898	0	Portugal		185	stateProvince=Madeira	3458597133
+3452848	Tokyobrillia tamamegaseta	Chironomidae	Arthropoda	nmns-diptera	4775	148e2670-b503-47b6-807e-a098cff2cdb1	1988	Japan		504		1934259955
+3476808	Rheotanytarsus okisimplex	Chironomidae	Arthropoda	nmns-diptera	4910	f6266439-4ffa-4e6a-aee4-a3e335dfdfba	1993	Japan		230	stateProvince=Okinawa	1934260074
+3696941	Elatobium piceanum	Aphididae	Arthropoda	nhmd-entomology	NHMD000272465	511e8434-3f45-4a7b-bc14-7622e9f936d1	0	Japan		504		3458660506
+3882171	Animula dichroa	Psychidae	Arthropoda	naturalis-lepidoptera	RMNH.INS.873155	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.873155	1960	Colombia		563		2444201698
+3897322	Agupta danyi	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1105385	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1105385	1988	Malaysia		484		2443130747
+3897350	Jimwhitfieldius jamesi	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1105413	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1105413	2007	Viet Nam		372		2443131470
+3897368	Tobleronius orientalis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1105445	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1105445	2009	Viet Nam		372		2443132050
+3897374	Markshawius francescae	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1105443	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1105443	2009	Viet Nam		372		2443132519
+3897376	Ungunicus vietnamensis	Braconidae	Arthropoda	naturalis-hymenoptera	RMNH.INS.1105417	https://data.biodiversitydata.nl/naturalis/specimen/RMNH.INS.1105417	2009	Viet Nam		372		2443132573

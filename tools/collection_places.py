@@ -87,7 +87,7 @@ def region_names():
 
 def region(source, location, code):
     places, countries = region_names()
-    if source == 'nhmd':
+    if source.split('-', 1)[0] == 'nhmd':
         location = NHMD.sub('', location)
     if source == 'kznm' and location in ('RÃ©union', 'SÃ£o TomÃ© and PrÃ­ncipe'):
         location = location.encode('latin1').decode('utf8')
@@ -224,7 +224,8 @@ def targets(records, regional):
         chain = c.ancestors(tid)
         genus, family, phylum = (next((c.name(i) for i in chain if c.ranks[i] == r), '') for r in (2, 3, 6))
         if genus == name.split()[0] and family and phylum:
-            result[name] = tid, family, phylum
+            order = next((c.name(i) for i in chain if c.ranks[i] == 4), '')
+            result[name] = tid, family, phylum, order
     return result
 
 
@@ -271,10 +272,28 @@ def specimen_year(year, date):
     return 0
 
 
+NATURALIS_INSECTS = {'naturalis-' + v.lower(): v
+                     for v in ('Hemiptera', 'Coleoptera', 'Lepidoptera', 'Diptera', 'Hymenoptera')}
+
+
+def naturalis(key):
+    return key == 'naturalis' or key in NATURALIS_INSECTS
+
+
 def specimen(key, identity, latin, read):
-    tid, family, phylum = identity
+    tid, family, phylum, order = identity
+    if key in NATURALIS_INSECTS:
+        # These order-specific archives can have an empty phylum.
+        # Require the exact insect order on both sides and the expected
+        # phylum in the local lineage and on GBIF's specimen record.
+        if (read('kingdom') != 'Animalia' or read('order') != order or order != NATURALIS_INSECTS[key]
+                or phylum != 'Arthropoda' or read('phylum') not in ('', phylum)
+                or read('class') not in ('', 'Insecta')):
+            return
+    elif read('phylum').casefold() != phylum.casefold():
+        return
     if (read('basisOfRecord').replace(' ', '').casefold() != 'preservedspecimen' or
-            read('phylum').casefold() != phylum.casefold() or read('family').casefold() != family.casefold() or
+            read('family').casefold() != family.casefold() or
             read('kingdom').casefold() not in ('', 'animalia') or
             read('occurrenceStatus').casefold() not in ('', 'present') or
             read('taxonRank').casefold() not in ('', 'species') or
@@ -310,7 +329,7 @@ def specimen(key, identity, latin, read):
     ref = read('occurrenceID')
     if not CATALOG.fullmatch(number) or number.lower() in ('unknown', 'n/a', 'none', 'unregistered'):
         return
-    if not (UUID.fullmatch(ref) or (key == 'naturalis' and
+    if not (UUID.fullmatch(ref) or (naturalis(key) and
             ref == 'https://data.biodiversitydata.nl/naturalis/specimen/' + number)):
         return
     year = specimen_year(read('year'), read('eventDate'))
@@ -371,8 +390,11 @@ def reviewed(records, regional, credits):
             assert 33208 in chain and any(c.ranks[i] == 2 and c.name(i) == latin.split()[0] for i in chain)
             for rank, expected in ((3, family), (6, phylum)):
                 assert any(c.ranks[i] == rank and c.name(i) == expected for i in chain)
+            if source in NATURALIS_INSECTS:
+                assert phylum == 'Arthropoda'
+                assert any(c.ranks[i] == 4 and c.name(i) == NATURALIS_INSECTS[source] for i in chain)
             assert CATALOG.fullmatch(number)
-            assert UUID.fullmatch(ref) or (source == 'naturalis' and
+            assert UUID.fullmatch(ref) or (naturalis(source) and
                 ref == 'https://data.biodiversitydata.nl/naturalis/specimen/' + number)
             assert occurrence.isdigit() and 0 < int(occurrence) < 2**53 and occurrence not in seen
             seen.add(occurrence)

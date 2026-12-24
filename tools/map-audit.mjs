@@ -125,7 +125,7 @@ for(const line of read('assets/geography/collection-specimens.tsv').trim().split
  assert(!division||/^(?:island|islandGroup|stateProvince|county|locality)=[^=]+$/.test(division))
  assert(collections[src]&&checklists['museum:'+src])
  assert(/^[a-zA-Z0-9][a-zA-Z0-9 .:/_-]{0,64}$/.test(num))
- assert((/^[a-f0-9-]{36}$/.test(ref)||src==='naturalis'&&ref==='https://data.biodiversitydata.nl/naturalis/specimen/'+num)&&!collectionRefs.has(ref))
+ assert((/^[a-f0-9-]{36}$/.test(ref)||(src==='naturalis'||src.startsWith('naturalis-'))&&ref==='https://data.biodiversitydata.nl/naturalis/specimen/'+num)&&!collectionRefs.has(ref))
  assert(!reported.has(gbif)&&Number.isSafeInteger(+gbif)&&+gbif>0)
  assert(year==='0'||/^\d{4}$/.test(year)&&+year>=1700&&+year<=2026)
  reported.add(gbif)

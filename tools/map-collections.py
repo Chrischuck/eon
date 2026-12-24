@@ -14,7 +14,7 @@ import subprocess
 import time
 from urllib.parse import urlencode
 
-from collection_places import publisher_info, region, region_names, checked_area, TABLE
+from collection_places import naturalis, publisher_info, region, region_names, checked_area, TABLE
 
 FIELDS = ('key', 'datasetKey', 'occurrenceID', 'catalogNumber', 'species', 'genus', 'family',
           'phylum', 'basisOfRecord', 'occurrenceStatus', 'countryCode', 'year', 'issues', 'license')
@@ -56,7 +56,7 @@ def verify(rows, folder, sources, fetch):
         raise ValueError('The local index is incomplete. Use --verify for public GBIF lookups.')
     for key, items in sorted(todo.items()):
         pending = sorted(items)
-        size = 36 if key == 'naturalis' else 60
+        size = 32 if naturalis(key) else 60
         for start in range(0, len(pending), size):
             time.sleep(1)
             found = lookup(sources[key]['dataset'], pending[start:start + size])
