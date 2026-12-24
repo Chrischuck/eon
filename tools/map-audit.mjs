@@ -98,6 +98,18 @@ for(const s of supplements){
 assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
  Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
 const sampled={},nativeWaters={},comparisons={},threeViews={},waterIDs=new Set()
+const waterNames=new Map(),owners=new Set(),waterSynonyms={},comparisonEntries={}
+for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)){
+ const [key,latin,num,alias,family,author,...rest]=line.split('\t')
+ const code=+num
+ assert(!rest.length&&Number.isInteger(code)&&code&&binomial.test(alias)&&binomial.test(latin)&&latin!==alias)
+ assert.equal(label(+key),latin)
+ assert.equal(ranks[+key],1)
+ assert(path(+key).some(k=>ranks[k]===3&&label(k)===family))
+ assert(!owners.has(+key)&&!waterNames.has(code)&&author&&/\d{4}/.test(author))
+ owners.add(+key)
+ waterNames.set(code,[+key,alias])
+}
 const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
 for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
  assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
@@ -153,6 +165,15 @@ function checkRow(id,row,depth=0,secondary=false){
   assert(path(id).includes(33208)&&[7898,7777,7878,7745].some(i=>path(id).includes(i))===(x>0))
   assert(y.length&&y.length<=12&&new Set(y).size===y.length&&y.every(regionKey))
   if(y.some(v=>String(v).includes('/')))assert(!/^@\d+$/.test(y[0]))
+  assert.equal(row.length,waterNames.has(x)?4:3)
+  if(waterNames.has(x)){
+   assert.deepEqual(row[3],waterNames.get(x))
+   assert.equal(row[3][0],id)
+   const loc=readLocations(row,areas,checklists)
+   assert(loc.desc.includes(row[3][1])&&loc.area.includes(row[3][1]))
+   assert(loc.credits.some(([,href])=>href==='https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id))
+   if(!depth)inc(waterSynonyms,(x>0?'fishbase':'sealifebase')+(secondary?'Alternate':'Primary'))
+  }
   if(!depth){
    assert(!waterIDs.has(x),'Aquatic record assigned twice '+x)
    waterIDs.add(x)
@@ -227,6 +248,7 @@ function checkRow(id,row,depth=0,secondary=false){
  const options=alternateLayers(row)
  if(options.length){
   assert(!secondary&&!depth,'Nested or inherited comparison for '+id)
+  inc(comparisonEntries,type)
   const names=[type,...options.map(a=>a[0])]
   assert(options.length<=2&&new Set(names).size===names.length,'Repeated view for '+id)
   if(type==='study')assert([null,'region'].includes(row[5]),'Historical study has a modern layer')
@@ -330,8 +352,10 @@ assert.equal(Object.values(illustrated).reduce((a,b)=>a+b,0),Object.keys(registr
 if(plateGaps.length)console.warn('Plates with only a relative’s location',plateGaps.length,plateGaps.slice(0,20))
 if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated plates still rely on a relative’s map')
 assert.deepEqual(comparisons,metadata.comparisons)
+assert.deepEqual(comparisonEntries,metadata.comparisonEntries)
 assert.deepEqual(threeViews,metadata.threeViews)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
+assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
 assert.deepEqual(totals,metadata.counts)
 assert.deepEqual(found,metadata.directSources)
 assert.deepEqual(closest,metadata.sharedRank)

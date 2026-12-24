@@ -1,4 +1,14 @@
 {
+  "comparisonEntries": {
+    "archive": 4002,
+    "basin": 10672,
+    "catalogue": 9652,
+    "gard": 9273,
+    "grid": 110458,
+    "ocean": 3312,
+    "study": 80,
+    "voucher": 40
+  },
   "comparisons": {
     "archive/catalogue": 329,
     "archive/inventory": 166,
@@ -18,17 +28,17 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1583375,
+    "direct": 1583780,
     "historical": 250,
     "nameLink": 1,
-    "relatives": 1061444,
+    "relatives": 1061039,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
   "cubeBatches": 1737,
   "directSources": {
     "ants": 3362,
-    "aquatic": 6272,
+    "aquatic": 6677,
     "archive": 847196,
     "basin": 12056,
     "catalogue": 27754,
@@ -46,37 +56,43 @@
     "voucher": 126
   },
   "nativeWaters": {
-    "fishbaseAlternate": 17917,
-    "fishbasePrimary": 2933,
-    "sealifebaseAlternate": 31498,
-    "sealifebasePrimary": 3339
+    "fishbaseAlternate": 18258,
+    "fishbasePrimary": 3174,
+    "sealifebaseAlternate": 33141,
+    "sealifebasePrimary": 3503
   },
   "sharedRank": {
-    "clade": 6757,
+    "clade": 6739,
     "class": 19517,
     "domain": 58423,
-    "family": 100614,
-    "genus": 801217,
+    "family": 100442,
+    "genus": 801002,
     "kingdom": 11053,
     "order": 48794,
     "phylum": 15069
   },
-  "supportedBranches": 109960,
+  "supportedBranches": 109977,
   "threeViews": {
-    "archive/aquatic/inventory": 5,
+    "archive/aquatic/inventory": 6,
     "catalogue/aquatic/archive": 41,
     "catalogue/aquatic/inventory": 1,
-    "catalogue/aquatic/ocean": 37,
+    "catalogue/aquatic/ocean": 39,
     "gard/catalogue/archive": 330,
     "gard/grid/catalogue": 5311,
-    "grid/aquatic/catalogue": 1907,
+    "grid/aquatic/catalogue": 2033,
     "grid/aquatic/inventory": 62,
     "ocean/aquatic/inventory": 4,
     "study/aquatic/archive": 2,
     "study/aquatic/grid": 13,
-    "study/aquatic/ocean": 6,
+    "study/aquatic/ocean": 7,
     "study/basin/archive": 1,
     "study/basin/grid": 11,
     "study/gard/archive": 5
+  },
+  "waterSynonyms": {
+    "fishbaseAlternate": 341,
+    "fishbasePrimary": 241,
+    "sealifebaseAlternate": 1643,
+    "sealifebasePrimary": 164
   }
 }

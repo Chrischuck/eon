@@ -59,9 +59,9 @@ The last category answers **where have members of this group been recorded?** It
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-The coverage report lists 83,951 entries in `comparisons`. Of these, 7,736 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
+The coverage report counts 147,489 entries with two or more views in `comparisonEntries`. It counts each entry once under its opening layer. Of these entries, 7,866 have three sources. Their full source order appears under `threeViews`. The older `comparisons` breakdown covers 83,951 entries with additional checklist, occurrence or collection records. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
-For 54 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
+For 80 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
 The [checklist importer](../tools/map-checklist.py) recognizes the four levels of [WGSRPD edition 2](https://github.com/tdwg/wgsrpd/tree/52da7828aba9d461dd133c27b3bd7a4407161f54/109-488-1-ED/2nd%20Edition). The [local code table](../assets/geography/tdwg.tsv) lists larger regions, level-four subdivisions and selected finer matches. Where an exact subdivision has no marker, Eon uses the enclosing botanical territory. The table accepts both Slovakia codes in the print and electronic editions. Compact codes in free text are restricted to the psyllid, whitefly and lace bug checklists (1054, 1142 and 1144). Malformed codes and ambiguous place names are skipped.
 
@@ -98,9 +98,13 @@ The [cave angel fish](https://chrischuck.github.io/eon/?q=Cryptotora%20thamicola
 
 Try [*Girella mezina*](https://chrischuck.github.io/eon/?q=Girella%20mezina&taxon=163148) off Japan and South Korea, the brachiopod [*Terebratella sanguinea*](https://chrischuck.github.io/eon/?q=Terebratella%20sanguinea&taxon=13284) off New Zealand, or [striped gambusia](https://chrischuck.github.io/eon/?q=Gambusia%20melapleura&taxon=37279) in Jamaica. For the [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905), **Records → Show native waters** switches from occurrence cells to a report for waters off Seychelles. A specimen can come from a different place than a native range report.
 
-The [aquatic matcher](../tools/map-aquatic.py) supplies the primary map for 6,272 entries and an alternate view for 49,415 occurrence, marine, sample, checklist and study maps. These alternate layers are counted separately in `nativeWaters`. The 55,687 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
+The [aquatic matcher](../tools/map-aquatic.py) supplies the primary map for 6,677 entries and an alternate view for 51,399 occurrence, marine, sample, checklist and study maps. These alternate layers are counted separately in `nativeWaters`. The 58,076 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
 
-The scientific name must identify a unique species in the correct animal branch and match both genus and family. Taxonomic issues and historical or captive-only status exclude a match. [Country reports](https://www.fishbase.org/manual/English/FishbaseThe_Countries_Table.htm) must be native or endemic and marked present. [Fishing area records](https://www.fishbase.se/manual/fishbasethe_faoareas_table.htm) must be native or endemic. Conflicting, doubtful and introduced reports are excluded for that unit.
+Exact matches require a unique scientific name, genus and family in the correct animal branch. A second pass accepts an alternate name only if NCBI lists it as a synonym on the same taxon, the family agrees, the author and year agree, and the name identifies a unique database record. Multiple candidates, conflicting authorities, spelling corrections and broader “includes” relationships are excluded.
+
+This pass adds 405 primary maps and 1,984 alternate views, recorded under `waterSynonyms`. Look up [*Yssichromis fusiformis*](https://chrischuck.github.io/eon/?q=Yssichromis%20fusiformis&taxon=51182) or [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988) to see the name used by the reporting database. **Records** links to both that report and the NCBI taxon.
+
+Taxonomic issues and historical or captive-only status exclude a match. [Country reports](https://www.fishbase.org/manual/English/FishbaseThe_Countries_Table.htm) must be native or endemic and marked present. [Fishing area records](https://www.fishbase.se/manual/fishbasethe_faoareas_table.htm) must be native or endemic. Conflicting, doubtful and introduced reports are excluded for that unit.
 
 Freshwater references locate countries or territories. For a marine country, the species, its FAO area and the country report must agree. The [boundary tool](../tools/map-waters.py) chooses a point in the overlap of the reported FAO area and the territory’s marine zone, checks it after rounding and omits contested and shared zones. When only a fishing area is supported, the map locates that whole region. Open **Records** to see the FAO code and scale of each marker. These broad areas do not establish the presence of a population at the marker. Up to 12 references are displayed for each species.
 
@@ -200,6 +204,14 @@ git diff --no-index assets/geography/specimens.tsv "$geo/specimens-review.tsv"
 ```
 
 The water references require Shapely 2.1 or later and pyshp 2.3. The aquatic matcher reads the pinned species, family, stock, country and fishing-area tables with PyArrow. Its `--fetch` option only downloads missing inputs. Omit it for offline builds. The intermediate files are `waters.json`, `offshore.json` and `aquatic.tsv.gz`.
+
+The matcher validates [the checked-in name pairs](../assets/geography/water-names.tsv) against the source databases. Each row gives the NCBI identifier, catalog name, signed source record number, synonym, family and authorship. FishBase numbers are positive and SeaLifeBase numbers are negative. To reproduce the pairs from the [NCBI taxonomy dump](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/) used here, provide its extracted `names.dmp`. The script verifies the file digest in [aquatic_names.py](../tools/aquatic_names.py) and writes a separate review file. Check any changes in taxonomic usage before replacing the pairs.
+
+```sh
+python3 tools/map-aquatic.py sources/studio "$geo" --names sources/studio/ncbi/names.dmp
+git diff --no-index assets/geography/water-names.tsv "$geo/water-names.tsv"
+python3 tools/map-aquatic-test.py
+```
 
 ### Pack and test
 

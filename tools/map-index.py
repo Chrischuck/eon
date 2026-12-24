@@ -274,9 +274,9 @@ def aquatic_maps(folder, records, areas, preview):
     """
     file = folder / 'aquatic.tsv.gz'
     if not file.exists() and preview:
-        return {}, {}
+        return {}, {}, {}
     directory = json.loads((folder / 'offshore.json').read_text())
-    counts = Counter()
+    counts, names = Counter(), Counter()
     used = {}
     with gzip.open(file, 'rb') as f:
         for line in f:
@@ -298,6 +298,10 @@ def aquatic_maps(folder, records, areas, preview):
                 if str(key).startswith('@'):
                     used[key] = directory[key]
             origin = 'fishbase' if row[1] > 0 else 'sealifebase'
+            assert len(row) in (3, 4)
+            if len(row) == 4:
+                assert row[3][0] == tid and row[3][1] != c.name(tid)
+                names[origin + ('Alternate' if earlier else 'Primary')] += 1
             if earlier:
                 records[tid] = earlier[:-1] + b',' + data + b']'
                 counts[origin + 'Alternate'] += 1
@@ -305,7 +309,8 @@ def aquatic_maps(folder, records, areas, preview):
                 records[tid] = data
                 counts[origin + 'Primary'] += 1
     print('Native waters', dict(counts), flush=True)
-    return used, dict(counts)
+    print('Native waters under synonyms', dict(names), flush=True)
+    return used, dict(counts), dict(names)
 
 
 def comparison_layers(records, additional):
@@ -470,6 +475,20 @@ def match_groups(records, areas):
                 supportedBranches=len(used))
 
 
+def comparison_entries(records):
+    """Count each switchable entry once, including primary range and basin maps."""
+    widths = {'study': 6, 'archive': 2, 'voucher': 2, 'grid': 3, 'ocean': 3,
+              'catalogue': 3, 'gard': 4, 'basin': 4}
+    entries = Counter()
+    for data in records.values():
+        if b',["' not in data:
+            continue
+        kind = data.split(b'"', 2)[1].decode()
+        if kind in widths and len(json.loads(data)) > widths[kind]:
+            entries[kind] += 1
+    return dict(entries)
+
+
 def pack(records, stats, credits, offshore):
     bits = bytearray((len(c.ranks) + 7)//8)
     blocks = [bytearray(b'{') for _ in range(BINS)]
@@ -523,7 +542,7 @@ def main():
     credits = catalogues(args.folder, records, areas, args.preview, additional)
     restore_studies(records, studies, additional)
     distribution_maps(args.folder, records, areas, args.preview)
-    offshore, native = aquatic_maps(args.folder, records, areas, args.preview)
+    offshore, native, names = aquatic_maps(args.folder, records, areas, args.preview)
     for tid, listings in inventories(args.folder, records, areas, credits, args.preview).items():
         record = dump(['inventory', listings])
         if tid in records:
@@ -536,8 +555,10 @@ def main():
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
     stats['nativeWaters'] = native
+    stats['waterSynonyms'] = names
     stats['comparisons'] = comparisons
     stats['threeViews'] = triple
+    stats['comparisonEntries'] = comparison_entries(records)
     pack(records, stats, credits, offshore)
 
 

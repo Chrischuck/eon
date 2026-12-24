@@ -1,6 +1,7 @@
 """Attach FishBase and SeaLifeBase native-water reports to the offline atlas.
 
-Match a full, unique animal binomial, genus and family. A country paired
+Match a full, unique animal binomial, genus and family, or a reviewed NCBI
+synonym with matching authorship, family and identifier. A country paired
 with a fishing area narrows a reference point. Even the most specific
 result here represents a region, not a sampled coordinate.
 """
@@ -16,6 +17,7 @@ import subprocess
 import pyarrow.parquet as pq
 
 from area_codes import areas
+from aquatic_names import export_names, load_names, references as name_references
 import journey_catalog as c
 
 ROOT = 'https://data.source.coop/cboettig/fishbase/{}/v26.06/parquet/'
@@ -95,7 +97,7 @@ def countries(items, waters):
     return inland, marine
 
 
-def verified_species(table, is_fish):
+def verified_species(table, is_fish, aliases):
     families = {r['FamCode']: r['Family'] for r in table('families', 'FamCode Family')}
     # Exclude historical and captive-only taxa from native-water suggestions.
     former = {r['SpecCode'] for r in table('stocks', 'SpecCode IUCN_Code')
@@ -111,6 +113,13 @@ def verified_species(table, is_fish):
         if spec in former or s['TaxIssue'] or name not in wanted:
             continue
         candidates = [i for i in index[1, name] if 33208 in c.ancestors(i)]
+        alias = aliases.get(spec if is_fish else -spec)
+        if alias:
+            tid, synonym = alias
+            if candidates or synonym != name:
+                raise ValueError(f'Aquatic synonym now has a competing name: {name}')
+            accepted[spec] = (tid, s['Fresh'], s['Saltwater'])
+            continue
         if len(candidates) != 1:
             continue
         tid, = candidates
@@ -153,12 +162,16 @@ def limited(items):
     return out if len(out) <= 12 else [out[round(i * (len(out)-1) / 11)] for i in range(12)]
 
 
-def assemble(folder, waters, directory, matches):
+def tables(folder):
     def table(file, names):
         return pq.read_table(folder / (file + '.parquet'), columns=names.split()).to_pylist()
+    return table
 
+
+def assemble(folder, waters, directory, matches, aliases):
+    table = tables(folder)
     is_fish = folder.name == 'fish'
-    valid = verified_species(table, is_fish)
+    valid = verified_species(table, is_fish, aliases)
     inland, marine = countries(table('countref', 'C_Code PAESE Note ISO1Num ISO3Alpha'), waters)
     reports = table('country', 'SpecCode C_Code Status CurrentPresence Freshwater Saltwater')
     present = references(reports)
@@ -198,16 +211,26 @@ def assemble(folder, waters, directory, matches):
         tid = valid[spec][0]
         assert tid not in matches
         # Positive record numbers are FishBase. Negative are SeaLifeBase.
-        matches[tid] = ['aquatic', spec if is_fish else -spec, limited(places)]
+        code = spec if is_fish else -spec
+        matches[tid] = ['aquatic', code, limited(places)]
+        if code in aliases:
+            matches[tid].append(aliases[code])
 
 
-def build(cache, folder, fetch):
+def build(cache, folder, fetch, names=None):
     verify(cache, fetch)
     waters = json.loads((folder / 'waters.json').read_text())
     c.load()
+    sources = name_references((name == 'fish', tables(cache / name)) for name in DATASETS)
+    if names:
+        export_names(names, sources, folder / 'water-names.tsv')
+        print('Review the name matches in', folder / 'water-names.tsv')
+        return
+    aliases = load_names(sources)
     directory, matches = {}, {}
     for name in DATASETS:
-        assemble(cache / name, waters, directory, matches)
+        assemble(cache / name, waters, directory, matches, aliases)
+    print(sum(len(row) == 4 for row in matches.values()), 'native-water reports under listed synonyms')
     output = folder / 'aquatic.tsv.gz'
     part = output.with_suffix('.part')
     with part.open('wb') as data, gzip.GzipFile(
@@ -225,5 +248,6 @@ if __name__ == '__main__':
     cli.add_argument('cache', type=Path, help='Parent of the fish/ and sea-life/ caches')
     cli.add_argument('folder', type=Path, help='Location of waters.json and output files')
     cli.add_argument('--fetch', action='store_true', help='Retrieve missing, pinned tables')
+    cli.add_argument('--names', type=Path, help='Generate water-names.tsv for review from NCBI names.dmp')
     args = cli.parse_args()
-    build(args.cache, args.folder, args.fetch)
+    build(args.cache, args.folder, args.fetch, args.names)

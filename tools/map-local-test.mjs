@@ -52,6 +52,31 @@ try{
   await page.press('#query','Enter')
   await page.waitForFunction(()=>current?.id===3052905&&!loadingJourney&&mapAt(current)?.other?.type==='aquatic')
   assert.deepEqual(requests,standalone?[]:[6883%1024+'.js','0.js',3052905%1024+'.js'])
+  // A database can file a species under a name that NCBI now lists
+  // as a synonym. Check both kinds of water report and the alternate view.
+  for(const [id,latin,alias,source,code] of [
+   [51182,'Yssichromis fusiformis','Haplochromis fusiformis','FishBase',6741],
+   [87988,'Cymbula adansonii','Patella adansonii','SeaLifeBase',105504],
+   [6772,'Leptuca pugilator','Uca pugilator','SeaLifeBase',27224]
+  ]){
+   await page.fill('#query',latin)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney,id)
+   if(id===6772){
+    await page.click('#records')
+    await page.click('.switchMap')
+   }
+   await page.waitForFunction(()=>mapAt(current)?.type==='aquatic')
+   const [target,desc]=await page.evaluate(()=>[current.latin,current.desc])
+   assert.equal(target,latin)
+   assert(desc.includes(alias)&&desc.includes(source))
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   assert((await section.innerText()).includes('NCBI lists '+alias+' as a synonym'))
+   assert.equal(await section.locator('a[href$="wwwtax.cgi?id='+id+'"]').count(),1)
+   assert.equal(await section.locator('a[href$="/summary/'+code+'"]').count(),1)
+   await page.click('#close')
+  }
   await page.fill('#query','Videnoida pellucida')
   await page.press('#query','Enter')
   await page.waitForFunction(()=>current?.id===3226893&&!loadingJourney)

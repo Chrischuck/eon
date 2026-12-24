@@ -180,7 +180,8 @@ function readLayer(data,areas,checklists){
  }
  if(type==='aquatic'){
   const fish=a>0,db=fish?'FishBase':'SeaLifeBase'
-  const cite=[db+' · '+(fish?'Froese & Pauly':'Palomares & Pauly'),
+  const [taxon,alias]=sources||[]
+  const cite=[db+' · '+(alias?alias+' · ':'')+(fish?'Froese & Pauly':'Palomares & Pauly'),
    (fish?'https://www.fishbase.se/summary/':'https://www.sealifebase.se/summary/')+Math.abs(a)]
   let coastal=false,inland=false,broad=false
   const points=b.map(key=>{
@@ -198,15 +199,17 @@ function readLayer(data,areas,checklists){
   })
   const place=points.length===1?points[0].name:points.length+' regions'
   const credits=[cite,geographicSources.waters,geographicSources.nc]
+  if(alias)credits.splice(1,0,['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
   if(coastal||broad)credits.push(geographicSources.fishingAreas)
   if(coastal)credits.push(geographicSources.offshore)
   const detail=[inland&&'Freshwater markers locate countries or territories.',
    coastal&&'Offshore markers lie inside the reported coastal waters and fishing area.',
    broad&&'A fishing area alone may span much of an ocean.'].filter(Boolean).join(' ')
   return {type,points,place,credits,key:'Native waters',
-   desc:db+' lists native records for '+points.slice(0,3).map(p=>p.name.replace(/^Waters off /,'waters off ')).join(', ')+
+   desc:db+(alias?' uses the name '+alias+' and':'')+' lists native records for '+points.slice(0,3).map(p=>p.name.replace(/^Waters off /,'waters off ')).join(', ')+
      (points.length>3?' and other regions':'')+'. Open Records to see the reporting areas.',
-   area:'Diamonds represent selected regions where this species is reported as native. '+detail+
+   area:(alias?'NCBI lists '+alias+' as a synonym of this species. '+db+' uses that name for these records. ':'')+
+    'Diamonds represent selected regions where this species is reported as native. '+detail+
     ' The exact habitat, present occupancy and range boundary are uncertain.'}
  }
  if(type==='ocean'){
