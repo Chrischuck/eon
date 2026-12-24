@@ -124,3 +124,44 @@ verified = list(reviewed())
 assert len(verified) >= 827
 assert all(tid not in {1031279, 3369954, 3369955} for tid, *_ in verified)
 print('Verified', len(verified), 'checklist records with different or missing families')
+
+
+# Reciprocal names require an explicit synonym on each side. Shared family,
+# a name with similar spelling or an old name filed under a different ID
+# can never establish identity.
+from checklist_pairs import identity, MutualNames
+
+def mutual(*, current=None, alternate=None, multiple=False, extra=False, authors=None):
+    accepted = usage({9: b'species', **(alternate or {})})
+    alias_of = usage({0: b'4VNA', 4: b'4VNDB', 6: b'synonym', 7: latin.encode(),
+                      13: b'Hesperosciurus', 9: b'species', **(current or {})})
+    rows = {latin: [[field.decode() for field in alias_of]],
+            alias: [[field.decode() for field in accepted]] * (1 + multiple)}
+    if extra:
+        rows['Sciurus example'] = rows[alias]
+    return identity(taxon, latin, {alias, 'Sciurus example'}, rows, authors or {}, {2144}, data['KINGDOMS'])
+
+
+# Supply a properly flagged accepted row. Untyped, competing and obsolete
+# entries all fail, including another usage with identical spelling.
+assert not mutual()
+def verified_pair(**kwargs):
+    kwargs['alternate'] = {6: b'accepted', **kwargs.get('alternate', {})}
+    return mutual(**kwargs)
+
+
+assert verified_pair()[:5] == (taxon, latin, '4VNDB', alias, 'Sciuridae')
+for bad in [{6: b'accepted'}, {6: b'misapplied'}, {4: b'4VNDY'}, {0: b'4VNDB'}, {3: b'1234'},
+            {57: b'Muridae'}, {65: b'Plantae'}, {7: b'Sciurus griseus'}, {10: b'hybrid'},
+            {16: b'variant'}, {46: b'true'}, {8: b''}, {9: b'genus'}]:
+    assert not verified_pair(current=bad), bad
+    if 6 not in bad and 4 not in bad and 0 not in bad and 7 not in bad:
+        assert not verified_pair(alternate=bad), bad
+assert not verified_pair(extra=True)
+assert not verified_pair(multiple=True)
+assert not verified_pair(authors={(taxon, latin): {'ord1817'}})
+assert not verified_pair(authors={(taxon, alias): {'ord1819'}})
+assert not verified_pair(alternate={8: b'L.'}, authors={(taxon, alias): {'ord1818'}})
+assert verified_pair(alternate={8: b'Ord'}, authors={(taxon, alias): {'ord1818'}})
+assert len(MutualNames().pairs) >= 2369
+print('Verified reciprocal checklist identity and conflicting source exclusions')

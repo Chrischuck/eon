@@ -146,6 +146,25 @@ for(const line of read('assets/geography/checklist-names.tsv').trim().split(/\r?
  checklistOwners.add(+key)
  checklistNames.set(code,[+key,alias])
 }
+const reciprocalNames=new Map(),pairIDs=new Set(),pairCoverage={}
+for(const line of read('assets/geography/checklist-pairs.tsv').trim().split(/\r?\n/)){
+ const [key,latin,code,alias,family,source,other,writer,otherWriter,...rest]=line.split('\t')
+ const id=+key,chain=path(id)
+ assert(!rest.length&&binomial.test(latin)&&binomial.test(alias)&&latin!==alias)
+ assert.equal(label(id),latin)
+ assert.equal(ranks[id],1)
+ assert(chain.some(k=>ranks[k]===3&&label(k)===family))
+ assert(chain.some(k=>[33208,33090,4751].includes(k)))
+ assert(writer&&otherWriter&&checklists[source]&&code!==other)
+ for(const id of [code,other]){
+  assert(/^[A-Z0-9]{2,12}$/.test(id)&&!checklistNames.has(id)&&!pairIDs.has(id))
+  pairIDs.add(id)
+ }
+ assert(!checklistOwners.has(id))
+ checklistOwners.add(id)
+ checklistNames.set(code,[id,alias])
+ reciprocalNames.set(code,+source)
+}
 const seaNames=new Map(),byAphia=new Map(),seenSea=new Set(),marineSupplement={}
 const seaCredits=JSON.parse(read('assets/geography/sea-credits.json'))
 for(const line of read('assets/geography/sea-names.tsv').trimEnd().split(/\r?\n/)){
@@ -331,6 +350,11 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(loc.desc.includes(alias)&&loc.area.includes(alias))
    assert(loc.credits.some(src=>src[1].endsWith('/taxon/'+code)))
    assert(loc.credits.some(src=>src[1].endsWith('wwwtax.cgi?id='+id)))
+   if(reciprocalNames.has(code)){
+    const publisher=reciprocalNames.get(code)
+    assert(y.some(p=>p[2]===publisher)&&loc.points.some(p=>p.cite[1]===checklists[publisher][1]))
+    if(!depth)inc(pairCoverage,secondary?'alternate':'primary')
+   }
    if(!depth)verifyAlias(id,alias)
    if(!depth)inc(checklistSynonyms,secondary?'alternate':'primary')
   }else assert(!checklistNames.has(code))
@@ -508,6 +532,8 @@ assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
 assert.deepEqual(marineSupplement,metadata.marineSupplement)
 assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
+assert(pairCoverage.primary>=524&&pairCoverage.alternate>=1013)
+console.log('Verified reciprocal synonym maps',pairCoverage)
 console.log('Checked ITIS regions for',itisCoverage.size,'species, including',itisRegions.Australasia,'in Australasia')
 assert.equal(mappedAuthorities.size,authorRows.size)
 assert.deepEqual(checklistAuthors,metadata.checklistAuthors)

@@ -565,7 +565,7 @@ def comparison_entries(records):
 def search_names(records):
     """Index only verified synonyms used in the published map layers."""
     wanted, owners = defaultdict(set), {}
-    for table in ('water-names.tsv', 'checklist-names.tsv', 'sea-names.tsv'):
+    for table in ('water-names.tsv', 'checklist-names.tsv', 'checklist-pairs.tsv', 'sea-names.tsv'):
         with (ASSETS / table).open(encoding='utf-8') as stream:
             for key, latin, _, alias, *_ in csv.reader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):
                 if latin == alias:

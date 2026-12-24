@@ -16,6 +16,7 @@ from zipfile import ZipFile
 
 import journey_catalog as c
 from checklist_names import ChecklistNames, NAMES
+from checklist_pairs import MutualNames
 
 CHECKSUM = '78f7894175652561d36b72a56a0bbeeda3c85d78309f9db5f2f39eb136a8dc82'
 KINGDOMS = {33208: b'Animalia', 33090: b'Plantae', 4751: b'Fungi',
@@ -51,7 +52,7 @@ def columns(stream, expected):
     return len(header)
 
 
-def match(z, aliases):
+def match(z, aliases, pairs):
     """Unique binomial, family and kingdom on both sides. Exclude extinct taxa."""
     names = {}
     latin = re.compile('[A-Z][a-z-]+ [a-z][a-z-]+')
@@ -72,18 +73,21 @@ def match(z, aliases):
     c.ancestors.cache_clear()
     wanted = {}
     with z.open('NameUsage.tsv') as stream:
-        size = columns(stream, {0: 'ID', 3: 'sourceID', 6: 'status', 7: 'scientificName',
+        size = columns(stream, {0: 'ID', 3: 'sourceID', 4: 'parentID', 6: 'status', 7: 'scientificName',
                                 8: 'authorship', 9: 'rank', 10: 'notho',
                                 13: 'genericName', 14: 'infragenericEpithet', 15: 'specificEpithet',
                                 16: 'infraspecificEpithet', 46: 'extinct', 57: 'family', 65: 'kingdom'})
         for line in stream:
             row = line.rstrip(b'\r\n').split(b'\t')
-            if len(row) != size or row[6] != b'accepted' or row[9] != b'species':
-                continue
-            aliases.observe(row, row[13] + b' ' + row[15])
-            if row[10] or row[16] or row[46] not in (b'', b'false'):
+            if len(row) != size or row[9] != b'species':
                 continue
             name = row[13] + b' ' + row[15]
+            pairs.observe(row, name)
+            if row[6] != b'accepted':
+                continue
+            aliases.observe(row, name)
+            if row[10] or row[16] or row[46] not in (b'', b'false'):
+                continue
             if row[7] != name and row[7] != row[13] + b' (' + row[14] + b') ' + row[15]:
                 continue
             tid = names.get((name, row[57], row[65]))
@@ -301,10 +305,15 @@ def main():
         c.load()
         table = args.directory / 'checklist-names.tsv' if args.names else NAMES
         aliases = ChecklistNames(KINGDOMS, sources, dump=args.names, source=table)
-        matched = match(z, aliases)
+        pairs = MutualNames()
+        matched = match(z, aliases, pairs)
         linked = aliases.links(matched)
-        print('Verified alternative names', len(linked), flush=True)
         matched.update({code.encode(): tid for code, (tid, _) in linked.items()})
+        reciprocal = pairs.links(matched, sources, KINGDOMS)
+        linked.update(reciprocal)
+        matched.update({code.encode(): tid for code, (tid, _) in reciprocal.items()})
+        print('Verified alternative names', len(linked), 'including', len(reciprocal),
+              'reciprocal pairs', flush=True)
         rows, used = records(z, matched, sources)
         print('Mapped under synonyms', sum(code in linked for code, _ in rows.values()))
         write(args.directory, rows, used, linked)

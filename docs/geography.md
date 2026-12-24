@@ -61,7 +61,7 @@ The [bat tick](https://chrischuck.github.io/eon/?q=Alectorobius%20kelleyi&taxon=
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-The coverage report counts 147,702 entries with two or more views in `comparisonEntries`. It counts each entry once under its opening layer. Of these entries, 7,891 have three sources. Their full source order appears under `threeViews`. The older `comparisons` breakdown covers 83,951 entries with additional checklist, occurrence or collection records. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
+The coverage report counts 148,714 entries with two or more views in `comparisonEntries`. It counts each entry once under its opening layer. Of these entries, 7,891 have three sources. Their full source order appears under `threeViews`. The older `comparisons` breakdown covers 83,951 entries with additional checklist, occurrence or collection records. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
 For 80 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
@@ -233,7 +233,11 @@ git diff --no-index assets/geography/specimens.tsv "$geo/specimens-review.tsv"
 
 The water references require Shapely 2.1 or later and pyshp 2.3. The aquatic matcher reads the pinned species, family, stock, country and fishing-area tables with PyArrow. Its `--fetch` option only downloads missing inputs. Omit it for offline builds. The intermediate files are `waters.json`, `offshore.json` and `aquatic.tsv.gz`.
 
-The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 3,114 alternate names are shared between the folder, single-file and Pages versions.
+The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 4,651 alternate names are shared between the folder, single-file and Pages versions.
+
+Some checklists omit the year of publication, especially for plants. For [2,369 reciprocal name pairs](../assets/geography/checklist-pairs.tsv), NCBI and the Catalogue of Life each explicitly list the other name as a synonym. The [matcher](../tools/checklist_pairs.py) requires a unique species on each side, a single accepted name, the same family and kingdom, and a direct link from the synonym to the accepted ID within one credited source. Conflicting dated authorities block a match. The table lists the taxon number, Eon name, accepted checklist ID and name, family, source number, synonym ID and the two authorships.
+
+Of these pairs, 524 supply a first species record and 1,013 add a comparison layer. A stronger source can take precedence. For example, [*Galago alleni*](https://chrischuck.github.io/eon/?q=Sciurocheirus%20alleni&taxon=34830) opens its checklist map, while [the pygmy hippo](https://chrischuck.github.io/eon/?q=Choeropsis%20liberiensis&taxon=56798) keeps its observation grid and offers the checklist in **Records**.
 
 Run the [marine importer](../tools/map-oceans.py) with the same NCBI dump to verify spelling, dated authorship and registry links. The original match and the new matches are separate files. The map compiler uses new records only when other evidence has left a gap. [Reviewed exceptions](../assets/geography/sea-review.tsv) identify cells to withhold, a reason and a published reference. The notes also appear in Records.
 
@@ -248,6 +252,8 @@ To reproduce the checklist matches, use the same pinned NCBI dump used for the w
 ```sh
 python3 tools/map-checklist.py "$geo" --names sources/studio/ncbi/names.dmp
 git diff --no-index assets/geography/checklist-names.tsv "$geo/checklist-names.tsv"
+python3 tools/checklist_pairs.py "$geo" --names sources/studio/ncbi/names.dmp --table "$geo/checklist-names.tsv"
+git diff --no-index assets/geography/checklist-pairs.tsv "$geo/checklist-pairs.tsv"
 ```
 
 To reproduce the author and year checks, run the following commands. Add `--candidates ids.txt` to screen other species with one NCBI taxon number per line. Review new records against locality evidence and existing maps before replacing the checked-in files. This review excludes three bandicoots from the broad checklist pass because their cited localities are more precise.

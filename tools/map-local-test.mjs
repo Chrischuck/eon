@@ -142,6 +142,9 @@ try{
    await page.click('#close')
   }
   for(const [id,latin,alias,key,prior] of [
+   [34830,'Galago alleni','Sciurocheirus alleni','4VNCG'],
+   [49494,'Canistrum giganteum','Wittrockia gigantea','5C2RT'],
+   [56798,'Hexaprotodon liberiensis','Choeropsis liberiensis','MKXM8','grid'],
    [53278,'Hesperosciurus griseus','Sciurus griseus','4VNDB'],
    [9111,'Anthropoides virgo','Grus virgo','CNWNW','grid'],
    [2771001,'Nikomiklukha maculifrons','Sarimissus maculifrons','9F2GY']
