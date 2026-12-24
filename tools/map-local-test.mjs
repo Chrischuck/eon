@@ -1,0 +1,58 @@
+// Regression checks for the two offline editions. Exercise a failed file
+// load, two simultaneous consumers and a retry without an HTTP server.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {statSync} from 'node:fs'
+
+assert(statSync('map-index.js').size<4096)
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+try{
+ for(const [file,width,height] of [['index.html',390,844],['Eon.html',1366,850]]){
+  const standalone=file==='Eon.html'
+  const context=await browser.newContext({viewport:{width,height},offline:true,isMobile:!standalone})
+  const page=await context.newPage()
+  const requests=[],errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{
+   if(/^https?:/i.test(r.url()))errors.push(r.url())
+   if(/\/assets\/geography\/maps\//.test(r.url()))requests.push(r.url().split('/').pop())
+  })
+  await page.goto(pathToFileURL(resolve(file)).href)
+  await page.waitForFunction(()=>typeof readyMap!=='undefined'&&readyMap&&mapAt(current)?.type==='gard'&&!loadingJourney)
+  assert.deepEqual(requests,[])
+  assert.equal(await page.locator('script[id^="eon-map-"]').count(),standalone?1024:0)
+  assert.equal(await page.evaluate(()=>mapIndex.gecko[0]),'gard')
+  if(!standalone){
+   // Simulate a missing script without renaming a file in the checkout.
+   assert(await page.evaluate(async()=>{
+    const append=document.head.append
+    document.head.append=function(node){
+     if(node.src?.endsWith('/maps/'+(6883%1024)+'.js'))queueMicrotask(()=>node.onerror())
+     else return append.call(this,node)
+    }
+    try{await bucket(mapIndex,6883);return false}
+    catch(e){return /Missing local map file/.test(e.message)&&!mapScripts.size}
+    finally{document.head.append=append}
+   }))
+  }
+  assert(await page.evaluate(async()=>{
+   const [a,b]=await Promise.all([bucket(mapIndex,6883),bucket(mapIndex,6883)])
+   return a===b&&a[0]==='study'&&!mapScripts.size&&mapIndex[6883%1024]===undefined
+  }))
+  assert.deepEqual(requests,standalone?[]:[6883%1024+'.js'])
+  await page.fill('#query','Leiurus quinquestriatus')
+  await page.press('#query','Enter')
+  await page.waitForFunction(()=>current?.id===6883&&!loadingJourney&&mapAt(current)?.type==='study')
+  assert.deepEqual(await page.evaluate(()=>current.aim),[32.7,26.2])
+  assert.deepEqual(requests,standalone?[]:[6883%1024+'.js','0.js'])
+  await page.fill('#query','Canthigaster punctata')
+  await page.press('#query','Enter')
+  await page.waitForFunction(()=>current?.id===3052905&&!loadingJourney&&mapAt(current)?.other?.type==='aquatic')
+  assert.deepEqual(requests,standalone?[]:[6883%1024+'.js','0.js',3052905%1024+'.js'])
+  assert.deepEqual(errors,[])
+  console.log(file,'verified first frame, local maps and concurrent requests',requests)
+  await context.close()
+ }
+}finally{await browser.close()}

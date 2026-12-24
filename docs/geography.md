@@ -153,10 +153,11 @@ node tools/package.mjs
 node tools/pages.mjs
 node tools/pages-audit.mjs
 node tools/map-audit.mjs --pages --plates
+node tools/map-local-test.mjs
 node tools/geography-test.mjs
 node tools/geography-test.mjs Eon.html
 ```
 
-The first step emits `map-index.js` and `map-coverage.json`. The [audit](../tools/map-audit.mjs) recomputes the nearest supported branch for every entry, checks coordinates, citations, source types and totals, and verifies the compressed Pages files. `--plates` also flags dedicated NCBI plates still relying on a relative. The interaction tests need Playwright Chromium. They cover touch and desktop layouts, camera follow, layer changes, grouped markers, name matching, historical ranges, citations and fast species switches.
+The first step emits `map-index.js`, `map-coverage.json` and 1,024 data files under [assets/geography/maps](../assets/geography/maps). Run it before committing a data change. The [pack reader](../tools/map-packs.mjs) verifies the file numbers, content digest and opening outline before packaging. The [audit](../tools/map-audit.mjs) recomputes the nearest supported branch for every entry, checks coordinates, citations, source types and totals, and verifies the compressed Pages files. `--plates` also flags dedicated NCBI plates still relying on a relative. The interaction tests need Playwright Chromium. They cover touch and desktop layouts, camera follow, layer changes, grouped markers, name matching, historical ranges, citations and fast species switches.
 
-The web build requests only the directory and relevant chunks. A small opening range is bundled for the leopard gecko. The offline package includes every chunk. External sources open only when the reader follows a citation.
+All three editions start with the leopard gecko outline. The folder build reads local map files only when a selection needs them. It shares concurrent requests and retries after a failed read. The portable HTML stores the same compressed data in inert blocks. The web build downloads the directory and matching binary chunks on demand. [The offline regression test](../tools/map-local-test.mjs) checks both file layouts, including a simulated missing file and a retry. External sources open only when the reader follows a citation.

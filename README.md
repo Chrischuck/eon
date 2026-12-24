@@ -14,7 +14,7 @@ The browser caches the atlas and files you use while storage is available. For e
 
 ## Run Eon offline
 
-[Download the repository](https://github.com/Chrischuck/eon/archive/refs/heads/main.zip), extract the folder and open **index.html** in a modern browser. Keep the files together. The built WebAssembly engine, data indexes, textures and illustrations are included. No server or account is required. For a single portable HTML file, run `node tools/package.mjs` in the project root.
+[Download the repository](https://github.com/Chrischuck/eon/archive/refs/heads/main.zip), extract the folder and open **index.html** in a modern browser. Keep the files together. The opening globe includes the leopard gecko’s outline and reads additional maps from disk as you explore. The built WebAssembly engine, data indexes, textures and illustrations are included. No server or account is required. For a single portable HTML file, run `node tools/package.mjs` in the project root.
 
 Search a species, press Play and drag the timeline in either direction. Animal journeys start at the Cambrian radiation by default. Choose **Start → Full history** for the early microbial world. Flick the globe to spin it and touch it to stop. Turn **Follow** back on to return to the evidence.
 

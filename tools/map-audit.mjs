@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {runInNewContext} from 'node:vm'
+import {readMapPacks} from './map-packs.mjs'
 import {taxonomy} from './taxonomy.mjs'
 
 const read=path=>readFileSync(path,'utf8')
@@ -13,7 +14,7 @@ const {ranks,n,label,path}=taxonomy()
 const {mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing}=runInNewContext(
  read('regions.js')+'\n'+read('geography.js')+'\n;({mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing})',
  {refs:{kew:['Kew','https://www.kew.org/'],mdd:['MDD','https://www.mammaldiversity.org/'],vert:['Reference','https://www.iucnredlist.org/']}})
-const mapIndex=JSON.parse(read('map-index.js').slice('const mapIndex='.length).trim().slice(0,-1))
+const mapIndex=readMapPacks()
 const rangeIndex=JSON.parse(read('range-index.js').slice('const rangeIndex='.length).trim().slice(0,-1))
 const regionCount=runInNewContext(read('regions.js')+';regions.length')
 const pageBase=process.argv.includes('--pages')?read('sources/pages/sw.js').match(/^const base="([^"]+)"/)[1]:null

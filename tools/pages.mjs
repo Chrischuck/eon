@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {readMapPacks} from './map-packs.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {albums,root as albumRoot,readPacks} from './museum-albums.mjs'
 import {splitCatalog} from './pages-catalog.mjs'
@@ -25,7 +26,7 @@ for(const album of albums){
  if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
 }
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
- 'tools/pages.mjs','tools/pages-catalog.mjs','tools/pages-sw.js'])hash.update(fs.readFileSync(path))
+ 'tools/pages.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
@@ -85,7 +86,7 @@ for(const tile of new Set(historical)){
 }
 const indexes={}
 for(const [file,index,key] of [['map-index.js','mapIndex','m'],['range-index.js','rangeIndex','r'],['fossil-index.js','fossilIndex','f']]){
- const parts=unpack([file],index)
+ const parts=index==='mapIndex'?readMapPacks():unpack([file],index)
  indexes[index]={length:parts.length}
  if(index==='mapIndex'){
   // Include just the opening gecko outline, without loading a records

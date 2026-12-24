@@ -2,6 +2,8 @@
 
 Open **index.html** or build **Eon.html** with `node tools/package.mjs` and open it in a modern browser with WebGL 2, WebAssembly, workers and gzip decompression. The single file contains the map, search engine, local data and illustrations. Open **walkthrough.html** beside the project files for guided leopard gecko, Asian longhorned tick and human journeys. Generate **previews/Chicxulub.mp4** with the movie tool below.
 
+For the fastest local start, open **index.html** from the extracted folder. Keep `assets/geography/maps` beside the other assets. The opening globe uses a small embedded outline and reads the rest of the map data as you explore. The single-file version includes every map for use on its own.
+
 After packaging, the files in **previews** open the same portable atlas at different starting points. **Dolloff cave spider.html** compares California and the Italian Alps. **Disjunct distribution.html** opens the illustrated guide. **Red-footed tortoise.html** starts at 381,492 years ago. These files share disk space in this workspace. Each can also be copied on its own. All source links are optional and require a connection.
 
 Open **Disjunct distribution** from the search menu or **Compare**. At the present day, choose a species name on the globe to switch relatives or open its case study. **Map layers → Show both relatives** switches between the comparison and the selected species alone. For plants, **Records** also offers individual checklist regions. The crosshair restores the comparison. Moving back in time removes the modern pair.

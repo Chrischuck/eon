@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {readMapPacks} from './map-packs.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {readPacks} from './museum-albums.mjs'
 const text=p=>{
@@ -18,6 +19,9 @@ try{
  let cursor=0
  for(const match of html.matchAll(/<script src="(.*?)"><\/script>/g)){
   write(html.slice(cursor,match.index))
+  if(match[1]==='map-index.js')for(const [i,part] of readMapPacks().entries()){
+   write('<script type="application/octet-stream" id="eon-map-'+i+'">'+part+'</script>')
+  }
   if(match[1]==='museum.js')for(const {album,bucket,images} of readPacks()){
    write('<script type="application/json" id="album-'+album+'-'+bucket+'">'+JSON.stringify(images)+'</script>')
   }

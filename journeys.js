@@ -120,9 +120,31 @@ events.push(
 )
 let extraSteps=[],regional=null,inspected=null,loadingJourney=false
 const bucketCache=new Map()
+const mapScripts=new Map()
+function localMapPart(part){
+ const inline=document.getElementById('eon-map-'+part)
+ if(inline)return inline.textContent
+ if(!mapScripts.has(part)){
+  const pending=new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='assets/geography/maps/'+part+'.js'
+   script.onload=script.onerror=()=>{
+    script.remove()
+    mapScripts.delete(part)
+    const encoded=mapIndex[part]
+    delete mapIndex[part]
+    if(encoded)resolve(encoded)
+    else reject(Error('Missing local map file '+part))
+   }
+   document.head.append(script)
+  })
+  mapScripts.set(part,pending)
+ }
+ return mapScripts.get(part)
+}
 function bucket(index,id){
  const part=id%index.length,key=(index===rangeIndex?'r':index===mapIndex?'m':'f')+part
- if(!window.eonWeb&&!index[part])return Promise.resolve()
+ if(!window.eonWeb&&index!==mapIndex&&!index[part])return Promise.resolve()
  if(!bucketCache.has(key)){
   if(bucketCache.size>=24)bucketCache.delete(bucketCache.keys().next().value)
   const read=async()=>{
@@ -132,7 +154,8 @@ function bucket(index,id){
     if(!response.ok)throw Error('Record download failed')
     body=response.body
    }else{
-    const chunk=index[part],raw=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
+    const chunk=index===mapIndex?await localMapPart(part):index[part]
+    const raw=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
     body=new Blob([raw]).stream()
    }
    return new Response(body.pipeThrough(new DecompressionStream('gzip'))).json()

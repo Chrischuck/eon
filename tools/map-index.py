@@ -10,6 +10,7 @@ import base64
 import csv
 from collections import Counter, defaultdict
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -417,14 +418,25 @@ def pack(records, stats, credits, offshore):
     directory.update(offshore)
     metadata = [base64.b64encode(bits).decode(), directory, credits]
     blocks[0].extend(b'"0":' + dump(metadata) + b',')
-    parts = []
-    for bucket in blocks:
+    folder = ASSETS / 'maps'
+    folder.mkdir(exist_ok=True)
+    digest, total = hashlib.sha256(), 0
+    for i, bucket in enumerate(blocks):
         bucket[-1] = 125
-        parts.append(base64.b64encode(gzip.compress(bucket, 6, mtime=0)).decode())
-    packed = b'const mapIndex=' + dump(parts) + b';\n'
+        encoded = base64.b64encode(gzip.compress(bucket, 6, mtime=0))
+        digest.update(encoded + b'\n')
+        script = b'mapIndex[%d]="' % i + encoded + b'";\n'
+        total += len(script)
+        (folder / f'{i}.js').write_bytes(script)
+    # Folder and single-file editions can display the first outline
+    # before any map files are opened or inflated.
+    gecko = json.loads(records[481883])
+    assert gecko[0] == 'gard'
+    directory = dict(length=BINS, gecko=gecko[:4], sha256=digest.hexdigest())
+    packed = b'const mapIndex=' + dump(directory) + b';\n'
     Path('map-index.js').write_bytes(packed)
     Path('map-coverage.json').write_text(json.dumps(stats, indent=2, sort_keys=True) + '\n')
-    print(len(packed), 'bytes in', BINS, 'map shards', stats, flush=True)
+    print(total, 'bytes in', BINS, 'map shards', stats, flush=True)
 
 
 def main():
