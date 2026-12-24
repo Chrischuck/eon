@@ -284,8 +284,9 @@ function selectSubject(score,w,h,fish,slug){
 
 // Retain the enclosed white petals and bulbs in very light engravings.
 function fillDetail(slug,queue,end,w,h){
- const region=pale.get(slug)
- const maxArea=largeWhite.get(slug)??.026
+ const orchid=slug.includes('-lindenia-')
+ const region=pale.get(slug)??(orchid?fine.get(slug):null)
+ const maxArea=largeWhite.get(slug)??(orchid ? .0028 : .026)
  if(!region||end>w*h*maxArea)return false
  let x=0,y=0
  for(let i=0;i<end;i++){
@@ -421,6 +422,29 @@ function fadeBinding(score,paper,w,h,slug){
   }
  }
 }
+// The sepia shading behind the Lindenia flowers is printed on top of
+// the paper. Reject that band of neutral browns after correcting the
+// paper gradient. Colored petals and the dark base of each shoot remain.
+const orchidWash=new Set([
+ '42764932-lindenia-1892',
+ '42764951-lindenia-1892',
+ '42764998-lindenia-1892',
+ '42764648-lindenia-1893',
+ '42764659-lindenia-1893',
+ '42764797-lindenia-1893',
+ '42764558-lindenia-1894',
+ '42766227-lindenia-1896',
+ '42775808-lindenia-1896'
+])
+function fadeOrchidWash(paper,score){
+ for(let j=0;j<score.length;j++){
+  const k=4*j,r=paper[k],g=paper[k+1],b=paper[k+2]
+  const red=r-g,gold=g-b
+  const pigment=Math.max(3-red,red-19,4-gold,gold-21,130-g)
+  score[j]=Math.round(score[j]*clamp((pigment+1)/7))
+ }
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const score=paperField(paper,w,h,watercolour)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
@@ -467,6 +491,7 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
  }
  if(grayscaleStudies.has(row.slug))excludeStudies(score,paper,w,h)
  fadeBinding(score,paper,w,h,row.slug)
+ if(orchidWash.has(row.slug))fadeOrchidWash(paper,score)
  if(album==='flora')removeScale(paper,w,h,score)
  if(row.slug==='8950-thome'){
   for(let y=Math.floor(.654*h);y<h;y++)for(let x=Math.ceil(.70*w);x<w;x++)score[y*w+x]=0

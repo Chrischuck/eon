@@ -65,7 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
 const printSources={
- plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
+ lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
@@ -88,7 +88,7 @@ function isMuseumSheet(tile){
 function engravingInfo(credit){
  if(credit[0]==='commons'){
   const [id,key,v]=credit[1].split('-')
-  return {name:printSources[key]+(v?' · Vol. '+v:''),url:'https://commons.wikimedia.org/?curid='+id}
+  return {name:printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:''),url:'https://commons.wikimedia.org/?curid='+id}
  }
  if(credit[0]==='batava'){
   const [id,year,v,page]=credit[1].split('-')

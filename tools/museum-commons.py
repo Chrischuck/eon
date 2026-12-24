@@ -21,6 +21,7 @@ PLANTARUM_YEARS = (1788, 1789, 1790, 1791, 1792, 1792)
 PLANTARUM_TITLE = (PLANTARUM + ', oder, Sammlung nach der Natur gemalter Abbildungen '
                    'inn- und ausländlischer Pflanzen, für Liebhaber und Beflissene der Botanik')
 ANON_SCAN = 'PD-scan (PD-anon-expired)'
+LINDENIA = 'Lindenia Iconographie des Orchidees'
 SYLVA = 'Pierre-Joseph Redouté, North American Sylva illustrations'
 OLD_ART = 'Author died more than 100 years ago public domain images'
 BOOKS = {
@@ -78,6 +79,8 @@ def volumes(last, collections=False):
     for n, year in enumerate(PLANTARUM_YEARS, start=1):
         yield f'plantarum-{n}', f'{PLANTARUM}, vol. {n} ({year})'
     yield 'sylva', SYLVA
+    for year in range(1892, 1897):
+        yield f'lindenia-{year}', f'{LINDENIA} ({year})'
     if collections:
         yield from COLLECTIONS.items()
 
@@ -142,6 +145,7 @@ def candidate(page, book, category):
     series, _, volume = book.partition('-')
     plantarum = series == 'plantarum'
     sylva = book == 'sylva'
+    lindenia = series == 'lindenia'
     allowed = COOKE_RIGHTS if fungus else RAVER if fish else RIGHTS
     if plantarum:
         allowed = (ANON_SCAN,)
@@ -155,6 +159,15 @@ def candidate(page, book, category):
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
         return
+    if lindenia:
+        credit = label(get('Artist'))
+        if (volume not in {str(y) for y in range(1892, 1897)}
+                or category != f'{LINDENIA} ({volume})' or get('DateTimeOriginal') != volume
+                or not {'Files from the Biodiversity Heritage Library', 'CC-PD-Mark'} <= groups
+                or rights != 'PD-old-70-expired'
+                or not all(person in credit for person in ('Goossens, Alphonse', 'Linden, Lucien',
+                                                           'Rodigas, Emile', 'Cogniaux, Alfred'))):
+            return
     if series in FLORA_CREDITS and not re.fullmatch(FLORA_CREDITS[series], label(get('Artist'))):
         return
     if plantarum:
@@ -243,6 +256,10 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if lindenia:
+        if (not re.fullmatch(r'Lindenia - Iconographie des Orchidees - plate \d{3}\.jpg', title)
+                or not in_caption or not re.search(r'LINDEN\s*I\s*A', caption[:80], re.I)):
+            return
     if plantarum:
         # Distinguish the modern editor's explicit determination from
         # names occurring only in the old caption or a book description.
@@ -447,6 +464,9 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
                 continue
             key, common = candidates[0][1:]
         else:
+            if row['book'].startswith('lindenia-') and family != 'Orchidaceae':
+                rejected['not an orchid'] += 1
+                continue
             local = [t for t in taxa.get(name, []) if t['rank'] == 'Species']
             eligible = [t for t in local if t['family'] == family and t['status'] == 'Accepted'
                         and t['id'] == t['accepted'] and re.fullmatch(r'\d+-\d+', t['key'])]

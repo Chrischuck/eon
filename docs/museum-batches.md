@@ -223,6 +223,8 @@ node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
 
+For [*Lindenia*](https://www.biodiversitylibrary.org/bibliography/52302), the reader checks the five year categories from 1892 through 1896. It requires a dated Biodiversity Heritage Library file, the matching editorial credit, public domain mark, numbered plate and full scientific name in the caption. Only accepted orchids whose name and family agree with Kew and the local taxonomy qualify. When preparing additional plates, inspect the pale lips of the flowers, gaps between leaves and any separate pot or pencil study. A gray wash was printed around some flowers, so check those plates on the dark viewer background before adding their identifiers to `orchidWash`.
+
 For [*Plantarum indigenarum*](https://www.biodiversitylibrary.org/bibliography/82076), volumes 1–6, the reader checks the volume and year against the caption and accepts only scans credited to the Biodiversity Heritage Library with an explicit public-domain mark. Two volumes were published in 1792. A scan filed under the wrong volume is held even when the year matches. The reader separates the historical label from the modern identification and checks both against the same accepted Kew taxon.
 
 For [*The North American Sylva*](https://commons.wikimedia.org/?curid=28982903), the reader checks the 1819 date and Redouté credit, requires the scientific name in both the whole plate’s filename and its caption, and excludes numbered detail crops. A second scientific name in the original caption also needs to resolve to that Kew taxon. During review, watch for rectangular engraved frames, pale flower bracts and stray lettering.

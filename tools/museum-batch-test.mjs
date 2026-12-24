@@ -338,7 +338,13 @@ const oak={latin:'Quercus stellata',slug:'28967768-sylva',
  proof:['Quercus stellata','NAS-005 Quercus stellata.png','Fagaceae','both','216416-2','QUST',
   'Author died more than 100 years ago public domain images','c0182a40f1a7e6f4f73e1e11cbe9cb41f49e5a2f']}
 checkCommonsProof(oak)
-for(const [row,field,value] of [[oak,1,'NAS-005f Quercus stellata.png'],[oak,6,'PD Old'],
+const orchid={latin:'Cymbidium lowianum',slug:'42764691-lindenia-1893',
+ proof:['Cymbidium lowianum','Lindenia - Iconographie des Orchidees - plate 392.jpg','Orchidaceae',
+  'caption','625076-1','-','PD-old-70-expired','9dbbab08fc578eea0278a6ebfd9cccbb4c116250']}
+checkCommonsProof(orchid)
+assert.throws(()=>checkCommonsProof({...orchid,slug:'42764691-lindenia-1899'}))
+for(const [row,field,value] of [[orchid,2,'Rosaceae'],[orchid,1,'Different plate.jpg'],[orchid,6,'PD Old'],
+ [oak,1,'NAS-005f Quercus stellata.png'],[oak,6,'PD Old'],
  [oak,3,'caption'],[cashew,1,'Cashew.jpg'],[cashew,6,'PD Old'],[cashew,3,'title']]){
  const proof=row.proof.slice()
  proof[field]=value

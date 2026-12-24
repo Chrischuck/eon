@@ -54,7 +54,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sylva|plantarum-[1-6]|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -104,6 +104,10 @@ export function checkCommonsProof(row){
   if(plantarum){
    assert.equal(rights,'PD-scan (PD-anon-expired)')
    assert.ok(basis==='caption'&&title.startsWith(plantarumTitle)&&/^ \(\d{10,11}\)\.jpg$/.test(title.slice(plantarumTitle.length)))
+  }else if(book.startsWith('lindenia-')){
+   assert.equal(family,'Orchidaceae')
+   assert.equal(rights,'PD-old-70-expired')
+   assert.ok(basis==='caption'&&/^Lindenia - Iconographie des Orchidees - plate \d{3}\.jpg$/.test(title))
   }else if(book==='sylva'){
    assert.equal(rights,'Author died more than 100 years ago public domain images')
    assert.ok(basis==='both'&&/^NAS-\d{3} /.test(title)&&title.slice(8)===name+'.png')
