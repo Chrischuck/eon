@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><filter id="cutout"><feComponentTransfer><feFuncA type="linear" slope="1.7" intercept="-.69"/></feComponentTransfer></filter></svg>
+<svg width="0" height="0" style="position:absolute"><filter id="cutout" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.7" intercept="-.69"/></feComponentTransfer></filter></svg>
 <canvas id="sky"></canvas>
 <header><button id="home" aria-label="Eon home"><svg width="39" height="39" viewBox="-21 -21 42 42" fill="none" stroke="currentColor" id="logo"></svg>Eon</button>
 <div id="finder"><div id="field"><i data-i="search"></i><input id="query" autocomplete="off" placeholder="Search any species" aria-label="Search the species catalog"><kbd>/</kbd></div><div id="hits" hidden></div></div>

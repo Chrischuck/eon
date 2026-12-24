@@ -65,6 +65,8 @@ const cladeNames=new Map([
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [6961,['odonates']],[2510002,['dragonfly','dragonflies']],[50488,['damselfly','damselflies']],
+ [33367,['cicadas']],[30102,['leafhoppers']],[33366,['spittlebugs','froghoppers']],
+ [33361,['planthoppers']],[38096,['lanternflies','lanternfly']],
  [6993,['orthopterans']],[7002,['grasshoppers']],
  [7147,['fly','flies','true fly','true flies']],[34680,['hoverfly','hoverflies']],
  [7157,['mosquito','mosquitoes']],[41829,['crane fly','crane flies']],

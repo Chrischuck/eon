@@ -9,7 +9,7 @@ import {onPaper,checkPrint} from './museum-albums.mjs'
 import {clippingDigest} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
-import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {printSize} from './museum-regions.mjs'
 import {readPaintings} from './museum-art.mjs'
@@ -93,6 +93,7 @@ async function encode(row){
   assert.ok(occupancy>.005&&occupancy<(album==='sea'?0.96:0.78),'Empty or opaque artwork')
  }
  if(album==='bird')removeSticker(data,info.width,info.height)
+ if(album==='arcadia')trimExportFrame(data,info.width,info.height)
  const subject=paper?cutPrint(data,info.width,info.height,album,row).image:
   album==='sea'?await marineSpecimen(data,info.width,info.height):fitSpecimen(data,info.width,info.height)
  const options=paper?{quality:88,alphaQuality:94,effort:4}:album==='bird'?

@@ -106,20 +106,26 @@ const clearWingSheets=new Map([
  // True flies hold their wings farther back than damselflies and dragonflies.
  ['e15c621f1abc4c0528600609e08f401c0ed018518ab7cbcbd02a7d51a3b4a9ac',{reach:[1,1,1,1,1,1,1,1,1],end:1.12}],
  ['0cf4607d252457bcda54a5e209e17aebccd794ee6d4b95cebdcf0cd982e66125',{reach:[0,0,1,1,1,1,0,0,1],end:1.12}],
- ['324a990ad269dc2e48347429654af77a2828bafcd14fc63909d1ce2f61af93c6',{reach:[1,1,1,1],end:1.12}]
+ ['324a990ad269dc2e48347429654af77a2828bafcd14fc63909d1ce2f61af93c6',{reach:[1,1,1,1],end:1.12}],
+ // Cicadas can hold their forewings close together beyond the abdomen.
+ ['ad6a240179224919c326d4278d39923dd5b03553a91df91b653561205fc03bf0',{reach:[1,0,0,1,0,0,1,1,1],end:1.12}],
+ ['fe308fe4daa75d70c0c57148749776ef446f3fc4b83828fe12d26572937dcbe6',{reach:[0,1,0,1],end:1.12,tail:.74}]
 ])
-export function wingOpacity(rgba,w,l,t,r,b,reach=1,end=.7){
+export function wingOpacity(rgba,w,l,t,r,b,reach=1,end=.7,tail=1.5){
  const width=r-l+1,height=b-t+1
  const smooth=f=>f<=0?0:f>=1?1:f*f*(3-2*f)
  for(let y=t;y<=b;y++){
   const v=(y-t)/height
   const band=smooth((v-.04)/.06)*smooth((end-v)/.12)
   if(!band)continue
+  // The abdomen tapers before the gap between these long folded wings.
+  // Let the margin shrink with it instead of leaving two opaque stripes.
+  const taper=.14*smooth((v-tail+.28)/.28)
   for(let x=l;x<=r;x++){
    const k=4*(w*y+x)
    if(!rgba[k+3])continue
    const distance=Math.abs((x-l)/width-.5)
-   const side=smooth((distance-.065)/.068)*smooth((reach-distance)/.039)
+   const side=smooth((distance-.065+taper)/.068)*smooth((reach-distance)/.039)
    const low=Math.min(rgba[k],rgba[k+1],rgba[k+2])
    const wash=smooth((low-96)/145)
    rgba[k+3]=Math.round(rgba[k+3]*(1-.84*side*band*wash))
@@ -220,7 +226,7 @@ export async function encodeSheet(file,ids,onIssue){
    else console.warn('Check atlas boundary at '+id)
   }
   clearLooseWash(rgba,w,h)
-  if(glass?.reach[i])wingOpacity(rgba,w,left,top,right,bottom,glass.reach[i],glass.end)
+  if(glass?.reach[i])wingOpacity(rgba,w,left,top,right,bottom,glass.reach[i],glass.end,glass.tail)
   left=Math.max(0,left-2);top=Math.max(0,top-2)
   right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
   const extent=()=>Math.max(right-left+1,bottom-top+1)

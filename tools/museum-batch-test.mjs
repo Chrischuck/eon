@@ -15,7 +15,7 @@ import sharp from 'sharp'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {cutPrint,checkPlateMask,releasePaper,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -145,6 +145,12 @@ async function exerciseReview(file){
  assert.equal(data[at(50,98)+3],255)
  assert.equal(data.readUInt32BE(at(76,88)),0x882412fa)
  assert.equal(data.readUInt32BE(at(82,96)),0x282727fe)
+ data.fill(255)
+ data.writeUInt32BE(0x493923f7,at(54,83))
+ wingOpacity(data,width,0,0,99,99,1,1.12,.74)
+ assert.equal(data[at(50,45)+3],255)
+ assert.equal(data[at(53,82)+3],white)
+ assert.equal(data.readUInt32BE(at(54,83)),0x493923f7)
 }
 
 // Faint corner haze has no nearby ink. Keep the faint edges around a
@@ -207,6 +213,27 @@ async function exerciseReview(file){
   for(let x=12;x<info.width-12;x++)for(let y=3;y<6;y++)frame.writeUInt32BE(color,4*(info.width*y+x))
   assert.throws(()=>checkPlateMask(frame,info,'frame'),/Scan frame/)
  }
+ // The 640 px Arcadia raster once carried a faint outline that shrank
+ // the subject on the plate. It survived resizing at only 14% opacity.
+ const size=320,box=Buffer.alloc(size*size*4)
+ for(let y=108;y<212;y++)for(let x=68;x<252;x++)if(((x-160)/90)**2+((y-160)/50)**2<1){
+  box.writeUInt32BE(0xfffdf2ff,(size*y+x)*4)
+ }
+ const interior=Buffer.from(box)
+ for(let i=0;i<size;i++){
+  for(const j of [i,size*(size-1)+i,i*size,(i+1)*size-1])box.writeUInt32BE(0xffffff23,j*4)
+ }
+ const dimensions={width:size,height:size,channels:4}
+ assert.throws(()=>checkPlateMask(box,dimensions,'fine outline'),/Translucent scan frame/)
+ const touching=Buffer.from(box)
+ for(let y=0;y<=130;y++)touching.writeUInt32BE(0xffffffff,4*(size*y+160))
+ const untouched=Buffer.from(touching)
+ assert.equal(trimExportFrame(touching,size,size),false)
+ assert.deepEqual(touching,untouched)
+ assert.ok(trimExportFrame(box,size,size))
+ assert.deepEqual(box,interior)
+ assert.equal(trimExportFrame(box,size,size),false)
+ checkPlateMask(box,dimensions,'pale specimen')
  const binding=Buffer.from(data)
  for(let x=23;x<83;x++)if(x%5)binding.writeUInt32BE(0xe8ab5ab8,(15*info.width+x)*4)
  assert.ok(checkPlateMask(binding,info,'binding').straightMargin)

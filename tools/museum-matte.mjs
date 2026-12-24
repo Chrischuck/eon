@@ -648,7 +648,7 @@ function paperStrip(data,w,l,r,t,b){
 // A scan can have a transparent middle and still carry a page border.
 // Flag long thin rules at the edge of the subject, including dark bindings
 // and strips of paper which only survive along one side of the scan.
-function hasFrame(data,w,l,r,t,b){
+function hasFrame(data,w,l,r,t,b,threshold=96){
  const span=Math.max(r-l+1,b-t+1)
  const strip=Math.max(3,Math.round(span*.026))
  function side(start,step,inward,length,depth){
@@ -657,7 +657,7 @@ function hasFrame(data,w,l,r,t,b){
   const tolerance=Math.max(2,Math.round(span*.008))
   for(let x=0;x<length;x++,start+=step){
    let i=0
-   while(i<strip&&data[start+inward*i]<96)i++
+   while(i<strip&&data[start+inward*i]<threshold)i++
    if(i===strip)continue
    hits++
    if(i<tolerance)aligned++
@@ -671,9 +671,40 @@ function hasFrame(data,w,l,r,t,b){
   side(top,row,4,height,width)||side(top+(r-l)*4,row,-4,height,width)
 }
 
+// Some transparent artwork includes a faint outline of the export canvas.
+// Remove it only if all four sides are complete, with a completely clear
+// gap to the subject. A white petal, antenna or fin must never be clipped.
+export function trimExportFrame(data,w,h){
+ const edge=(offset,step,n)=>{
+  for(let i=0;i<n;i++,offset+=step)if(data[offset*4+3]<24)return false
+  return true
+ }
+ if(!edge(0,1,w)||!edge((h-1)*w,1,w)||!edge(0,w,h)||!edge(w-1,w,h))return false
+ const band=Math.max(3,Math.ceil(Math.min(w,h)*.006)),gap=band*4
+ if(gap*2>=Math.min(w,h))return false
+ const clear=(offset,step,n)=>{
+  for(let i=0;i<n;i++,offset+=step)if(data[offset*4+3])return false
+  return true
+ }
+ for(let i=band;i<gap;i++){
+  if(!clear(i*w+i,1,w-2*i)||!clear((h-i-1)*w+i,1,w-2*i)||
+     !clear(i*w+i,w,h-2*i)||!clear(i*w+w-1-i,w,h-2*i))return false
+ }
+ for(let y=0;y<h;y++){
+  const i=y*w*4
+  if(y<band||y>=h-band)data.fill(0,i,i+4*w)
+  else{
+   data.fill(0,i,i+4*band)
+   data.fill(0,i+(w-band)*4,i+4*w)
+  }
+ }
+ return true
+}
+
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
  let l=w,t=h,r=-1,b=-1,visible=0,clear=0,open=0
+ let left=w,top=h,right=-1,bottom=-1
  const rim=Math.max(2,Math.floor(Math.min(w,h)*.035))
  const edge=w*h-(w-2*rim)*(h-2*rim)
  // Walk the alpha channel by row. Only clear pixels need a margin test.
@@ -684,7 +715,9 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
    if(a<24){
     clear++
     if(outer||x<rim||x>=w-rim)open++
-   }else if(a>=96){
+   }else{
+    if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;bottom=y
+    if(a<96)continue
     visible++
     if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y
    }
@@ -694,6 +727,11 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
  assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
  assert.ok(!hasFrame(data,w,l,r,t,b),'Scan frame on '+name)
+ // Inspect the translucent extent too. A resized one-pixel border can sit
+ // well outside the opaque subject and retain less than 15% opacity.
+ if(Math.max(l-left,right-r,t-top,bottom-b)>2){
+  assert.ok(!hasFrame(data,w,left,right,top,bottom,24),'Translucent scan frame on '+name)
+ }
  assert.ok(!insetPanel(data,w,h,l,r,t,b),'Inset panel on '+name)
  return {straightMargin:paperStrip(data,w,l,r,t,b)}
 }
