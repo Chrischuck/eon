@@ -1487,6 +1487,19 @@
     ]
   },
   {
+    "id": 1898127, "latin": "Madagascarophis lolo",
+    "status": "region",
+    "place": "Northern Madagascar",
+    "description": "The ghost snake was described from a specimen found among the limestone pinnacles of Ankarana in northern Madagascar. The diamond marks the park area. An observation here leaves the limits of the species’ range uncertain.",
+    "sources": [
+      ["Ruane and colleagues · Ankarana, 2016","https://doi.org/10.1643/CH-15-346"],
+      ["The Reptile Database · Type locality","https://reptile-database.reptarium.cz/Madagascarophis/lolo"]
+    ],
+    "sites": [
+      [49.12,-12.94,"Ankarana, Diana Region",0]
+    ]
+  },
+  {
     "id": 1927712, "latin": "Puffinus spelaeus",
     "status": "EX",
     "place": "South Island, New Zealand",

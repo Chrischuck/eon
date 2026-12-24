@@ -59,7 +59,7 @@ The last category answers **where have members of this group been recorded?** It
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-The coverage report lists 83,942 entries in `comparisons`. Of these, 7,688 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
+The coverage report lists 83,942 entries in `comparisons`. Of these, 7,728 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
 For 54 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
@@ -69,9 +69,9 @@ The [regional importer](../tools/map_inventories.py) verifies the original table
 
 ### Reptile outlines
 
-[The GARD 1.7 dataset](https://zenodo.org/records/6499637) provides the first view for 10,024 species. On the [painted tree iguana](https://chrischuck.github.io/eon/?q=Liolaemus%20pictus&taxon=82663), compare the outline with park reports and specimen records. The outline estimates a range, the park reports cover regions, and individual specimens document collections.
+[The GARD 1.7 dataset](https://zenodo.org/records/6499637) provides the first view for 10,390 species. On the [painted tree iguana](https://chrischuck.github.io/eon/?q=Liolaemus%20pictus&taxon=82663), compare the outline with park reports and specimen records. The outline estimates a range, the park reports cover regions, and individual specimens document collections.
 
-[The importer](../tools/map-ranges.py) checks the whole species name, genus, family and reptile lineage. In the bundled tree, Liolaemidae and Opluridae have names without family ranks. Eon accepts those two specific nodes by both identifier and name. The family lookup also recognises five documented alternatives.
+[The importer](../tools/map-ranges.py) checks the whole species name, genus, family and reptile lineage. In the bundled tree, Liolaemidae, Opluridae, Pseudoxyrhophiidae and Psammophiidae have names without family ranks. Eon accepts those four specific nodes by both identifier and name. The family lookup also recognises five documented alternatives.
 
 | Family on map | Family in local tree |
 | --- | --- |
@@ -80,6 +80,15 @@ The [regional importer](../tools/map_inventories.py) verifies the original table
 | Pareatidae | [Pareidae](https://www.itis.gov/servlet/SingleRpt/SingleRpt?print_version=PRT&search_topic=TSN&search_value=1081286&source=to_print) |
 | Trogonophiidae | [Trogonophidae](https://www.uniprot.org/taxonomy/94418) |
 | Bolyeridae | [Bolyeriidae](https://www.gbif.org/taxon/87BZ8) |
+
+Some publications group several modern families together. The importer has a separate list of accepted combinations of source family, local node and genus for these cases. This keeps an old name for a large group from admitting every species in that group. The same exact binomial and unique match requirements still apply.
+
+- For colubrid snakes the list follows [the subfamilies of Colubridae](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0161070). The Philippine genera *Cyclocorus*, *Hologerrhum*, *Myersophis* and *Oxyrhabdium* now form [a distinct lineage](https://www.sciencedirect.com/science/article/abs/pii/S1055790317305729). Their earlier placements are checked separately for each genus.
+- The wider Lamprophiidae includes [several African and Malagasy lineages](https://par.nsf.gov/servlets/purl/10490059#page=4) that the local tree separates. See also the studies of [*Micrelaps* and *Brachyophis*](https://www.sciencedirect.com/science/article/pii/S105579032200313X) and [*Psammodynastes* and *Buhoma*](https://pmc.ncbi.nlm.nih.gov/articles/PMC11045840/).
+- For boas the accepted genera follow the [revised family groups](https://www.senckenberg.de/wp-content/uploads/2020/06/03_vertebrate_zoology_70_3_2020_Georgalis.pdf#page=4) and the [checklist by genus](https://westindianboas.org/west-indian-boas/). For *Xenotyphlops* see the [revision of blindsnakes](https://pubmed.ncbi.nlm.nih.gov/25081272/).
+- Lizard matches are limited to [*Alopoglossus*](https://www.repfocus.dk/Alopoglossidae.html), [*Gymnodactylus*](https://geckoevolution.org/publications/Gamble_etal_2008_ZS.pdf#page=9) and [*Ophiodes*](https://www.hedgeslab.org/pubs/302.pdf#page=1) for their respective older classifications.
+
+One example is the [ghost snake](https://chrischuck.github.io/eon/?q=Madagascarophis%20lolo&taxon=1898127). [Ruane and colleagues](https://doi.org/10.1643/CH-15-346) used Lamprophiidae in their original description. Eon’s local tree puts *Madagascarophis* in Pseudoxyrhophiidae. Under **Records**, switch from the study in Ankarana to the published range. Both views describe the same species.
 
 The [Round Island burrowing boa](https://chrischuck.github.io/eon/?q=Bolyeria%20multocarinata&taxon=1542753) went extinct. Eon keeps only its historical island record. The [Tongan ground skink](https://chrischuck.github.io/eon/?q=Tachygyia%20microlepis&taxon=1545933) also has only historical locations here. For that species the label describes the dates of the evidence and leaves its survival open.
 

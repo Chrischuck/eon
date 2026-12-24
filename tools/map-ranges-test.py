@@ -4,9 +4,24 @@ import runpy
 
 import journey_catalog as c
 
-identity = runpy.run_path(str(Path(__file__).with_name('map-ranges.py')))['reptile_identity']
+source = runpy.run_path(str(Path(__file__).with_name('map-ranges.py')))
+identity = source['reptile_identity']
 c.load()
+for rows in source['HISTORIC_FAMILIES'].values():
+    for node, (name, genera) in rows.items():
+        assert c.name(node) == name
+        assert c.ranks[node] == 3 or source['UNRANKED'].get(node) == name
+        assert len(set(genera.split())) == len(genera.split())
+
 for tid, latin, family in (
+        (1898127, 'Madagascarophis lolo', 'Lamprophiidae'),
+        (184164, 'Malpolon monspessulanus', 'Lamprophiidae'),
+        (184168, 'Pseudaspis cana', 'Lamprophiidae'),
+        (2056556, 'Cyclocorus nuchalis', 'Colubridae'),
+        (1898127, 'Madagascarophis lolo', 'Pseudoxyrhophiidae'),
+        (51850, 'Acrantophis dumerili', 'Boidae'),
+        (1720245, 'Calamaria septentrionalis', 'Colubridae'),
+        (298114, 'Gymnodactylus geckoides', 'Phyllodactylidae'),
         (43600, 'Liolaemus scapularis', 'Liolaemidae'),
         (44148, 'Oplurus saxicola', 'Opluridae'),
         (28377, 'Anolis carolinensis', 'Dactyloidae'),
@@ -19,6 +34,10 @@ for tid, latin, family in (
     assert not identity(tid, latin + ' minor', family)
     assert not identity(tid, latin, 'Otheridae')
     assert not identity(tid, latin.split()[0], family)
+assert not identity(2056556, 'Cyclocorus nuchalis', 'Lamprophiidae')
+assert not identity(2056556, 'Cyclocorus nuchalis', 'Natricidae')
+assert not identity(1898127, 'Madagascarophis lolo', 'Colubridae')
+assert not identity(184164, 'Malpolon monspessulanus', 'Colubridae')
 assert not identity(1546062, 'Xylophis captaini', 'Xenodermatidae')
 assert not identity(28377, 'Anolis carolinensis', 'Iguanidae')
 assert not identity(43600, 'Liolaemus scapularis', 'Opluridae')

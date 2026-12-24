@@ -176,9 +176,10 @@ def outlines(parts):
     return rings
 
 
-# The two named lineages have no family rank in this NCBI snapshot.
-# Only these precise nodes can stand for an unranked family in GARD.
-UNRANKED = {223784: 'Liolaemidae', 43602: 'Opluridae'}
+# These lineages have no family rank in this NCBI snapshot. Require a
+# unique node and verify the spelling before using the name.
+UNRANKED = {223784: 'Liolaemidae', 43602: 'Opluridae',
+            184160: 'Pseudoxyrhophiidae', 184162: 'Psammophiidae'}
 
 # Older family names on the 2022 maps. Keep the replacement narrow.
 # Other families with similar spellings and newly split groups need
@@ -191,6 +192,54 @@ FAMILY_NAMES = {
     'Bolyeridae': (1542756, 'Bolyeriidae'),
 }
 
+# Wider historical families on 2022 outlines. Each row specifies the
+# single accepted local node and the genera reviewed in this edition.
+# Never allow every member of an older group to supply another's map.
+HISTORIC_FAMILIES = {
+    'Colubridae': {
+        186544: ('Calamariidae', 'Calamaria Calamorhabdium Collorhabdium Etheridgeum '
+                 'Macrocalamus Pseudorabdion Rabdion'),
+        1331680: ('Sibynophiidae', 'Scaphiodontophis Sibynophis'),
+        1390229: ('Dipsadidae', 'Atractus Helicops Ninia Rhadinella'),
+        169862: ('Natricidae', 'Blythia Helophis Opisthotropis Rhabdophis '
+                 'Rhabdops Smithophis Thamnophis'),
+        1419189: ('Grayiidae', 'Grayia'),
+        2811533: ('Cyclocoridae', 'Cyclocorus Myersophis'),
+    },
+    'Dipsadinae': {
+        1390229: ('Dipsadidae', 'Adelphicos Apostolepis Dipsas Philodryas Rhadinella'),
+    },
+    'Natricidae': {
+        2811533: ('Cyclocoridae', 'Hologerrhum'),
+    },
+    'Lamprophiidae': {
+        184160: ('Pseudoxyrhophiidae', 'Alluaudina Amplorhinus Brygophis Compsophis Ditypophis '
+                 'Dromicodryas Duberria Heteroliodon Ithycyphus Langaha Leioheterodon Liophidium '
+                 'Liopholidophis Lycodryas Madagascarophis Micropisthodon Pararhadinaea '
+                 'Parastenophis Phisalixella Pseudoxyrhopus Thamnosophis'),
+        184162: ('Psammophiidae', 'Dipsina Hemirhagerrhis Malpolon Mimophis Psammophis '
+                 'Psammophylax Rhamphiophis'),
+        8598: ('Atractaspididae', 'Atractaspis Homoroselaps'),
+        3839232: ('Prosymnidae', 'Prosymna'),
+        3839233: ('Pseudaspididae', 'Buhoma Pseudaspis Pythonodipsas'),
+        3843550: ('Micrelapidae', 'Brachyophis Micrelaps'),
+        3843551: ('Psammodynastidae', 'Psammodynastes'),
+        2811533: ('Cyclocoridae', 'Oxyrhabdium'),
+    },
+    'Boidae': {
+        196245: ('Erycidae', 'Eryx'),
+        3843544: ('Candoiidae', 'Candoia'),
+        3843547: ('Ungaliophiidae', 'Exiliboa Lichanura Ungaliophis'),
+        3843546: ('Sanziniidae', 'Acrantophis Sanzinia'),
+        3843545: ('Charinaidae', 'Charina'),
+        3843543: ('Calabariidae', 'Calabaria'),
+    },
+    'Gymnophthalmidae': {3843549: ('Alopoglossidae', 'Alopoglossus')},
+    'Phyllodactylidae': {8561: ('Gekkonidae', 'Gymnodactylus')},
+    'Anguidae': {2024737: ('Diploglossidae', 'Ophiodes')},
+    'Xenotyphlopidae': {34978: ('Typhlopidae', 'Xenotyphlops')},
+}
+
 
 def reptile_identity(tid, latin, family):
     """Check the full name, genus, family and non-avian branch together."""
@@ -199,15 +248,21 @@ def reptile_identity(tid, latin, family):
     line = c.ancestors(tid)
     if 8457 not in line or 8782 in line:
         return False
-    if [c.name(j) for j in line if c.ranks[j] == 2] != [latin.split(' ')[0]]:
+    genus = latin.split(' ')[0]
+    if [c.name(j) for j in line if c.ranks[j] == 2] != [genus]:
         return False
-    ranked = [(j, c.name(j)) for j in line if c.ranks[j] == 3]
-    if len(ranked) == 1:
-        node, name = ranked[0]
-        return name == family or FAMILY_NAMES.get(family) == (node, name)
-    if ranked:
+    ranked = [j for j in line if c.ranks[j] == 3]
+    if not ranked:
+        ranked = [j for j in line if c.ranks[j] == 0 and j in UNRANKED
+                  and UNRANKED[j] == c.name(j)]
+    if len(ranked) != 1:
         return False
-    return any(c.ranks[j] == 0 and UNRANKED.get(j) == family == c.name(j) for j in line)
+    node = ranked[0]
+    name = c.name(node)
+    if name == family or FAMILY_NAMES.get(family) == (node, name):
+        return True
+    historical = HISTORIC_FAMILIES.get(family, {}).get(node)
+    return bool(historical and historical[0] == name and genus in historical[1].split())
 
 
 def reptiles(folder):

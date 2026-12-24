@@ -81,6 +81,7 @@ try{
    ['Megatherium americanum',2546660,[-59.1,-34.56],'Extinct','Extinct',/Luján/],
    ['Mammut pacificus',3383205,[-117.04,33.68],'Extinct','Extinct',/Diamond Valley Lake/],
    ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
+   ['Madagascarophis lolo',1898127,[49.12,-12.94],'Published regions','',/Ankarana/],
    ['Bolyeria multocarinata',1542753,[57.78,-19.85],'Extinct','Extinct',/1975/],
    ['Chioninia coctei',161960,[-24.68,16.65],'Extinct','Extinct',/Raso/],
    ['Leiocephalus eremitus',3148246,[-75.01,18.41],'Extinct','Extinct',/Navassa/],
@@ -133,6 +134,7 @@ try{
     assert.equal(await page.evaluate(()=>regional),null)
    }
    if(status&&status!=='Conservation history')assert.equal(await page.locator('.switchMap').count(),0)
+   if(id===1898127)assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['gard'])
    if(id===3146346)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'archive')
    if([82663,109441,167112,44151,44147].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['gard','archive'])
