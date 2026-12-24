@@ -61,6 +61,7 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('systematic_list', type=Path)
     args = parser.parse_args()
-    for row in extract(args.systematic_list.read_text(encoding='utf-8'),
-                       Path(__file__).with_name('curtis-reviewed.tsv').read_text(encoding='utf-8')):
+    ledger = '\n'.join(Path(__file__).with_name(file).read_text(encoding='utf-8').rstrip('\r\n')
+                       for file in ('curtis-reviewed.tsv', 'wings-reviewed.tsv'))
+    for row in extract(args.systematic_list.read_text(encoding='utf-8'), ledger):
         print(row)

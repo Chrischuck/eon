@@ -262,6 +262,8 @@ python3 tools/museum-shells.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-insects.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-wings.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 node tools/museum-import.mjs commons "$dir" --preview
@@ -274,6 +276,10 @@ For [*Illustrated Index of British Shells*](https://archive.org/details/illustra
 Only [reviewed figures](../tools/sowerby-reviewed.tsv) enter the album. Each row contains a taxon ID, file and figure identifier, scientific name, checklist key, original SHA-1 and a rectangle in source pixels (left, top, width, height). Compare the printed number and the book’s description, hold uncertain historical names, then inspect the transparent figure on navy. Keep just one view of a species. [Reviewed lookalikes](../tools/museum-similar.tsv) group similar drawings by review number, species and the exact SHA-256 of each exported WebP. A changed file must pass the similarity check again.
 
 John Curtis’s [*British Entomology*](https://www.biodiversitylibrary.org/bibliography/8148) often shows an insect, a flowering plant and several anatomical studies on the same sheet. [The reader](../tools/museum-insects.py) checks the volume, artist, public domain declaration and library credit. It looks for the insect name in both the category and the insect caption, then checks the accepted binomial, genus and family against the Catalogue of Life and Eon’s insect lineage. The [review file](../tools/curtis-reviewed.tsv) uses the same columns as the shells. Choose one identifiable adult and check the wing membranes, legs and antennae on a dark background. Leave out uncertain identities and any figures that cannot be separated from the plant.
+
+The [Amsterdam reader](../tools/museum-wings.py) uses [mounted butterflies and moths](https://commons.wikimedia.org/wiki/Category:Lepidoptera_in_Iconographia_Zoologica). A sheet can carry a genus title and several views. Check the name beside the figure, the species category on Commons, and the family's entry in the pinned Catalogue of Life. Save a single adult, with its antennae and wing margins intact. Leave the original in the collection link.
+
+Each [review](../tools/wings-reviewed.tsv) records the local taxon, page slug, accepted name, catalogue key, original SHA-1, sheet heading, identification method, epithet, JPEG SHA-256 and crop in pixels. Use `caption` when the metadata names the species and `inscription` when you verified its handwritten or printed label on the mount. Document any change of spelling in [the source notes](sources.md). Preserve white markings separately from clear areas between veins.
 
 The [UKMoths systematic list](https://www.ukmoths.org.uk/systematic-list/) supplies English names for many of the moths in these plates. To refresh them, save the list locally and run the command below. Review the changes to [moth-names.tsv](../assets/museum/moth-names.tsv) before rebuilding the museum index. The importer requires a single English name, an exact binomial and a matching species link. The index checks the species ID and lineage again. A name in a field guide gives no evidence of a living population.
 

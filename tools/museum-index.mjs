@@ -8,7 +8,7 @@ import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
 import {reviewedWalcott,walcottAccount} from './museum-walcott.mjs'
-import {printLineage,reviewedBleeker} from './museum-commons.mjs'
+import {printLineage,reviewedMount} from './museum-commons.mjs'
 import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
 
@@ -208,19 +208,19 @@ export function compileMuseum({ranks,record,label,path}){
    const [,,family,,key,code]=row.proof
    assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong print family for '+latin)
    assert.ok(printLineage(row,ids),'Wrong biological group for '+latin)
-   const scan=slug.endsWith('-bleeker')?reviewedBleeker(row):null
+   const scan=slug.endsWith('-bleeker')?reviewedMount(row):null
    const original=scan&&scan.earlier!=='-'?scan.printed:
     {1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)
-   if(scan){
-    assert.ok(ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong fish genus for '+latin)
-    if(original){
-     credit.push(scan.earlier)
-     // The historical snake eel spelling is also the current name of a
-     // swamp eel (3000920). Keep it in the credit only for that figure.
-     if(original!=='Ophichthys polyophthalmus')otherNames.set(id,[...otherNames.get(id)||[],original])
-    }
+   if(scan||slug.endsWith('-wings')){
+    assert.ok(ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong genus for '+latin)
+   }
+   if(scan&&original){
+    credit.push(scan.earlier)
+    // The historical snake eel spelling is also the current name of a
+    // swamp eel (3000920). Keep it in the credit only for that figure.
+    if(original!=='Ophichthys polyophthalmus')otherNames.set(id,[...otherNames.get(id)||[],original])
    }
   }
   if(album==='walcott'){
@@ -272,7 +272,7 @@ export function compileMuseum({ranks,record,label,path}){
   }
   const english=mothNames.get(id)
   if(english){
-   assert.ok(album==='commons'&&slug.includes('-insects-')&&credit.length===5)
+   assert.ok(album==='commons'&&(slug.includes('-insects-')||slug.endsWith('-wings'))&&credit.length===5)
    if(display!==latin)otherNames.set(id,[...otherNames.get(id)||[],english])
    credit.push(latin.toLowerCase().replace(' ','-'))
    mothNames.delete(id)

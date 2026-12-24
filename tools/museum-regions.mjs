@@ -261,7 +261,7 @@ export const shoots=new Map([
 const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-kawahara","41714961-kawahara","41739166-kawahara"])
 export function printSize(slug){
  if(slug.startsWith('1970.355.'))return 800
- if(/-(shells|insects)-/.test(slug)||atNativeSize.has(slug)||/-(amsterdam|bleeker)$/.test(slug))return 2048
+ if(/-(shells|insects)-/.test(slug)||atNativeSize.has(slug)||/-(amsterdam|bleeker|wings)$/.test(slug))return 2048
  return /-(kawahara|cooke|clarke)$/.test(slug)?1280:640
 }
 
@@ -889,6 +889,10 @@ omitMasks.set('14785905-insects-8-765',[[[0.1,0.728],[0.154,0.741],[0.17,0.715],
 omitMasks.set('56684528-bleeker',[[[0,0],[1,0],[1,0.032],[0.599,0.022],[0.31,0.058],[0,0.034]]])
 omitMasks.set('56684479-bleeker',[[[0,0.632],[0.288,0.555],[0.548,0.658],[0.51,1],[0,1]],[[0,0],[0.612,0],[0.433,0.188],[0.259,0.109],[0,0.039]]])
 omitMasks.set('56684401-bleeker',[[[0.940,0],[1,0],[1,1],[0.931,1],[0.938,0.817],[0.965,0.761],[0.971,0.747],[0.971,0.728],[0.957,0.705]]])
+
+// Trim the adhesive left below two sets of hindwings.
+omitMasks.set('56369869-wings',[[[0.53,0.957],[0.742,0.957],[0.742,1],[0.53,1]]])
+omitMasks.set('56370285-wings',[[[0.56,0.785],[0.792,0.785],[0.792,1],[0.56,1]]])
 
 for(const regions of [fine,pale,focus])for(const [slug,row] of regions){
  const [l,t,r,b]=row

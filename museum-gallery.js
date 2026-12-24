@@ -23,6 +23,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  lindenia:'lindenia',lindeniaiconographiedesorchidees:'lindenia',iconographiedesorchidees:'lindenia',
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',
  sylva:'sylva',northamericansylva:'sylva',thenorthamericansylva:'sylva',redoute:'sylva',pierrejosephredoute:'sylva',
+ amsterdamlepidoptera:'wings',amsterdambutterflies:'wings',amsterdammoths:'wings',
  bleeker:'bleeker',pieterbleeker:'bleeker',atlasichthyologique:'bleeker',
  britishentomology:'insects',johncurtis:'insects',
  britishshells:'shells',illustratedindexofbritishshells:'shells',georgebrettinghamsowerbyii:'shells',gbsowerbyii:'shells',
@@ -45,7 +46,10 @@ function plateOrigin(credit){
  return museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
 }
 function matchesPlate(p,term){
- if(Object.hasOwn(sourceTerms,term))return plateSource(p.credit)===sourceTerms[term]
+ if(Object.hasOwn(sourceTerms,term)){
+  const source=sourceTerms[term],collection=plateSource(p.credit)
+  return collection===source||source==='amsterdam'&&(collection==='wings'||collection==='bleeker')
+ }
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
  if(Object.hasOwn(museumSynonyms,term))return museumSynonyms[term][0]===p.id
  return !term||p.names.some(n=>n.includes(term))||String(p.id)===term

@@ -191,6 +191,14 @@ function removeScale(px,w,h,ink){
  }
 }
 
+// The engraved antennae on these two butterflies are dotted lines.
+// Keep the disconnected ink inside the reviewed areas, leaving the
+// paper between dots and the figure number above the head transparent.
+const antennae=new Map([
+ ['56369760-wings',[[.34,.06,.464,.35],[.52,.06,.65,.35]]],
+ ['56463140-wings',[[.395,.226,.455,.336],[.52,.226,.594,.336]]]
+])
+
 // Label connected ink. Keep the main illustration, including separated
 // pieces where thin engraved stems briefly disappear into the paper.
 function selectSubject(score,w,h,fish,slug,single=false){
@@ -230,6 +238,12 @@ function selectSubject(score,w,h,fish,slug,single=false){
  assert.ok(first&&first.mass>n*.00045,'No distinct specimen found')
  const keep=new Uint8Array(id+1)
  keep[first.id]=1
+ for(const [x0,y0,x1,y1] of antennae.get(slug)||[]){
+  for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
+   const j=y*w+x
+   if(labels[j]&&score[j]>48)keep[labels[j]]=1
+  }
+ }
  // A page often contains enlarged seeds or dissections inside the bounding
  // box of the plant. Use distances to ink, not distances to rectangles.
  const nearby=new Uint8Array(n),eligible=new Uint8Array(id+1)
@@ -434,7 +448,7 @@ export function cutPrint(px,w,h,album,row){
   finishMargins(matte,paper,w,h,row.slug)
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- const fitted=watercolour||shell||row.slug.includes('-insects-')||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
+ const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
  return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
 }
 
@@ -650,7 +664,33 @@ function featherInk(paper,matte,score,w,h,l,r,t,b){
 // Adjust the ink threshold on discolored sheets before tracing the wings.
 // Each entry specifies gain and fade, then optionally the widest gap
 // in an outline to bridge and the bounds for restoring pale interiors.
+const isInsectPrint=slug=>slug.includes('-insects-')||slug.endsWith('-wings')
 const insectInk=new Map([
+ ['56369837-wings',[1.13,0,2,[0.15,0.24,0.9,0.78]]],
+ ['56370556-wings',[1.65,0]],
+ ['56370616-wings',[2.15,0,5,[0.08,0.31,0.93,0.82]]],
+ ['56371107-wings',[1.13,0,1,[0.25,0.29,0.74,0.76]]],
+ ['56463040-wings',[1.16,0,3,[0.09,0.17,0.95,0.87]]],
+ ['56463046-wings',[1.23,0,3,[0.09,0.23,0.9,0.88]]],
+ ['56369635-wings',[1.31,0,3,[0.08,0.08,0.94,0.85]]],
+ ['55443434-wings',[1,41]],
+ ['56369549-wings',[1.75,0]],
+ ['56370610-wings',[1.7,0,3,[0.08,0.22,0.9,0.89]]],
+ ['56369497-wings',[1.23,0]],
+ ['56370143-wings',[1.15,0,4,[0.08,0.1,0.94,0.86]]],
+ ['56370280-wings',[1,14]],
+ ['56463246-wings',[1.55,0,9,[0.055,0.29,0.94,0.88]]],
+ ['56463248-wings',[1.3,0,9,[0.13,0.35,0.85,0.87]]],
+ ['56369869-wings',[1.35,0,3,[0.1,0.12,0.89,0.52]]],
+ ['56369867-wings',[1.06,0,2,[0.16,0.09,0.88,0.85]]],
+ ['56463069-wings',[1.12,0,3,[0.06,0.13,0.94,0.82]]],
+ ['56369760-wings',[1.26,0]],
+ ['56370067-wings',[1.12,0,2,[0.08,0.13,0.92,0.84]]],
+ ['56370555-wings',[1.14,0,3,[0.18,0.21,0.94,0.87]]],
+ ['56463140-wings',[1.14,10,4,[0.08,0.12,0.92,0.77]]],
+ ['56463157-wings',[1.22,0,4,[0.13,0.2,0.86,0.88]]],
+ ['56462972-wings',[1.12,0,2,[0.08,0.18,0.9,0.78]]],
+ ['56370285-wings',[1,12]],
  ['10736000-insects-1-32',[1.3,0]],
  ['10727157-insects-1-6',[1.25,0]],
  ['10864145-insects-1-43',[1,6]],
@@ -716,7 +756,7 @@ function bleekerInk(paper,score){
 }
 
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
- const insect=row.slug.includes('-insects-')
+ const insect=isInsectPrint(row.slug)
  const score=paperField(paper,w,h,insect||watercolour||album==='walcott')
  if(insect){
   const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
@@ -836,12 +876,12 @@ export function releasePaper(px,matte,w,h,l,r,t,b){
  }
 }
 
-// Some figures were printed lengthwise to fit a portrait sheet. Restore
-// the swimming orientation without mirroring the asymmetry of flatfish.
+// Some figures were printed sideways to fit their sheets. Restore their
+// orientation without mirroring any asymmetric markings.
 const printTurns=new Map([
  ['54964125-bleeker',90],['56684444-bleeker',90],['56684480-bleeker',90],
  ['56684557-bleeker',90],['54961422-bleeker',90],['54961426-bleeker',90],
- ['54961545-bleeker',270]
+ ['54961545-bleeker',270],['56369497-wings',90],['56369550-wings',90]
 ])
 function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b,turn){
  const width=r-l+1,height=b-t+1

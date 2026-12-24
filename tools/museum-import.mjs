@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {clippingDigest,reviewedBleeker,reviewedFigure} from './museum-commons.mjs'
+import {clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -59,10 +59,10 @@ async function encode(row){
    assert.ok(!full&&format==='jpeg'&&width===1280&&height>=970&&height<=3483,'Bad Amsterdam scan')
    assert.equal(sha(fs.readFileSync(file)),clippingDigest(row.slug),'Mounted print changed since review')
   }
-  else if(row.slug.endsWith('-bleeker')){
+  else if(/-(bleeker|wings)$/.test(row.slug)){
    const region=reviewedFigure(row)
    assert.ok(!full&&format==='jpeg'&&width===1280&&height>=480&&height<=3500)
-   assert.equal(sha(fs.readFileSync(file)),reviewedBleeker(row).hash,'Changed mounted fish image')
+   assert.equal(sha(fs.readFileSync(file)),reviewedMount(row).hash,'Changed mounted image')
    assert.ok(region.left+region.width<=width&&region.top+region.height<=height)
    input.extract(region)
   }

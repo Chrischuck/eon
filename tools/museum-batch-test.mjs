@@ -17,7 +17,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,reviewedFigure,reviewedBleeker,commonsURL,printLineage} from './museum-commons.mjs'
+import {checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -442,6 +442,22 @@ for(const [i,value] of [[1,crab.proof[1].replace('pholadis','pisum')],[1,'Pinnot
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...crab,proof}))
 }
+// A generic heading on a mounted insect cannot establish a species alone.
+const tau={id:469311,slug:'56370442-wings',latin:'Aglia tau',
+ proof:['Aglia tau','Aglia - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBAINV0274 056 06 0122.tif',
+ 'Saturniidae','inscription','col-65QZC','55434','PD-Art (PD-old-70-expired)','31b017e075a22402596705b202b3262d95aa4158']}
+checkCommonsProof(tau)
+assert.deepEqual(reviewedFigure(tau),{left:190,top:373,width:930,height:653})
+assert.deepEqual(reviewedMount(tau),{heading:'Aglia',basis:'inscription',
+ hash:'33ae7f9a58ff484716585c4dc0c16d332e20d0f51bde01a15b4225e84cb3998f'})
+assert.ok(printLineage(tau,[33208,50557,7088]))
+assert.ok(!printLineage(tau,[33208,50557]))
+for(const [i,value] of [[1,tau.proof[1].replace('Aglia','Anartia')],[3,'caption'],[4,'col-3HVC2'],[5,'1010'],[7,'b'.repeat(40)]]){
+ const proof=tau.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...tau,proof}))
+}
+assert.throws(()=>checkCommonsProof({...tau,id:681832}))
 // A historical synonym is valid only on its own reviewed figure.
 const moray={id:1405569,latin:'Gymnothorax tile',slug:'54964065-bleeker',
  proof:['Gymnothorax tile','Muraena tile - 1864 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ15300084.tif',
@@ -450,7 +466,7 @@ checkCommonsProof(moray)
 assert.ok(printLineage(moray,[33208,7898,46660]))
 assert.ok(!printLineage(moray,[33208,6752]))
 assert.deepEqual(reviewedFigure(moray),{left:56,top:191,width:1091,height:392})
-assert.deepEqual(reviewedBleeker(moray),{printed:'Muraena tile',earlier:'44L75',
+assert.deepEqual(reviewedMount(moray),{printed:'Muraena tile',earlier:'44L75',
  hash:'41b80d7252f39b1859dcfc9c3e78601d2f2914b1169a8605940fcbc3fa323b39'})
 for(const [i,value] of [[1,moray.proof[1].replace('tile','fimbriata')],[3,'both'],[4,'col-3HVC2'],[5,'1108'],[6,'PD-author'],[7,'a'.repeat(40)]]){
  const proof=moray.proof.slice()
