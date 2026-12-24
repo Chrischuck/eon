@@ -65,6 +65,7 @@ const cladeNames=new Map([
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [6961,['odonates']],[2510002,['dragonfly','dragonflies']],[50488,['damselfly','damselflies']],
+ [6933,[]],[7088,[]],
  [30001,['springtails']],[6752,['true crabs']],[6683,['decapods']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
@@ -136,6 +137,10 @@ export function compileMuseum({ranks,record,label,path}){
   const family=ids.find(k=>ranks[k]===3)
   if(family)names.push(label(family))
   for(const key of ids)if(cladeNames.has(key))names.push(...cladeNames.get(key),label(key))
+  // These common names describe the members left over after removing
+  // a nested branch. Keep the scientific order searchable in its entirety.
+  if(ids.includes(7088)&&!ids.includes(37572))names.push('moths')
+  if(ids.includes(6933)&&!ids.includes(6935))names.push('mites')
   const terms=new Set([display.toLowerCase(),latin.toLowerCase()])
   const aliases=[]
   for(const name of names){
@@ -279,6 +284,8 @@ export function compileMuseum({ranks,record,label,path}){
   }
  }
  clades.octopus=clades.octopuses
+ clades.moth=clades.moths='moths'
+ clades.mite=clades.mites='mites'
  Object.assign(portraits,supplemental)
  for(const [id,label] of nameLabels)if(portraits[id]){
   assert.ok(portraits[id][6]&&!historyLabels.has(id),'A disputed name needs its own field note '+id)
