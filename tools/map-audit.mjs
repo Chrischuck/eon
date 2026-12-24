@@ -21,7 +21,7 @@ const table=code=>JSON.parse(gunzipSync(Buffer.from(code,'base64')))
 const [raw,areas,checklists]=table(mapIndex[0])[0]
 const bits=Buffer.from(raw,'base64'),present=id=>!!(bits[id>>>3]&(1<<(id&7)))
 assert.equal(bits.length,Math.ceil(n/8))
-const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged']
+const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic']
 const types=new Uint8Array(n),areaTypes=new Uint8Array(n)
 const supported=new Uint8Array(n)
 const byRank=['','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
@@ -90,7 +90,14 @@ for(const s of supplements){
 }
 assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
  Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
-const sampled={}
+const sampled={},nativeWaters={},waterIDs=new Set()
+const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
+for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
+ assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
+ assert(/^@[1-8][0-9](?:\/[A-Z0-9]{2,5})?$/.test(key))
+ assert(typeof place==='string'&&place.length>0&&place.length<80&&!/[<>]/.test(place))
+ assert(Math.max(Math.abs(x),Math.abs(y))>1)
+}
 const checked=new Set(),protectedHistory=new Set()
 function checkRow(id,row,depth=0,secondary=false){
  assert(depth<3)
@@ -134,6 +141,16 @@ function checkRow(id,row,depth=0,secondary=false){
   assert([7898,7777,7878,7745].some(i=>path(id).includes(i)))
   assert(y>=0&&row[3]>=0&&(!y||!x[0][3]))
   for(const [lon,lat,name,status] of x)assert(validXY(lon,lat)&&name&&[0,1].includes(status))
+ }else if(type==='aquatic'){
+  assert(Number.isInteger(x)&&x!==0&&binomial.test(label(id)))
+  assert(path(id).includes(33208)&&[7898,7777,7878,7745].some(i=>path(id).includes(i))===(x>0))
+  assert(y.length&&y.length<=12&&new Set(y).size===y.length&&y.every(regionKey))
+  if(y.some(v=>String(v).includes('/')))assert(!/^@\d+$/.test(y[0]))
+  if(!depth){
+   assert(!waterIDs.has(x),'Aquatic record assigned twice '+x)
+   waterIDs.add(x)
+   inc(nativeWaters,(x>0?'fishbase':'sealifebase')+(secondary?'Alternate':'Primary'))
+  }
  }else if(type==='ocean'){
   assert(Number.isInteger(x)&&x>0&&y.length>0&&y.length<=12)
   for(const v of y){
@@ -197,7 +214,8 @@ function checkRow(id,row,depth=0,secondary=false){
  const alternate=alternateLayer(row)
  if(alternate){
   assert.equal(depth,0)
-  assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
+  if(['grid','archive','ocean'].includes(type))assert.equal(alternate[0],'aquatic')
+  else assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
    ['gard','basin'].includes(alternate[0])&&!['EX','EW','recovery'].includes(row[5]))
   assert(!secondary)
   checkRow(id,alternate,0,true)
@@ -206,7 +224,7 @@ function checkRow(id,row,depth=0,secondary=false){
   assert.deepEqual(alternate?row.slice(0,-1):row,byId.get(id),'Map differs from vetted data for '+id)
   checked.add(id)
  }
- if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist'].includes(type))){
+ if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic'].includes(type))){
   inc(sampled,type)
   for(const p of readLocations(row,areas,checklists).points){
    assert(p.name&&validXY(p.x,p.y))
@@ -274,6 +292,7 @@ for(let id=2;id<n;id++){
 assert.equal(Object.values(illustrated).reduce((a,b)=>a+b,0),Object.keys(registry).length)
 if(plateGaps.length)console.warn('Plates with only a relative’s location',plateGaps.length,plateGaps.slice(0,20))
 if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated plates still rely on a relative’s map')
+assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(totals,metadata.counts)
 assert.deepEqual(found,metadata.directSources)
 assert.deepEqual(closest,metadata.sharedRank)

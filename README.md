@@ -57,7 +57,9 @@ Select **Records** to see the species name, place, date when available and the s
 
 Try the [deathstalker scorpion along the Nile](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestriatus&taxon=6883). Open the [pea puffer](https://chrischuck.github.io/eon/?q=Carinotetraodon%20travancoricus&taxon=1220767) to switch between published sites and drainage basins. Zoom in on the [red-footed tortoise](https://chrischuck.github.io/eon/?species=redfoot) to inspect its range outline.
 
-Every searchable cellular record has a map. **1,575,665 entries** have geographic evidence linked to the entry itself. Another 198 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,069,206 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+The [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905) has both occurrence records and a native-water report. Open **Records** and choose **Show native waters** to compare them. This view is available for 55,460 species. Diamonds show the reporting region, which can be much larger than the habitat.
+
+Every searchable cellular record has a map. **1,581,939 entries** have geographic evidence linked to the entry itself. Another 198 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,062,932 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>

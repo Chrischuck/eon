@@ -1,16 +1,17 @@
 {
   "counts": {
     "clusters": 67122,
-    "direct": 1575665,
+    "direct": 1581939,
     "historical": 198,
     "nameLink": 1,
-    "relatives": 1069206,
+    "relatives": 1062932,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
   "cubeBatches": 1737,
   "directSources": {
     "ants": 3362,
+    "aquatic": 6274,
     "archive": 847872,
     "basin": 12063,
     "catalogue": 26844,
@@ -26,15 +27,21 @@
     "vert": 22,
     "voucher": 126
   },
-  "sharedRank": {
-    "clade": 6776,
-    "class": 19540,
-    "domain": 58423,
-    "family": 102281,
-    "genus": 807230,
-    "kingdom": 11053,
-    "order": 48832,
-    "phylum": 15071
+  "nativeWaters": {
+    "fishbaseAlternate": 17893,
+    "fishbasePrimary": 2933,
+    "sealifebaseAlternate": 31293,
+    "sealifebasePrimary": 3341
   },
-  "supportedBranches": 109706
+  "sharedRank": {
+    "clade": 6764,
+    "class": 19511,
+    "domain": 58423,
+    "family": 101010,
+    "genus": 802322,
+    "kingdom": 11053,
+    "order": 48780,
+    "phylum": 15069
+  },
+  "supportedBranches": 109875
 }

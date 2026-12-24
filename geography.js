@@ -9,6 +9,9 @@ const geographicSources={
  environmental:['European Nucleotide Archive · environmental samples','https://www.gbif.org/dataset/583d91fe-bbc0-4b4a-afe1-801f88263016'],
  catalogue:['Catalogue of Life · 2026 Base','https://doi.org/10.48580/dgzzv'],
  cluster:['iBOL · Occurrence dataset, July 2026','https://doi.org/10.15468/inygc6'],
+ fishingAreas:['FAO · Major fishing areas','https://www.fao.org/cwp-on-fishery-statistics/handbook/general-concepts/main-water-areas/en/'],
+ offshore:['VLIZ · Marine Regions v12, adapted · CC BY 4.0','https://doi.org/10.14284/632'],
+ waters:['June 2026 tables · C. Boettiger','https://source.coop/cboettig/fishbase'],
  ocean:['OBIS · Marine species grids','https://products.obis.org/dataset/10-5281-zenodo-19392660'],
  nc:['CC BY-NC 4.0','https://creativecommons.org/licenses/by-nc/4.0/'],
  cube:['M. Trekels · Global Biodiversity Data Cube','https://doi.org/10.5281/zenodo.18474988'],
@@ -71,8 +74,13 @@ function outlineRing(text){
  return result
 }
 function alternateLayer(data){
- return data[0]==='study'?data[6]:data[0]==='voucher'?data[2]:
-  data[0]==='gard'||data[0]==='basin'?data[4]:null
+ switch(data[0]){
+  case 'study':return data[6]
+  case 'archive':case 'voucher':return data[2]
+  case 'grid':case 'ocean':return data[3]
+  case 'gard':case 'basin':return data[4]
+  default:return null
+ }
 }
 function readLocations(data,areas,checklists){
  const primary=readLayer(data,areas,checklists)
@@ -157,6 +165,37 @@ function readLayer(data,areas,checklists){
   return {type,points,place,desc,credits,key:oneType?'Type specimen':'Checklist distribution',
    area:oneType?'The diamond locates the country associated with the type specimen. Its present distribution may differ.':
     'Diamonds mark selected regions listed in taxonomic checklists. Blue diamonds indicate introductions. A reference point within a region does not show the extent of occupancy.'}
+ }
+ if(type==='aquatic'){
+  const fish=a>0,db=fish?'FishBase':'SeaLifeBase'
+  const cite=[db+' · '+(fish?'Froese & Pauly':'Palomares & Pauly'),
+   (fish?'https://www.fishbase.se/summary/':'https://www.sealifebase.se/summary/')+Math.abs(a)]
+  let coastal=false,inland=false,broad=false
+  const points=b.map(key=>{
+   if(typeof key==='string'&&key[0]==='@'){
+    const [x,y,label,code]=areas[key]
+    const sector=key.includes('/')
+    coastal||=sector
+    broad||=!sector
+    return {x,y,name:sector?'Waters off '+label:label,region:true,cite,
+     detail:(sector?'Offshore reference':'Broad ocean region')+' · FAO '+code}
+   }
+   inland=true
+   const [name,x,y]=placeFor(key)
+   return {x,y,name,region:true,cite,detail:'Fresh water · country or territory'}
+  })
+  const place=points.length===1?points[0].name:points.length+' regions'
+  const credits=[cite,geographicSources.waters,geographicSources.nc]
+  if(coastal||broad)credits.push(geographicSources.fishingAreas)
+  if(coastal)credits.push(geographicSources.offshore)
+  const detail=[inland&&'Freshwater markers locate countries or territories.',
+   coastal&&'Offshore markers lie inside the reported coastal waters and fishing area.',
+   broad&&'A fishing area alone may span much of an ocean.'].filter(Boolean).join(' ')
+  return {type,points,place,credits,key:'Native waters',
+   desc:db+' lists native records for '+points.slice(0,3).map(p=>p.name.replace(/^Waters off /,'waters off ')).join(', ')+
+     (points.length>3?' and other regions':'')+'. Open Records to see the reporting areas.',
+   area:'Diamonds represent selected regions where this species is reported as native. '+detail+
+    ' The exact habitat, present occupancy and range boundary are uncertain.'}
  }
  if(type==='ocean'){
   const cite=['WoRMS · AphiaID '+a,'https://www.marinespecies.org/aphia.php?p=taxdetails&id='+a]
@@ -268,7 +307,8 @@ function interpretLocations(s,key,data,areas,checklists){
  const rank=group.rank[0].toUpperCase()+group.rank.slice(1)
  const points=data[1].map(([id,latin,row])=>{
   const loc=readLocations(row,areas,checklists)
-  return {...loc.points[0],id,donor:latin,via:loc.credits[0]}
+  return {...loc.points[0],id,donor:latin,via:loc.credits[0],
+   attribution:loc.type==='aquatic'?loc.credits.slice(1):null}
  })
  const one=points.length===1
  const desc=(one?'The map shows a record for '+points[0].donor:'The map shows records for '+points.length+' other species')+
@@ -352,7 +392,7 @@ function mapRecords(container,record){
   const detail=point.detail||(point.region?'Region reference':record.type==='study'?'Approximate location':name===cellName(x,y)?'Collection cell':cellName(x,y))
   row(section,name+date,donor?donor+' · '+detail:detail,()=>visitLocation(point),'Locate')
   if(cite&&!record.credits.includes(cite)){
-   const sources=[cite,dataset,via].filter((entry,i,all)=>entry&&all.indexOf(entry)===i)
+   const sources=[cite,dataset,via,...(point.attribution||[])].filter((entry,i,all)=>entry&&all.indexOf(entry)===i)
    section.insertAdjacentHTML('beforeend','<small>'+sources.map(src).join(' · ')+'</small>')
   }
  }

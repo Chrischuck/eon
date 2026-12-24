@@ -232,6 +232,44 @@ def distribution_maps(folder, records, areas, preview):
         print(source, dict(counts), flush=True)
 
 
+def aquatic_maps(folder, records, areas, preview):
+    """Give occurrence reports a second view of the published native waters.
+
+    The original camera target stays unchanged for existing records.
+    Never displace a published outline, a river basin or a curated study.
+    """
+    file = folder / 'aquatic.tsv.gz'
+    if not file.exists() and preview:
+        return {}, {}
+    directory = json.loads((folder / 'offshore.json').read_text())
+    counts = Counter()
+    used = {}
+    with gzip.open(file, 'rb') as f:
+        for line in f:
+            key, data = line.rstrip().split(b'\t')
+            tid = int(key)
+            if tid in areas:
+                continue
+            earlier = records.get(tid)
+            if earlier and not earlier.startswith((b'["grid"', b'["archive"', b'["ocean"')):
+                continue
+            row = json.loads(data)
+            assert row[0] == 'aquatic' and row[1] and 0 < len(row[2]) <= 12
+            assert c.ranks[tid] == 1 and 33208 in c.ancestors(tid)
+            for key in row[2]:
+                if str(key).startswith('@'):
+                    used[key] = directory[key]
+            origin = 'fishbase' if row[1] > 0 else 'sealifebase'
+            if earlier:
+                records[tid] = earlier[:-1] + b',' + data + b']'
+                counts[origin + 'Alternate'] += 1
+            else:
+                records[tid] = data
+                counts[origin + 'Primary'] += 1
+    print('Native waters', dict(counts), flush=True)
+    return used, dict(counts)
+
+
 def reference_links(records, areas):
     for row in csv.reader(Path('assets/museum/synonyms.tsv').open(), delimiter='\t'):
         key, name, target, alternate, source, *disagreement = row
@@ -246,7 +284,8 @@ def reference_links(records, areas):
         if example[0] == 'gard':
             example = example[:3] + [[]]
         else:
-            length = {'study': 6, 'voucher': 2, 'basin': 4}.get(example[0], len(example))
+            length = {'study': 6, 'voucher': 2, 'basin': 4, 'grid': 3, 'archive': 2,
+                      'ocean': 3}.get(example[0], len(example))
             example = example[:length]
         records[tid] = dump(['link', related, alternate, source, example,
                              disagreement[0] if disagreement else None])
@@ -266,8 +305,10 @@ def single_record(data):
         row = ['gard', row[1], row[2][:1], []]
     elif row[0] == 'basin':
         row = ['basin', row[1][:1], row[2], row[3]]
-    elif row[0] in ('grid', 'cluster', 'catalogue', 'ocean', 'material'):
+    elif row[0] in ('grid', 'cluster', 'catalogue', 'ocean', 'material', 'aquatic'):
         row[2] = row[2][:1]
+        if row[0] in ('grid', 'ocean'):
+            del row[3:]
     return row
 
 
@@ -364,14 +405,17 @@ def match_groups(records, areas):
                 supportedBranches=len(used))
 
 
-def pack(records, stats, credits):
+def pack(records, stats, credits, offshore):
     bits = bytearray((len(c.ranks) + 7)//8)
     blocks = [bytearray(b'{') for _ in range(BINS)]
     for tid in sorted(records):
         bits[tid//8] |= 1 << (tid % 8)
         bucket = blocks[tid % BINS]
         bucket.extend(b'"%d":' % tid + records[tid] + b',')
-    metadata = [base64.b64encode(bits).decode(), json.loads((ASSETS / 'areas.json').read_text()), credits]
+    directory = json.loads((ASSETS / 'areas.json').read_text())
+    assert not directory.keys() & offshore.keys()
+    directory.update(offshore)
+    metadata = [base64.b64encode(bits).decode(), directory, credits]
     blocks[0].extend(b'"0":' + dump(metadata) + b',')
     parts = []
     for bucket in blocks:
@@ -397,11 +441,13 @@ def main():
     archive_records(args.folder, records, areas, args.preview)
     credits = catalogues(args.folder, records, areas, args.preview)
     distribution_maps(args.folder, records, areas, args.preview)
+    offshore, native = aquatic_maps(args.folder, records, areas, args.preview)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
-    pack(records, stats, credits)
+    stats['nativeWaters'] = native
+    pack(records, stats, credits, offshore)
 
 
 if __name__ == '__main__':
