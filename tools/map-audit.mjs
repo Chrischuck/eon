@@ -144,7 +144,35 @@ for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)
 }
 const checklistNames=new Map(),checklistOwners=new Set(),checklistSynonyms={}
 const itisCoverage=new Set(),itisRegions={}
-const bioregions=new Map(),longLists=new Map()
+const bioregions=new Map(),longLists=new Map(),typeCountries={}
+const subdivisions=new Map(),features=new Set(),scopes=new Map()
+for(const line of read('assets/geography/subdivisions.tsv').trim().split('\n')){
+ const [code,feature,name,x,y,...extra]=line.split('\t')
+ assert(!extra.length&&/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(code)&&/^\d+$/.test(feature))
+ assert(name&&!scopes.has(name)&&!features.has(feature)&&!subdivisions.has(code))
+ assert.deepEqual(areas[name],[+x,+y])
+ features.add(feature)
+ subdivisions.set(code,name)
+ scopes.set(name,new Set())
+}
+const terms=new Set()
+for(const line of read('assets/geography/checklist-places.tsv').trim().split('\n')){
+ const [scope,term,...refs]=line.split('\t')
+ assert(term&&!term.includes('?')&&refs.length)
+ for(const publisher of scope.split(' ')){
+  const key=publisher+'\t'+term
+  assert(!terms.has(key)&&(/^[1-9]\d*$/.test(publisher)||publisher==='iso'))
+  terms.add(key)
+  for(const ref of refs){
+   assert(/^(?:ne|w|iso|area):.+/.test(ref))
+   if(!ref.startsWith('ne:'))continue
+   const region=subdivisions.get(ref.slice(3))
+   assert.ok(region,'Unknown subdivision '+ref)
+   scopes.get(region).add(publisher)
+  }
+ }
+}
+for(const set of scopes.values())assert(set.size)
 for(const line of read('assets/geography/bioregions.tsv').trim().split('\n')){
  const [src,raw,code,name,x,y]=line.split('\t')
  assert([2130,2144].includes(+src)&&raw&&code&&!bioregions.has(name))
@@ -363,12 +391,26 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(key==='taiwan'&&/^t[0-9]{7}$/.test(code))
    assert(checklists[key]?.[3]&&path(id).some(k=>[33208,33090,4751].includes(k)))
   }
+ }else if(type==='type'){
+  const [code,taxon,alias]=Array.isArray(x)?x:[x]
+  assert(secondary&&!depth&&row.length===5&&regionKey(y))
+  assert(['holotype','lectotype','neotype','type'].includes(row[4]))
+  assert(checklists[row[3]]&&/^[A-Z0-9]{2,12}$/.test(code))
+  const loc=readLocations(row,areas,checklists)
+  if(alias)assert(taxon===id&&loc.alias===alias&&loc.area.includes(alias))
+  assert(loc.key==='Type specimen country'&&loc.points.length===1&&loc.points[0].region)
+  assert(!loc.points[0].introduced&&loc.points[0].name===loc.place)
+  assert(loc.credits.some(credit=>credit[1].endsWith('/taxon/'+code)))
+  assert.equal(loc.points[0].cite[1],checklists[row[3]][1])
+  inc(typeCountries,row[4])
  }else if(type==='catalogue'){
   const [code,taxon,alias]=Array.isArray(x)?x:[x]
   assert(/^[A-Z0-9]{2,12}$/.test(code)&&y.length>0)
   if(!depth&&y.length>12)longLists.set(id,y.length)
   for(const [region,,source] of y){
    if(bioregions.has(region))assert.equal(source,bioregions.get(region))
+   const allowed=scopes.get(region)
+   if(allowed)assert(allowed.has(String(source))||allowed.has('iso'),'Wrong region publisher for '+region)
   }
   if(y.some(([,status,source])=>source===2130&&status!==3)){
    const view=readLocations(row,areas,checklists)
@@ -484,6 +526,14 @@ function checkRow(id,row,depth=0,secondary=false){
     ocean:['aquatic','inventory','catalogue'], catalogue:['aquatic','archive','ocean','material','inventory'],
     gard:['grid','catalogue','archive','ocean','material'],basin:['grid','catalogue','archive','ocean','material']
    }
+   if(other==='type'){
+    assert.equal(index,options.length-1)
+    const distribution=[row,...options].find(layer=>layer[0]==='catalogue')
+    assert(distribution&&distribution[2][0][1]!==3,'Missing distribution for '+id)
+    assert.deepEqual(alternate[1],distribution[1],'Type identity mismatch for '+id)
+    checkRow(id,alternate,0,true)
+    continue
+   }
    assert(allowed[type]?.includes(other),'Unsupported comparison '+type+'/'+other)
    if(index||(other==='catalogue'&&Array.isArray(alternate[1]))||(!['gard','basin','aquatic'].includes(other)&&!['gard','basin'].includes(type))){
     inc(comparisons,type+'/'+other)
@@ -578,6 +628,8 @@ if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated 
 assert.deepEqual(comparisons,metadata.comparisons)
 assert.deepEqual(comparisonEntries,metadata.comparisonEntries)
 assert.deepEqual(threeViews,metadata.threeViews)
+assert.deepEqual(typeCountries,metadata.typeCountries)
+console.log('Verified separate type countries',typeCountries)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
 assert.deepEqual(marineSupplement,metadata.marineSupplement)
@@ -585,7 +637,7 @@ assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
 assert(pairCoverage.primary>=524&&pairCoverage.alternate>=1013)
 console.log('Verified reciprocal synonym maps',pairCoverage)
 if(!process.argv.includes('--preview')){
- for(const [key,min] of [[170843,224],[249532,188],[32264,105]]){
+ for(const [key,min] of [[170843,242],[249532,207],[32264,105]]){
   assert(longLists.get(key)>=min,'Truncated checklist for '+label(key))
  }
 }

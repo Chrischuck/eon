@@ -18,11 +18,13 @@ try{
   page.on('request',r=>{if(/^https?:/i.test(r.url())&&(!web||!r.url().startsWith(url)))errors.push(r.url())})
   await page.goto(url+'?q=Planococcus%20citri&taxon=170843')
   for(const [id,name,min,term] of [
-   [170843,'Planococcus citri',224,/checklist/i],
-   [249532,'Icerya purchasi',188,/checklist/i],
+   [170843,'Planococcus citri',242,/checklist/i],
+   [249532,'Icerya purchasi',207,/checklist/i],
    [32264,'Tetranychus urticae',105,/United Kingdom/],
    [1871888,'Protaphorura changbaiensis',1,/Sino-Japanese region/],
-   [3341323,'Kararehius tricuspidatum',1,/Antarctica and the Southern Ocean/]
+   [3341323,'Kararehius tricuspidatum',1,/Antarctica and the Southern Ocean/],
+   [3238412,'Graphium meeki',2,/Solomon Is\./],
+   [1336456,'Eminoculus laevigatus',1,/Northern Cape, South Africa/]
   ]){
    if(id!==170843){
     await page.fill('#query',name)
@@ -91,6 +93,41 @@ try{
     })
     await page.click('#reset')
    }else await page.click('#close')
+  }
+  // The type locality belongs to the same name but has its own place
+  // and citation. Switching back should restore the distribution.
+  for(const [id,name,country,kind,code,alias] of [
+   [130033,'Waterstoniella brevigena','Indonesia','Holotype','5BV6X'],
+   [6999,'Gryllus bimaculatus','Mali','Neotype','3HGL5'],
+   [7491,'Trichogramma cordubensis','Spain','Holotype','CCDT6','Trichogramma cordubense']
+  ]){
+   await page.fill('#query',name)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney&&mapAt(current),id)
+   await page.click('#records')
+   await page.locator('.switchMap').filter({hasText:/type specimen country/i}).click()
+   await page.waitForFunction(()=>!panel.open&&mapAt(current)?.type==='type')
+   const result=await page.evaluate(()=>{
+    snapView()
+    const m=mapAt(current),[p]=m.points
+    return [current.id,m.points.length,p.name,following,p.x===targetLon&&p.y===targetLat,m.alias]
+   })
+   assert.deepEqual(result,[id,1,country,true,true,alias])
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   const text=await section.innerText()
+   assert(text.includes(kind)&&text.includes('reported country'),text)
+   if(alias)assert(text.includes(alias))
+   assert.equal(await section.locator('a[href$="/taxon/'+code+'"]').count(),1)
+   await page.locator('.switchMap').filter({hasText:/checklist distribution/i}).click()
+   await page.waitForFunction(()=>!panel.open&&mapAt(current)?.type==='catalogue')
+   const check=await page.evaluate(()=>{
+    const m=mapAt(current)
+    return [current.id,m.points.length,m.points[0].name,m.alternatives.at(-1).type]
+   })
+   assert.equal(check[0],id)
+   assert.equal(check[3],'type')
+   if(id===130033)assert.deepEqual(check.slice(1,3),[1,'Kalimantan Timur, Indonesia'])
   }
   assert.deepEqual(errors,[])
   console.log(width,'complete checklists, camera, source regions and controls passed')

@@ -178,6 +178,26 @@ function readLayer(data,areas,checklists){
    place:points.length===1?points[0].name:points.length+' reporting areas',
    area:'Diamonds identify the regions covered by these lists. A diamond does not locate a sighting or outline the occupied habitat.'}
  }
+ if(type==='type'){
+  const [code,taxon,alias]=Array.isArray(a)?a:[a]
+  const [place,x,y]=placeFor(b)
+  const [publisher,url,license]=checklists[sources]
+  const cite=[publisher+' · '+license,url]
+  const credits=[geographicSources.catalogue,[alias||'Taxon '+code,'https://www.catalogueoflife.org/data/taxon/'+code],cite,
+   ['ICZN · type locality','https://code.iczn.org/types-in-the-species-group/article-76-type-locality/']]
+  if(alias)credits.push(['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
+  const [label,meaning]={
+   holotype:['Holotype','The original description fixed one specimen as the reference for this name.'],
+   lectotype:['Lectotype','A later researcher chose this specimen from the original series to serve as the reference for the name.'],
+   neotype:['Neotype','This specimen was designated as a new reference for the name when the original material was believed lost.'],
+   type:['Type specimen','This specimen serves as a reference for the name.']
+  }[sites]
+  const prefix=alias?'The checklist uses the name '+alias+'. ':''
+  return {type,key:'Type specimen country',place,credits,alias,
+   points:[{x,y,name:place,region:true,detail:label+' · country only',cite}],
+   desc:prefix+'The catalogue lists '+place+' as the country of the '+label.toLowerCase()+'. '+meaning,
+   area:prefix+meaning+' The diamond marks the reported country. The exact collection site and the species’ current range may differ.'}
+ }
  if(type==='catalogue'){
   const oneType=b[0][1]===3
   const [code,taxon,alias,local,listed,author,publisher]=Array.isArray(a)?a:[a]

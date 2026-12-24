@@ -49,7 +49,8 @@ update('README.md',[
 ])
 update('docs/geography.md',[
  ['The coverage report counts ',' entries with two',sum(maps.comparisonEntries)],
- ['Of these entries, ',' have three sources',sum(maps.threeViews)],
+ ['Of these entries, ',' have three views',sum(maps.threeViews)],
+ ['For ',' entries, **Show type specimen country**',sum(maps.typeCountries)],
  ['`comparisons` breakdown covers ',' entries with additional',sum(maps.comparisons)],
  ['supplies the primary map for ',' entries and an alternate',primary],
  ['entries and an alternate view for ',' occurrence, marine',alternate],

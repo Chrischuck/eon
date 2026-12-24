@@ -18,7 +18,7 @@ import re
 import journey_catalog as c
 import fish_history
 import plant_history
-from checklist_regions import bioregions
+from checklist_regions import bioregions, subdivisions
 from map_inventories import inventories
 
 ASSETS = Path('assets/geography')
@@ -394,7 +394,7 @@ def comparison_layers(records, additional):
     """Keep up to three views on an entry, with one owner per source."""
     widths = {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3,
               'study': 6, 'gard': 4, 'basin': 4}
-    counts, triple = Counter(), Counter()
+    counts = Counter()
     for tid, other in additional.items():
         row = json.loads(records[tid])
         kind = row[0]
@@ -407,14 +407,12 @@ def comparison_layers(records, additional):
             assert len(row) == width + 1
             middle = row[width][0]
             assert middle not in (kind, second)
-            triple[f'{kind}/{middle}/{second}'] += 1
         else:
             assert len(row) == width
         records[tid] = records[tid][:-1] + b',' + other + b']'
         counts[f'{kind}/{second}'] += 1
     print('Comparison layers', dict(counts), flush=True)
-    print('Three views', dict(triple), flush=True)
-    return dict(counts), dict(triple)
+    return dict(counts)
 
 
 def reference_links(records, areas):
@@ -552,18 +550,55 @@ def match_groups(records, areas):
                 supportedBranches=len(used))
 
 
-def comparison_entries(records):
-    """Count each switchable entry once, including primary range and basin maps."""
-    widths = {'study': 6, 'archive': 2, 'voucher': 2, 'grid': 3, 'ocean': 3,
+MAP_WIDTHS = {'study': 6, 'archive': 2, 'voucher': 2, 'grid': 3, 'ocean': 3,
               'catalogue': 3, 'gard': 4, 'basin': 4}
-    entries = Counter()
+
+
+def type_layers(folder, records, credits, preview):
+    """Offer the type country separately, only beside its own distribution."""
+    source = folder / 'col-types.json'
+    if preview and not source.exists():
+        return {}
+    publications = json.loads((folder / 'col-sources.json').read_text())
+    totals = Counter()
+    for key, (code, region, publisher, kind) in json.loads(source.read_text()).items():
+        tid = int(key)
+        data = records.get(tid)
+        if not data or b'["catalogue",' not in data:
+            continue
+        row = json.loads(data)
+        width = MAP_WIDTHS[row[0]]
+        distribution, = [layer for layer in (row, *row[width:]) if layer[0] == 'catalogue']
+        identity = distribution[1]
+        assert (identity[0] if isinstance(identity, list) else identity) == code
+        assert distribution[2][0][1] != 3 and len(row) <= width + 1
+        assert kind in ('holotype', 'lectotype', 'neotype', 'type')
+        if publisher:
+            credits[str(publisher)] = publications[str(publisher)]
+        row.append(['type', identity, region, publisher, kind])
+        records[tid] = dump(row)
+        totals[kind] += 1
+    print('Separate type countries', dict(totals), flush=True)
+    return dict(totals)
+
+
+def comparison_entries(records):
+    """Count each switchable entry once, after all views have been attached."""
+    entries, triple = Counter(), Counter()
     for data in records.values():
         if b',["' not in data:
             continue
         kind = data.split(b'"', 2)[1].decode()
-        if kind in widths and len(json.loads(data)) > widths[kind]:
+        if kind not in MAP_WIDTHS:
+            continue
+        extra = json.loads(data)[MAP_WIDTHS[kind]:]
+        if extra:
             entries[kind] += 1
-    return dict(entries)
+        if len(extra) >= 2:
+            assert len(extra) == 2
+            order = '/'.join([kind, *(view[0] for view in extra)])
+            triple[order] += 1
+    return dict(entries), dict(triple)
 
 
 def search_names(records):
@@ -613,6 +648,9 @@ def pack(records, stats, credits, offshore):
     _, regions = bioregions()
     assert not directory.keys() & regions.keys()
     directory.update(regions)
+    _, areas, _ = subdivisions()
+    assert not directory.keys() & areas.keys()
+    directory.update(areas)
     assert not directory.keys() & offshore.keys()
     directory.update(offshore)
     metadata = [base64.b64encode(bits).decode(), directory, credits]
@@ -666,7 +704,8 @@ def main():
     linked = checklist_synonyms(synonyms, records, additional)
     marine = marine_supplement(args.folder, records, areas, credits, args.preview)
     classifications = classified_records(records, areas, credits)
-    comparisons, triple = comparison_layers(records, additional)
+    comparisons = comparison_layers(records, additional)
+    type_countries = type_layers(args.folder, records, credits, args.preview)
     reference_links(records, areas)
     # WCVP flags a local loss, not necessarily global extinction. These
     # records only fill gaps, and must never mask other geographic evidence.
@@ -682,8 +721,8 @@ def main():
     stats['waterSynonyms'] = names
     stats['checklistSynonyms'] = linked
     stats['comparisons'] = comparisons
-    stats['threeViews'] = triple
-    stats['comparisonEntries'] = comparison_entries(records)
+    stats['typeCountries'] = type_countries
+    stats['comparisonEntries'], stats['threeViews'] = comparison_entries(records)
     pack(records, stats, credits, offshore)
 
 

@@ -1,0 +1,462 @@
+1005	Australia (NSW).	w:NSW
+1005	Australia (NSW, Qld).	w:NSW	w:QLD
+1005	Australia (NSW, Tas).	w:NSW	w:TAS
+1005	Australia (NSW, Vic).	w:NSW	w:VIC
+1005	Australia (NSW, Vic, Tas).	w:NSW	w:VIC	w:TAS
+1005	Australia (NT, Qld).	w:NTA	w:QLD
+1005	Australia (Qld).	w:QLD
+1005	Australia (Qld, NSW).	w:QLD	w:NSW
+1005	Australia (Qld, NSW, Vic).	w:QLD	w:NSW	w:VIC
+1005	Australia (Qld, NSW, Vic, Tas).	w:QLD	w:NSW	w:VIC	w:TAS
+1005	Australia (Qld, Vic).	w:QLD	w:VIC
+1005	Australia (SA, NSW, Vic).	w:SOA	w:NSW	w:VIC
+1005	Australia (SA, NSW, Vic, Tas).	w:SOA	w:NSW	w:VIC	w:TAS
+1005	Australia (SA, Qld, NSW, Vic).	w:SOA	w:QLD	w:NSW	w:VIC
+1005	Australia (SA, Qld, NSW, Vic, Tas).	w:SOA	w:QLD	w:NSW	w:VIC	w:TAS
+1005	Australia (SA, Vic, Tas).	w:SOA	w:VIC	w:TAS
+1005	Australia (Tas).	w:TAS
+1005	Australia (Vic).	w:VIC
+1005	Australia (Vic, Tas).	w:VIC	w:TAS
+1005	Australia (WA, NT).	w:WAU	w:NTA
+1005	Australia (WA, NT, Qld).	w:WAU	w:NTA	w:QLD
+1005	Australia (WA, NT, Qld, NSW).	w:WAU	w:NTA	w:QLD	w:NSW
+1005	Australia (WA, SA, Qld, NSW, Vic, Tas).	w:WAU	w:SOA	w:QLD	w:NSW	w:VIC	w:TAS
+1005	Brazil.	iso:BR
+1005	Canada (Man).	w:MAN
+1005	Canada (Man, Que, Nfld).	w:MAN	w:QUE	w:NFL
+1005	Canada (Yukon, NWT, Nunavut).	w:YUK	w:NWT	w:NUN
+1005	Chile.	iso:CL
+1005	China (Anhui, Hubei, Shaanxi).	area:Anhui	area:Hubei	area:Shaanxi
+1005	China (Anhui, Zhejiang).	area:Anhui	area:Zhejiang
+1005	China (Beijing, Hebei, Shaanxi, Sichuan, Zhejiang).	area:Beijing	area:Hebei	area:Shaanxi	area:Sichuan	area:Zhejiang
+1005	China (Fujian, Guangxi, Guizhou).	area:Fujian	area:Guangxi	area:Guizhou
+1005	China (Gansu, Henan, Shaanxi).	area:Gansu	area:Henan	area:Shaanxi
+1005	China (Guangdong).	area:Guangdong
+1005	China (Guangxi).	area:Guangxi
+1005	China (Guangxi, Guizhou).	area:Guangxi	area:Guizhou
+1005	China (Guizhou).	area:Guizhou
+1005	China (Hainan).	area:Hainan
+1005	China (Hebei, Ningxia, Shaanxi, Shanxi).	area:Hebei	ne:CN-NX	area:Shaanxi	area:Shanxi
+1005	China (Hebei, Shandong).	area:Hebei	area:Shandong
+1005	China (Hubei).	area:Hubei
+1005	China (Liaoning).	area:Liaoning
+1005	China (Qinghai, Sichuan).	area:Qinghai	area:Sichuan
+1005	China (Shandong).	area:Shandong
+1005	China (Shanghai).	ne:CN-SH
+1005	China (Sichuan).	area:Sichuan
+1005	China (Sichuan, Zhejiang).	area:Sichuan	area:Zhejiang
+1005	China (Yunnan).	area:Yunnan
+1005	Ethiopia.	iso:ET
+1005	Finland.	iso:FI
+1005	Guatemala.	iso:GT
+1005	Guyana.	iso:GY
+1005	Japan (Hokkaido, Honshu).	area:Hokkaido	area:Honshu
+1005	Japan (Hokkaido, Honshu, Shikoku, Kyushu).	area:Hokkaido	area:Honshu	area:Shikoku	area:Kyushu
+1005	Japan (Honshu).	area:Honshu
+1005	Japan (Honshu, Kyushu).	area:Honshu	area:Kyushu
+1005	Japan (Honshu, Shikoku).	area:Honshu	area:Shikoku
+1005	Japan (Honshu, Shikoku, Kyushu).	area:Honshu	area:Shikoku	area:Kyushu
+1005	Japan (Shikoku).	area:Shikoku
+1005	Japan (Shikoku, Kyushu).	area:Shikoku	area:Kyushu
+1005	Mexico.	iso:MX
+1005	North Korea.	iso:KP
+1005	Romania.	iso:RO
+1005	Saint Helena.	w:STH
+1005	South Korea.	iso:KR
+1005	Spain.	iso:ES
+1005	Thailand.	iso:TH
+1005	USA (Alaska).	w:ASK
+1005	USA (Alaska, Wyo, Utah, Colo and NMex).	w:ASK	w:WYO	w:UTA	w:COL	w:NWM
+1005	USA (Ariz).	w:ARI
+1005	USA (Ariz, NMex).	w:ARI	w:NWM
+1005	USA (Ark, Texas).	w:ARK	w:TEX
+1005	USA (Calif).	w:CAL
+1005	USA (Calif, Nev).	w:CAL	w:NEV
+1005	USA (Calif, Nev, Utah, Wyo).	w:CAL	w:NEV	w:UTA	w:WYO
+1005	USA (Calif, Utah and Ariz).	w:CAL	w:UTA	w:ARI
+1005	USA (Calif, Utah, Ariz and NMex).	w:CAL	w:UTA	w:ARI	w:NWM
+1005	USA (Fla).	w:FLA
+1005	USA (Idaho, Nev, Utah).	w:IDA	w:NEV	w:UTA
+1005	USA (Ill, Okl, Ark, La, Miss).	w:ILL	w:OKL	w:ARK	w:LOU	w:MSI
+1005	USA (Kans, Mo, Ohio, Pa, Md, NY, NJ and Tenn).	w:KAN	w:MSO	w:OHI	w:PEN	w:MRY	w:NWY	w:NWJ	w:TEN
+1005	USA (NC, Ga).	w:NCA	w:GEO
+1005	USA (NMex).	w:NWM
+1005	USA (Oreg, Calif).	w:ORE	w:CAL
+1005	USA (Pa, Tenn, SC).	w:PEN	w:TEN	w:SCA
+1005	USA (Tenn).	w:TEN
+1005	USA (Tenn, NC).	w:TEN	w:NCA
+1005	USA (Texas).	w:TEX
+1005	USA (Texas, La).	w:TEX	w:LOU
+1005	USA (Texas, La, Miss, Tenn, Fla).	w:TEX	w:LOU	w:MSI	w:TEN	w:FLA
+1005	USA (Wash, Wyo, Utah, Colo and NMex).	w:WAS	w:WYO	w:UTA	w:COL	w:NWM
+1005	USA (Wyo, Utah, Colo).	w:WYO	w:UTA	w:COL
+1005	USA (Wyo, Utah, Colo, Ariz and NMex).	w:WYO	w:UTA	w:COL	w:ARI	w:NWM
+1027	Australian(Australia)	iso:AU
+1027	Australian(Australia:New South Wales, Queensland)	w:NSW	w:QLD
+1027	Australian(Australian Capital Territory, New South Wales, Queensland, Victoria )	ne:AU-ACT	w:NSW	w:QLD	w:VIC
+1027	Australian(Australian Capital Territory, New South Wales, Queensland, Victoria)	ne:AU-ACT	w:NSW	w:QLD	w:VIC
+1027	Australian(Australian Capital Territory, New South Wales, Queensland, Victoria, South Australia)	ne:AU-ACT	w:NSW	w:QLD	w:VIC	w:SOA
+1027	Australian(Australian Capital Territory, South Australia, Western Australia, Victoria)	ne:AU-ACT	w:SOA	w:WAU	w:VIC
+1027	Australian(Capital Territory, New South Wales)	ne:AU-ACT	w:NSW
+1027	Australian(Capital Territory, Victoria, New South Wales, Tasmania)	ne:AU-ACT	w:VIC	w:NSW	w:TAS
+1027	Australian(New South Wales)	w:NSW
+1027	Australian(New South Wales, Northern Territory, Queensland, South Australia, Western Australia, Papua New Guinea)	w:NSW	w:NTA	w:QLD	w:SOA	w:WAU	iso:PG
+1027	Australian(New South Wales, Queensland)	w:NSW	w:QLD
+1027	Australian(New South Wales, Queensland, Northern Territory, Western Australia)	w:NSW	w:QLD	w:NTA	w:WAU
+1027	Australian(New South Wales, Queensland, Papua New Guinea)	w:NSW	w:QLD	iso:PG
+1027	Australian(New South Wales, Queensland, South Australia, Victoria, Tasmania)	w:NSW	w:QLD	w:SOA	w:VIC	w:TAS
+1027	Australian(New South Wales, South Australia, Western Australia)	w:NSW	w:SOA	w:WAU
+1027	Australian(New South Wales, Victoria, Queensland)	w:NSW	w:VIC	w:QLD
+1027	Australian(New South Wales, Victoria, Tasmania, South Australia)	w:NSW	w:VIC	w:TAS	w:SOA
+1027	Australian(New Zealand)	iso:NZ
+1027	Australian(Northern Territory)	w:NTA
+1027	Australian(Northern Territory, Papua New Guinea, Queensland)	w:NTA	iso:PG	w:QLD
+1027	Australian(Northern Territory, Queensland)	w:NTA	w:QLD
+1027	Australian(Northern Territory, Queensland, Western Australia)	w:NTA	w:QLD	w:WAU
+1027	Australian(Northern Territory, Western Australia)	w:NTA	w:WAU
+1027	Australian(Northern Territory,Western Australia, Queensland)	w:NTA	w:WAU	w:QLD
+1027	Australian(Papua New Guinea)	iso:PG
+1027	Australian(Queensland)	w:QLD
+1027	Australian(Queensland, Australian Capital Territory, New South Wales)	w:QLD	ne:AU-ACT	w:NSW
+1027	Australian(Queensland, Capital Territory, New South Wales, Victoria, Tasmania)	w:QLD	ne:AU-ACT	w:NSW	w:VIC	w:TAS
+1027	Australian(Queensland, Capital Territory, South Australia)	w:QLD	ne:AU-ACT	w:SOA
+1027	Australian(Queensland, Capital Territory, Victoria, New South Wales)	w:QLD	ne:AU-ACT	w:VIC	w:NSW
+1027	Australian(Queensland, New South Wales)	w:QLD	w:NSW
+1027	Australian(Queensland, New South Wales, Northern Territory, South Australia, Victoria, Papua New Guinea)	w:QLD	w:NSW	w:NTA	w:SOA	w:VIC	iso:PG
+1027	Australian(Queensland, New South Wales, Papua New Guinea)	w:QLD	w:NSW	iso:PG
+1027	Australian(Queensland, New South Wales, South Australia, Victoria)	w:QLD	w:NSW	w:SOA	w:VIC
+1027	Australian(Queensland, New South Wales, Victoria)	w:QLD	w:NSW	w:VIC
+1027	Australian(Queensland, New South Wales, Victoria, South Australia)	w:QLD	w:NSW	w:VIC	w:SOA
+1027	Australian(Queensland, New South Wales, Victoria, Tasmania)	w:QLD	w:NSW	w:VIC	w:TAS
+1027	Australian(Queensland, Northern Territory)	w:QLD	w:NTA
+1027	Australian(Queensland, Northern Territory, Papua New Guinea)	w:QLD	w:NTA	iso:PG
+1027	Australian(Queensland, Northern Territory, Western Australia)	w:QLD	w:NTA	w:WAU
+1027	Australian(Queensland, Northern Territory, Western Australia, New South Wales)	w:QLD	w:NTA	w:WAU	w:NSW
+1027	Australian(Queensland, Northern Territory, Western Australia, Papua New Guinea)	w:QLD	w:NTA	w:WAU	iso:PG
+1027	Australian(Queensland, Northern Territory, Western Australia, South Australia)	w:QLD	w:NTA	w:WAU	w:SOA
+1027	Australian(Queensland, Papua New Guinea)	w:QLD	iso:PG
+1027	Australian(Queensland, South Australia, Capital Territory, New South Wales, Victoria, Tasmania)	w:QLD	w:SOA	ne:AU-ACT	w:NSW	w:VIC	w:TAS
+1027	Australian(Queensland, South Australia, New South Wales, Victoria, Capital Territory)	w:QLD	w:SOA	w:NSW	w:VIC	ne:AU-ACT
+1027	Australian(Queensland, Tasmania, New South Wales)	w:QLD	w:TAS	w:NSW
+1027	Australian(Queensland, Victoria, New South Wales)	w:QLD	w:VIC	w:NSW
+1027	Australian(Queensland, Western Australia)	w:QLD	w:WAU
+1027	Australian(Queensland, Western Australia, New South Wales)	w:QLD	w:WAU	w:NSW
+1027	Australian(Queensland, Western Australia, Northern Territory)	w:QLD	w:WAU	w:NTA
+1027	Australian(South Australia)	w:SOA
+1027	Australian(South Australia, New South Wales, Queensland, Australian Capital Territory, Victoria)	w:SOA	w:NSW	w:QLD	ne:AU-ACT	w:VIC
+1027	Australian(South Australia, New South Wales, Victoria, Queensland)	w:SOA	w:NSW	w:VIC	w:QLD
+1027	Australian(South Australia, Northern Territory, Western Australia)	w:SOA	w:NTA	w:WAU
+1027	Australian(South Australia, Queensland)	w:SOA	w:QLD
+1027	Australian(South Australia, Victoria, Capital Territory, New South Wales)	w:SOA	w:VIC	ne:AU-ACT	w:NSW
+1027	Australian(South Australia, Victoria, Capital Territory, New South Wales, Queensland)	w:SOA	w:VIC	ne:AU-ACT	w:NSW	w:QLD
+1027	Australian(South Australia, Victoria, New South Wales)	w:SOA	w:VIC	w:NSW
+1027	Australian(South Australia, Victoria, Tasmania)	w:SOA	w:VIC	w:TAS
+1027	Australian(South Australia, Western Australia)	w:SOA	w:WAU
+1027	Australian(South Australia, Western Australia, New South Wales)	w:SOA	w:WAU	w:NSW
+1027	Australian(Tasmania, New South Wales)	w:TAS	w:NSW
+1027	Australian(Tasmania, South Australia, Victoria, New South Wales)	w:TAS	w:SOA	w:VIC	w:NSW
+1027	Australian(Victoria, Capital Territory, New South Wales)	w:VIC	ne:AU-ACT	w:NSW
+1027	Australian(Victoria, Capital Territory, New South Wales, Queensland)	w:VIC	ne:AU-ACT	w:NSW	w:QLD
+1027	Australian(Victoria, New South Wales)	w:VIC	w:NSW
+1027	Australian(Victoria, New South Wales, Queensland)	w:VIC	w:NSW	w:QLD
+1027	Australian(Western Australia)	w:WAU
+1027	Australian(Western Australia, Northern Territory, Queensland)	w:WAU	w:NTA	w:QLD
+1027	Australian(Western Australia, Queensland)	w:WAU	w:QLD
+1027	Australian(Western Australia, Victoria)	w:WAU	w:VIC
+1027	Bismarck Islands	w:BIS
+1027	Chine(Fujian)	area:Fujian
+1027	Fiji Islands	iso:FJ
+1027	Indonesia:Irian Jaya	area:Papua, western New Guinea
+1027	Madagascan(Mauritius)	iso:MU
+1027	Pacific(New Caledonia)	iso:NC
+1049	AU, Australian Capital Territory	ne:AU-ACT
+1049	AU, Victoria	w:VIC
+1049	CA, Prince Edward Island	w:PEI
+1049	CA, Quebec	w:QUE
+1049	CA, Yukon Territory	w:YUK
+1049	CN, Shanghai	ne:CN-SH
+1049	EC, Galápagos Islands	w:GAL
+1049	ES, Balearic islands	w:BAL
+1049	FR, Corsica	w:COR
+1049	GR, Crete	w:KRI
+1049	ID, Moluccas	w:MOL
+1049	IN, Andhra Pradesh	ne:IN-AP
+1049	IN, Bihar	ne:IN-BR
+1049	IN, Delhi	ne:IN-DL
+1049	IN, Gujarat	ne:IN-GJ
+1049	IN, Haryana	ne:IN-HR
+1049	IN, Himachal Pradesh	ne:IN-HP
+1049	IN, Jharkhand	ne:IN-JH
+1049	IN, Meghalaya	ne:IN-ML
+1049	IN, Nagaland	ne:IN-NL
+1049	IN, Punjab	ne:IN-PB
+1049	IN, Uttarakhand	ne:IN-UT
+1049	IT, Sardinia	w:SAR
+1049	JP, Hokkaidō	area:Hokkaido
+1049	JP, Honshū	area:Honshu
+1049	JP, Kyūshū	area:Kyushu
+1049	JP, Nansei Shoto (Ryūkyū Islands)	w:NNS
+1049	MY, Malacca	ne:MY-04
+1049	MY, Negeri Sembilan	ne:MY-05
+1049	MY, Pahang	ne:MY-06
+1049	MY, Peninsula	area:Peninsular Malaysia
+1049	MY, Selangor	ne:MY-10
+1049	MY, West Malaysia	area:Peninsular Malaysia
+1049	PG, East New Britain	ne:PG-EBR
+1049	RU, Kaliningrad region	ne:RU-KGD
+1049	RU, Krasnoyarsk region	ne:RU-KYA
+1049	RU, Primorye region	w:PRM
+1049	US, Georgia	w:GEO
+1049	US, New York	w:NWY
+1049	US, Rhode Island	w:RHO
+1049	US, Washington	w:WAS
+1049	ZA, Gauteng	ne:ZA-GT
+1049	ZA, Limpopo	ne:ZA-LP
+1049	ZA, Mpumalanga	ne:ZA-MP
+1049	ZA, North-West	ne:ZA-NW
+1166	Crozet Archipelago	w:CRZ
+1166	Gorno-Altay	ne:RU-AL
+1166	Pohnpei	ne:FM-PNI
+1166	Udmurt	ne:RU-UD
+1166 2256 2317	Madang	ne:PG-MPM
+1166 2256 2317	Mordovia	ne:RU-MO
+1166 2256 2317	Sulawesi Utara	ne:ID-SA
+1166 2256 2317 124661 125101 315660 315880	Oaxaca	ne:MX-OAX
+1166 2256 2317 124661 315660	Buryat	ne:RU-BU
+1166 2256 2317 124661 315880	Inner Mongol	w:CHI
+1166 2256 2317 124661 315880	Kaliningrad	ne:RU-KGD
+1166 2256 2317 124661 315880	Karachay-Cherkess	ne:RU-KC
+1166 2256 2317 124661 315880	Leningrad	ne:RU-LEN
+1166 2256 2317 124661 315880	Rio de Janeiro	ne:BR-RJ
+1166 2256 2317 315880	Entre Ríos	ne:AR-E
+1166 2256 2317 315880	Kabardin-Balkar	ne:RU-KB
+1166 2256 2317 315880	São Paulo	ne:BR-SP
+1166 2317	Jawa Tengah	ne:ID-JT
+1166 2317	Maluku Utara	ne:ID-MU
+1166 2317	Mariy-El	ne:RU-ME
+1166 2317	Milne Bay	ne:PG-MBA
+1166 2317	Morobe	ne:PG-MPL
+1166 2317	North Ossetia	ne:RU-SE
+1166 2317	Nusa Tenggara Barat	ne:ID-NB
+1166 2317	Sulawesi Selatan	ne:ID-SN
+1166 2317	Sulawesi Tenggara	ne:ID-SG
+1166 2317	Sverdlovsk	ne:RU-SVE
+1166 2317 124661	Chechnya	ne:RU-CE
+1166 2317 124661	Chuvash	ne:RU-CU
+1166 2317 124661	Jawa Barat	ne:ID-JB
+1166 2317 124661	Sulawesi Tengah	ne:ID-ST
+1166 2317 124661 125101 315660 315880	Chihuahua	ne:MX-CHH
+1166 2317 124661 125101 315880	Arunachal Pradesh	ne:IN-AR
+1166 2317 124661 315660	Andaman and Nicobar	ne:IN-AN
+1166 2317 124661 315660 315880	Andhra Pradesh	ne:IN-AP
+1166 2317 124661 315880	Bashkortostan	ne:RU-BA
+1166 2317 124661 315880	Bihar	ne:IN-BR
+1166 2317 124661 315880	Haryana	ne:IN-HR
+1166 2317 124661 315880	Himachal Pradesh	ne:IN-HP
+1166 2317 124661 315880	Jharkhand	ne:IN-JH
+1166 2317 124661 315880	Meghalaya	ne:IN-ML
+1166 2317 124661 315880	Rio Grande do Sul	ne:BR-RS
+1166 2317 124661 315880	Santa Catarina	ne:BR-SC
+1166 2317 124661 315880	Sikkim	ne:IN-SK
+1166 2317 124661 315880	Uttaranchal	ne:IN-UT
+1166 2317 125101 315660 315880	Yucatán	ne:MX-YUC
+1166 2317 315660	Ciudad de Buenos Aires	ne:AR-C
+1166 2317 315660	Jawa Timur	ne:ID-JI
+1166 2317 315660	Nusa Tenggara Timur	ne:ID-NT
+1166 2317 315660	West New Britain	ne:PG-WBK
+1166 2317 315660 315880	Mato Grosso	ne:BR-MT
+1166 2317 315660 315880	Santiago del Estero	ne:AR-G
+1166 2317 315880	Catamarca	ne:AR-K
+1166 2317 315880	Dagestan	ne:RU-DA
+1166 2317 315880	Espírito Santo	ne:BR-ES
+1166 2317 315880	Jujuy	ne:AR-Y
+1166 2317 315880	La Pampa	ne:AR-L
+1166 2317 315880	Mato Grosso do Sul	ne:BR-MS
+1166 2317 315880	Tatarstan	ne:RU-TA
+1166 2317 315880	Tucumán	ne:AR-T
+1166 315660 315880	Manus	ne:PG-MRL
+1171	AUSTRALIA: Australian Capital Territory	ne:AU-ACT
+1171	AUSTRALIA: New South Wales	w:NSW
+1171	AUSTRALIA: New South Wales, Australian Capital Territory	w:NSW	ne:AU-ACT
+1171	AUSTRALIA: New South Wales; Australia: New South Wales	w:NSW
+1171	AUSTRALIA: Northern Territory, Australian Capital Territory	w:NTA	ne:AU-ACT
+1171	AUSTRALIA: Queensland	w:QLD
+1171	AUSTRALIA: South Australia	w:SOA
+1171	AUSTRALIA: Tasmania	w:TAS
+1171	AUSTRALIA: Victoria	w:VIC
+1171	Australia: Victoria	w:VIC
+1171	BRAZIL: Minas Gerais	area:Minas Gerais
+1171	Brazil: Mato Grosso	ne:BR-MT
+1171	Brazil: Minas Gerais	area:Minas Gerais
+1171	Brazil: Rio de Janeiro	ne:BR-RJ
+1171	Brazil: Rondonia	ne:BR-RO
+1171	Brazil: Santa Catarina	ne:BR-SC
+1171	CANADA: British Columbia	w:BRC
+1171	CHINA: Guizhou Prov.	area:Guizhou
+1171	CHINA: Inner Mongolia	w:CHI
+1171	Canada: Alberta	w:ABT
+1171	Canada: Ontario	w:ONT
+1171	Canada: Ontario; USA: Indiana; USA: Mississippi; USA: New York; USA: Pennsylvania; USA: West Virginia; USA: Wisconsin	w:ONT	w:INI	w:MSI	w:NWY	w:PEN	w:WVA	w:WIS
+1171	Canada: Ontario; USA: Mississippi; USA: Wisconsin	w:ONT	w:MSI	w:WIS
+1171	China: Fujian	area:Fujian
+1171	China: Guangxi	area:Guangxi
+1171	ITALY: Sicily	w:SIC
+1171	JAPAN: Hokkaido; Japan: Honshu; Russia: Primorsk Terr.	area:Hokkaido	area:Honshu	w:PRM
+1171	JAPAN: Honshu	area:Honshu
+1171	JAPAN: Ryukyu Islands	w:NNS
+1171	JAPAN: Ryukyu Islands; JAPAN: Shikoku; Ryukyu Islands	w:NNS	area:Shikoku
+1171	Japan: Honshu	area:Honshu
+1171	Japan: Kyushu	area:Kyushu
+1171	MEXICO: Baja California Norte; USA: California	ne:MX-BCN	w:CAL
+1171	MEXICO: Baja California; Mexico: Baja California; Mexico: Baja California Norte	ne:MX-BCN
+1171	MEXICO: Oaxaca	ne:MX-OAX
+1171	MEXICO: Puebla	ne:MX-PUE
+1171	Mexico: Baja California	ne:MX-BCN
+1171	Mexico: Baja California; USA: California	ne:MX-BCN	w:CAL
+1171	Mexico: Baja California; USA: Nevada	ne:MX-BCN	w:NEV
+1171	Mexico: Chihuahua; USA: Arizona; USA: Arizona	ne:MX-CHH	w:ARI
+1171	Mexico: Guerrero	ne:MX-GRO
+1171	Mexico: Morelos; USA: Arizona	ne:MX-MOR	w:ARI
+1171	Mexico: Oaxaca	ne:MX-OAX
+1171	Mexico: Puebla	ne:MX-PUE
+1171	Mexico: Vera Cruz	area:Veracruz
+1171	PAPUA NEW GUINEA: Madang	ne:PG-MPM
+1171	Philippine Is.	iso:PH
+1171	Russia: Primorsk Terr.	w:PRM
+1171	SOUTH AFRICA: Northern Cape Prov.	ne:ZA-NC
+1171	SOUTH AFRICA: Western Cape Prov.	area:Western Cape
+1171	SOUTH AFRICA: Western Cape Prov., Northern Cape Prov.	area:Western Cape	ne:ZA-NC
+1171	USA: Alaska	w:ASK
+1171	USA: Arizona	w:ARI
+1171	USA: Arizona; USA: California	w:ARI	w:CAL
+1171	USA: Arizona; USA: Nevada	w:ARI	w:NEV
+1171	USA: Arizona; USA: Texas	w:ARI	w:TEX
+1171	USA: California	w:CAL
+1171	USA: California; MEXICO: Baja California Norte	w:CAL	ne:MX-BCN
+1171	USA: California; Mexico: Baja California Norte	w:CAL	ne:MX-BCN
+1171	USA: California; USA: California; MEXICO: Baja California Norte	w:CAL	ne:MX-BCN
+1171	USA: California; USA: Colorado; USA: Utah	w:CAL	w:COL	w:UTA
+1171	USA: California; USA: Nevada	w:CAL	w:NEV
+1171	USA: California; USA: Nevada; USA: Utah	w:CAL	w:NEV	w:UTA
+1171	USA: Colorado	w:COL
+1171	USA: Colorado; USA: Nevada	w:COL	w:NEV
+1171	USA: Colorado; USA: New York; USA: West Virginia	w:COL	w:NWY	w:WVA
+1171	USA: Colorado; USA: Utah	w:COL	w:UTA
+1171	USA: Colorado; USA: Wyoming	w:COL	w:WYO
+1171	USA: Connecticut	w:CNT
+1171	USA: Georgia; USA: Louisiana; USA: New Hampshire	w:GEO	w:LOU	w:NWH
+1171	USA: Georgia; USA: Maine; USA: Mississippi; USA: Ohio; USA: West Virginia	w:GEO	w:MAI	w:MSI	w:OHI	w:WVA
+1171	USA: Georgia; USA: Maryland; USA: Massachusetts	w:GEO	w:MRY	w:MAS
+1171	USA: Georgia; USA: New York; USA: West Virginia	w:GEO	w:NWY	w:WVA
+1171	USA: Idaho	w:IDA
+1171	USA: Illinois	w:ILL
+1171	USA: Indiana; USA: West Virginia	w:INI	w:WVA
+1171	USA: Indiana; USA: West Virginia; USA: Wisconsin	w:INI	w:WVA	w:WIS
+1171	USA: Iowa; USA: Wisconsin	w:IOW	w:WIS
+1171	USA: Maine	w:MAI
+1171	USA: Maryland	w:MRY
+1171	USA: Massachusetts; USA: Mississippi; USA: West Virginia	w:MAS	w:MSI	w:WVA
+1171	USA: Massachusetts; USA: Pennsylvania; USA: Texas; USA: West Virginia	w:MAS	w:PEN	w:TEX	w:WVA
+1171	USA: Minnesota	w:MIN
+1171	USA: Minnesota; USA: West Virginia	w:MIN	w:WVA
+1171	USA: Montana	w:MNT
+1171	USA: Nevada; USA: Texas	w:NEV	w:TEX
+1171	USA: Nevada; USA: Utah	w:NEV	w:UTA
+1171	USA: New Hampshire; USA: West Virginia	w:NWH	w:WVA
+1171	USA: New Jersey	w:NWJ
+1171	USA: New Mexico; USA: Utah	w:NWM	w:UTA
+1171	USA: New York	w:NWY
+1171	USA: New York; Canada: Alberta	w:NWY	w:ABT
+1171	USA: New York; USA: West Virginia	w:NWY	w:WVA
+1171	USA: Oklahoma	w:OKL
+1171	USA: Texas	w:TEX
+1171	USA: Washington	w:WAS
+1171 56185	St. Helena	w:STH
+1204	Cape Verde Is.	w:CVI
+1204	Central African Rep.	w:CAF
+1204 56185	Dominican Rep.	w:DOM
+124661	Sumatera Selatan	ne:ID-SS
+2256 2317 124661	Sumatera Utara	ne:ID-SU
+2256 2317 124661 125101 315660 315880	Chiapas	ne:MX-CHP
+2256 2317 124661 125101 315660 315880	Hidalgo	ne:MX-HID
+2256 2317 124661 125101 315660 315880	Nuevo León	ne:MX-NLE
+2256 2317 124661 125101 315660 315880	Puebla	ne:MX-PUE
+2256 2317 124661 315660 315880	Pará	ne:BR-PA
+2256 2317 125101 315660 315880	Guerrero	ne:MX-GRO
+2256 2317 125101 315660 315880	Michoacán	ne:MX-MIC
+2256 2317 125101 315660 315880	San Luis Potosí	ne:MX-SLP
+2256 2317 315880	Ceará	ne:BR-CE
+2256 2317 315880	Neuquén	ne:AR-Q
+2317	East Sepik	ne:PG-ESW
+2317	Kalimantan Barat	ne:ID-KB
+2317	Kalimantan Tengah	ne:ID-KT
+2317	Kepulauan Riau	ne:ID-KR
+2317	Sandaun	ne:PG-SAN
+2317	Sumatera Barat	ne:ID-SB
+2317	Tocantins	ne:BR-TO
+2317 124661	Kalimantan Timur	ne:ID-KI
+2317 124661	Mizoram	ne:IN-MZ
+2317 124661 125101 315660 315880	Morelos	ne:MX-MOR
+2317 124661 125101 315660 315880	Sinaloa	ne:MX-SIN
+2317 124661 125101 315660 315880	Tamaulipas	ne:MX-TAM
+2317 124661 125101 315880	Nayarit	ne:MX-NAY
+2317 124661 315660 315880	Gujarat	ne:IN-GJ
+2317 124661 315880	Alagoas	ne:BR-AL
+2317 124661 315880	Manipur	ne:IN-MN
+2317 124661 315880	Nagaland	ne:IN-NL
+2317 124661 315880	Orissa	area:Odisha
+2317 124661 315880	Pernambuco	ne:BR-PE
+2317 124661 315880	Sergipe	ne:BR-SE
+2317 124661 315880	Tripura	ne:IN-TR
+2317 125101	Tlaxcala	ne:MX-TLA
+2317 125101 315660 315880	Baja California	ne:MX-BCN
+2317 125101 315660 315880	Baja California Sur	ne:MX-BCS
+2317 125101 315660 315880	Campeche	ne:MX-CAM
+2317 125101 315660 315880	Coahuila	ne:MX-COA
+2317 125101 315660 315880	Colima	ne:MX-COL
+2317 125101 315660 315880	Jalisco	ne:MX-JAL
+2317 125101 315660 315880	Quintana Roo	ne:MX-ROO
+2317 125101 315660 315880	Sonora	ne:MX-SON
+2317 125101 315660 315880	Tabasco	ne:MX-TAB
+2317 125101 315880	Aguascalientes	ne:MX-AGU
+2317 125101 315880	Durango	ne:MX-DUR
+2317 125101 315880	Guanajuato	ne:MX-GUA
+2317 125101 315880	Querétaro	ne:MX-QUE
+2317 315660 315880	Amapá	ne:BR-AP
+2317 315660 315880	East New Britain	ne:PG-EBR
+2317 315660 315880	Goiás	ne:BR-GO
+2317 315660 315880	Paraíba	ne:BR-PB
+2317 315660 315880	Piauí	ne:BR-PI
+2317 315660 315880	Rondônia	ne:BR-RO
+2317 315880	Chhattisgarh	ne:IN-CT
+2317 315880	Chubut	ne:AR-U
+2317 315880	Maranhão	ne:BR-MA
+2317 315880	Rio Grande do Norte	ne:BR-RN
+2317 315880	Roraima	ne:BR-RR
+2317 315880	Zacatecas	ne:MX-ZAC
+56185	Britain	w:GRB
+56185	Virgin Is.	area:Virgin Islands
+iso	AU-TAS	w:TAS
+iso	EC-W	w:GAL
+iso	ES-CN	w:CNY
+iso	ES-IB	w:BAL
+iso	FM-PNI	ne:FM-PNI
+iso	FM-YAP	ne:FM-YAP
+iso	FR-H	w:COR
+iso	GB-ENG	area:England
+iso	GB-GBN	w:GRB
+iso	GR-M	w:KRI
+iso	ID-MA	ne:ID-MA
+iso	ID-SM	w:SUM
+iso	IT-82	w:SIC
+iso	IT-88	w:SAR
+iso	MU-RO	w:ROD
+iso	PG-MBA	ne:PG-MBA
+iso	PT-20	w:AZO
+iso	PT-30	w:MDR
+iso	RU-AL	ne:RU-AL
+iso	RU-DA	ne:RU-DA
+iso	RU-KK	ne:RU-KK
+iso	ST-S	ne:ST-S
+iso	US-AK	w:ASK
+iso	US-HI	w:HAW

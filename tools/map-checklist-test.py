@@ -20,6 +20,35 @@ assert lookup(b'tdwg', b'84', b'') == (579,)
 assert lookup(b'tdwg', b'83', b'') == ('Western South America',)
 assert lookup(b'tdwg', b'JAP-XX', b'') == ()
 assert lookup(b'text', b'', b'Georgia') == ()
+# A state and a country share a name, as do unrelated subdivisions.
+assert lookup(b'iso', b'GE', b'') == (526,)
+assert lookup(b'iso', b'FR-H', b'') == (77,)
+assert lookup(b'iso', b'IT-88', b'') == (282,)
+assert lookup(b'iso', b'RU-KK', b'') == ('Republic of Khakassia, Russia',)
+assert lookup(b'iso', b'GB-ZZZ', b'') == ()
+for publisher, term, mapped in (
+        (1046, 'JAW,SUL,SUM', (147, 306, 307)),
+        (1046, '36', ('China',)),
+        (1171, 'USA: Washington', (351,)),
+        (1171, 'Brazil: Rondonia', ('Rondônia, Brazil',)),
+        (1049, 'JP, Honshū', ('Honshu',)),
+        (1049, 'US, Georgia', (114,)),
+        (1049, 'IN, Punjab', ('Punjab, India',)),
+        (1005, 'Australia (NSW, Vic).', (234, 345)),
+        (1027, 'Australian(Queensland, New South Wales)', (268, 234)),
+        (125101, 'Chiapas', ('Chiapas, Mexico',)),
+        (1166, 'Sulawesi Selatan', ('Sulawesi Selatan, Indonesia',))):
+    raw = term.encode()
+    assert lookup(b'text', b'', raw, source=publisher) == mapped
+    assert lookup(b'text', b'', raw, source=987654) == ()
+    assert lookup(b'text', b'', raw+b'?', source=publisher) == ()
+    assert lookup(b'mrgid', b'', raw, source=publisher) == ()
+for name in ('New York', 'Washington', 'Georgia', 'Amazonas', 'Punjab', 'Victoria', 'Córdoba'):
+    assert lookup(b'text', b'', name.encode(), source=2317) == ()
+assert lookup(b'text', b'', b'JAW,SUL,ZZZ', source=1046) == ()
+assert lookup(b'text', b'', b'USA: California (except north)', source=1171) == ()
+assert lookup(b'text', b'unknown', b'US, Georgia', source=1049) == ()
+assert lookup(b'text', b'', b'District of Columbia: Georgia', source=1049) == ()
 assert lookup(b'text', b'', b'Madagascar (extinct)') == ()
 for code, place in ((b'IN', 513), (b'MO', 565), (b'GP', 'Guadeloupe')):
     assert lookup(b'text', b'', code, source=1082) == lookup(b'iso', code, b'') == (place,)

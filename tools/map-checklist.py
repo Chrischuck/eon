@@ -17,7 +17,7 @@ from zipfile import ZipFile
 import journey_catalog as c
 from checklist_names import ChecklistNames, NAMES
 from checklist_pairs import MutualNames
-from checklist_regions import bioregions
+from checklist_regions import bioregions, published_places
 
 CHECKSUM = '78f7894175652561d36b72a56a0bbeeda3c85d78309f9db5f2f39eb136a8dc82'
 KINGDOMS = {33208: b'Animalia', 33090: b'Plantae', 4751: b'Fungi',
@@ -100,9 +100,9 @@ def match(z, aliases, pairs):
     return result
 
 
-# Four insect catalogues also publish WGSRPD codes in text fields.
+# Five insect catalogues also publish WGSRPD codes in text fields.
 # Elsewhere e.g. "IND" may be an ISO code, and numbers are ambiguous.
-COMPACT = {1054, 1142, 1143, 1144}
+COMPACT = {1046, 1054, 1142, 1143, 1144}
 
 
 def botanical_areas(places, level3):
@@ -196,6 +196,12 @@ def area_lookup():
     for name, target in aliases.items():
         places[name.casefold()] = places[target.casefold()]
 
+    coded, scoped = published_places(places, botanical, iso)
+    assert not scoped.keys() & local.keys()
+    assert all(not REJECT.search(text) for _, text in scoped)
+    iso.update(coded)
+    local.update(scoped)
+
     @lru_cache(maxsize=75000)
     def get(kind, key, area, compact=False, source=0):
         if kind == b'iso':
@@ -218,7 +224,7 @@ def area_lookup():
         if kind == b'text' and (compact or source in COMPACT):
             # Decode a list only when every element is a complete known
             # code. Keep the existing text lookup for ordinary names.
-            parts = text.split(',') if source == 1143 else [text]
+            parts = text.split(',') if source in (1046, 1143) else [text]
             codes = [v[:3] + '-' + v[3:] if re.fullmatch('[A-Z]{5}', v) else v for v in parts]
             if all(v in botanical for v in codes):
                 return tuple(dict.fromkeys(botanical[v] for v in codes))
@@ -248,6 +254,7 @@ def area_lookup():
 def records(z, matched, sources):
     lookup = area_lookup()
     result, skipped, uses = {}, Counter(), Counter()
+    type_sites = {}
     for types in [False, True]:
         fn = 'TypeMaterial.tsv' if types else 'Distribution.tsv'
         with z.open(fn) as stream:
@@ -266,9 +273,22 @@ def records(z, matched, sources):
                 if source and source not in sources:
                     continue
                 if types:
-                    if tid in result or not row[7] or row[4] not in (b'holotype', b'lectotype', b'neotype', b'type'):
+                    if not row[7] or row[4] not in (b'holotype', b'lectotype', b'neotype', b'type'):
                         continue
                     areas = lookup(b'iso', row[7], b'')
+                    if not areas:
+                        continue
+                    assert len(areas) == 1
+                    # A distribution takes precedence. Keep the country
+                    # associated with the name as independent evidence.
+                    if tid in result:
+                        code, regions = result[tid]
+                        if regions and next(iter(regions.values()))[0] != 3:
+                            assert code == key.decode()
+                            site = (areas[0], source, row[4].decode())
+                            type_sites.setdefault(tid, set()).add(site)
+                            uses[source] += 1
+                        continue
                     flag = 3
                 else:
                     if row[5] == b'uncertain' or row[6] == b'cultivated' or row[8]:
@@ -287,7 +307,7 @@ def records(z, matched, sources):
                         uses[source] += 1
         print(fn, len(result), 'species', flush=True)
     print('Most frequent unmatched terms', skipped.most_common(25), flush=True)
-    return result, {k: sources[k] for k in sorted(uses) if k}
+    return result, {k: sources[k] for k in sorted(uses) if k}, type_sites
 
 
 def write(directory, rows, sources, linked):
@@ -334,9 +354,16 @@ def main():
         matched.update({code.encode(): tid for code, (tid, _) in reciprocal.items()})
         print('Verified alternative names', len(linked), 'including', len(reciprocal),
               'reciprocal pairs', flush=True)
-        rows, used = records(z, matched, sources)
+        rows, used, type_sites = records(z, matched, sources)
         print('Mapped under synonyms', sum(code in linked for code, _ in rows.values()))
         write(args.directory, rows, used, linked)
+        # Do not choose between conflicting type records.
+        paired = {k: (rows[k][0], *next(iter(v))) for k, v in sorted(type_sites.items()) if len(v) == 1}
+        print('Type countries alongside distributions', len(paired), 'unresolved', len(type_sites)-len(paired))
+        target = args.directory / 'col-types.json'
+        temp = target.with_suffix('.part')
+        temp.write_text(json.dumps(paired, separators=(',', ':')))
+        temp.replace(target)
 
 
 if __name__ == '__main__':
