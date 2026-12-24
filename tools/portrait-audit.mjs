@@ -82,7 +82,7 @@ for(const group of protectedGroups)assert.ok(museumBranches[group],'Lost the las
 // provisional names separately so an unidentified record is never treated
 // as a new species from the presence of a common name or collection tag.
 const focusGroups=[6855,6882,31031,8487,40674,2778087,326984,8292,1294634,
- 52185,52187,261508,52170,1329921,223784,43602,8536,8459,8504,8570]
+ 52185,52187,261508,52170,1329921,223784,43602,8536,8459,8504,8570,8782,8457]
 const coverageByBranch=Object.fromEntries(focusGroups.map(id=>[label(id),{
  id,records:0,binomials:0,species:0,synonyms:0,genus:0,family:0,commonNamesWaiting:0
 }]))
@@ -143,6 +143,8 @@ for(let k=1;k<n;k++){
   const branch=family||ids.find(i=>ranks[i]===2)
   if(k===2919740){
    assert.ok(kind==='synonym'&&source===323579&&branch===2024747&&path(source).includes(3843548))
+  }else if(k===497058){
+   assert.ok(kind==='synonym'&&source===3150343&&ids.includes(461255)&&path(source).includes(461255))
   }else assert.ok(branch&&path(source).includes(branch),'Wrong family or genus for '+label(k))
   if(id===52187)assert.equal(kind,'species','Missing Bipes plate for '+label(k))
   if(id===2778087||id===326984){
@@ -189,7 +191,7 @@ for(let k=1;k<n;k++){
   if(kind==='group')broad[rank]=(broad[rank]||0)+1
   if(kind!=='group')assert.equal(kind,rank)
  }
- if(!['species','genus','family'].includes(kind)&&family)missing.set(family,(missing.get(family)||0)+1)
+ if(!['species','synonym','genus','family'].includes(kind)&&family)missing.set(family,(missing.get(family)||0)+1)
 
 }
 assert.equal(Object.values(counts).reduce((s,n)=>s+n),total)

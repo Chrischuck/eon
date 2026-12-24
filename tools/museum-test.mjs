@@ -47,7 +47,7 @@ try{
   assert.equal(await shrews.count(),8)
   assert.ok((await shrews.locator('.plateOrigin').allTextContents()).every(s=>s.startsWith('Extinct · ')))
   // Keep the meaning of old records visible through the whole selection.
-  for(const [term,id,history] of [['Round Island burrowing boa',1542753,'Extinct'],['Tongan ground skink',1545933,'Historical records'],['horned crocodile',2793280,'Extinct'],['golden toad',3371960,'Extinct'],['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
+  for(const [term,id,history] of [['Upland moa',8813,'Extinct'],['Brachylophosaurus',643745,'Extinct'],['Round Island burrowing boa',1542753,'Extinct'],['Tongan ground skink',1545933,'Historical records'],['horned crocodile',2793280,'Extinct'],['golden toad',3371960,'Extinct'],['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
    await page.fill('#plateQuery',term)
    const choice=page.locator('.plateChoice[data-taxon="'+id+'"]')
    assert.ok((await choice.locator('.plateOrigin').textContent()).startsWith(history+' · '))
@@ -129,6 +129,23 @@ try{
   await page.fill('#plateQuery','Sphoeroides psittacus')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'679668')
   assert.match(await page.innerText('.plateChoice'),/Shares plate with Colomesus psittacus/)
+  // Old scientific names keep their own map even when the artwork is shared.
+  for(const [query,original,source,word,historical] of [
+   ['Dinornis giganteus',147464,8818,'Poverty Bay','Extinct'],
+   ['Dyaphorophyia blissetti',497058,3150343,'wattle-eye',null]
+  ]){
+   await page.fill('#plateQuery',query)
+   const shared=page.locator('.plateChoice[data-taxon="'+source+'"]')
+   assert.match(await shared.innerText(),/Shares plate with/)
+   await shared.click()
+   await page.waitForFunction(id=>current.id===id&&!loadingJourney&&!panel.open,original)
+   assert.deepEqual(await page.evaluate(()=>[form[6].kind,form[6].source,mapAt(current).historical||null]),['synonym',source,historical])
+   assert.equal(await page.textContent('#formKind'),historical?'Extinct · Species synonym':'Species synonym')
+   await page.click('#life')
+   await page.waitForSelector('.studioMuseum .synonymLink')
+   assert.ok((await page.innerText('.studioMuseum')).includes(word))
+   await page.getByRole('button',{name:'Browse museum plates'}).click()
+  }
   await page.fill('#plateQuery','Norops dariense')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'323579')
   assert.match(await page.innerText('.plateChoice'),/Shares plate with Anolis cupreus/)

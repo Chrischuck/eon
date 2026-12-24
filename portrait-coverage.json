@@ -4,17 +4,17 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17655,
-    "ncbi": 17654,
+    "plates": 17677,
+    "ncbi": 17676,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17654,
-    "synonym": 15,
-    "genus": 537837,
+    "species": 17676,
+    "synonym": 22,
+    "genus": 537838,
     "family": 1039776,
-    "order": 693629,
-    "group": 426336,
+    "order": 693614,
+    "group": 426321,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -24,11 +24,11 @@
     "class": 119718,
     "domain": 71721,
     "phylum": 52093,
-    "clade": 36246,
-    "group": 107436
+    "clade": 36245,
+    "group": 107422
   },
   "collections": {
-    "eon": 1332,
+    "eon": 1354,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975782,
+    "binomials": 975753,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -121,16 +121,16 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 333,
+      "species": 334,
       "synonyms": 3,
-      "binomialsWaiting": 12197,
+      "binomialsWaiting": 12196,
       "otherNamesWaiting": 3667
     },
     "Birds": {
       "records": 14617,
-      "species": 10637,
-      "synonyms": 0,
-      "binomialsWaiting": 762,
+      "species": 10658,
+      "synonyms": 7,
+      "binomialsWaiting": 734,
       "otherNamesWaiting": 3218
     },
     "Mammals": {
@@ -341,6 +341,26 @@
       "genus": 911,
       "family": 3152,
       "commonNamesWaiting": 957
+    },
+    "Aves": {
+      "id": 8782,
+      "records": 14617,
+      "binomials": 11399,
+      "species": 10658,
+      "synonyms": 7,
+      "genus": 676,
+      "family": 58,
+      "commonNamesWaiting": 319
+    },
+    "Sauropsida": {
+      "id": 8457,
+      "records": 30817,
+      "binomials": 23932,
+      "species": 10992,
+      "synonyms": 10,
+      "genus": 3906,
+      "family": 9024,
+      "commonNamesWaiting": 2775
     }
   },
   "largestFamiliesWithoutClosePlates": [

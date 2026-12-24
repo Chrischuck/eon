@@ -65,6 +65,62 @@
     ]
   },
   {
+    "id": 8811, "latin": "Anomalopteryx didiformis",
+    "status": "EX",
+    "place": "North and South Islands, New Zealand",
+    "description": "Little bush moa lived in lowland forest on both main islands. The South Island markers show regions with particularly frequent finds.",
+    "sources": [
+      ["New Zealand Birds Online · Little bush moa","https://www.nzbirdsonline.org.nz/species/little-bush-moa"]
+    ],
+    "sites": [
+      [175.6,-38.6,"North Island lowlands",0],
+      [172.6,-41.1,"Northwest Nelson",0],
+      [168.5,-46.1,"Southland",0]
+    ]
+  },
+  {
+    "id": 8813, "latin": "Megalapteryx didinus",
+    "status": "EX",
+    "place": "South Island, New Zealand",
+    "description": "This small moa ranged high into the mountains. The markers show former habitat regions, from the northern ranges to Fiordland and Otago.",
+    "sources": [
+      ["New Zealand Birds Online · Upland moa","https://www.nzbirdsonline.org.nz/species/upland-moa"]
+    ],
+    "sites": [
+      [172.6,-41.1,"Northwest Nelson",0],
+      [173.6,-42.2,"Kaikōura Ranges",0],
+      [167.4,-45.3,"Fiordland",0],
+      [169.4,-45.1,"Otago",0]
+    ]
+  },
+  {
+    "id": 8815, "latin": "Pachyornis elephantopus",
+    "status": "EX",
+    "place": "Eastern South Island and Rakiura, New Zealand",
+    "description": "The heavy-footed moa frequented the plains and wetland margins of the eastern South Island. Its bones have also been found on Rakiura.",
+    "sources": [
+      ["New Zealand Birds Online · Heavy-footed moa","https://www.nzbirdsonline.org.nz/species/heavy-footed-moa"]
+    ],
+    "sites": [
+      [171.8,-43.7,"Canterbury",0],
+      [168.5,-46.1,"Southland",0],
+      [167.85,-46.95,"Rakiura / Stewart Island",0]
+    ]
+  },
+  {
+    "id": 8818, "latin": "Dinornis novaezealandiae",
+    "status": "EX",
+    "place": "North Island and Aotea, New Zealand",
+    "description": "The North Island giant moa inhabited dunes, forests and high meadows. It also reached Aotea, off the northeastern coast. The points indicate regions of former occurrence.",
+    "sources": [
+      ["New Zealand Birds Online · North Island giant moa","https://www.nzbirdsonline.org.nz/species/north-island-giant-moa"]
+    ],
+    "sites": [
+      [175.6,-38.6,"North Island",0],
+      [175.42,-36.2,"Aotea / Great Barrier Island",0]
+    ]
+  },
+  {
     "id": 9275, "latin": "Thylacinus cynocephalus",
     "status": "EX",
     "place": "Tasmania, Australia",
@@ -469,6 +525,46 @@
     ]
   },
   {
+    "id": 147464, "latin": "Dinornis giganteus",
+    "status": "EX",
+    "place": "Poverty Bay, North Island, New Zealand",
+    "description": "The name Dinornis giganteus was based on remains from Poverty Bay. The marker identifies that historical area. The North Island giant moa had a much wider range.",
+    "sources": [
+      ["Birds New Zealand · Checklist of the Birds of New Zealand (2022)","https://www.birdsnz.org.nz/society-publications/checklist-2022/dinornithiformes-moa/"]
+    ],
+    "sites": [
+      [177.98,-38.68,"Tūranganui-a-Kiwa / Poverty Bay",0]
+    ]
+  },
+  {
+    "id": 147466, "latin": "Emeus crassus",
+    "status": "EX",
+    "place": "Eastern South Island, New Zealand",
+    "description": "Eastern moa inhabited lowland forests, wetlands and dunes. Records extend from the Wairau River through the eastern plains and into southern New Zealand.",
+    "sources": [
+      ["New Zealand Birds Online · Eastern moa","https://www.nzbirdsonline.org.nz/species/eastern-moa"]
+    ],
+    "sites": [
+      [173.9,-41.5,"Lower Wairau",0],
+      [171.8,-43.7,"Canterbury",0],
+      [169.4,-45.15,"Central Otago",0],
+      [168.5,-46.1,"Southland",0]
+    ]
+  },
+  {
+    "id": 147494, "latin": "Mullerornis agilis",
+    "status": "EX",
+    "place": "West coast of Madagascar",
+    "description": "Historical records placed Mullerornis agilis on the western coast near Belo-sur-Mer. The 2018 review groups these remains with the more widely distributed Mullerornis modestus.",
+    "sources": [
+      ["Hansford & Turvey · Royal Society Open Science (2018), figure 5","https://pmc.ncbi.nlm.nih.gov/articles/PMC6170582/"],
+      ["J. Hansford · The biogeography of elephant birds","https://eprints.soton.ac.uk/424753/1/Hansford_James_PhD_Thesis_June_2018.pdf#page=44"]
+    ],
+    "sites": [
+      [44,-20.74,"Belo-sur-Mer region",1]
+    ]
+  },
+  {
     "id": 161960, "latin": "Chioninia coctei",
     "status": "EX",
     "place": "Cabo Verde",
@@ -776,6 +872,57 @@
     ]
   },
   {
+    "id": 230980, "latin": "Euryapteryx curtus",
+    "status": "EX",
+    "place": "North and South Islands and Aotea, New Zealand",
+    "description": "The stout-legged moa lived in relatively dry, open woodland and along coasts. Both main islands supported populations, with South Island records concentrated in the east.",
+    "sources": [
+      ["New Zealand Birds Online · Stout-legged moa","https://www.nzbirdsonline.org.nz/species/stout-legged-moa"]
+    ],
+    "sites": [
+      [175.6,-38.6,"North Island",0],
+      [175.42,-36.2,"Aotea / Great Barrier Island",0],
+      [171.8,-43.7,"Eastern South Island lowlands",0]
+    ]
+  },
+  {
+    "id": 237965, "latin": "Dinornis struthoides",
+    "status": "EX",
+    "place": "Poverty Bay, North Island, New Zealand",
+    "description": "Small giant moa from both main islands were once grouped under this name. The marker shows the North Island locality associated with the scientific name. DNA evidence separates the two island species.",
+    "sources": [
+      ["Birds New Zealand · Checklist of the Birds of New Zealand (2022)","https://www.birdsnz.org.nz/society-publications/checklist-2022/dinornithiformes-moa/"]
+    ],
+    "sites": [
+      [177.98,-38.68,"Tūranganui-a-Kiwa / Poverty Bay",0]
+    ]
+  },
+  {
+    "id": 239969, "latin": "Pachyornis australis",
+    "status": "EX",
+    "place": "South Island, New Zealand",
+    "description": "Most remains come from the high country of the South Island. A few finds in the coastal dunes of Southland show that some crested moa lived close to sea level.",
+    "sources": [
+      ["New Zealand Birds Online · Crested moa","https://www.nzbirdsonline.org.nz/species/crested-moa"]
+    ],
+    "sites": [
+      [170.1,-43.9,"South Island high country",0],
+      [168.35,-46.58,"Southland coast",0]
+    ]
+  },
+  {
+    "id": 239970, "latin": "Pachyornis mappini",
+    "status": "EX",
+    "place": "Mangaotaki, North Island, New Zealand",
+    "description": "Remains from the Mangaotaki area near Piopio gave rise to the name Pachyornis mappini. This point shows that historical area. The species is now called Pachyornis geranoides.",
+    "sources": [
+      ["Birds New Zealand · Checklist of the Birds of New Zealand (2022)","https://www.birdsnz.org.nz/society-publications/checklist-2022/dinornithiformes-moa/"]
+    ],
+    "sites": [
+      [174.99,-38.45,"Mangaotaki near Piopio",0]
+    ]
+  },
+  {
     "id": 255309, "latin": "Hadruroides charcasus",
     "status": "region",
     "place": "Northwestern Peru",
@@ -854,6 +1001,20 @@
     ]
   },
   {
+    "id": 314500, "latin": "Dinornis robustus",
+    "status": "EX",
+    "place": "South Island, Rakiura and Rangitoto ki te Tonga, New Zealand",
+    "description": "Giant moa remains in swamps, caves and coastal dunes span much of the South Island. Records also come from islands just off its northern and southern tips.",
+    "sources": [
+      ["New Zealand Birds Online · South Island giant moa","https://www.nzbirdsonline.org.nz/species/south-island-giant-moa"]
+    ],
+    "sites": [
+      [171.8,-43.7,"Canterbury",0],
+      [173.84,-40.83,"Rangitoto ki te Tonga / D’Urville Island",0],
+      [167.85,-46.95,"Rakiura / Stewart Island",0]
+    ]
+  },
+  {
     "id": 323268, "latin": "Cyprinodon alvarezi",
     "status": "EW",
     "place": "El Potosí, Nuevo León, Mexico",
@@ -877,6 +1038,18 @@
     "sites": [
       [152.87,-26.67,"Kondalilla area, Blackall Range",1],
       [152.65,-26.68,"Conondale Range",0]
+    ]
+  },
+  {
+    "id": 328612, "latin": "Megalapteryx benhami",
+    "status": "EX",
+    "place": "Northwest Nelson, South Island, New Zealand",
+    "description": "The historical name Megalapteryx benhami comes from remains found on the Mount Arthur Tableland. The upland moa ranged much farther south.",
+    "sources": [
+      ["Birds New Zealand · Checklist of the Birds of New Zealand (2022)","https://www.birdsnz.org.nz/society-publications/checklist-2022/dinornithiformes-moa/"]
+    ],
+    "sites": [
+      [172.64,-41.16,"Mount Arthur / Salisbury Tableland",0]
     ]
   },
   {
@@ -1083,6 +1256,20 @@
     ]
   },
   {
+    "id": 643745, "latin": "Brachylophosaurus canadensis",
+    "status": "EX",
+    "place": "Southern Alberta and north-central Montana",
+    "description": "Fossils of this Late Cretaceous duck-billed dinosaur come from the Oldman Formation in southern Alberta and the Judith River Formation in Montana. The points locate the find regions on modern geography.",
+    "sources": [
+      ["Freedman Fowler & Horner · PLOS ONE (2015), figure 1","https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0141304"]
+    ],
+    "sites": [
+      [-111.49,50.76,"Dinosaur Provincial Park, Alberta",0],
+      [-110.47,49.12,"Onefour area, Alberta",0],
+      [-107.9,48.35,"Malta area, Montana",0]
+    ]
+  },
+  {
     "id": 649051, "latin": "Cavolinia tridentata",
     "status": "region",
     "place": "Northeastern Atlantic and Mediterranean",
@@ -1104,6 +1291,18 @@
     ],
     "sites": [
       [-2.62,51.48,"Durdham Down, Bristol",0]
+    ]
+  },
+  {
+    "id": 656807, "latin": "Euryapteryx gravis",
+    "status": "EX",
+    "place": "North Otago, South Island, New Zealand",
+    "description": "The Kakanui River is the locality associated with the name gravis. This marker refers to the original description. Birds New Zealand treats this form as a subspecies of the stout-legged moa.",
+    "sources": [
+      ["Birds New Zealand · Checklist of the Birds of New Zealand (2022)","https://www.birdsnz.org.nz/society-publications/checklist-2022/dinornithiformes-moa/"]
+    ],
+    "sites": [
+      [170.8,-45.08,"Kakanui River, Otago",0]
     ]
   },
   {
@@ -1145,6 +1344,34 @@
       [5.5,52.2,"Netherlands",1],
       [10.4,51.1,"Germany",1],
       [25.1,46,"Romania",1]
+    ]
+  },
+  {
+    "id": 693865, "latin": "Pachyornis geranoides",
+    "status": "EX",
+    "place": "North Island, New Zealand",
+    "description": "Mantell’s moa was especially common in wetlands and coastal dunes on the North Island. The markers show three former strongholds.",
+    "sources": [
+      ["New Zealand Birds Online · Mantell’s moa","https://www.nzbirdsonline.org.nz/species/mantells-moa"]
+    ],
+    "sites": [
+      [173.35,-35,"Far North",0],
+      [174.05,-39.1,"Coastal Taranaki",0],
+      [176.8,-39.7,"Hawke’s Bay",0]
+    ]
+  },
+  {
+    "id": 748142, "latin": "Aepyornis maximus",
+    "status": "EX",
+    "place": "Madagascar",
+    "description": "Limb bones assigned to Aepyornis maximus come from the south, southwest and central highlands. The points mark broad regions represented in the fossil record. The limits of this species are still debated.",
+    "sources": [
+      ["Hansford & Turvey · Royal Society Open Science (2018), figure 5","https://pmc.ncbi.nlm.nih.gov/articles/PMC6170582/"]
+    ],
+    "sites": [
+      [45.5,-24.8,"Southern spiny thicket",0],
+      [43.9,-22.9,"Southwestern woodlands",0],
+      [47,-19.9,"Central highlands",0]
     ]
   },
   {
@@ -1353,6 +1580,19 @@
     ],
     "sites": [
       [35.9,-8.6,"Kihansi spray wetlands",1]
+    ]
+  },
+  {
+    "id": 1503129, "latin": "Aepyornis hildebrandti",
+    "status": "EX",
+    "place": "Central highlands and west coast, Madagascar",
+    "description": "Most known bones come from the central highlands near Antsirabe and Masinandreina. Hansford and Turvey also identified a single foot bone from Belo-sur-Mer on the west coast.",
+    "sources": [
+      ["Hansford & Turvey · Royal Society Open Science (2018), figure 5","https://pmc.ncbi.nlm.nih.gov/articles/PMC6170582/"]
+    ],
+    "sites": [
+      [47.04,-19.87,"Antsirabe region",0],
+      [44,-20.74,"Belo-sur-Mer",0]
     ]
   },
   {
@@ -1729,6 +1969,20 @@
     ],
     "sites": [
       [-74.93,-9.62,"Panguana, Río Yuyapichis",0]
+    ]
+  },
+  {
+    "id": 2978698, "latin": "Mullerornis modestus",
+    "status": "EX",
+    "place": "Madagascar",
+    "description": "Fossils of this relatively small elephant bird come from dry southern scrub, southwestern woodland and the central highlands. It shared these landscapes with much larger relatives.",
+    "sources": [
+      ["Hansford & Turvey · Royal Society Open Science (2018), figure 5","https://pmc.ncbi.nlm.nih.gov/articles/PMC6170582/"]
+    ],
+    "sites": [
+      [45.5,-24.8,"Southern spiny thicket",0],
+      [43.9,-22.9,"Southwestern woodlands",0],
+      [47,-19.9,"Central highlands",0]
     ]
   },
   {

@@ -217,7 +217,8 @@ function museumStage(s,id,ids){
   const [,reference,context]=museumSynonyms[id]
   plate.note=context||s.latin+' is an older name for '+painted[1]+'. This plate shows the same species.'
   plate.reference=reference
-  return [0,tile,label,plate.note,'Species synonym',id,plate]
+  const role=painted[7]?painted[7]+' · Species synonym':'Species synonym'
+  return [0,tile,label,plate.note,role,id,plate]
  }
  if(exact){
   const desc=s.desc||'An illustration of '+painted[1]+'. Individuals, life stages and markings can vary.'
