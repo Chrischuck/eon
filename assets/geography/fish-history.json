@@ -1,0 +1,35 @@
+[
+  {
+    "place": "Lake Lanao, Philippines",
+    "status": "EX",
+    "description": "This barb lived in Lake Lanao on Mindanao. It was among 15 fishes from the lake and its outlet classified as extinct in the 2020 Red List update. The marker represents the lake as a whole.",
+    "areas": [[124.25,7.88,"Lake Lanao, Mindanao"]],
+    "source": ["IUCN · Lake Lanao fishes, 2020","https://iucn.org/news/species/202012/european-bison-recovering-31-species-declared-extinct-iucn-red-list"],
+    "species": [
+      [3352574,"Barbodes amarus",5183,18882,192624745],
+      [3352575,"Barbodes baoulan",5340,18884,192624901],
+      [3352579,"Barbodes clemensi",5182,18886,192625045],
+      [3352580,"Barbodes disa",9932,18888,192625192],
+      [3352582,"Barbodes flavifuscus",5184,18889,192625334],
+      [3352583,"Barbodes herrei",9934,18890,192625464],
+      [3352586,"Barbodes katolo",5188,18891,192625645],
+      [3352587,"Barbodes lanaoensis",5187,18892,192625785],
+      [3352589,"Barbodes manalak",5189,18904,192626589],
+      [3352593,"Barbodes pachycheilus",5173,4135,192624182],
+      [3352594,"Barbodes palaemophagus",5175,15633,192624463],
+      [3352595,"Barbodes palata",5191,20687,192626734],
+      [3352602,"Barbodes tras",5339,18901,192626206],
+      [3352603,"Barbodes truncatulus",5174,15634,192624604]
+    ]
+  },
+  {
+    "place": "Agus River, Philippines",
+    "status": "EX",
+    "description": "This barb was known from the rapids where the Agus River leaves Lake Lanao on Mindanao. The point marks the approximate outlet. The 2020 Red List update classified this species as extinct.",
+    "areas": [[124.29,8,"Agus River at the Lake Lanao outlet"]],
+    "source": ["IUCN · Lake Lanao fishes, 2020","https://iucn.org/news/species/202012/european-bison-recovering-31-species-declared-extinct-iucn-red-list"],
+    "species": [
+      [3352600,"Barbodes resinus",5171,12751,192624320]
+    ]
+  }
+]

@@ -37,10 +37,10 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1591797,
-    "historical": 251,
+    "direct": 1591784,
+    "historical": 266,
     "nameLink": 1,
-    "relatives": 1053021,
+    "relatives": 1053019,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -53,7 +53,7 @@
     "catalogue": 29361,
     "checklist": 83,
     "gard": 10390,
-    "grid": 332745,
+    "grid": 332732,
     "inventory": 188,
     "ioc": 1889,
     "kew": 316143,
@@ -80,7 +80,7 @@
     "class": 19355,
     "domain": 58423,
     "family": 97294,
-    "genus": 797302,
+    "genus": 797300,
     "kingdom": 11053,
     "order": 47892,
     "phylum": 15035

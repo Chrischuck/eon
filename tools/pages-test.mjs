@@ -147,6 +147,11 @@ try{
  assert.deepEqual(await page.evaluate(()=>[form[6].source,form[6].kind]),[2608428,'synonym'])
  await find('Dichotomyctere nigroviridis',2608428)
  assert.equal(await page.evaluate(()=>form[6].kind),'species')
+ for(const [term,id] of [['leaf-nosed anole',1562751],['Jinotega worm salamander',795474],
+  ['Ctenodrilus serratus',40316],['roughskin catshark',1053695]]){
+  await find(term,id)
+  assert.deepEqual(await page.evaluate(()=>[form[6].source,form[6].kind]),[id,'species'])
+ }
  await find('Testudo werneri',415943)
  assert.deepEqual(await page.evaluate(()=>[form[6].source,mapAt(current).key,current.aim]),
   [101700,'Published regions',[34.8,31.1]])

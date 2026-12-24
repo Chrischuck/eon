@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 
 import journey_catalog as c
+import fish_history
 from map_inventories import inventories
 
 ASSETS = Path('assets/geography')
@@ -63,7 +64,8 @@ def checklist(records, bird_file):
 
 def curated(records, bird_file):
     checklist(records, bird_file)
-    for item in json.loads((ASSETS / 'studies.json').read_text()):
+    individual = json.loads((ASSETS / 'studies.json').read_text())
+    for item in [*individual, *fish_history.studies()]:
         tid = item['id']
         identity(tid, item['latin'])
         assert tid not in records and item['place'] and item['description'] and item['sites']

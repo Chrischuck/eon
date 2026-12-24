@@ -286,6 +286,7 @@ Review each change before editing the published table. Missing cache files can p
 ```sh
 node tools/museum-index.mjs
 node tools/portrait-audit.mjs --write
+node tools/coverage-docs.mjs --write
 node tools/portrait-audit.mjs
 node tools/museum-batch-test.mjs
 node tools/package.mjs

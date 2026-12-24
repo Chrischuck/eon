@@ -44,6 +44,17 @@ for(const obj of JSON.parse(read('assets/geography/studies.json'))){
  assert(!byId.has(obj.id))
  byId.set(obj.id,['study',obj.place,obj.description,obj.sources,obj.sites,obj.status||null])
 }
+for(const item of JSON.parse(read('assets/geography/fish-history.json'))){
+ assert.ok(['EX','EW'].includes(item.status)&&item.areas.length&&item.species.length)
+ for(const [id,latin,code,taxon,assessment] of item.species){
+  assert.equal(label(id),latin)
+  assert(!byId.has(id)&&path(id).some(k=>[7898,7777,7878,7745].includes(k)))
+  assert([code,taxon,assessment].every(v=>Number.isSafeInteger(v)&&v>0))
+  const refs=[['FishBase · '+latin,'https://www.fishbase.se/summary/'+code],
+   ['IUCN Red List · Assessment','https://www.iucnredlist.org/species/'+taxon+'/'+assessment],item.source]
+  byId.set(id,['study',item.place,item.description,refs,item.areas.map(area=>[...area,0]),item.status])
+ }
+}
 for(const [group,branch] of [['birds',8782],['mammals',40674]]){
  for(const row of read('assets/geography/former-'+group+'.tsv').trim().split('\n')){
   const [key,name,source,sites]=row.split('\t')

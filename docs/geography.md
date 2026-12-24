@@ -124,6 +124,12 @@ Taxonomic issues and historical or captive-only status exclude a match. [Country
 
 Freshwater references locate countries or territories. For a marine country, the species, its FAO area and the country report must agree. The [boundary tool](../tools/map-waters.py) chooses a point in the overlap of the reported FAO area and the territory’s marine zone, checks it after rounding and omits contested and shared zones. When only a fishing area is supported, the map locates that whole region. Open **Records** to see the FAO code and scale of each marker. These broad areas do not establish the presence of a population at the marker. Up to 12 references are displayed for each species.
 
+### Historical fish records
+
+The [reviewed fish list](../assets/geography/fish-history.json) links each entry to its FishBase species number, IUCN taxon and individual assessment. The [checker](../tools/fish_history.py) requires a unique matching species, genus and family in the local taxonomy, and checks the status on the whole-species assessment. It rejects flagged identifications and changed assessment IDs. Check later field reports, conservation releases and taxonomic revisions before adding a record.
+
+The [IUCN assessment of Lake Lanao](https://iucn.org/news/species/202012/european-bison-recovering-31-species-declared-extinct-iucn-red-list) distinguishes 15 extinct fishes from two classified as possibly extinct. Eon includes only the 15 confirmed cases in this group. Fourteen markers represent the lake. [*Barbodes resinus*](https://www.fishbase.org/FieldGuide/FieldGuideSummary.php?c_code=608&genusname=Barbodes&print=1&speciesname=resinus) is known from the rapids at its outlet. Historical sites stay out of living range comparisons and cannot supply a relative’s position.
+
 ## Improve one species
 
 1. Find the scientific name and numeric NCBI ID in the species link. Check the accepted name, authorship and possible splits. A common name or the host named in another organism’s label is insufficient.
@@ -214,6 +220,7 @@ python3 tools/map-checklist.py "$geo"
 python3 tools/map-ants.py "$geo"
 python3 tools/map-waters.py "$geo"
 python3 tools/map-aquatic.py sources/studio "$geo" --fetch
+python3 tools/fish_history.py sources/studio
 python3 tools/map-ranges-test.py
 python3 tools/map-ranges.py "$geo"
 git diff --no-index assets/geography/basin-review.tsv "$geo/basin-review.tsv"
@@ -277,6 +284,7 @@ python3 tools/map-aquatic-test.py
 ```sh
 python3 tools/map-index.py "$geo" --birds "$birds"
 node tools/map-audit.mjs --plates
+node tools/coverage-docs.mjs --write
 node tools/package.mjs
 node tools/pages.mjs
 node tools/pages-audit.mjs

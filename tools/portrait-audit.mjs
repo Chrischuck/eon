@@ -29,6 +29,16 @@ for(const [id,[tile,latin]] of Object.entries(museumPortraits)){
 assert.equal(museumPortraits.wsc13872[1],'Meta dolloff')
 // Two different Kauaʻi honeycreepers share an epithet under modern names.
 assert.equal(catalog.record(3036909)[1],'Kauai akialoa')
+// A historical homonym can put a completely different animal in search.
+for(const [id,expected] of [
+ [40316,['Ctenodrilus serratus']],
+ [795474,['Oedipina nica','Jinotega worm salamander','Nicaraguan worm lizard']],
+ [1053695,['Apristurus ampliceps','roughskin catshark']],
+ [1562751,['Anolis phyllorhinus','leaf-nosed anole','bat anole']]
+]){
+ assert.deepEqual(catalog.record(id),expected)
+ assert.equal(museumPortraits[id][1],expected[0])
+}
 assert.equal(museumPortraits[570635][1],'Hemignathus kauaiensis')
 assert.equal(museumPortraits[570635][5][2],'Chlorodrepanis stejnegeri')
 assert.equal(museumPortraits[3036909][1],'Akialoa stejnegeri')

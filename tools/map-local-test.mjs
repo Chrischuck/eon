@@ -237,6 +237,8 @@ try{
    ['Pristimantis mutabilis',1602214,[-78.73,-0.01],'Published regions','',/Gralarias/],
    ['Pelobatrachus nasuta',377254,[103.81,1.36],'Published regions','',/Singapore/],
    ['Pelodryas caerulea',30344,[146.2,-19.5],'Published regions','',/Queensland/],
+   ['Barbodes resinus',3352600,[124.29,8],'Extinct','Extinct',/Agus River/],
+   ['Barbodes truncatulus',3352603,[124.25,7.88],'Extinct','Extinct',/Lake Lanao/],
    ['Prototroctes oxyrhynchus',2996152,[171.112,-42.95],'Extinct','Extinct',/Hokitika River in 1889/],
    ['Rheobatrachus silus',326985,[152.87,-26.67],'Extinct','Extinct',/Kondalilla/],
    ['Rheobatrachus vitellinus',3372576,[148.63,-21.03],'Extinct','Extinct',/Eungella/],
