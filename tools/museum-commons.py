@@ -16,6 +16,13 @@ from urllib.parse import urlencode, urlsplit
 
 import journey_catalog as c
 
+PLANTARUM = 'Plantarum indigenarum et exoticarum icones ad vivum coloratae'
+PLANTARUM_YEARS = (1788, 1789, 1790, 1791, 1792, 1792)
+PLANTARUM_TITLE = (PLANTARUM + ', oder, Sammlung nach der Natur gemalter Abbildungen '
+                   'inn- und ausländlischer Pflanzen, für Liebhaber und Beflissene der Botanik')
+ANON_SCAN = 'PD-scan (PD-anon-expired)'
+SYLVA = 'Pierre-Joseph Redouté, North American Sylva illustrations'
+OLD_ART = 'Author died more than 100 years ago public domain images'
 BOOKS = {
     'hartinger': 'Atlas der Alpenflora',
     'blanco': 'Flora de Filipinas',
@@ -68,6 +75,9 @@ def volumes(last, collections=False):
         yield 'sowerby', f'English botany, or, Coloured figures of British plants ({edition})'
     for n in range(15, 34):
         yield f'edwards-{n}', f"Edwards's Botanical Register, vol. {n}"
+    for n, year in enumerate(PLANTARUM_YEARS, start=1):
+        yield f'plantarum-{n}', f'{PLANTARUM}, vol. {n} ({year})'
+    yield 'sylva', SYLVA
     if collections:
         yield from COLLECTIONS.items()
 
@@ -99,6 +109,27 @@ def label(value):
     return ' '.join(html.unescape(re.sub('<[^>]*>', '', value)).split())
 
 
+def printed_name(name):
+    # Historical binomials often capitalize the epithet or use a ligature.
+    name = name.replace('æ', 'ae').capitalize()
+    return name if re.fullmatch(BINOMIAL, name) else None
+
+
+def plantarum_name(caption):
+    match = re.search(r' Original-Bildunterschrift: (.+?) – ', caption)
+    return printed_name(match[1]) if match else None
+
+
+def sylva_name(caption):
+    old = re.search(r'\bcaption: (.+)', caption, re.I)
+    if not old:
+        return None
+    # Reject an unreadable original label. A second scientific name needs
+    # independent verification, even when the new name is on the file.
+    match = re.search(r'\b([A-Z][a-zæ]+ [A-Za-zæ-]+)[."]?[)]?[.]?$', old[1])
+    return printed_name(match[1]) if match else None
+
+
 def candidate(page, book, category):
     image, = page['imageinfo']
     extra = image['extmetadata']
@@ -108,7 +139,14 @@ def candidate(page, book, category):
     animal = book == 'kawahara'
     fish = book == 'raver'
     fungus = book == 'cooke'
+    series, _, volume = book.partition('-')
+    plantarum = series == 'plantarum'
+    sylva = book == 'sylva'
     allowed = COOKE_RIGHTS if fungus else RAVER if fish else RIGHTS
+    if plantarum:
+        allowed = (ANON_SCAN,)
+    if sylva:
+        allowed = (OLD_ART,)
     rights = next((v for v in allowed if v in groups), None)
     if (not rights or category not in groups or get('License') != 'pd'
             or get('LicenseShortName') != 'Public domain' or get('Copyrighted') != 'False'
@@ -117,10 +155,25 @@ def candidate(page, book, category):
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
         return
-    series = book.split('-')[0]
     if series in FLORA_CREDITS and not re.fullmatch(FLORA_CREDITS[series], label(get('Artist'))):
         return
-    if animal:
+    if plantarum:
+        if (volume not in {str(i) for i in range(1, len(PLANTARUM_YEARS) + 1)}
+                or not {'Files from the Biodiversity Heritage Library', 'PD-anon-expired',
+                        'Flickr images reviewed by FlickreviewR'} <= groups
+                or label(get('Artist')) != 'Unknown authorUnknown author'
+                or not re.fullmatch('File:' + re.escape(PLANTARUM_TITLE) + r' \(\d{10,11}\)[.]jpg', page['title'])):
+            return
+        year = PLANTARUM_YEARS[int(volume) - 1]
+        if (label(get('DateTimeOriginal')) != str(year)
+                or category != f'{PLANTARUM}, vol. {volume} ({year})'):
+            return
+    elif sylva:
+        if (category != SYLVA or 'CC-PD-Mark' not in groups or 'North American Sylva' not in groups
+                or label(get('DateTimeOriginal')) != '1819'
+                or not re.search(r'Pierre[- ]Joseph Redouté \((?:illustrator|artist)\)', label(get('Artist')))):
+            return
+    elif animal:
         if ('Media donated by Naturalis Biodiversity Center' not in groups or
                 rights != 'PD-old-100-expired' or 'CC-PD-Mark' not in groups or
                 not re.fullmatch(r'File:Naturalis Biodiversity Center - RMNH\.ART\.\d+ - .+ - '
@@ -180,7 +233,7 @@ def candidate(page, book, category):
         return
     latin, = names
     title = page['title'].removeprefix('File:')
-    if len(title) > 190 or any(s in title for s in ('/', '<', '>', '#', '|', '\t')):
+    if len(title) > (210 if plantarum else 190) or any(s in title for s in ('/', '<', '>', '#', '|', '\t')):
         return
     caption = label(get('ImageDescription'))
     if re.search(r'(?:\b(?:subsp|ssp|var|cf|aff|hybrid|hybrids|cultivar|aggregate)\b|×|\?)',
@@ -190,6 +243,19 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if plantarum:
+        # Distinguish the modern editor's explicit determination from
+        # names occurring only in the old caption or a book description.
+        head = f'Illustration aus der Publikation {PLANTARUM} ({volume}. Jahrgang, {year}) '
+        if (not caption.startswith(head) or not plantarum_name(caption)
+                or not re.search(r' (?:Botanische|Moderne) Zuordnung: ' + re.escape(latin) + '$', caption)
+                or '?' in caption):
+            return
+        in_caption = True
+    if sylva:
+        if (not in_caption or not re.fullmatch(r'NAS-\d{3} ' + re.escape(latin) + r'[.]png', title)
+                or ('caption:' in caption.lower() and not sylva_name(caption))):
+            return
     if series == 'edwards':
         # Some plates are cross-listed in multiple volumes or have a
         # disputed determination in the description.
@@ -217,11 +283,15 @@ def candidate(page, book, category):
     source = 'both' if in_title and in_caption else 'title' if in_title else 'caption'
     kind = 'png' if image['mime'] == 'image/png' else 'jpg'
     return dict(latin=latin, book=book, title=title, page=page['pageid'], rights=rights,
-                basis=source, url=url, kind=kind, original=image['sha1'], caption=caption[:240])
+                basis=source, url=url, kind=kind, original=image['sha1'], caption=caption[:300 if plantarum or sylva else 240])
 
 
 def title_taxon(row):
     """The printed binomial may differ from a modern identification."""
+    if row['book'].startswith('plantarum-'):
+        return plantarum_name(row['caption'])
+    if row['book'] == 'sylva':
+        return sylva_name(row['caption'])
     if row['book'].startswith('edwards-'):
         old = re.search(r'\b(?:Orig[.]|as) (' + BINOMIAL + r')\b', row['title'] + ' ' + row['caption'])
         if not old:

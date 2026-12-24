@@ -6,6 +6,7 @@ import path from 'node:path'
 
 const plantRights=['PD-old-100-expired','PD-old-95-expired','PD-old-90-expired','PD-old-80-expired',
  'PD-old-70-expired','PD-scan (PD-old-auto-expired)','PD-Art (PD-old-auto-expired)','PD Old']
+const plantarumTitle="Plantarum indigenarum et exoticarum icones ad vivum coloratae, oder, Sammlung nach der Natur gemalter Abbildungen inn- und ausländlischer Pflanzen, für Liebhaber und Beflissene der Botanik"
 const fishRights=['PD US FWS','PD US Government','PD US NOAA','PD-author']
 // The split of Florida bass and largemouth bass changed the application
 // of the name. The older illustration does not distinguish those concepts.
@@ -16,6 +17,11 @@ const unresolved=new Set(['Micropterus salmoides','Rubus fruticosus'])
 // different Acianthera species. Both source pages remain outside the atlas.
 // Other ambiguous historical determinations need independent confirmation.
 const heldPages=new Map([
+ [42654827,'flowering stems cover a large earthenware pot'],
+ [42654462,'left leaf clipped by the scan'],
+ [42632046,'half the root mass outside the engraving'],
+ [28967760,'oak leaf clipped by the frame'],
+ [28991381,'leaves cropped on both sides of the frame'],
  [55115913,'uncolored study crosses the flowering branch'],
  [8931500,'flower tips cut off on both edges of the scan'],
  [8931442,'overlapping bulb, leaf and inflorescence sections'],
@@ -48,7 +54,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|sylva|plantarum-[1-6]|sowerby|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -63,7 +69,8 @@ export function printLineage(row,ids){
 }
 export function checkCommonsProof(row){
  const book=commonsSlug(row.slug)
- assert.ok(row.proof?.length===8&&row.proof.every(k=>typeof k==='string'&&k.length&&k.length<=190&&!/[\t<>\n\r]/.test(k)))
+ const plantarum=book.startsWith('plantarum-')
+ assert.ok(row.proof?.length===8&&row.proof.every((k,i)=>typeof k==='string'&&k.length&&k.length<=(plantarum&&i===1?210:190)&&!/[\t<>\n\r]/.test(k)))
  const [name,title,family,basis,key,code,rights,original]=row.proof
  assert.ok(name===row.latin&&binomial.test(name)&&!unresolved.has(name))
  assert.ok(/\.(jpg|jpeg|png)$/i.test(title)&&!/[\\/#|]/.test(title),'Unexpected Commons file title '+title)
@@ -94,20 +101,30 @@ export function checkCommonsProof(row){
   assert.match(family,/^[A-Z][a-z]+aceae$/)
   assert.match(key,/^\d+-\d+$/)
   assert.ok(code==='-'||/^[A-Z0-9]{2,14}$/.test(code))
-  assert.ok(plantRights.includes(rights))
+  if(plantarum){
+   assert.equal(rights,'PD-scan (PD-anon-expired)')
+   assert.ok(basis==='caption'&&title.startsWith(plantarumTitle)&&/^ \(\d{10,11}\)\.jpg$/.test(title.slice(plantarumTitle.length)))
+  }else if(book==='sylva'){
+   assert.equal(rights,'Author died more than 100 years ago public domain images')
+   assert.ok(basis==='both'&&/^NAS-\d{3} /.test(title)&&title.slice(8)===name+'.png')
+  }else assert.ok(plantRights.includes(rights))
  }
 }
 export function commonsURL(row){
  const url=new URL(row.url)
  const thumb=url.origin==='https://thumb.wikimedia.org'
  const name=row.proof[1].replaceAll(' ','_')
+ // Long Commons filenames use the generic thumbnail suffix. Keep the
+ // complete title check on the path and permit this only for Plantarum.
+ const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
+ const suffix=plantarum?'500px-thumbnail.jpg':'500px-'+name
  const seq=decodeURIComponent(url.pathname).split('/')
  const head=thumb?'/wikipedia/commons/thumb':'/wikipedia/commons'
  const offset=thumb?4:3
  assert.ok((thumb||url.origin==='https://upload.wikimedia.org')&&!url.username&&!url.password&&!url.hash&&
   seq.length===(thumb?8:6)&&seq.slice(0,offset).join('/')===head&&
   /^[0-9a-f]$/.test(seq[offset])&&/^[0-9a-f]{2}$/.test(seq[offset+1])&&
-  seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(!thumb||seq[7]==='500px-'+name)&&
+  seq[offset]===seq[offset+1][0]&&seq[offset+2]===name&&(thumb?seq[7]===suffix:!plantarum)&&
   (!row.slug.endsWith('-kawahara')||!thumb),
   'Unverified public file '+row.slug+' '+name)
  return url.href

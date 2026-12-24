@@ -283,6 +283,29 @@ assert.ok(!printLineage(crinum,[33208]))
 for(const slug of ['22993270-edwards-14','22993270-edwards-34','8931442-edwards-28','55115913-sowerby']){
  assert.throws(()=>checkCommonsProof({...crinum,slug}))
 }
+const cashew={latin:'Anacardium occidentale',slug:'42632884-plantarum-1',
+ proof:['Anacardium occidentale',
+  'Plantarum indigenarum et exoticarum icones ad vivum coloratae, oder, Sammlung nach der Natur gemalter Abbildungen inn- und ausländlischer Pflanzen, für Liebhaber und Beflissene der Botanik (16089043552).jpg',
+  'Anacardiaceae','caption','319068-2','ANOC','PD-scan (PD-anon-expired)','097b457f27a7d8f6e8517912c616804341ba9832']}
+cashew.url='https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/'+
+ encodeURIComponent(cashew.proof[1].replaceAll(' ','_'))+'/500px-thumbnail.jpg'
+checkCommonsProof(cashew)
+assert.ok(printLineage(cashew,[58023,33090]))
+assert.equal(commonsURL(cashew),cashew.url)
+assert.throws(()=>commonsURL({...cashew,url:cashew.url.replace('16089043552','16089043553')}))
+assert.throws(()=>commonsURL({...cashew,url:cashew.url.replace('500px','300px')}))
+assert.throws(()=>checkCommonsProof({...cashew,slug:'42632884-plantarum-7'}))
+assert.throws(()=>checkCommonsProof({...cashew,slug:'42632884-curtis-1'}))
+const oak={latin:'Quercus stellata',slug:'28967768-sylva',
+ proof:['Quercus stellata','NAS-005 Quercus stellata.png','Fagaceae','both','216416-2','QUST',
+  'Author died more than 100 years ago public domain images','c0182a40f1a7e6f4f73e1e11cbe9cb41f49e5a2f']}
+checkCommonsProof(oak)
+for(const [row,field,value] of [[oak,1,'NAS-005f Quercus stellata.png'],[oak,6,'PD Old'],
+ [oak,3,'caption'],[cashew,1,'Cashew.jpg'],[cashew,6,'PD Old'],[cashew,3,'title']]){
+ const proof=row.proof.slice()
+ proof[field]=value
+ assert.throws(()=>checkCommonsProof({...row,proof}))
+}
 const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
  proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],
  url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg/500px-Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg'}
