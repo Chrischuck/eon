@@ -1,5 +1,6 @@
 3316	1970.355.525-2-26032	Thuja plicata	Giant Arborvitae (Thuja plicata)	Cupressaceae	accepted	60443333-2	THPL	CC0	SAAM-1970.355.525_2	60443333-2
 3327	1970.355.607-2-26546	Larix occidentalis	Western Larch (Larix occidentalis)	Pinaceae	accepted	262444-1	LAOC	CC0	SAAM-1970.355.607_2	262444-1
+3352	1970.355.672-2-26109	Pinus taeda	Loblolly Pine (Pinus taeda)	Pinaceae	accepted	263357-1	PITA	CC0	SAAM-1970.355.672_2	263357-1
 3359	1970.355.318-1-26544	Tsuga heterophylla	Western Hemlock (Tsuga heterophylla)	Pinaceae	accepted	260297-2	TSHE	CC0	SAAM-1970.355.318_1	260297-2
 3404	1970.355.569-2-25963	Magnolia acuminata	Cucumbertree (Magnolia acuminata)	Magnoliaceae	accepted	554627-1	MAAC	CC0	SAAM-1970.355.569_2	554627-1
 3412	1970.355.18-2-26379	Magnolia virginiana	Swamp Magnolia (Magnolia virginiana)	Magnoliaceae	accepted	30016308-2	MAVI2	CC0	SAAM-1970.355.18_2	30016308-2
@@ -21,6 +22,8 @@
 32239	1970.355.418-2-25912	Potentilla fruticosa	Bush Cinquefoil (Potentilla fruticosa)	Rosaceae	homotypic	724590-1	DAFR6	CC0	SAAM-1970.355.418_2	209197-2
 34183	1970.355.61-2-25880	Clintonia borealis	Blue Bead (Clintonia borealis)	Liliaceae	accepted	30082120-2	CLBO3	CC0	SAAM-1970.355.61_2	30082120-2
 34231	1970.355.613-1-26146	Senecio lugens	Mourning Groundsel (Senecio lugens)	Asteraceae	accepted	233455-2	SELU	CC0	SAAM-1970.355.613_1	233455-2
+34239	1970.355.431-2-26259	Senecio pauciflorus	Rayless Groundsel (Senecio pauciflorus)	Asteraceae	homotypic	180008-2	PAPA19	CC0	SAAM-1970.355.431_2	233689-2
+34340	1970.355.357-2-25821	Abies lasiocarpa	Alpine Fir (Abies lasiocarpa)	Pinaceae	accepted	1081948-2	ABLA	CC0	SAAM-1970.355.357_2	1081948-2
 35969	1970.355.307-1-25846	Fallugia paradoxa	Apache Plume (Fallugia paradoxa)	Rosaceae	accepted	1212681-2	FAPA	CC0	SAAM-1970.355.307_1	1212681-2
 36594	1970.355.371-2-26262	Aronia arbutifolia	Red Chokeberry (Aronia arbutifolia)	Rosaceae	accepted	30039608-2	ARAR7	CC0	SAAM-1970.355.371_2	30039608-2
 36905	1970.355.453-2-25926	Lepargyrea canadensis	Canada Buffaloberry (Lepargyrea canadensis)	Elaeagnaceae	homotypic	323864-1	SHCA	CC0	SAAM-1970.355.453_2	137852-2
@@ -29,6 +32,7 @@
 43173	1970.355.294-2-26168	Orthocarpus erianthus	Owl's Clover (Orthocarpus erianthus)	Orobanchaceae	homotypic	963263-1	-	CC0	SAAM-1970.355.294_2	176739-2
 44106	1970.355.150-2-26250	Clintonia uniflora	Queencup (Clintonia uniflora)	Liliaceae	accepted	533180-1	CLUN2	CC0	SAAM-1970.355.150_2	533180-1
 44926	1970.355.57-2-26408	Magnolia tripetala	Umbrella Tree (Magnolia tripetala)	Magnoliaceae	accepted	554866-1	-	CC0	SAAM-1970.355.57_2	554866-1
+44964	1970.355.369-2-26203	Pontederia cordata	Pickerelweed (Pontederia cordata)	Pontederiaceae	accepted	283610-2	POCO14	CC0	SAAM-1970.355.369_2	283610-2
 45181	1970.355.131-2-26182	Mitchella repens	Partridgeberry (Mitchella repens)	Rubiaceae	accepted	280970-2	MIRE	CC0	SAAM-1970.355.131_2	280970-2
 45314	1970.355.475-2-26269	Acer rubrum	Red Maple (Acer rubrum)	Sapindaceae	accepted	1867-2	-	CC0	SAAM-1970.355.475_2	1867-2
 45899	1970.355.471-2-25894	Kalmia polifolia	Bog Kalmia (Kalmia polifolia)	Ericaceae	accepted	330898-1	KAPO	CC0	SAAM-1970.355.471_2	330898-1
@@ -38,6 +42,7 @@
 45910	1970.355.149-2-26212	Phyllodoce empetriformis	Pink Heather (Phyllodoce empetriformis)	Ericaceae	accepted	30058816-2	PHEM	CC0	SAAM-1970.355.149_2	30058816-2
 46836	1970.355.477-2-26111	Pinus palustris	Longleaf Pine (Pinus palustris)	Pinaceae	accepted	263186-1	PIPA2	CC0	SAAM-1970.355.477_2	263186-1
 46961	1970.355.413-2-26407	Jeffersonia diphylla	Twinleaf (Jeffersonia diphylla)	Berberidaceae	accepted	1187336-2	JEDI	CC0	SAAM-1970.355.413_2	1187336-2
+46964	1970.355.479-2-25834	Aquilegia canadensis	American Columbine (Aquilegia canadensis)	Ranunculaceae	accepted	30028287-2	AQCA	CC0	SAAM-1970.355.479_2	30028287-2
 46969	1970.355.353-2-25845	Syndesmon thalictroides	Anemonella (Syndesmon thalictroides)	Ranunculaceae	homotypic	250878-2	THTH2	CC0	SAAM-1970.355.353_2	714165-1
 46980	1970.355.463-2-26073	Hepatica americana	Hepatica (Hepatica americana)	Ranunculaceae	accepted	711389-1	-	CC0	SAAM-1970.355.463_2	711389-1
 47035	1970.355.93-2-26157	Hedysarum boreale	Northern Hedysarum (Hedysarum boreale)	Fabaceae	accepted	497525-1	HEBO	CC0	SAAM-1970.355.93_2	497525-1
@@ -67,6 +72,7 @@
 56862	1970.355.214-2-26117	Romneya coulteri	Matilija Poppy (Romneya coulteri)	Papaveraceae	accepted	673954-1	ROCO	CC0	SAAM-1970.355.214_2	673954-1
 59016	1970.355.381-2-26528	Tradescantia virginiana	Virginia Spiderwort (Tradescantia virginiana)	Commelinaceae	accepted	30042868-2	TRVI	CC0	SAAM-1970.355.381_2	30042868-2
 59490	1970.355.484-2-26074	Rubus argutus	Highbush Blackberry (Rubus argutus)	Rosaceae	accepted	30046614-2	RUAR2	CC0	SAAM-1970.355.484_2	30046614-2
+59496	1970.355.678-1-26563	Rubus parviflorus	White Flowering Raspberry (Rubus parviflorus)	Rosaceae	accepted	298093-2	RUPA	CC0	SAAM-1970.355.678_1	298093-2
 60120	1970.355.88-2-26171	Cornus nuttallii	Pacific Dogwood (Cornus nuttallii)	Cornaceae	accepted	66154-2	CONU4	CC0	SAAM-1970.355.88_2	66154-2
 61122	1970.355.634-2-26043	Thermopsis rhombifolia	Goldenpea (Thermopsis rhombifolia)	Fabaceae	accepted	521202-1	THRH	CC0	SAAM-1970.355.634_2	521202-1
 61250	1970.355.705-2-25825	Campanula lasiocarpa	Alpine Harebell (Campanula lasiocarpa)	Campanulaceae	accepted	140561-1	CALA7	CC0	SAAM-1970.355.705_2	140561-1
@@ -74,11 +80,15 @@
 64173	1970.355.252-1-26086	Polemonium viscosum	Jacob's Ladder (Polemonium viscosum)	Polemoniaceae	accepted	690036-1	POVI	CC0	SAAM-1970.355.252_1	690036-1
 66666	1970.355.544-2-26124	Fremontodendron mexicanum	Mexican Fremontia (Fremontodendron mexicanum)	Malvaceae	accepted	105969-2	-	CC0	SAAM-1970.355.544_2	105969-2
 69919	1970.355.711-1-26102	Mimulus lewisii	Lewis Monkey Flower (Mimulus lewisii)	Phrymaceae	homotypic	77120063-1	-	CC0	SAAM-1970.355.711_1	317398-2
+70754	1970.355.641-1-26152	Allium cernuum	Nodding Onion (Allium cernuum)	Amaryllidaceae	accepted	527801-1	-	CC0	SAAM-1970.355.641_1	527801-1
 71044	1970.355.503-2-26121	Erigeron speciosus	Meadow Fleabane (Erigeron speciosus)	Asteraceae	accepted	204526-1	ERSP4	CC0	SAAM-1970.355.503_2	204526-1
 71405	1970.355.718-1-26115	Larix lyallii	Lyall Larch (Larix lyallii)	Pinaceae	accepted	262441-1	LALY	CC0	SAAM-1970.355.718_1	262441-1
 71622	1970.355.335-2-26555	Pinus albicaulis	Whitebark Pine (Pinus albicaulis)	Pinaceae	accepted	262755-1	PIAL	CC0	SAAM-1970.355.335_2	262755-1
 71623	1970.355.118-2-25901	Pinus aristata	Bristle-Cone Pine (Pinus aristata)	Pinaceae	accepted	262778-1	PIAR	CC0	SAAM-1970.355.118_2	262778-1
 72194	1970.355.33-2-26576	Stylomecon heterophylla	Wind Poppy (Stylomecon heterophylla)	Papaveraceae	homotypic	182757-2	-	CC0	SAAM-1970.355.33_2	247494-2
+72650	1970.355.512-2-26055	Veratrum viride	Green Bear Cabbage (Veratrum viride)	Melanthiaceae	accepted	543543-1	-	CC0	SAAM-1970.355.512_2	543543-1
+75082	1970.355.630-1-26265	Rubus pedatus	Red Dewberry (Rubus pedatus)	Rosaceae	accepted	739019-1	RUPE	CC0	SAAM-1970.355.630_1	739019-1
+75709	1970.355.460-2-26246	Salix discolor	Pussy Willow (Salix discolor)	Salicaceae	accepted	284528-2	SADI	CC0	SAAM-1970.355.460_2	284528-2
 76352	1970.355.40-2-26133	Cupressus macrocarpa	Monterey Cypress (Cupressus macrocarpa)	Cupressaceae	homotypic	60451558-2	HEMA22	CC0	SAAM-1970.355.40_2	30188753-2
 76578	1970.355.338-2-25932	Lobelia cardinalis	Cardinal Flower (Lobelia cardinalis)	Campanulaceae	accepted	142115-2	LOCA2	CC0	SAAM-1970.355.338_2	142115-2
 77336	1970.355.80-2-26562	Calochortus albus	White Fairy Lantern (Calochortus albus)	Liliaceae	accepted	42550-2	CAAL2	CC0	SAAM-1970.355.80_2	42550-2
@@ -127,7 +137,9 @@
 108407	1970.355.308-1-26603	Anemopsis californica	Yerba Mansa (Anemopsis californica)	Saururaceae	accepted	677262-1	ANCA10	CC0	SAAM-1970.355.308_1	677262-1
 120133	1970.355.400-2-26249	Houstonia caerulea	Quakerladies (Houstonia caerulea)	Rubiaceae	accepted	278288-2	HOCA4	CC0	SAAM-1970.355.400_2	278288-2
 121886	1970.355.483-2-26045	Chrysogonum virginianum	Golden Star (Chrysogonum virginianum)	Asteraceae	accepted	274580-2	CHVI5	CC0	SAAM-1970.355.483_2	274580-2
+122119	1970.355.468-2-25941	Prunus angustifolia	Chickasaw Plum (Prunus angustifolia)	Rosaceae	accepted	30186920-2	PRAN3	CC0	SAAM-1970.355.468_2	30186920-2
 128894	1970.355.567-2-25900	Gaylussacia brachycera	Box Huckleberry (Gaylussacia brachycera)	Ericaceae	accepted	107853-2	GABR5	CC0	SAAM-1970.355.567_2	107853-2
+128906	1970.355.568-2-26206	Vaccinium tenellum	Pineland Blueberry (Vaccinium tenellum)	Ericaceae	accepted	317269-2	VATE3	CC0	SAAM-1970.355.568_2	317269-2
 134033	1970.355.59-2-25832	Castanea dentata	American Chestnut (Castanea dentata)	Fagaceae	accepted	295320-1	CADE12	CC0	SAAM-1970.355.59_2	295320-1
 134521	1970.355.401-2-25869	Lonicera involucrata	Bearberry Honeysuckle (Lonicera involucrata)	Caprifoliaceae	accepted	143461-2	-	CC0	SAAM-1970.355.401_2	143461-2
 134854	1970.355.537-2-26297	Calochortus weedii	San Diego Mariposa (Calochortus weedii)	Liliaceae	accepted	532485-1	CAWE	CC0	SAAM-1970.355.537_2	532485-1
@@ -145,6 +157,7 @@
 157511	1970.355.204-2-25942	Chiogenes hispidula	Chiogenes hispidula	Ericaceae	homotypic	60443874-2	-	CC0	SAAM-1970.355.204_2	1156985-2
 157970	1970.355.81-2-26548	Aconitum columbianum	Western Monkshood (Aconitum columbianum)	Ranunculaceae	accepted	707271-1	ACCO4	CC0	SAAM-1970.355.81_2	707271-1
 159002	1970.355.180-2-26228	Primula angustifolia	Primrose (Primula angustifolia)	Primulaceae	accepted	701549-1	PRAN	CC0	SAAM-1970.355.180_2	701549-1
+159425	1970.355.661-2-26119	Passiflora incarnata	Maypop (Passiflora incarnata)	Passifloraceae	accepted	675096-1	PAIN6	CC0	SAAM-1970.355.661_2	675096-1
 160998	1970.355.89-2-26397	Houstonia procumbens	Trailing Houstonia (Houstonia procumbens)	Rubiaceae	accepted	124315-2	HOPR	CC0	SAAM-1970.355.89_2	124315-2
 164829	1970.355.405-2-25902	Stenanthium occidentale	Bronzebells (Stenanthium occidentale)	Melanthiaceae	homotypic	1159301-2	-	CC0	SAAM-1970.355.405_2	244546-2
 167735	1970.355.50-2-26048	Brodiaea laxa	Grass Nut (Brodiaea laxa)	Asparagaceae	homotypic	542693-1	-	CC0	SAAM-1970.355.50_2	532065-1
@@ -161,9 +174,11 @@
 176259	1970.355.470-2-25972	Polycodium stamineum	Deerberry (Polycodium stamineum)	Ericaceae	homotypic	317270-2	VAST	CC0	SAAM-1970.355.470_2	205321-2
 182387	1970.355.571-1-26361	Monarda punctata	Spotted Bee Balm (Monarda punctata)	Lamiaceae	accepted	452072-1	-	CC0	SAAM-1970.355.571_1	452072-1
 183438	1970.355.584-1-25885	Collinsia verna	Blue-Eyed Mary (Collinsia verna)	Plantaginaceae	accepted	801656-1	-	CC0	SAAM-1970.355.584_1	801656-1
+184046	1970.355.352-2-26520	Iris verna	Vernal Iris (Iris verna)	Iridaceae	accepted	439232-1	IRVE	CC0	SAAM-1970.355.352_2	439232-1
 188299	1970.355.732-1-25933	Mimulus cardinalis	Cardinal Monkey Flower (Mimulus cardinalis)	Phrymaceae	homotypic	802263-1	-	CC0	SAAM-1970.355.732_1	805898-1
 190542	1970.355.346-2-25874	Vaccinium membranaceum	Big Whortleberry (Vaccinium membranaceum)	Ericaceae	accepted	859019-1	VAME	CC0	SAAM-1970.355.346_2	859019-1
 190547	1970.355.508-1-26062	Vaccinium scoparium	Grouse Whortleberry (Vaccinium scoparium)	Ericaceae	accepted	262093-2	VASC	CC0	SAAM-1970.355.508_1	262093-2
+191528	1970.355.592-2-26286	Rhododendron maximum	Rosebay Rhododendron (Rhododendron maximum)	Ericaceae	accepted	219492-2	RHMA4	CC0	SAAM-1970.355.592_2	219492-2
 191661	1970.355.504-2-26371	Vagnera stellata	Star Solomonplume (Vagnera stellata)	Asparagaceae	homotypic	538039-1	-	CC0	SAAM-1970.355.504_2	299299-2
 192337	1970.355.92-2-25823	Myosotis alpestris	Alpine Forget-Me-Not (Myosotis alpestris)	Boraginaceae	accepted	118892-1	-	CC0	SAAM-1970.355.92_2	118892-1
 193489	1970.355.115-2-25878	Mentzelia laevicaulis	Blazing Star (Mentzelia laevicaulis)	Loasaceae	accepted	30243272-2	MELA2	CC0	SAAM-1970.355.115_2	30243272-2
@@ -184,6 +199,7 @@
 231835	1970.355.1-2-26001	Agoseris aurantiaca	False Dandelion (Agoseris aurantiaca)	Asteraceae	accepted	7202-2	AGAU2	CC0	SAAM-1970.355.1_2	7202-2
 241598	1970.355.336-2-26289	Hibiscus moscheutos	Rose Mallow (Hibiscus moscheutos)	Malvaceae	homotypic	77372183-1	-	CC0	SAAM-1970.355.336_2	30181863-2
 243113	1970.355.703-2-26072	Valeriana sitchensis	Heliotrope Valerian (Valeriana sitchensis)	Caprifoliaceae	accepted	860194-1	-	CC0	SAAM-1970.355.703_2	860194-1
+244039	1970.355.576-2-25884	Sisyrinchium angustifolium	Blue-eyed-grass (Sisyrinchium angustifolium)	Iridaceae	accepted	440925-1	SIAN3	CC0	SAAM-1970.355.576_2	440925-1
 253622	1970.355.624-1-25991	Caltha leptosepala	Elkslip (Caltha leptosepala)	Ranunculaceae	accepted	42853-2	CALE4	CC0	SAAM-1970.355.624_1	42853-2
 254958	1970.355.41-1-26041	Calochortus amabilis	Golden Fairy Lantern (Calochortus amabilis)	Liliaceae	accepted	532373-1	CAAM3	CC0	SAAM-1970.355.41_1	532373-1
 254991	1970.355.299-1-25974	Calochortus kennedyi	Desert Mariposa (Calochortus kennedyi)	Liliaceae	accepted	532420-1	CAKE	CC0	SAAM-1970.355.299_1	532420-1
@@ -221,6 +237,7 @@
 528299	1970.355.428-2-26322	Asclepias speciosa	Showy Milkweed (Asclepias speciosa)	Apocynaceae	accepted	94654-1	-	CC0	SAAM-1970.355.428_2	94654-1
 560542	1970.355.539-2-26101	Aquilegia flavescens	Lemon Columbine (Aquilegia flavescens)	Ranunculaceae	accepted	16825-2	AQFL	CC0	SAAM-1970.355.539_2	16825-2
 581247	1970.355.474-2-26368	Bikukulla canadensis	Squirrel Corn (Bikukulla canadensis)	Papaveraceae	homotypic	672637-1	-	CC0	SAAM-1970.355.474_2	671744-1
+585827	1970.355.669-2-25886	Iris versicolor	Blueflag Iris (Iris versicolor)	Iridaceae	accepted	439235-1	IRVE2	CC0	SAAM-1970.355.669_2	439235-1
 586382	1970.355.281-2-26571	Linum lewisii	Wild Flax (Linum lewisii)	Linaceae	accepted	140855-2	LILE3	CC0	SAAM-1970.355.281_2	140855-2
 620842	1970.355.511-2-26541	Mertensia paniculata	Western Bluebells (Mertensia paniculata)	Boraginaceae	accepted	118642-1	MEPA	CC0	SAAM-1970.355.511_2	118642-1
 666727	1970.355.708-1-26153	Anemone parviflora	Northern Anemone (Anemone parviflora)	Ranunculaceae	accepted	708544-1	ANPA	CC0	SAAM-1970.355.708_1	708544-1
@@ -230,6 +247,7 @@
 669699	1970.355.446-2-25887	Gentiana glauca	Bluegreen Gentian (Gentiana glauca)	Gentianaceae	accepted	108339-2	GEGL	CC0	SAAM-1970.355.446_2	108339-2
 669713	1970.355.716-1-25956	Juniperus horizontalis	Creeping Juniper (Juniperus horizontalis)	Cupressaceae	accepted	262244-1	JUHO2	CC0	SAAM-1970.355.716_1	262244-1
 684371	1970.355.519-2-26239	Viola adunca	Purple Mountain Violet (Viola adunca)	Violaceae	accepted	265687-2	VIAD	CC0	SAAM-1970.355.519_2	265687-2
+859810	1970.355.596-1-26266	Pedicularis bracteosa	Red-Helmet (Pedicularis bracteosa)	Orobanchaceae	accepted	806862-1	-	CC0	SAAM-1970.355.596_1	806862-1
 866903	1970.355.42-2-26028	Gentiana holopetala	Gentian (Gentiana holopetala)	Gentianaceae	homotypic	108759-2	GEHO3	CC0	SAAM-1970.355.42_2	108362-2
 883010	1970.355.619-1-25828	Oxytropis podocarpa	Alpine Pointvetch (Oxytropis podocarpa)	Fabaceae	accepted	511782-1	OXPO	CC0	SAAM-1970.355.619_1	511782-1
 984480	1970.355.202-2-25895	Gentiana saponaria	Bottle Gentian (Gentiana saponaria)	Gentianaceae	accepted	108545-2	GESA	CC0	SAAM-1970.355.202_2	108545-2
@@ -238,12 +256,15 @@
 1089629	1970.355.385-2-26255	Cracca virginiana	Rabbitbean (Cracca virginiana)	Fabaceae	homotypic	1140591-2	TEVI	CC0	SAAM-1970.355.385_2	67649-2
 1120113	1970.355.309-1-26279	Salix vestita	Rock Willow (Salix vestita)	Salicaceae	accepted	308399-2	SAVE	CC0	SAAM-1970.355.309_1	308399-2
 1234499	1970.355.646-1-26224	Cirsium undulatum	Prairie Thistle (Cirsium undulatum)	Asteraceae	accepted	196156-1	CIUN	CC0	SAAM-1970.355.646_1	196156-1
+1234501	1970.355.423-2-26567	Lathyrus ochroleucus	White Pea (Lathyrus ochroleucus)	Fabaceae	accepted	501905-1	LAOC2	CC0	SAAM-1970.355.423_2	501905-1
 1510597	1970.355.717-1-25985	Salix drummondiana	Drummond Willow (Salix drummondiana)	Salicaceae	accepted	777488-1	SADR	CC0	SAAM-1970.355.717_1	777488-1
+1510609	1970.355.615-1-26351	Salix nivalis	Snow Willow (Salix nivalis)	Salicaceae	accepted	226037-2	SANI8	CC0	SAAM-1970.355.615_1	226037-2
 1510610	1970.355.444-2-26278	Salix petrophila	Rock Willow (Salix petrophila)	Salicaceae	accepted	296479-2	SAPE18	CC0	SAAM-1970.355.444_2	296479-2
 1520025	1970.355.75-1-25971	Salvia funerea	Death Valley Sage (Salvia funerea)	Lamiaceae	accepted	226614-2	SAFU2	CC0	SAAM-1970.355.75_1	226614-2
 1548880	1970.355.645-1-26059	Echinocereus viridiflorus	Green Strawberry Cactus (Echinocereus viridiflorus)	Cactaceae	accepted	132479-1	ECVI2	CC0	SAAM-1970.355.645_1	132479-1
 1570897	1970.355.181-2-26199	Phlox caespitosa	Phlox (Phlox caespitosa)	Polemoniaceae	accepted	193386-2	PHCA7	CC0	SAAM-1970.355.181_2	193386-2
 1620145	1970.355.19-2-26370	Pieris mariana	Stagger-Bush (Pieris mariana)	Ericaceae	homotypic	331154-1	LYMA2	CC0	SAAM-1970.355.19_2	331672-1
+1663606	1970.355.575-1-26584	Scutellaria serrata	Wood Skullcap (Scutellaria serrata)	Lamiaceae	accepted	458653-1	SCSE5	CC0	SAAM-1970.355.575_1	458653-1
 1857120	1970.355.437-2-25948	Clematis columbiana	Columbia Clematis (Clematis columbiana)	Ranunculaceae	accepted	60312-2	CLCO2	CC0	SAAM-1970.355.437_2	60312-2
 1857134	1970.355.110-2-26098	Clematis hirsutissima	Leather Flower (Clematis hirsutissima)	Ranunculaceae	accepted	60363-2	CLHI	CC0	SAAM-1970.355.110_2	60363-2
 1857153	1970.355.382-2-26099	Clematis viorna	Leather Flower (Clematis viorna)	Ranunculaceae	accepted	30010174-2	CLVI4	CC0	SAAM-1970.355.382_2	30010174-2

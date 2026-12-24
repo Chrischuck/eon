@@ -471,6 +471,7 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 .printHeading,.printTools{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .printHeading h2{font-size:clamp(21px,5vw,29px);max-width:none;overflow-wrap:anywhere}
 .printHeading small{color:var(--accent);font-size:12px}
+.printHeading small a{color:inherit;font:inherit;white-space:nowrap;text-underline-offset:2px}
 .printViewer .pillBtn{min-height:42px}
 .printTools a{font-size:13px;text-decoration:none}
 .printMedia{display:flex;overflow:auto;overscroll-behavior:contain;background:var(--specimen);border-radius:16px;scrollbar-width:thin}

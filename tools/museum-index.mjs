@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
-import {reviewedWalcott} from './museum-walcott.mjs'
+import {reviewedWalcott,walcottAccount} from './museum-walcott.mjs'
 import {printLineage} from './museum-commons.mjs'
 import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
@@ -212,6 +212,11 @@ export function compileMuseum({ranks,record,label,path}){
    credit.push(printed===latin?null:printed,key)
    if(code!=='-'||method==='homotypic')credit.push(code==='-'?null:code)
    if(method==='homotypic')credit.push(printedKey)
+   const account=walcottAccount(row)
+   if(account){
+    while(credit.length<6)credit.push(null)
+    credit.push(account)
+   }
   }
   if(album==='batava'){
    const [indexed,title,family,method,key,code]=row.proof

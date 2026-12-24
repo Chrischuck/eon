@@ -211,11 +211,13 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
  const url=scan?scan.url:field?.[1]||taxonURL(id)
  const link=scan?(album==='flora'?'Library scan':album==='walcott'?'Smithsonian':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
+ const notes=scan?.account?' · <a target="_blank" rel="noopener noreferrer" href="'+esc(scan.account)+
+  '" aria-label="Read Walcott’s notes for plate '+scan.plate+'">Plate '+scan.plate+' notes ↗</a>':''
  const dialog=document.createElement('dialog')
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')
  dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
-  '<small>'+esc([latin===display?'':latin,status,name].filter(Boolean).join(' · '))+'</small></div>'+
+  '<small>'+esc([latin===display?'':latin,status,name].filter(Boolean).join(' · '))+notes+'</small></div>'+
   '<button class="pillBtn" autofocus>Close</button></div>'+
   '<div class="printMedia" tabindex="0" aria-label="Plate image"><img hidden draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+

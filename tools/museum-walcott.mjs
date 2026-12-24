@@ -29,6 +29,31 @@ export function checkWalcottProof({slug,latin,proof}){
  assert.equal(image,media)
 }
 
+// A full botanical name can identify the intended homonym. Keep both
+// the numbered plate and the zero-based scan of its written account.
+let accounts
+export function walcottAccount({slug,proof}){
+ if(!accounts){
+  accounts=new Map()
+  const pages=new Set()
+  const file=new URL('./walcott-labels.tsv',import.meta.url)
+  for(const line of fs.readFileSync(file,'utf8').trimEnd().split(/\r?\n/)){
+   const [object,plate,leaf,name,author,short,key,...extra]=line.split('\t')
+   assert.match(object,/^1970\.355\.[1-9]\d{0,3}$/)
+   assert.ok(Number.isInteger(+plate)&&+plate>=1&&+plate<=400)
+   assert.ok(Number.isInteger(+leaf)&&+leaf>=1&&+leaf<=279)
+   assert.ok(!accounts.has(object)&&!pages.has(+plate)&&author&&short&&!extra.length,
+    'Repeated or incomplete Walcott account '+plate)
+   pages.add(+plate)
+   accounts.set(object,{name,key,page:[+plate,+leaf]})
+  }
+ }
+ const record=accounts.get(walcottSlug(slug).accession)
+ if(!record)return null
+ assert.ok(record.name===proof[0]&&record.key===proof[8],'Different plant in Walcott account '+slug)
+ return record.page
+}
+
 export function walcottURL(row){
  checkWalcottProof(row)
  return 'https://ids.si.edu/ids/deliveryService?id='+walcottSlug(row.slug).image+'&max=800'

@@ -316,6 +316,29 @@ function applyDetails(shapes,score,w,h,keep){
  }
 }
 
+// Some studies extend to all four sides of the paper. Let the cut
+// strokes taper out at the margin, without adding a rectangular vignette.
+const edgeStudies=new Map([
+ ['1970.355.672-2-26109',.145], // loblolly pine
+ ['1970.355.661-2-26119',.117], // maypop
+ ['1970.355.669-2-25886',.084], // blueflag
+ ['1970.355.592-2-26286',.08] // rosebay
+])
+function finishMargins(matte,paper,w,h,slug){
+ const width=edgeStudies.get(slug)
+ if(!width)return
+ const needles=slug==='1970.355.672-2-26109'?paperField(paper,w,h,true):null
+ for(let j=0;j<matte.length;j++){
+  if(!matte[j])continue
+  const u=(j%w+.5)/w,v=(Math.floor(j/w)+.5)/h
+  const x=clamp((Math.min(u,1-u)-.013)/width)
+  const y=clamp((Math.min(v,1-v)-.009)*h/(width*w))
+  // Air between the needles can be enclosed by crossing strokes.
+  const weight=needles?clamp((needles[j]-10)/56):1
+  matte[j]=Math.round(matte[j]*x*x*(3-2*x)*y*y*(3-2*y)*weight)
+ }
+}
+
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
  const watercolour=/-(kawahara|clarke)$/.test(row.slug)
@@ -334,7 +357,10 @@ export function cutPrint(px,w,h,album,row){
   const c=j*4
   matte[j]=Math.round(matte[j]*clamp((226-Math.min(paper[c],paper[c+1],paper[c+2]))/55))
  }
- if(album==='walcott')softenWatercolor(matte,w,h,l,r,t,b)
+ if(album==='walcott'){
+  softenWatercolor(matte,w,h,l,r,t,b)
+  finishMargins(matte,paper,w,h,row.slug)
+ }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
  return finishPrint(paper,w,h,watercolour||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
 }

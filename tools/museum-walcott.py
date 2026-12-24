@@ -2,6 +2,7 @@
 """Resolve single-species Walcott watercolors from the Smithsonian Open Access SAAM export."""
 import argparse
 from collections import Counter
+import csv
 import json
 from pathlib import Path
 import re
@@ -93,7 +94,54 @@ def watercolor(row):
     return dict(name=name, title=title, accession=accession, media=source, artwork=artwork[1])
 
 
-def prepare(folder, scans, kew, usda):
+def check_account(pages, plate, leaf, name, printed):
+    """Verify the description, which is bound separately from the artwork."""
+    volume, index = divmod(plate - 1, 80)
+    # Book I inserts descriptions 24A, 31A, 56A. The account for
+    # plate 229 in book III occupies two leaves.
+    extra = (sum(plate > p for p in (24, 31, 56)) if volume == 0
+             else int(volume == 2 and plate > 229))
+    expected = (16, 14, 14, 14, 16)[volume] + index + extra
+    if leaf != expected:
+        raise ValueError(f'Incorrect page for Walcott plate {plate}')
+    if not pages:
+        return
+    page = pages[volume][leaf]
+    heading = ' '.join((word.text or '') for word in page.iter('WORD'))[:124]
+    # In this scan the initial "Si" is transcribed as "S7z".
+    if plate == 238:
+        heading = heading.replace('S7zsyrinchium', 'Sisyrinchium')
+
+    def letters(text):
+        return re.sub('[^a-z]', '', text.lower())
+
+    if letters(name + printed) not in letters(heading):
+        raise ValueError(f'Check the name and botanical author on plate {plate}')
+
+
+def book_labels(directory=None):
+    """A checked authority can disambiguate a name for that watercolor alone."""
+    result, pages, numbers = {}, [], set()
+    if directory:
+        import xml.etree.ElementTree as xml
+        for volume in ('I', 'II', 'III', 'IV', 'V'):
+            path = directory / f'NorthAmericanwi{volume}Walc_djvu.xml'
+            pages.append(list(xml.parse(path).iter('OBJECT')))
+    with Path(__file__).with_name('walcott-labels.tsv').open(encoding='utf-8') as file:
+        for accession, plate, leaf, name, printed, authority, key in csv.reader(file, delimiter='\t'):
+            if (not re.fullmatch(NUMBER, accession) or accession in result or not 1 <= int(plate) <= 400
+                    or not 1 <= int(leaf) <= 279 or not re.fullmatch(LATIN, name) or not printed
+                    or not authority or not re.fullmatch(r'\d+-\d+', key)):
+                raise ValueError('Invalid book reference ' + accession)
+            if int(plate) in numbers:
+                raise ValueError('Repeated plate ' + plate)
+            numbers.add(int(plate))
+            check_account(pages, int(plate), int(leaf), name, printed)
+            result[accession] = (name, authority, key)
+    return result
+
+
+def prepare(folder, scans, kew, usda, books=None):
     seen, rows = set(), []
     for item in scans:
         candidate = watercolor(item)
@@ -111,9 +159,15 @@ def prepare(folder, scans, kew, usda):
     c.load()
     index = c.index(wanted, {1})
     result, report = [], Counter()
+    labels = book_labels(books)
     for row in rows:
         original = row['name']
         catalog = [r for r in plant['taxa'].get(original, []) if r['rank'] == 'Species']
+        reference = labels.get(row['accession'])
+        if reference:
+            catalog = [r for r in catalog if (original, r['authority'], r['key']) == reference]
+            if len(catalog) != 1:
+                raise ValueError('Changed botanical authority for ' + row['accession'])
         if len(catalog) != 1:
             report['ambiguous or absent in WCVP'] += 1
             continue
@@ -162,6 +216,7 @@ if __name__ == '__main__':
     cli.add_argument('directory', type=Path)
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--usda', type=Path, required=True)
+    cli.add_argument('--books', type=Path, help='Verify the cited accounts in five local DjVu XML files')
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Smithsonian index files')
     args = cli.parse_args()
-    prepare(args.directory, cache_index(args.cache, args.fetch), args.kew, args.usda)
+    prepare(args.directory, cache_index(args.cache, args.fetch), args.kew, args.usda, args.books)

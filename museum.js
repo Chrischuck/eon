@@ -88,7 +88,13 @@ function isMuseumSheet(tile){
 function engravingInfo(credit){
  if(credit[0]==='walcott'){
   const [accession,,id]=credit[1].split('-')
-  return {name:accession,url:'https://americanart.si.edu/collections/search/artwork/?id='+id}
+  const scan={name:accession,url:'https://americanart.si.edu/collections/search/artwork/?id='+id}
+  if(credit[6]){
+   const [plate,leaf]=credit[6],vol=['I','II','III','IV','V'][Math.floor((plate-1)/80)]
+   scan.plate=plate
+   scan.account='https://archive.org/details/NorthAmericanwi'+vol+'Walc/page/n'+leaf+'/mode/1up'
+  }
+  return scan
  }
  if(credit[0]==='commons'){
   const [id,key,v]=credit[1].split('-')
@@ -134,6 +140,7 @@ function museumCredit(credit,summary=false){
   if(summary||!slug)return '<small class="plateCredit">'+origin+'</small>'
   const scan=engravingInfo(credit),kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
   const sources=[link(scan.url,'Watercolor '+scan.name),link(kew+record,'Kew')]
+  if(scan.account)sources.push(link(scan.account,'Walcott’s notes for plate '+scan.plate))
   if(credit[5])sources.push(link(kew+credit[5],'Earlier name'))
   if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
   return '<small class="plateCredit">'+also+origin+'<br>'+sources.join(' · ')+'</small>'
