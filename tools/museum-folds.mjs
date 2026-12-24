@@ -49,6 +49,8 @@ export function findFold(px,w,h){
 }
 
 const folds=new Map([
+ ['9658181-curtis-119',[997,1280,737,755,4]], // Cattleya iricolor
+ ['3114816-curtis-123',[1017,1280,857,878,4]], // Renanthera storiei
  ['27327089-curtis-84',[1100,1280,151,183,4]], // Nepenthes veitchii
  ['9607652-curtis-95',[1020,1280,477,479,4]], // Cereus jamacaru
  ['8997498-curtis-99',[1043,1280,947,943,4]], // Passiflora insignis
