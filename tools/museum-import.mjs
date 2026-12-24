@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {clippingDigest} from './museum-commons.mjs'
+import {clippingDigest,checkedShell} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -59,6 +59,12 @@ async function encode(row){
    assert.ok(!full&&format==='jpeg'&&width===1280&&height>=970&&height<=3483,'Bad Amsterdam scan')
    assert.equal(sha(fs.readFileSync(file)),clippingDigest(row.slug),'Mounted print changed since review')
   }
+  else if(row.slug.includes('-shells-')){
+   const region=checkedShell(row)
+   assert.ok(full&&format==='jpeg'&&width>=1300&&width<=1600&&height>=2200&&height<=2600)
+   assert.ok(region.left+region.width<=width&&region.top+region.height<=height)
+   input.extract(region)
+  }
   else if(clarke)assert.ok(full&&format==='jpeg'&&Math.min(width,height)>=800&&Math.max(width,height)<=7800,'Bad Te Papa scan')
   else if(row.slug.endsWith('-cooke')&&full)assert.ok(Math.min(width,height)>=500&&Math.max(width,height)<=2560,'Bad fungi scan')
   else assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
@@ -104,15 +110,16 @@ async function encode(row){
  const options=paper?{quality:88,alphaQuality:94,effort:4}:album==='bird'?
   {quality:81,alphaQuality:55,effort:4}:{quality:85,alphaQuality:92,effort:4}
  const bytes=await subject.webp(options).toBuffer()
+ const hash=sha(bytes)
  const decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
  const {straightMargin}=checkPlateMask(decoded.data,decoded.info,row.latin)
  if(paper){
   if(straightMargin)marginReview.push({id:row.id,slug:row.slug,name:row.latin})
-  signatures.push(printSignature(decoded.data,decoded.info,row.latin))
+  signatures.push(printSignature(decoded.data,decoded.info,row.latin,hash))
  }
  fs.writeFileSync(work+'/'+row.id+'.webp',bytes,{flag:'wx'})
  totalBytes+=bytes.length
- prepared.set(row.id,{...row,hash:sha(bytes)})
+ prepared.set(row.id,{...row,hash})
 }
 const queue=selected.values()
 try{
@@ -126,7 +133,7 @@ try{
    if(onPaper(album)){
     assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
     const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
-    signatures.push(printSignature(data,info,old.latin))
+    signatures.push(printSignature(data,info,old.latin,old.hash))
    }
    prepared.set(+key,old)
    totalBytes+=bytes.length

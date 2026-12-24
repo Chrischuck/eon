@@ -17,7 +17,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
+import {checkCommonsProof,checkedShell,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -336,6 +336,26 @@ async function exerciseReview(file){
 
 // A historical caption can refer to a different name. Test the modern
 // figure and family, as well as the checks that can veto an assignment.
+const mussel={id:45954,latin:'Dreissena polymorpha',slug:'27213686-shells-7-5',
+ proof:['Dreissena polymorpha','Illustrated Index of British Shells Plate 07.jpg','Dreissenidae',
+  'caption','col-37M79','1130','PD-old-100-expired','353251f7871e3136681f7fcea70a1a9ed82f8e9b'],
+ url:'https://upload.wikimedia.org/wikipedia/commons/8/8b/Illustrated_Index_of_British_Shells_Plate_07.jpg'}
+checkCommonsProof(mussel)
+assert.equal(commonsURL(mussel),mussel.url)
+assert.deepEqual(checkedShell(mussel),{left:174,top:784,width:307,height:340})
+assert.ok(printLineage(mussel,[33208,6447]))
+assert.ok(!printLineage(mussel,[33208,7898]))
+assert.throws(()=>checkCommonsProof({...mussel,id:6579}))
+for(const slug of ['27213686-shells-7-9','27213686-shells-7-0','27213686-shells-8-5','27213686-shells-7-5-extra']){
+ assert.throws(()=>checkCommonsProof({...mussel,slug}))
+}
+for(const [i,value] of [[1,'Other plate.jpg'],[3,'title'],[4,'col-4C5P9'],[5,'1108'],[6,'PD Old'],[7,'0'.repeat(40)]]){
+ const proof=mussel.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...mussel,proof}))
+}
+assert.throws(()=>commonsURL({...mussel,url:mussel.url.replace('upload.','thumb.').replace('/8/','/thumb/8/')+
+ '/500px-Illustrated_Index_of_British_Shells_Plate_07.jpg'}))
 const grayling={latin:'Prototroctes oxyrhynchus',slug:'99931322-clarke',
  proof:['Prototroctes oxyrhynchus','Southern Pacific fishes illustrations by F.E. Clarke 100 1.jpg',
   'Retropinnidae','caption','6200','-','PD-Art (PD-old-100)','971c7ea3d05d627f0a78598f8214e59de1c6e0b8'],

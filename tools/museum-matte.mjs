@@ -102,12 +102,12 @@ function pencilEdges(px,score,w,h){
 
 // Close short breaks in outlines before filling enclosed highlights.
 // Restrict this to profiles without openings between limbs or coils.
-function mendOutline(matte,w,h){
+function mendOutline(matte,w,h,gap=7){
  const n=w*h
  for(const step of [1,w]){
-  for(let j=7*step;j<n;j++){
+  for(let j=gap*step;j<n;j++){
    if(!matte[j]||matte[j-step])continue
-   for(let i=2;i<=7&&(step!==1||i<=j%w);i++)if(matte[j-i*step]){
+   for(let i=2;i<=gap&&(step!==1||i<=j%w);i++)if(matte[j-i*step]){
     for(let k=1;k<i;k++)matte[j-k*step]=192
     break
    }
@@ -192,7 +192,7 @@ function removeScale(px,w,h,ink){
 
 // Label connected ink. Keep the main illustration, including separated
 // pieces where thin engraved stems briefly disappear into the paper.
-function selectSubject(score,w,h,fish,slug){
+function selectSubject(score,w,h,fish,slug,single=false){
  const n=w*h,labels=new Uint32Array(n),queue=new Uint32Array(n)
  const strong=fish?25:33,threshold=fish?14:20
  const parts=[]
@@ -242,7 +242,7 @@ function selectSubject(score,w,h,fish,slug){
  }
  let last=0
  for(let j=0;j<n;j++)if(keep[labels[j]]){queue[last++]=j;nearby[j]=1}
- for(let next=0;next<last;next++){
+ for(let next=0;!single&&next<last;next++){
   const j=queue[next]
   if(nearby[j]>(fish?2:slug==='42739856-curtis-133'?22:5))continue
   for(let dy=-1;dy<=1;dy++)for(let k=j+dy*w-1;k<=j+dy*w+1;k++){
@@ -339,6 +339,61 @@ function finishMargins(matte,paper,w,h,slug){
  }
 }
 
+// A shell occupies a small part of a larger plate. Estimate the paper
+// color around its reviewed crop, then follow the enclosing ink line.
+// Ignore any neighboring scales or figure numbers still inside the crop.
+function shellMask(paper,w,h,slug){
+ const bins=Array.from({length:3},()=>new Uint32Array(256)),n=w*h
+ const pad=Math.max(3,Math.floor(Math.min(w,h)*.04))
+ let count=0
+ for(let j=0;j<n;j++){
+  const x=j%w,y=(j-x)/w
+  if(x>=pad&&x<w-pad&&y>=pad&&y<h-pad)continue
+  for(let c=0;c<3;c++)bins[c][paper[4*j+c]]++
+  count++
+ }
+ const base=bins.map(hist=>{
+  let i=0,m=count*.55
+  while(hist[i]<m)m-=hist[i++]
+  return i
+ })
+ const score=new Uint8Array(n)
+ const mask=new Uint8Array(n)
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const j=y*w+x,k=4*j
+  const r=base[0]-paper[k],g=base[1]-paper[k+1],b=base[2]-paper[k+2]
+  const dark=Math.max(r,g,b)
+  const edge=Math.max(dark, -Math.min(r,g,b), (dark-Math.min(r,g,b))*.89)
+  score[j]=Math.round(255*clamp((edge-6)/190))
+ }
+ applyDetails(detailMasks.get(slug),score,w,h,true)
+ applyDetails(omitMasks.get(slug),score,w,h,false)
+ for(let j=0;j<n;j++)if(score[j]>=24)mask[j]=255
+ // Repair short gaps in the engraving before filling the enclosed shell.
+ mendOutline(mask,w,h,4)
+ for(let j=0;j<n;j++)if(mask[j]===192)score[j]=Math.max(30,score[j])
+ else if(score[j]<20)score[j]=0
+ const {matte}=selectSubject(score,w,h,true,slug,true)
+ const cleaned=new Uint8Array(n)
+ const radius=Math.max(2,Math.min(9,Math.round(Math.min(w,h)*.049)))
+ // Remove narrow bridges to lettering, then restore the contour of the
+ // shell from the largest surviving patch. Keep highlights fully opaque.
+ const disk=[]
+ for(let y=-radius;y<=radius;y++)for(let x=-radius;x<=radius;x++){
+  if(x*x+y*y<=radius*radius)disk.push(y*w+x)
+ }
+ for(let y=radius;y<h-radius;y++)for(let x=radius;x<w-radius;x++){
+  const j=y*w+x
+  if(matte[j]&&disk.every(d=>matte[j+d]))cleaned[j]=255
+ }
+ const core=selectSubject(cleaned,w,h,true,slug,true)
+ matte.fill(0)
+ for(let j=0;j<n;j++)if(core.matte[j])for(const d of disk)matte[j+d]=255
+ const l=core.l-radius,r=core.r+radius,t=core.t-radius,b=core.b+radius
+ softenWatercolor(matte,w,h,l,r,t,b)
+ return {matte,l,r,t,b}
+}
+
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
  const watercolour=/-(kawahara|clarke)$/.test(row.slug)
@@ -349,7 +404,9 @@ export function cutPrint(px,w,h,album,row){
   for(let c=0;c<3;c++)paper[k+c]=Math.round(px[k+c]*f+255*(1-f))
  }
  const guide=outlines.get(row.slug)
- const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):inkMask(px,paper,w,h,album,row,watercolour,fish)
+ const shell=row.slug.includes('-shells-')
+ const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):
+  shell?shellMask(paper,w,h,row.slug):inkMask(px,paper,w,h,album,row,watercolour,fish)
  // The anglerfish lure forks several times. Preserve each ink stroke and
  // discard the pale paper enclosed by its branches above the dark bulb.
  if(row.slug==='62174179-clarke')for(let j=0;j<Math.floor(h*.214)*w;j++){
@@ -362,7 +419,7 @@ export function cutPrint(px,w,h,album,row){
   finishMargins(matte,paper,w,h,row.slug)
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- return finishPrint(paper,w,h,watercolour||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
+ return finishPrint(paper,w,h,watercolour||shell||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
 }
 
 // Keep the colored sprig without its overlapping pencil study.

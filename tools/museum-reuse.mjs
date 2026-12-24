@@ -3,8 +3,21 @@
 // same transparent square, without confusing the paper with the subject.
 import assert from 'node:assert/strict'
 
+import fs from 'node:fs'
+
+// Some bivalves are alike at thumbnail size. Only the separately reviewed
+// name and WebP pairs in the same group may share such a close signature.
+// Changing either file, even under the same name, requires another review.
+const reviewed=new Map()
+for(const line of fs.readFileSync(new URL('./museum-similar.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [group,name,hash]=line.split('\t')
+ assert.match(group,/^[1-9]\d*$/)
+ assert.match(hash,/^[a-f0-9]{64}$/)
+ assert.ok(name&&!reviewed.has(hash))
+ reviewed.set(hash,{name,group})
+}
 const side=20
-export function printSignature(data,{width,height,channels},name){
+export function printSignature(data,{width,height,channels},name,hash){
  assert.ok(channels===4&&data.length===width*height*4)
  const pixels=new Float32Array(side*side*4)
  const scale=side/Math.max(width,height)
@@ -25,7 +38,8 @@ export function printSignature(data,{width,height,channels},name){
  let mass=0
  for(const v of pixels)mass+=v
  assert.ok(mass>0,'Blank scan '+name)
- return {name,mass,pixels}
+ const match=reviewed.get(hash)
+ return {name,mass,pixels,review:match?.name===name?match.group:null}
 }
 
 // L1 distance on premultiplied channels, relative to the visible ink.
@@ -51,6 +65,7 @@ export function checkPrintReuse(signatures,limit=.075){
   for(let j=i+1;j<items.length;j++){
    const b=items[j]
    if(b.mass-a.mass>limit*(a.mass+b.mass))break
+   if(a.review&&a.review===b.review&&a.name!==b.name)continue
    assert.ok(reuseDistance(a,b,limit)>limit,'Review possible duplicate illustrations of '+a.name+' and '+b.name)
   }
  }

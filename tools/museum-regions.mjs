@@ -261,7 +261,7 @@ export const shoots=new Map([
 const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-kawahara","41714961-kawahara","41739166-kawahara"])
 export function printSize(slug){
  if(slug.startsWith('1970.355.'))return 800
- if(atNativeSize.has(slug)||slug.endsWith('-amsterdam'))return 2048
+ if(slug.includes('-shells-')||atNativeSize.has(slug)||slug.endsWith('-amsterdam'))return 2048
  return /-(kawahara|cooke|clarke)$/.test(slug)?1280:640
 }
 
@@ -837,6 +837,12 @@ largeWhite.set('1970.355.678-1-26563',0.015) // Rubus parviflorus
 largeWhite.set('1970.355.690-1-26564',0.002) // Trollius albiflorus
 
 // Treat mistakes in hand-entered coordinates as build failures.
+// Sowerby figures, measured within each reviewed crop.
+omitMasks.set('27204714-shells-2-16',[[[0.14,0.82],[0.3,0.868],[0.3,1],[0.14,1]]])
+omitMasks.set('27200571-shells-1-10',[[[1,0.51],[0.83,0.53],[0.767,0.582],[0.635,0.78],[0.605,1],[1,1]]])
+omitMasks.set('27200571-shells-1-19',[[[0.35,0],[0.55,0],[0.55,0.05],[0.37,0.069]]])
+omitMasks.set('27208597-shells-3-20',[[[0.48,0],[1,0],[0.95,0.33],[0.77,0.24],[0.63,0.156],[0.5,0.095]]])
+
 for(const regions of [fine,pale,focus])for(const [slug,row] of regions){
  const [l,t,r,b]=row
  assert.ok(row.length===4&&l>=0&&t>=0&&r<=1&&b<=1&&r>l&&b>t,'Invalid detail bounds '+slug)

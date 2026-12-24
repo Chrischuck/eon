@@ -427,7 +427,7 @@ def checklist(directory, needed):
     return fish
 
 
-def catalogue_names(archive, wanted):
+def catalogue_names(archive, wanted, publishers=CHECKLISTS):
     """Check binomial, status, family, kingdom and publisher in the pinned CoL release."""
     from zipfile import ZipFile
     rules = runpy.run_path(str(HERE / 'map-checklist.py'))
@@ -461,7 +461,7 @@ def catalogue_names(archive, wanted):
                 publisher = int(row[3] or 0)
                 found[latin, row[65]].append((publisher, row[57].decode(), row[0].decode()))
     return {pair: hits[0] for pair, hits in found.items() if len(hits) == 1
-            and hits[0][0] in sources and hits[0][0] in CHECKLISTS}
+            and hits[0][0] in sources and hits[0][0] in publishers}
 
 
 def prepare(rows, folder, kew, usda, fish, archive=None):

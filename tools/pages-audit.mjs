@@ -139,8 +139,8 @@ async function checkPainting([key,[tile,latin,,, ,source]]){
  const id=key.startsWith('wsc')?key:+key
  const extra=tile>=10000000
  const bytes=read(base+(extra?'assets/museum/'+id:'art/'+tile)+'.webp')
+ const entry=imported.get(id)
  if(source){
-  const entry=imported.get(id)
   assert.ok(entry&&entry.album===source[0]&&entry.slug===source[1]&&entry.latin===latin&&entry.hash===sha(bytes),'Wrong album artwork for '+latin)
   imported.delete(id)
  }else if(extra)assert.deepEqual(bytes,Buffer.from(paintings[key],'base64'))
@@ -150,7 +150,7 @@ async function checkPainting([key,[tile,latin,,, ,source]]){
   assert.ok(info.width===576&&info.height===576,'Small marine export for '+latin)
   marine.push(printSignature(data,info,latin))
  }
- if(source&&onPaper(source[0]))signatures.push(printSignature(data,info,latin))
+ if(source&&onPaper(source[0]))signatures.push(printSignature(data,info,latin,entry.hash))
 }
 // Decode a bounded number of WebPs alongside the serial search checks.
 // Limit peak memory even when the total number of plates grows.

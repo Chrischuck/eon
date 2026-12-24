@@ -66,7 +66,7 @@ function museumURL(tile){
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott'}
 const printSources={
  amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
- sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
+ shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
  raver:'Duane Raver',clarke:'Frank Edward Clarke',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
@@ -75,6 +75,7 @@ const printSources={
 const printChecklists={
  1008:['The Reptile Database','10.48580/d37s.v34','CC BY'],
  1108:['World List of marine Brachyura','10.48580/d3c8.v99','CC BY'],
+ 1130:['MolluscaBase','10.48580/d3cz.v94','CC BY'],
  2073:['Species Fungorum Plus','10.48580/d4hj.v14','CC BY'],
  2144:['Integrated Taxonomic Information System','10.48580/d4ky.v125','CC0']
 }
@@ -97,8 +98,10 @@ function engravingInfo(credit){
   return scan
  }
  if(credit[0]==='commons'){
-  const [id,key,v]=credit[1].split('-')
-  return {name:printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:''),url:'https://commons.wikimedia.org/?curid='+id}
+  const [id,key,v,figure]=credit[1].split('-')
+  const name=key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
+   printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:'')
+  return {name,url:'https://commons.wikimedia.org/?curid='+id}
  }
  if(credit[0]==='batava'){
   const [id,year,v,page]=credit[1].split('-')
@@ -115,7 +118,7 @@ function engravingInfo(credit){
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -149,8 +152,9 @@ function museumCredit(credit,summary=false){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
-  const linkText={amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={shells:'Original sheet',amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
+  if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))
   if(record.startsWith('col-')){
    const [source,doi,rights]=printChecklists[credit[4]]
    sources.push(link('https://www.catalogueoflife.org/data/taxon/'+record.slice(4),'Catalogue of Life'))
