@@ -16,7 +16,8 @@ function paintedCatalog(){
   return {...p,display,names}
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
-const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
+const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walcott',smithsonianamericanartmuseum:'walcott',
+ florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
  florajaponica:'japonica',sieboldandzuccarini:'japonica',masclef:'masclef',amedeemasclef:'masclef',atlasdesplantesdefrance:'masclef',wallich:'wallich',plantaeasiaticaerariores:'wallich',
  atlasderalpenflora:'hartinger',hartinger:'hartinger',antonhartinger:'hartinger',floradefilipinas:'blanco',blanco:'blanco',franciscomanuelblanco:'blanco',
  lindenia:'lindenia',lindeniaiconographiedesorchidees:'lindenia',iconographiedesorchidees:'lindenia',
@@ -35,6 +36,7 @@ const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',r
 function plateOrigin(credit){
  const collection=plateSource(credit)
  if(collection==='eon')return 'Eon · AI'
+ if(collection==='walcott')return museumAlbums[collection]
  if(credit[0]==='commons')return printSources[collection]
  if(collection==='flora'||collection==='batava')return museumAlbums[collection]+' · '+credit[1].split('-')[1]
  return museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
@@ -208,7 +210,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const scan=isMuseumSheet(tile)&&engravingInfo(credit)
  const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
  const url=scan?scan.url:field?.[1]||taxonURL(id)
- const link=scan?(album==='flora'?'Library scan':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
+ const link=scan?(album==='flora'?'Library scan':album==='walcott'?'Smithsonian':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
  const dialog=document.createElement('dialog')
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')

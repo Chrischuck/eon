@@ -9,6 +9,7 @@ import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
+import {walcottURL,reviewedWalcott,checkWalcottProof} from './museum-walcott.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
@@ -347,6 +348,21 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  const proof=grayling.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
+// Match the catalog title, current name and exact CC0 image together.
+const bloodroot={id:3472,latin:'Sanguinaria canadensis',slug:'1970.355.461-3-25879',
+ proof:['Sanguinaria canadensis','Bloodroot (Sanguinaria canadensis)','Papaveraceae','accepted',
+ '673993-1','SACA13','CC0','SAAM-1970.355.461_3','673993-1']}
+assert.match(reviewedWalcott(bloodroot),/^[0-9a-f]{64}$/)
+assert.equal(walcottURL(bloodroot),'https://ids.si.edu/ids/deliveryService?id=SAAM-1970.355.461_3&max=800')
+assert.throws(()=>reviewedWalcott({...bloodroot,id:1}),/Reassigned/)
+assert.throws(()=>walcottURL({...bloodroot,slug:'1970.355.461-3-25879&x=1'}))
+assert.throws(()=>walcottURL({...bloodroot,slug:'1970.355.461-1-25879'}))
+for(const [k,value] of [[0,'Sanguinaria alba'],[1,'Hybrid (Sanguinaria canadensis)'],[1,'Pine (Pinus sylvestris)'],
+ [2,'Felidae'],[3,'homotypic'],[4,'673999-1'],[5,'../'],[6,'CC-BY'],[7,'SAAM-1970.355.460_3']]){
+ const proof=bloodroot.proof.slice()
+ proof[k]=value
+ assert.throws(()=>checkWalcottProof({...bloodroot,proof}))
 }
 const sunfish={latin:'Acantharchus pomotis',slug:'1161739-raver',
  proof:['Acantharchus pomotis','Acantharchus pomotis.jpg','Centrarchidae','both','3357','-','PD US FWS','9f91ae6c471d4e619277fcca01e31f136cd3be1a'],

@@ -334,8 +334,9 @@ export function cutPrint(px,w,h,album,row){
   const c=j*4
   matte[j]=Math.round(matte[j]*clamp((226-Math.min(paper[c],paper[c+1],paper[c+2]))/55))
  }
+ if(album==='walcott')softenWatercolor(matte,w,h,l,r,t,b)
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- return finishPrint(paper,w,h,watercolour||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
+ return finishPrint(paper,w,h,watercolour||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
 }
 
 // Keep the colored sprig without its overlapping pencil study.
@@ -452,14 +453,67 @@ function fadeOrchidWash(paper,score){
  }
 }
 
+// Preserve hairlines, smooth the stippled edges where a pale wash meets
+// the paper and restore opacity to isolated pixels inside a solid stroke.
+function softenWatercolor(matte,w,h,l,r,t,b){
+ const src=matte.slice()
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const i=y*w+x
+  if(!src[i])continue
+  const solid=src[i-1]+src[i+1]+src[i-w]+src[i+w]+src[i-w-1]+src[i-w+1]+src[i+w-1]+src[i+w+1]
+  if(solid>1240)matte[i]=Math.max(src[i],Math.min(255,Math.round(solid/6)))
+  else matte[i]=Math.round(src[i]*(.22+.78*solid/1240))
+ }
+}
+
+// A gold keyline can touch the stem. Suppress low-contrast ink only along
+// the margin. In the center, keep faint petals and brighter washes.
+function watercolorSheet(score,w,h,slug,paper){
+ // Keep the flowers of the full-bleed rhododendron study.
+ if(slug==='1970.355.55-2-26145'){
+  for(let j=0;j<score.length;j++){
+   const i=j*4,red=paper[i]-paper[i+1]
+   score[j]=red>19?Math.min(255,red*2+26):0
+  }
+  return
+ }
+ const faint=slug==='1970.355.160-2-26064'
+ const backing=slug==='1970.355.559-2-26144'
+ const tinted=slug==='1970.355.680-1-26021'
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=y*w+x,s=score[j]
+  const inset=Math.min(x/w,(w-x-1)/w,y/h,(h-y-1)/h)
+  if(backing&&x>w*.759)score[j]=Math.max(0,s-60)
+  else if(faint&&x>w*.29&&x<w*.73&&y>h*.33&&y<h*.87)score[j]=Math.round(Math.min(255,s*1.66))
+  else if(tinted&&y<h*.59){
+   // A warm wash beneath these stalks touches the stems. The stalks
+   // are green or much darker than the wash.
+   const i=j*4,r=paper[i],g=paper[i+1],b=paper[i+2]
+   score[j]=Math.round(s*clamp(Math.max((g-r+2)/6,(170-g)/26,(g-b-30)/18)))
+   if(inset<.05)score[j]=0
+  }else if(inset<.039)score[j]=Math.max(0,s-76)
+  else if(inset<.051)score[j]=Math.max(0,s-24)
+  else if(s<58)score[j]=Math.min(58,Math.round(Math.max(0,s-3)*1.44))
+ }
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
- const score=paperField(paper,w,h,watercolour)
+ const score=paperField(paper,w,h,watercolour||album==='walcott')
+ if(album==='walcott')watercolorSheet(score,w,h,row.slug,paper)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
  if(colour)pencilEdges(paper,score,w,h)
  if(!fish||watercolour)clearBinding(score,w,h)
  // These engraved flowers and grasses are particularly light in the scan.
  const detail=fine.get(row.slug)||(!row.slug.startsWith('8706630-')&&pale.get(row.slug))
- if(detail&&!watercolour){
+ if(detail&&album==='walcott'){
+  const [x0,y0,x1,y1]=detail
+  const lines=score.slice()
+  pencilEdges(paper,lines,w,h)
+  for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
+   const j=y*w+x
+   score[j]=Math.min(255,Math.max(lines[j],Math.round(score[j]*2.7)))
+  }
+ }else if(detail&&!watercolour){
   const [x0,y0,x1,y1]=detail
   const faint=faintLines.has(row.slug)
   for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){

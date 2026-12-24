@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {walcottURL} from './museum-walcott.mjs'
 import {commonsURL} from './museum-commons.mjs'
 import {batavaURL} from './museum-batava.mjs'
 import {onPaper} from './museum-albums.mjs'
@@ -13,6 +14,7 @@ import assert from 'node:assert/strict'
 
 const [, ,album,dir,limitArg]=process.argv
 const locations={
+ walcott:['','','metadata.json',''],
  flora:['','','metadata.json',''],
  batava:['','','metadata.json',''],
  commons:['','','metadata.json',''],
@@ -20,7 +22,7 @@ const locations={
  arcadia:['https://arcadia-science.github.io/organism-illustration-library/','','index.html','previews/']
 }
 const limit=Number(limitArg??Infinity)
-assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava|commons cache-folder [limit]')
+assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava|commons|walcott cache-folder [limit]')
 fs.mkdirSync(dir,{recursive:true})
 const [site,index,metadata,images]=locations[album]
 let next=0
@@ -76,7 +78,7 @@ console.log(rows.length,'eligible',reasons)
 let count=0
 for(const row of rows){
  const {file,slug}=row
- const url=album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
+ const url=album==='walcott'?walcottURL(row):album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
  if(await get(url,file)){
   count++
   if(count%50===0||count===1)console.log('Cached',count,file)

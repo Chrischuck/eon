@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
+import {walcottMatches} from './museum-walcott.mjs'
 import {printMatches} from './museum-commons.mjs'
 import {dutchMatches} from './museum-batava.mjs'
 import {plantMatches} from './museum-flora.mjs'
@@ -20,6 +21,7 @@ export function matches(album,dir,{useLinks=true}={}){
  // must not silently replace the link or count the same species twice.
  for(const line of fs.readFileSync('assets/museum/synonyms.tsv','utf8').trim().split(/\r?\n/))already.add(parseInt(line,10))
  for(const other of albums)if(other!==album)for(const id of albumIndex(other).keys())already.add(id)
+ if(album==='walcott')return walcottMatches(dir,{ranks,label,path:lineage,record},already,albumIndex(album))
  if(album==='commons')return printMatches(dir,{ranks,label,path:lineage,record},already,albumIndex(album))
  if(album==='batava')return dutchMatches(dir,{n,ranks,label,path:lineage,record},already)
  if(album==='flora')return plantMatches(dir,{n,ranks,label,path:lineage,record},already)

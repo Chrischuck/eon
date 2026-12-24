@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
+import {reviewedWalcott} from './museum-walcott.mjs'
 import {clippingDigest} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
@@ -16,10 +17,11 @@ import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
 assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
- 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons source-folder [--preview|--check|--extend]')
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons|walcott source-folder [--preview|--check|--extend]')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
-const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&fs.existsSync(path.join(dir,r.file)))
+const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&
+ (album!=='walcott'||reviewedWalcott(r))&&fs.existsSync(path.join(dir,r.file)))
 assert.equal(new Set(rows.map(r=>r.id)).size,rows.length,'Two source images claim the same species')
 console.log({album,eligible:rows.length,available:selected.length,previous:previous.size,reasons})
 if(mode==='--preview')process.exit(0)
@@ -42,7 +44,10 @@ async function encode(row){
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
- if(album==='commons'){
+ if(album==='walcott'){
+  assert.equal(sha(fs.readFileSync(file)),reviewedWalcott(row),'Changed Smithsonian scan '+row.slug)
+  assert.ok(format==='jpeg'&&(!pages||pages===1)&&[799,800].includes(Math.max(width,height))&&Math.min(width,height)>=240,'Unexpected Smithsonian image')
+ }else if(album==='commons'){
   assert.ok(format===(row.file.endsWith('.png')?'png':'jpeg')&&(!pages||pages===1))
   const full=new URL(row.url).hostname==='upload.wikimedia.org'
   if(full){
@@ -62,7 +67,7 @@ async function encode(row){
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
  const image=input.toColourspace('srgb')
  if(paper){
-  if(album==='batava'||album==='commons'){
+  if(album==='batava'||album==='commons'||album==='walcott'){
    const size=printSize(row.slug)
    image.resize(size,size,{fit:'inside',withoutEnlargement:true})
   }

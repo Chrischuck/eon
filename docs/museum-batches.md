@@ -166,6 +166,27 @@ For Sea Album, use a fresh cache for the 900-pixel exports. The importer fits ea
 
 Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Rebuild the affected collection without `--extend` after changing an existing cutout. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
 
+## Check Smithsonian watercolors
+
+[Mary Vaux Walcott’s watercolors](https://chrischuck.github.io/eon/?view=museum&filter=Smithsonian) come from the [Smithsonian American Art Museum](https://americanart.si.edu/collections/search/artwork/?id=25879), gift of the artist. Both the catalog entry and the image must carry CC0. The [reader](../tools/museum-walcott.py) checks the accession number, artist, medium, rights and image version in the [Smithsonian Open Access export](https://github.com/Smithsonian/OpenAccess). It accepts one botanical subject whose scientific name is present in both the title and subject index. It rejects mixed studies and hybrids.
+
+Use the WCVP v16 and USDA archives described below. Fetching is optional after the local cache has been populated.
+
+```sh
+dir=sources/studio/walcott
+python3 tools/museum-walcott.py sources/studio/saam "$dir" \
+  --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fetch
+node tools/museum-fetch.mjs walcott "$dir"
+node tools/museum-import.mjs walcott "$dir" --preview
+node tools/museum-import.mjs walcott "$dir" --check
+```
+
+Match the printed name to a single accepted species in Kew and the same genus and family in the local taxonomy. A homotypic synonym shares its nomenclatural type with the accepted name. For those labels the plate retains both Kew identifiers. A unique USDA match can supply the display name.
+
+Compare the original sheet with its transparent cutout at both thumbnail and full size. Pay particular attention to faint petals, gold rules, handwritten signatures and pale washes. Add reviewed adjustments in [museum-regions.mjs](../tools/museum-regions.mjs) or [museum-outlines.mjs](../tools/museum-outlines.mjs). Keep the artist’s original colors and markings inside the plant. Where a painting runs to all four sides, select a complete visible detail such as the pollen cones of longleaf pine.
+
+After review, append a line to [walcott-reviewed.tsv](../tools/walcott-reviewed.tsv) with the local species ID, the object number followed by the image version and artwork ID separated by hyphens, and the SHA-256 of the source JPEG. Separate the three columns with tabs. The [importer](../tools/museum-import.mjs) checks the original bytes before making a WebP. Use `--extend` to add reviewed specimens. Rerun the full import and `--check` after any mask change. Confirm the artist credit and original scan link in the viewer. The public site serves only the local cutouts.
+
 ## Check Flora Danica
 
 The [Royal Danish Library](https://loar.kb.dk/handle/1902/49102) supplies an index and scans of 3,240 engraved plates. Start with the original [WCVP 16 archive](https://doi.org/10.34885/egs6-cp24) in `sources/wcvp.zip` and the matching NCBI `names.dmp` from the taxonomy build. These commands download public data at build time.

@@ -63,7 +63,7 @@ function museumURL(tile){
  return museumPending.get(src).then(local)
 }
 
-const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott'}
 const printSources={
  amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
@@ -83,9 +83,13 @@ function plateSource(credit){
 }
 function isMuseumSheet(tile){
  const album=typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]
- return album==='flora'||album==='batava'||album==='commons'
+ return album==='flora'||album==='batava'||album==='commons'||album==='walcott'
 }
 function engravingInfo(credit){
+ if(credit[0]==='walcott'){
+  const [accession,,id]=credit[1].split('-')
+  return {name:accession,url:'https://americanart.si.edu/collections/search/artwork/?id='+id}
+ }
  if(credit[0]==='commons'){
   const [id,key,v]=credit[1].split('-')
   return {name:printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:''),url:'https://commons.wikimedia.org/?curid='+id}
@@ -104,6 +108,7 @@ function engravingInfo(credit){
 }
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
+ if(credit?.[0]==='walcott')return 'Botanical watercolor'
  if(credit?.[0]==='commons')return {amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
@@ -111,6 +116,7 @@ function museumMedium(id){
 }
 function museumAttribution(album){
  if(!album)return ''
+ if(album==='walcott')return 'Mary Vaux Walcott · Smithsonian American Art Museum · CC0'
  if(album==='commons')return 'Wikimedia Commons · Public domain'
  if(album==='batava')return 'Flora Batava · Wikimedia Commons · Public domain'
  if(album==='flora')return 'Flora Danica · Royal Danish Library · Public domain'
@@ -122,6 +128,16 @@ function museumCredit(credit,summary=false){
  const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='walcott'){
+  const origin='Mary Vaux Walcott · Smithsonian American Art Museum, gift of the artist · '+
+   link('https://creativecommons.org/publicdomain/zero/1.0/','CC0')
+  if(summary||!slug)return '<small class="plateCredit">'+origin+'</small>'
+  const scan=engravingInfo(credit),kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
+  const sources=[link(scan.url,'Watercolor '+scan.name),link(kew+record,'Kew')]
+  if(credit[5])sources.push(link(kew+credit[5],'Earlier name'))
+  if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
+  return '<small class="plateCredit">'+also+origin+'<br>'+sources.join(' · ')+'</small>'
+ }
  if(album==='commons'){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
