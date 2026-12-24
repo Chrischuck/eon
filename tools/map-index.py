@@ -17,6 +17,7 @@ import re
 
 import journey_catalog as c
 import fish_history
+import plant_history
 from map_inventories import inventories
 
 ASSETS = Path('assets/geography')
@@ -663,6 +664,11 @@ def main():
     classifications = classified_records(records, areas, credits)
     comparisons, triple = comparison_layers(records, additional)
     reference_links(records, areas)
+    # WCVP flags a local loss, not necessarily global extinction. These
+    # records only fill gaps, and must never mask other geographic evidence.
+    for tid, latin, _, _, ref, _, sites in plant_history.reviewed():
+        assert tid not in records and tid not in areas, f'Review new evidence for {latin}'
+        records[tid] = dump(['past', 'kew:' + ref, sites])
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress

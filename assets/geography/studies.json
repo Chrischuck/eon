@@ -2978,5 +2978,29 @@
       [133.1,-0.95,"Bird’s Head Peninsula, Indonesia",0],
       [142.85,-6.1,"Hides Ridge and Moro survey area, Papua New Guinea",1]
     ]
+  },
+  {
+    "id": 3741198, "latin": "Aerva sericea", "status": "historical",
+    "place": "Hawaiian Islands · uncertain origin",
+    "description": "Kew lists this plant for the Hawaiian Islands. The specimen was presumed to come from Hawaiʻi and its identification has been questioned. The square marks the island chain as a whole. No particular island or wild population is confirmed by this record.",
+    "sources": [
+      ["Kew · Plants of the World Online","https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:59054-1"],
+      ["ITIS · Specimen uncertainty","https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=20762"]
+    ],
+    "sites": [
+      [-157.5,20.9,"Hawaiian Islands · island unspecified",0]
+    ]
+  },
+  {
+    "id": 360850, "latin": "Delissea subcordata", "status": "historical",
+    "place": "Oʻahu",
+    "description": "Kew records this bellflower on Oʻahu. Some reports under this name refer to a different species, Delissea waianaeensis. The square covers the historical island record, excluding those later reports.",
+    "sources": [
+      ["Kew · Plants of the World Online","https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:142170-1"],
+      ["University of Hawaiʻi · Distinguishing the two species","https://nativeplants.leeward.hawaii.edu/plants/delissea-waianaeensis/"]
+    ],
+    "sites": [
+      [-158.01,21.5,"Oʻahu · Hawaiian Islands",0]
+    ]
   }
 ]

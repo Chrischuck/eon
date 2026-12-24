@@ -131,6 +131,16 @@ function readLayer(data,areas,checklists){
    area:'Diamonds mark representative locations within river basins. The fish may live in just one stream in a large drainage. Blue indicates an introduction.'+
     (count>points.length?' Showing '+points.length+' of '+count+' matching basins.':'')}
  }
+ if(type==='past'&&a.startsWith('kew:')){
+  const entry=['Kew · Plants of the World Online','https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+a.slice(4)]
+  const source=['World Checklist of Vascular Plants 16','https://doi.org/10.34885/egs6-cp24']
+  const points=b.map(([x,y,name])=>({x,y,name,cite:entry,region:true,detail:'Former native area'}))
+  const place=points.length===1?points[0].name:points.length+' former areas'
+  const historical='Historical records'
+  const area='Kew records a former native range here. Each square marks a region or island. The plant may survive elsewhere, and its current status may have changed.'
+  return {type,key:historical,historical,place,points,credits:[entry,source],area,
+   desc:'Kew records this plant in '+points.map(p=>p.name).join(', ')+'. The checklist flags a loss in this region. Its global status is uncertain from this record alone.'}
+ }
  if(type==='past'){
   const mammal=/^1\d{6}$/.test(a)
   const source=mammal?['Mammal Diversity Database · '+a,'https://www.mammaldiversity.org/taxon/'+a+'/']:

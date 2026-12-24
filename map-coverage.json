@@ -38,9 +38,9 @@
   "counts": {
     "clusters": 67122,
     "direct": 1591784,
-    "historical": 266,
+    "historical": 516,
     "nameLink": 1,
-    "relatives": 1053019,
+    "relatives": 1052769,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -79,13 +79,13 @@
     "clade": 6667,
     "class": 19355,
     "domain": 58423,
-    "family": 97294,
-    "genus": 797300,
+    "family": 97289,
+    "genus": 797055,
     "kingdom": 11053,
     "order": 47892,
     "phylum": 15035
   },
-  "supportedBranches": 110792,
+  "supportedBranches": 110790,
   "threeViews": {
     "archive/aquatic/catalogue": 14,
     "archive/aquatic/inventory": 6,

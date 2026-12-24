@@ -55,6 +55,27 @@ for(const item of JSON.parse(read('assets/geography/fish-history.json'))){
   byId.set(id,['study',item.place,item.description,refs,item.areas.map(area=>[...area,0]),item.status])
  }
 }
+const plantNames=new Set(),plantSources=new Set()
+for(const row of read('assets/geography/former-plants.tsv').trim().split('\n')){
+ const [key,name,family,plant,source,region,sites]=row.split('\t')
+ const id=+key,ids=path(id),areas=JSON.parse(sites)
+ assert.equal(label(id),name)
+ assert.equal(ranks[id],1)
+ assert(!byId.has(id)&&ids.includes(33090))
+ assert.equal(label(ids.find(k=>ranks[k]===3)),family)
+ assert.equal(label(ids.find(k=>ranks[k]===2)),name.split(' ')[0])
+ assert(/^\d+$/.test(plant)&&/^\d+-\d+$/.test(source)&&/^[A-Z]{3}$/.test(region))
+ assert(!plantNames.has(plant)&&!plantSources.has(source))
+ plantNames.add(plant)
+ plantSources.add(source)
+ const data=['past','kew:'+source,areas]
+ const view=readLocations(data)
+ assert.equal(view.historical,'Historical records')
+ assert.equal(view.points.length,areas.length)
+ assert(view.points.every(p=>p.region&&!p.introduced&&p.cite[1].endsWith(':names:'+source)))
+ assert(!view.other&&!view.alternatives)
+ byId.set(id,data)
+}
 for(const [group,branch] of [['birds',8782],['mammals',40674]]){
  for(const row of read('assets/geography/former-'+group+'.tsv').trim().split('\n')){
   const [key,name,source,sites]=row.split('\t')

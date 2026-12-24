@@ -239,6 +239,8 @@ try{
    ['Pelodryas caerulea',30344,[146.2,-19.5],'Published regions','',/Queensland/],
    ['Barbodes resinus',3352600,[124.29,8],'Extinct','Extinct',/Agus River/],
    ['Barbodes truncatulus',3352603,[124.25,7.88],'Extinct','Extinct',/Lake Lanao/],
+   ['Aerva sericea',3741198,[-157.5,20.9],'Historical records','Historical records',/identification has been questioned/],
+   ['Delissea subcordata',360850,[-158.01,21.5],'Historical records','Historical records',/Delissea waianaeensis/],
    ['Prototroctes oxyrhynchus',2996152,[171.112,-42.95],'Extinct','Extinct',/Hokitika River in 1889/],
    ['Rheobatrachus silus',326985,[152.87,-26.67],'Extinct','Extinct',/Kondalilla/],
    ['Rheobatrachus vitellinus',3372576,[148.63,-21.03],'Extinct','Extinct',/Eungella/],
@@ -309,6 +311,27 @@ try{
     assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'basin')
     assert.match(details,/Xingu/)
    }
+   await page.click('#close')
+  }
+  for(const [name,id,aim,sites,source] of [
+   ['Phyllostegia rockii',141779,[-156.35,20.82],['Maui'],'454159-1'],
+   ['Phyllostegia variabilis',141781,[-178.32,28.43],['Kure Atoll','Midway Atoll','Laysan'],'454163-1']
+  ]){
+   await page.fill('#query',name)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney&&mapAt(current)?.type==='past',id)
+   assert.deepEqual(await page.evaluate(()=>{
+    const m=mapAt(current)
+    return [current.aim,m.key,m.historical,m.points.map(p=>p.name)]
+   }),[aim,'Historical records','Historical records',sites])
+   await page.click('#records')
+   const panel=page.locator('#inside .locationRecords')
+   await panel.waitFor()
+   const text=await panel.innerText()
+   assert.match(text,/former native range/)
+   assert.doesNotMatch(text,/Extinct|Introduced|Where relatives/)
+   assert.equal(await panel.locator('a[href$=":names:'+source+'"]').count(),1)
+   assert.equal(await page.locator('.switchMap').count(),0)
    await page.click('#close')
   }
   assert.deepEqual(errors,[])
