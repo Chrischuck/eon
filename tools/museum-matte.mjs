@@ -335,7 +335,7 @@ export function cutPrint(px,w,h,album,row){
   matte[j]=Math.round(matte[j]*clamp((226-Math.min(paper[c],paper[c+1],paper[c+2]))/55))
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- return finishPrint(paper,w,h,watercolour||!!guide,fish,matte,l,r,t,b)
+ return finishPrint(paper,w,h,watercolour||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
 }
 
 // Keep the colored sprig without its overlapping pencil study.

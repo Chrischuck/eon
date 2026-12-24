@@ -65,7 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
 const printSources={
- lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
+ amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
@@ -104,7 +104,7 @@ function engravingInfo(credit){
 }
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
- if(credit?.[0]==='commons')return {kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -126,7 +126,7 @@ function museumCredit(credit,summary=false){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
-  const linkText={kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(record.startsWith('col-')){
    const [source,doi,rights]=printChecklists[credit[4]]

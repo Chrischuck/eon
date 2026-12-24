@@ -49,7 +49,9 @@ FLORA_CREDITS = {
     'masclef': r'Amédée Masclef',
     'wallich': r'Nathaniel (?:Wolff )?Wallich.*|Wallich, N[.].*|Vishnupersaud',
 }
+AMSTERDAM = 'Iconographia Zoologica'
 COLLECTIONS = {
+    'amsterdam': AMSTERDAM,
     'cooke': 'Illustrations of British Fungi (Hymenomycetes), to serve as an atlas to the "Handbook of British Fungi"',
     'kawahara': 'Kawahara Collection at Naturalis Biodiversity Center',
 }
@@ -91,7 +93,7 @@ def pages(directory, title, fetch):
     tag = hashlib.sha256(title.encode()).hexdigest()[:12]
     continuation = {}
     seen = set()
-    for i in range(1, 65):
+    for i in range(1, 165 if title == AMSTERDAM else 65):
         query = dict(dutch['QUERY'], gcmtitle='Category:' + title, gcmlimit=40, **continuation)
         file = directory / f'scan-{tag}-{i}.json'
         raw = json.loads(dutch['get'](file, dutch['API'] + '?' + urlencode(query), fetch))
@@ -142,6 +144,7 @@ def candidate(page, book, category):
     groups = set(get('Categories').split('|'))
     animal = book == 'kawahara'
     clarke = book == 'clarke'
+    mounted = book == 'amsterdam'
     fish = book in ('raver', 'clarke')
     fungus = book == 'cooke'
     series, _, volume = book.partition('-')
@@ -149,6 +152,8 @@ def candidate(page, book, category):
     sylva = book == 'sylva'
     lindenia = series == 'lindenia'
     allowed = COOKE_RIGHTS if fungus else RAVER if fish else RIGHTS
+    if mounted:
+        allowed = ('PD-Art (PD-old-70-expired)',)
     if clarke:
         allowed = ('PD-Art (PD-old-100)', 'PD-old-100')
     if plantarum:
@@ -158,11 +163,16 @@ def candidate(page, book, category):
     rights = next((v for v in allowed if v in groups), None)
     if (not rights or category not in groups or get('License') != 'pd'
             or get('LicenseShortName') != 'Public domain' or get('Copyrighted') != 'False'
-            or get('Restrictions') or image['mime'] not in ('image/jpeg', 'image/png')):
+            or get('Restrictions') or image['mime'] not in (('image/tiff',) if mounted else ('image/jpeg', 'image/png'))):
         return
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
         return
+    if mounted:
+        if (category != AMSTERDAM or label(get('Credit')) != AMSTERDAM
+                or not {'Images from the Special Collections of the University of Amsterdam',
+                        'Artworks with known accession number', 'CC-PD-Mark', 'PD-old-70-expired'} <= groups):
+            return
     if lindenia:
         credit = label(get('Artist'))
         if (volume not in {str(y) for y in range(1892, 1897)}
@@ -222,7 +232,15 @@ def candidate(page, book, category):
     original = animal or clarke or (fungus and 500 <= min(image['width'], image['height'])
                           and max(image['width'], image['height']) <= 2560 and image['size'] < 1000000)
     url = image['url' if original else 'thumburl']
-    if clarke:
+    if mounted:
+        # A mounted clipping occupies only part of the archival TIFF.
+        # Use a larger first-page preview for the many fine legs and setae.
+        if (min(image['width'], image['height']) < 1280
+                or not url.startswith('https://thumb.wikimedia.org/wikipedia/commons/thumb/')
+                or '/lossy-page1-500px-' not in url or not urlsplit(url).path.endswith('.jpg')):
+            return
+        url = url.split('?')[0].replace('/lossy-page1-500px-', '/lossy-page1-1280px-')
+    elif clarke:
         # The original keeps narrow fin rays legible even if only a small
         # fraction of this sheet will be included in the final plate.
         if not (url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
@@ -251,13 +269,13 @@ def candidate(page, book, category):
         return
     names = set()
     for group in groups:
-        hit = (FISH if fish or animal or fungus else SPECIES).fullmatch(group)
+        hit = (FISH if fish or animal or fungus or mounted else SPECIES).fullmatch(group)
         if fungus and not hit:
             hit = SPECIES.fullmatch(group)
         if not hit:
             continue
         name = hit[1]
-        if (fish or animal) and name.split(' ')[1] in ('illustrations', 'images', 'fish', 'fishes', 'drawings', 'paintings'):
+        if (fish or animal or mounted) and name.split(' ')[1] in ('illustrations', 'images', 'fish', 'fishes', 'drawings', 'paintings'):
             continue
         names.add(name)
     if len(names) != 1:
@@ -274,6 +292,11 @@ def candidate(page, book, category):
     match = re.compile(r'(?<![a-z-])' + re.escape(latin) + r'(?![a-z-])', re.I)
     in_title = match.search(title)
     in_caption = match.search(caption[:180])
+    if mounted:
+        if (latin not in groups or caption != latin or not re.fullmatch(re.escape(latin) +
+                r' - - Print - Iconographia Zoologica - Special Collections University of Amsterdam'
+                r' - UBAINV0274 [0-9]{3} [0-9]{2} [0-9]{4}[.]tif', title)):
+            return
     if clarke:
         # Several files use the specimen's historical determination. Accept
         # that only after review, never by assuming the modern category wins.
@@ -459,7 +482,7 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
         if row['page'] in conflicts:
             rejected['conflicting plate labels'] += 1
             continue
-        animal = row['book'] in ('raver', 'clarke', 'kawahara')
+        animal = row['book'] in ('raver', 'clarke', 'kawahara', 'amsterdam')
         fungus = row['book'] == 'cooke'
         root = 4751 if fungus else 33208 if animal else 58023
         selected = [i for i in index[1, name] if root in c.ancestors(i)]
@@ -475,9 +498,12 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
             continue
         family, = families
         common, code = None, '-'
-        if fungus or (row['book'] == 'kawahara' and not {7898, 7777, 7878, 7745}.intersection(lineage)):
+        if fungus or row['book'] == 'amsterdam' or (row['book'] == 'kawahara' and not {7898, 7777, 7878, 7745}.intersection(lineage)):
             kingdom = b'Fungi' if fungus else b'Animalia'
             pub, group, taxon = catalog.get((name, kingdom), (0, '', ''))
+            if row['book'] == 'amsterdam' and pub not in (1108, 2144):
+                rejected['unreviewed animal checklist'] += 1
+                continue
             if CHECKLISTS.get(pub) not in lineage or group != family:
                 rejected['no unique checklist match'] += 1
                 continue

@@ -260,7 +260,7 @@ export const shoots=new Map([
 // These crustaceans occupy only a small part of their sheets.
 const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-kawahara","41714961-kawahara","41739166-kawahara"])
 export function printSize(slug){
- if(atNativeSize.has(slug))return 2048
+ if(atNativeSize.has(slug)||slug.endsWith('-amsterdam'))return 2048
  return /-(kawahara|cooke|clarke)$/.test(slug)?1280:640
 }
 
@@ -719,6 +719,19 @@ focus.set('79481872-clarke',[0.058,0.0348,0.824,0.9477]) // Rhombosolea tapirina
 focus.set('79494096-clarke',[0.13,0.0811,0.886,0.9112]) // Rhombosolea retiaria
 omitMasks.set('79482157-clarke',[[[0.442,0.4809],[0.456,0.4809],[0.44,0.5191],[0.432,0.5153]]]) // Gilloblennius tripennis
 // End of Te Papa fish watercolors annotations.
+
+// Amsterdam zoological plates. Isolate the complete colored figure on its mount.
+// Keep thin appendages but exclude marginal studies, print labels and tape.
+focus.set('55444798-amsterdam',[0.24,0.2042,0.54,0.3472]) // Acanthonyx lunulatus
+focus.set('55444806-amsterdam',[0.158,0.0704,0.844,0.3898]) // Pisa armata
+focus.set('55678856-amsterdam',[0.33,0.2871,0.65,0.5413]) // Trapezia flavopunctata
+focus.set('55444950-amsterdam',[0.174,0.03,0.808,0.3003]) // Calappa granulata
+focus.set('55444805-amsterdam',[0.156,0.193,0.66,0.4263]) // Aethra scruposa
+focus.set('55678854-amsterdam',[0.38,0.2492,0.69,0.4268]) // Domecia hispida
+focus.set('55444692-amsterdam',[0.124,0.3416,0.63,0.5359]) // Pirimela denticulata
+focus.set('55679570-amsterdam',[0.06,0.259,0.914,0.7564]) // Doclea ovis
+omitMasks.set('55679570-amsterdam',[[[0.35,0.6103],[0.45,0.6462],[0.538,0.6487],[0.664,0.5949],[0.754,0.6308],[0.754,0.7128],[0.554,0.7436],[0.366,0.7308]]]) // Doclea ovis
+// End of Amsterdam zoological plates annotations.
 
 // Treat mistakes in hand-entered coordinates as build failures.
 for(const regions of [fine,pale,focus])for(const [slug,row] of regions){

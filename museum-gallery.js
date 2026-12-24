@@ -25,6 +25,7 @@ const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',r
  englishbotany:'sowerby',sowerby:'sowerby',jamessowerby:'sowerby',
  edwards:'edwards',edwardsbotanicalregister:'edwards',edwardssbotanicalregister:'edwards',botanicalregister:'edwards',
  cooke:'cooke',mordecaicubittcooke:'cooke',illustrationsofbritishfungi:'cooke',
+ amsterdam:'amsterdam',universityofamsterdam:'amsterdam',iconographiazoologica:'amsterdam',
  clarke:'clarke',frankedwardclarke:'clarke',tepapa:'clarke',
  kawahara:'kawahara',kawaharakeiga:'kawahara',keiga:'kawahara',naturalis:'kawahara',
  thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',

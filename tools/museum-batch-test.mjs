@@ -320,6 +320,28 @@ for(const [i,value] of [[1,crab.proof[1].replace('pholadis','pisum')],[1,'Pinnot
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...crab,proof}))
 }
+// The archival file is a TIFF. Only the reviewed first-page JPEG
+// from that exact mount may be used for the cutout.
+const mounted={latin:'Acanthonyx lunulatus',slug:'55444798-amsterdam',
+ proof:['Acanthonyx lunulatus','Acanthonyx lunulatus - - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBAINV0274 006 01 0061.tif',
+ 'Epialtidae','both','col-64GFJ','1108','PD-Art (PD-old-70-expired)','b3077f3784c2aa8c469a8aa62eb70ab6a38643c1']}
+const scanName=mounted.proof[1].replaceAll(' ','_')
+mounted.url='https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/'+scanName+'/lossy-page1-1280px-'+scanName+'.jpg'
+checkCommonsProof(mounted)
+assert.equal(commonsURL(mounted),mounted.url)
+assert.ok(printLineage(mounted,[33208,6752]))
+assert.ok(!printLineage(mounted,[33208,8457]))
+for(const slug of ['55444798-cooke','55444798-kawahara','55444799-amsterdam']){
+ assert.throws(()=>checkCommonsProof({...mounted,slug}))
+}
+for(const [i,value] of [[1,mounted.proof[1].replace('Print','Study')],[3,'caption'],[4,'123'],[5,'1008'],[6,'PD-author']]){
+ const proof=mounted.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...mounted,proof}))
+}
+for(const url of [mounted.url.replace('page1','page2'),mounted.url.replace('1280px','500px'),mounted.url.replace('0061','0062')]){
+ assert.throws(()=>commonsURL({...mounted,url}))
+}
 const cap={latin:'Lactarius quietus',slug:'20039944-cooke',
  proof:['Lactarius quietus','Lactarius quietus-Cooke.jpg','Russulaceae','both','col-6NT22','2073','PD Old','48ad344d60c77de632dff97dbe5196041e081e27']}
 checkCommonsProof(cap)

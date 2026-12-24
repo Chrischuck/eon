@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
+import {clippingDigest} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -49,6 +50,10 @@ async function encode(row){
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
   if(watercolour)assert.ok(full&&Math.min(width,height)>=640&&Math.max(width,height)<=2048,'Bad Naturalis scan')
+  else if(row.slug.endsWith('-amsterdam')){
+   assert.ok(!full&&format==='jpeg'&&width===1280&&height>=970&&height<=3483,'Bad Amsterdam scan')
+   assert.equal(sha(fs.readFileSync(file)),clippingDigest(row.slug),'Mounted print changed since review')
+  }
   else if(clarke)assert.ok(full&&format==='jpeg'&&Math.min(width,height)>=800&&Math.max(width,height)<=7800,'Bad Te Papa scan')
   else if(row.slug.endsWith('-cooke')&&full)assert.ok(Math.min(width,height)>=500&&Math.max(width,height)<=2560,'Bad fungi scan')
   else assert.ok((full?width>=270&&width<=500:width===500)&&height>=88&&height<=1360,'Unexpected scan dimensions')
