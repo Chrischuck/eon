@@ -64,6 +64,8 @@ try{
   console.log(q,await page.evaluate(()=>[current.id,current.latin,form[2],regional?.[0],evidence.length]))
  }
  const beforeVirus=await page.evaluate(()=>current.id)
+ assert(await page.locator('#query').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),
+  'Mobile search needs at least 16px text to avoid iOS focus zoom')
  await page.fill('#query','Red footed tortoise adenovirus 1')
  await page.waitForTimeout(350)
  assert.equal(await page.locator('#hits button.row').count(),0)

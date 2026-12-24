@@ -18,7 +18,7 @@ nav button{min-height:40px}
 #field,#more,#milestones,#controls button,#save,#close{border:1px solid var(--line);border-radius:30px;background:#121b26b8;backdrop-filter:blur(16px)}
 #field{padding:0 16px;gap:12px;height:46px;color:#b0bac6}
 #field:focus-within{border-color:#ffca7299}
-#query{width:100%;outline:none;cursor:text;font-size:14px;color:white}
+#query{width:100%;min-width:0;outline:none;cursor:text;font-size:14px;color:white}
 #query::placeholder{color:#a9b3bf}
 kbd{border:1px solid var(--line);padding:2px 7px;border-radius:5px;font-size:13px}
 main{position:absolute;inset:84px 0 var(--foot);overflow:hidden}
@@ -102,7 +102,7 @@ section .art{width:180px;aspect-ratio:1;margin:auto;background-size:200% 200%}
  header{height:65px;gap:12px}
  #home{font-size:26px;gap:4px}#logo{width:27px}
  #finder{position:relative;left:auto;transform:none;width:auto;flex:1;min-width:0}
- #field{padding:0 11px;height:36px;gap:6px}#query{font-size:13px;min-width:0}
+ #field{padding:0 11px;height:36px;gap:6px}
  #field i svg{width:16px}#hits{position:fixed;top:59px;left:4vw;width:92vw}
  kbd,nav span,#book{display:none}nav{gap:13px}
  main{top:65px;overflow:auto}#globe{width:min(95vw,53dvh);top:0;transform:translateX(-50%);left:50%}
@@ -255,7 +255,7 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
  :root{--foot:91px;--edge:max(3vw,env(safe-area-inset-left))}
  header{height:47px}main{top:47px}
  #home{font-size:24px;gap:5px}#logo{width:26px}
- #field{height:33px}#query{font-size:13px}
+ #field{height:33px}
  #hits{top:43px}
  .searchLinks~.row{padding-block:9px}
  .searchLinks~.row small,.searchLinks+.subhead{display:none}
@@ -451,7 +451,12 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 @media(max-width:475px){
  #plateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .plateFilters{flex-direction:column;align-items:stretch}
- .plateFilters select,.plateFilters input{width:100%;max-width:none;font-size:16px}
+ .plateFilters select,.plateFilters input{width:100%;max-width:none}
+}
+
+/* Keep iOS Safari from zooming the page when a search field gets focus. */
+@media(max-width:760px),(orientation:landscape) and (max-height:560px),(any-pointer:coarse){
+ #query,.recordQuery,.plateFilters input,.plateFilters select{font-size:16px}
 }
 
 /* Full-page historical engravings keep the aspect ratio of the original. */
