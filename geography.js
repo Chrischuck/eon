@@ -217,16 +217,27 @@ function readLayer(data,areas,checklists){
     ' The exact habitat, present occupancy and range boundary are uncertain.'}
  }
  if(type==='ocean'){
-  const cite=['WoRMS · AphiaID '+a,'https://www.marinespecies.org/aphia.php?p=taxdetails&id='+a]
+  const [aphia,taxon,alias,code,source,note,reference]=Array.isArray(a)?a:[a]
+  const cite=['WoRMS · AphiaID '+aphia,'https://www.marinespecies.org/aphia.php?p=taxdetails&id='+aphia]
+  const credits=[geographicSources.ocean,cite,geographicSources.nc]
+  if(source){
+   const [label,url,license]=checklists[source]
+   credits.push([label+' · '+license,url],['Catalogue of Life · '+code,'https://www.catalogueoflife.org/data/taxon/'+code],
+    ['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
+  }
   const points=b.map(code=>{
    const [x,y]=mapCell(code%65536),year=code>>>18
    const source=['','OBIS','GBIF','OBIS and GBIF'][(code>>>16)&3]
    return {x,y,name:cellName(x,y),cite,year,detail:source+(year?' · dated record':' · date unknown')}
   })
-  const place=points.length===1?points[0].name:points.length+' marine cells'
-  return {type,key:'Marine records',points,place,credits:[geographicSources.ocean,cite,geographicSources.nc],
-   desc:'Marine records include a cell around '+points[0].name+'. Open Records for the locations and available dates.',
-   area:'Gold dots mark one-degree cells around reported locations in the OBIS marine grid. Years refer to the most recent dated record in a sampled hexagon. Older specimens and introductions may be included. Current occupancy is uncertain.'}
+  const place=points.length===1?points[0].name:points.length+' survey cells'
+  if(reference)credits.push(['Distribution review',reference])
+  const evidence=source?'The scientific name, author and year match an entry in the Catalogue of Life that links to this WoRMS record. ':''
+  return {type,key:'OBIS records',points,place,credits,alias,registry:!!source,
+   desc:(alias?'The marine grid uses the name '+alias+'. ':'')+
+    'OBIS records include a cell around '+points[0].name+'. Open Records for the locations and available dates.',
+   area:(alias?'NCBI lists '+alias+' as a synonym of this species. ':'')+(note?note+' ':'')+evidence+
+    'Gold dots mark one-degree cells in the OBIS species grid. Cell centres can fall on land or in another body of water. Dates refer to the most recent record in a sampled hexagon. Some records are historical or introduced. Current occupancy is uncertain.'}
  }
  if(type==='cluster'||type==='material'||type==='tagged'){
   const points=b.map(([region,cell,year,process])=>{
@@ -328,7 +339,7 @@ function interpretLocations(s,key,data,areas,checklists){
  const points=data[1].map(([id,latin,row])=>{
   const loc=readLocations(row,areas,checklists)
   return {...loc.points[0],id,donor:latin,via:loc.credits[0],
-   attribution:loc.type==='aquatic'||loc.alias?loc.credits.slice(1):null}
+   attribution:loc.type==='aquatic'||loc.alias||loc.registry?loc.credits.slice(1):null}
  })
  const one=points.length===1
  const desc=(one?'The map shows a record for '+points[0].donor:'The map shows records for '+points.length+' other species')+

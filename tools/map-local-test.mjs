@@ -77,6 +77,34 @@ try{
    assert.equal(await section.locator('a[href$="/summary/'+code+'"]').count(),1)
    await page.click('#close')
   }
+  // Taxonomic disagreements can hide usable cells. Check the direct
+  // name, the name published by WoRMS and a microbial lineage.
+  for(const [query,id,aim,aphia,code,alias] of [
+   ['Perknaster aurantiacus',655534,[-56.5,-63.5],234941,'4F655'],
+   ['Lucilina pectinoides',3199423,[78.5,8.5],386300,'3WC4Z'],
+   ['Nemadactylus monodactylus',76919,[-9.5,-40.5],281654,'4668N',true],
+   ['Gobio baliki',2570536,[31.5,40.5],1493574,'D5F4F'],
+   ['Leptolyngbya ectocarpi',1202,[57.5,-20.5],615645]
+  ]){
+   await page.fill('#query',query)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney,id)
+   const [target,type,points]=await page.evaluate(()=>[current.aim,mapAt(current).type,mapAt(current).points])
+   assert.deepEqual(target,aim)
+   assert(type==='ocean'&&points.length>0&&points.length<=12)
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   const copy=await section.innerText()
+   assert(copy.includes('OBIS')&&copy.includes('one-degree'))
+   assert(await section.locator('a[href$="taxdetails&id='+aphia+'"]').count()>0)
+   if(code){
+    assert.equal(await section.locator('a[href$="/taxon/'+code+'"]').count(),1)
+    assert.equal(await section.locator('a[href$="wwwtax.cgi?id='+id+'"]').count(),1)
+   }
+   if(id===2570536)assert(points.length===1&&copy.includes('Büyük Melen'))
+   if(alias)assert(copy.includes('NCBI lists '+query+' as a synonym'))
+   await page.click('#close')
+  }
   for(const [id,latin,alias,key,prior] of [
    [53278,'Hesperosciurus griseus','Sciurus griseus','4VNDB'],
    [9111,'Anthropoides virgo','Grus virgo','CNWNW','grid'],

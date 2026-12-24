@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 18158,
-    "ncbi": 18157,
+    "plates": 18171,
+    "ncbi": 18170,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 18157,
+    "species": 18170,
     "synonym": 24,
-    "genus": 554088,
-    "family": 1111864,
+    "genus": 554181,
+    "family": 1111758,
     "order": 611866,
     "group": 419248,
     "gap": 0,
@@ -28,7 +28,7 @@
     "group": 102932
   },
   "collections": {
-    "eon": 1835,
+    "eon": 1848,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975270,
+    "binomials": 975257,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -107,9 +107,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1885,
+      "species": 1898,
       "synonyms": 12,
-      "binomialsWaiting": 36100,
+      "binomialsWaiting": 36087,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -426,31 +426,31 @@
       "id": 7777,
       "records": 2727,
       "binomials": 1368,
-      "species": 151,
+      "species": 155,
       "synonyms": 0,
-      "genus": 641,
-      "family": 576,
-      "commonNamesWaiting": 622
+      "genus": 682,
+      "family": 531,
+      "commonNamesWaiting": 619
     },
     "Actinopterygii": {
       "id": 7898,
       "records": 70617,
       "binomials": 36483,
-      "species": 1721,
+      "species": 1730,
       "synonyms": 12,
-      "genus": 10009,
-      "family": 24741,
-      "commonNamesWaiting": 8060
+      "genus": 10023,
+      "family": 24718,
+      "commonNamesWaiting": 8057
     },
     "Vertebrata": {
       "id": 7742,
       "records": 134248,
       "binomials": 77783,
-      "species": 13338,
+      "species": 13351,
       "synonyms": 22,
-      "genus": 18848,
-      "family": 45575,
-      "commonNamesWaiting": 18921
+      "genus": 18903,
+      "family": 45507,
+      "commonNamesWaiting": 18915
     },
     "Ixodida": {
       "id": 6935,

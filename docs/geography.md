@@ -144,6 +144,16 @@ Eon simplifies, selects, aggregates and re-encodes the following evidence. Keep 
 - **Barcode references.** iBOL Consortium (2026), [International Barcode of Life occurrence records](https://doi.org/10.15468/inygc6), CC BY 4.0. The animal cluster layer checks the exact BIN and compatible taxonomic ranks. For material without a BIN, Eon checks the complete name against a unique animal record, requires the same genus and family, and rejects conflicts at higher ranks. Provisional labels need a distinguishing letter and number code. Both layers preserve BOLD record IDs and coarse geography without sequence data.
 - **Museum specimens.** Selected [GBIF preserved specimens](https://www.gbif.org/occurrence/search?basis_of_record=PRESERVED_SPECIMEN) with CC0 terms. [The specimen table](../assets/geography/specimens.tsv) keeps record and dataset keys. Published sites in [studies.json](../assets/geography/studies.json) cite their own references.
 
+### Marine names and sites
+
+The [marine grid](https://github.com/iobis/speciesgrids) uses names accepted by the World Register of Marine Species. A disagreement about family placement can hide a good match. Eon now resolves 6,398 additional entries with [reviewed marine names](../assets/geography/sea-names.tsv).
+
+- For 4,900 names the spelling, naming authority, year and phylum agree. The accepted Catalogue of Life entry points to the same [WoRMS identifier](https://www.marinespecies.org/aphia.php?p=webservice) as the survey. The Records panel links to both entries and the [source checklist](../assets/geography/sea-credits.json).
+- For 63 others NCBI lists the survey name as a synonym. It must also be the sole candidate in the same family. Search for [*Nemadactylus monodactylus*](https://chrischuck.github.io/eon/?q=Nemadactylus%20monodactylus&taxon=76919) to see how the names connect.
+- Another 1,435 match by unique scientific name and family, with agreement at two or more higher ranks among order, class and phylum. This helps groups such as red algae and microorganisms that databases classify under different kingdoms.
+
+Each gold dot marks a one-degree cell. Some cells contain inland or coastal observations, so the centre alone can be misleading. A date belongs to the source records in one sampled hexagon. Cells without a date are labelled. The map makes no claim about current abundance or continuous occupancy. Compare the records for [*Perknaster aurantiacus*](https://chrischuck.github.io/eon/?q=Perknaster%20aurantiacus&taxon=655534) with the single cell for [*Lucilina pectinoides*](https://chrischuck.github.io/eon/?q=Lucilina%20pectinoides&taxon=3199423).
+
 ### Marine grid acknowledgments
 
 [OBIS (2025), speciesgrids, H3 resolution 7](https://products.obis.org/dataset/10-5281-zenodo-19392660), Ocean Biodiversity Information System, Intergovernmental Oceanographic Commission of UNESCO, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Eon uses the 14 October 2026 snapshot excluding eDNA, checks identifiers and names, and converts selected hexagon centers to coarse one-degree cells. [P. Provoost (2026)](https://doi.org/10.5281/zenodo.19392660) published the build pipeline and documentation.
@@ -193,6 +203,7 @@ curl --fail --location --range 3090-794769546 --max-filesize 794766457 \
 python3 tools/map-samples.py "$geo"
 python3 tools/map-samples.py "$geo" --fetch-areas archaea invertebrates vertebrates botany bacteria
 python3 tools/map-checklist-test.py
+python3 tools/map-oceans-test.py
 python3 tools/map-checklist.py "$geo"
 python3 tools/map-ants.py "$geo"
 python3 tools/map-waters.py "$geo"
@@ -216,7 +227,15 @@ git diff --no-index assets/geography/specimens.tsv "$geo/specimens-review.tsv"
 
 The water references require Shapely 2.1 or later and pyshp 2.3. The aquatic matcher reads the pinned species, family, stock, country and fishing-area tables with PyArrow. Its `--fetch` option only downloads missing inputs. Omit it for offline builds. The intermediate files are `waters.json`, `offshore.json` and `aquatic.tsv.gz`.
 
-The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 3,051 alternate names are shared between the folder, single-file and Pages versions.
+The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 3,114 alternate names are shared between the folder, single-file and Pages versions.
+
+Run the [marine importer](../tools/map-oceans.py) with the same NCBI dump to verify spelling, dated authorship and registry links. The original match and the new matches are separate files. The map compiler uses new records only when other evidence has left a gap. [Reviewed exceptions](../assets/geography/sea-review.tsv) identify cells to withhold, a reason and a published reference. The notes also appear in Records.
+
+```sh
+python3 tools/map-oceans.py "$geo" --names sources/studio/ncbi/names.dmp
+```
+
+To screen more names, add `--candidates ids.txt` with one NCBI taxon number per line. This writes `sea-names.tsv` and `sea-credits.json` in the build folder for review. Check the locations, dates and source credits before merging the results. An identity match can still lack usable coordinates or dates.
 
 To reproduce the checklist matches, use the same pinned NCBI dump used for the water names. The regenerated list goes to the build directory for review.
 

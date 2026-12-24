@@ -229,6 +229,47 @@ def catalogues(folder, records, areas, preview, additional):
     return {key: credits[key] for key in sorted(used)}, synonyms
 
 
+def marine_supplement(folder, records, areas, credits, preview):
+    """Only fill gaps after direct studies, checklists and native waters."""
+    path = folder / 'ocean-extra.tsv.gz'
+    if preview and not path.is_file():
+        return {}
+    import marine_names
+    reviewed = marine_names.read_names()
+    exceptions = {}
+    with (ASSETS / 'sea-review.tsv').open(encoding='utf-8') as f:
+        for key, latin, excluded, note, link in csv.reader(f, delimiter='\t'):
+            tid = int(key)
+            assert reviewed[tid][1] == latin and reviewed[tid][4] == 'registry'
+            assert tid not in exceptions and note and link.startswith('https://')
+            exceptions[tid] = (set(map(int, excluded.split(','))), note, link)
+    sources = json.loads((ASSETS / 'sea-credits.json').read_text())
+    counts = Counter()
+    with gzip.open(path, 'rb') as stream:
+        for line in stream:
+            key, raw = line.rstrip().split(b'\t')
+            tid = int(key)
+            _, latin, aphia, name, method, _, code, source, _ = reviewed.pop(tid)
+            kind, ref, cells = json.loads(raw)
+            assert kind == 'ocean' and ref == aphia and cells
+            if tid in records or tid in areas:
+                continue
+            if source:
+                label = sources[str(source)]
+                assert credits.setdefault(str(source), label) == label
+                ref = [aphia, tid, name if name != latin else None, code, source]
+            if tid in exceptions:
+                excluded, note, link = exceptions[tid]
+                assert excluded < {code % 65536 for code in cells}
+                cells = [code for code in cells if code % 65536 not in excluded]
+                ref.extend((note, link))
+            records[tid] = dump(['ocean', ref, cells])
+            counts['synonym' if latin != name else method] += 1
+    assert not reviewed
+    print('Extra marine records', dict(counts), flush=True)
+    return dict(counts)
+
+
 def checklist_synonyms(synonyms, records, additional):
     """Apply only after direct evidence, preserving the opening map and its focus."""
     counts = Counter()
@@ -511,9 +552,11 @@ def comparison_entries(records):
 def search_names(records):
     """Index only verified synonyms used in the published map layers."""
     wanted, owners = defaultdict(set), {}
-    for table in ('water-names.tsv', 'checklist-names.tsv'):
+    for table in ('water-names.tsv', 'checklist-names.tsv', 'sea-names.tsv'):
         with (ASSETS / table).open(encoding='utf-8') as stream:
-            for key, _, _, alias, *_ in csv.reader(stream, delimiter='\t'):
+            for key, latin, _, alias, *_ in csv.reader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):
+                if latin == alias:
+                    continue
                 tid = int(key)
                 if owners.setdefault(alias, tid) != tid:
                     raise ValueError(f'Conflicting search aliases for {alias}')
@@ -529,6 +572,8 @@ def search_names(records):
                 continue
             if layer[0] == 'aquatic' and len(layer) == 4:
                 published.add(layer[3][1])
+            if layer[0] == 'ocean' and isinstance(layer[1], list) and layer[1][2]:
+                published.add(layer[1][2])
             if layer[0] == 'catalogue' and isinstance(layer[1], list):
                 published.add(layer[1][2])
         if published:
@@ -599,11 +644,13 @@ def main():
         else:
             records[tid] = record
     linked = checklist_synonyms(synonyms, records, additional)
+    marine = marine_supplement(args.folder, records, areas, credits, args.preview)
     comparisons, triple = comparison_layers(records, additional)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
+    stats['marineSupplement'] = marine
     stats['nativeWaters'] = native
     stats['waterSynonyms'] = names
     stats['checklistSynonyms'] = linked

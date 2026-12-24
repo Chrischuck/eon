@@ -65,7 +65,7 @@ Compare [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20oc
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,584,045 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,060,774 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,590,443 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,054,376 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -86,7 +86,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,158 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,171 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -98,6 +98,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Fishes from caves, rivers and the open ocean</strong></summary>
 
+- Compare the rounded front of the [scalloped bonnethead](https://chrischuck.github.io/eon/?view=museum&filter=714305) with the shorter snout of the [scoophead](https://chrischuck.github.io/eon/?view=museum&filter=714306). Both sharks are shown from above.
 - See how the [roosterfish](https://chrischuck.github.io/eon/?view=museum&filter=173244) carries a comb of spines and the [threetooth puffer](https://chrischuck.github.io/eon/?view=museum&filter=300227) unfolds a spotted flap below its belly.
 - Look for the hooked teeth outside the jaws of the [toothed seadevil](https://chrischuck.github.io/eon/?view=museum&filter=412630) and the long lower tail of the [telescopefish](https://chrischuck.github.io/eon/?view=museum&filter=172116).
 - Compare the [reedfish](https://chrischuck.github.io/eon/?view=museum&filter=27687) with the [slender snipe eel](https://chrischuck.github.io/eon/?view=museum&filter=118170). Look for the row of small fins on one and the long, curved jaws on the other.

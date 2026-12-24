@@ -127,6 +127,32 @@ for(const line of read('assets/geography/checklist-names.tsv').trim().split(/\r?
  checklistOwners.add(+key)
  checklistNames.set(code,[+key,alias])
 }
+const seaNames=new Map(),byAphia=new Map(),seenSea=new Set(),marineSupplement={}
+const seaCredits=JSON.parse(read('assets/geography/sea-credits.json'))
+for(const line of read('assets/geography/sea-names.tsv').trimEnd().split(/\r?\n/)){
+ const [key,latin,ref,name,method,group,code,source,author,...rest]=line.split('\t')
+ const id=+key,aphia=+ref
+ assert(!rest.length&&label(id)===latin&&ranks[id]===1&&binomial.test(latin)&&binomial.test(name))
+ assert(Number.isSafeInteger(aphia)&&aphia>0&&!byAphia.has(aphia)&&!seaNames.has(id))
+ const registry=method==='registry'
+ assert(path(id).some(k=>ranks[k]===(registry?6:3)&&label(k)===group))
+ if(registry){
+  assert(/^[A-Z0-9]{2,12}$/.test(code)&&/^\d+$/.test(source)&&/\b\d{4}\b/.test(author))
+  assert(Object.hasOwn(seaCredits,source))
+ }else assert(method==='lineage'&&name===latin&&code==='-'&&source==='0'&&author==='-')
+ const alias=latin===name?null:name
+ seaNames.set(id,{method,alias,value:registry?[aphia,id,alias,code,+source]:aphia})
+ byAphia.set(aphia,id)
+}
+for(const line of read('assets/geography/sea-review.tsv').trimEnd().split(/\r?\n/)){
+ const [key,latin,excluded,note,link,...rest]=line.split('\t')
+ const entry=seaNames.get(+key)
+ assert(!rest.length&&entry?.method==='registry'&&!entry.excluded&&latin===label(+key)&&note)
+ checkURL(link)
+ entry.excluded=excluded.split(',').map(Number)
+ assert(entry.excluded.every(validCell))
+ entry.value.push(note,link)
+}
 const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
 for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
  assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
@@ -214,7 +240,34 @@ function checkRow(id,row,depth=0,secondary=false){
    inc(nativeWaters,(x>0?'fishbase':'sealifebase')+(secondary?'Alternate':'Primary'))
   }
  }else if(type==='ocean'){
-  assert(Number.isInteger(x)&&x>0&&y.length>0&&y.length<=12)
+  const aphia=Array.isArray(x)?x[0]:x
+  assert(Number.isSafeInteger(aphia)&&aphia>0&&y.length>0&&y.length<=12)
+  const proof=seaNames.get(id)
+  if(proof&&byAphia.get(aphia)===id){
+   assert.deepEqual(x,proof.value)
+   const loc=readLocations(row,areas,checklists)
+   assert(loc.credits.some(([,href])=>href.endsWith('p=taxdetails&id='+aphia)))
+   if(proof.excluded){
+    assert(y.every(v=>!proof.excluded.includes(v%65536)))
+    assert(loc.area.includes(x[5])&&loc.credits.some(([,href])=>href===x[6]))
+   }
+   if(proof.method==='registry'){
+    assert.deepEqual(checklists[x[4]],seaCredits[x[4]])
+    assert(loc.credits.some(([,href])=>href===seaCredits[x[4]][1]))
+    assert(loc.credits.some(([,href])=>href.endsWith('/taxon/'+x[3])))
+    assert(loc.credits.some(([,href])=>href.endsWith('wwwtax.cgi?id='+id)))
+    if(proof.alias){
+     assert.equal(loc.alias,proof.alias)
+     assert(loc.desc.includes(proof.alias)&&loc.area.includes(proof.alias))
+     if(!depth)verifyAlias(id,proof.alias)
+    }
+   }
+   if(!depth){
+    assert(!seenSea.has(id)&&!secondary)
+    seenSea.add(id)
+    inc(marineSupplement,proof.alias?'synonym':proof.method)
+   }
+  }else assert(!byAphia.has(aphia)&&Number.isInteger(x),'Unexpected marine name for '+id)
   for(const v of y){
    assert(Number.isSafeInteger(v)&&validCell(v%65536)&&((v>>>16)&3))
    const year=v>>>18
@@ -404,6 +457,7 @@ assert.deepEqual(comparisonEntries,metadata.comparisonEntries)
 assert.deepEqual(threeViews,metadata.threeViews)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
+assert.deepEqual(marineSupplement,metadata.marineSupplement)
 assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
 assert.deepEqual(mapNames,JSON.parse(read('map-names.js').trim().slice('const mapNames='.length,-1)))
 assert.deepEqual(totals,metadata.counts)
