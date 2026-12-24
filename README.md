@@ -86,7 +86,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,198 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,225 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -145,6 +145,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Butterflies and other insects</strong></summary>
 
+- Look for the black dot on each white wing of the [fruit-tree borer](https://chrischuck.github.io/eon/?view=museum&filter=692631), the eggs carried on the [golden egg bug’s back](https://chrischuck.github.io/eon/?view=museum&filter=186378) and the red tips of the [common malachite beetle’s wing cases](https://chrischuck.github.io/eon/?view=museum&filter=295700).
 - Compare the [black soldier fly](https://chrischuck.github.io/eon/?view=museum&filter=343691) with the [ivy bee](https://chrischuck.github.io/eon/?view=museum&filter=338708). Count the flight wings on each side.
 - Find the long snout of the [female cycad weevil](https://chrischuck.github.io/eon/?view=museum&filter=122736) and the green and white markings on the [spiny oak-slug moth](https://chrischuck.github.io/eon/?view=museum&filter=219333).
 - Look for the toothed crest on the [wheel bug](https://chrischuck.github.io/eon/?view=museum&filter=72517), the twig-like wing tips of a [buff-tip moth](https://chrischuck.github.io/eon/?view=museum&filter=753216) and the pointed head of a [conehead termite soldier](https://chrischuck.github.io/eon/?view=museum&filter=52233).
