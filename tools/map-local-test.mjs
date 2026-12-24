@@ -80,6 +80,8 @@ try{
    ['Megatherium americanum',2546660,[-59.1,-34.56],'Extinct','Extinct',/Luján/],
    ['Mammut pacificus',3383205,[-117.04,33.68],'Extinct','Extinct',/Diamond Valley Lake/],
    ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
+   ['Dicamptodon aterrimus',294758,[-115.36,46.67],'Published regions','',/Haugan/],
+   ['Neblinaphryne mayeri',3098648,[-66.01,0.8],'Published regions','',/Pico da Neblina/],
    ['Pristimantis mutabilis',1602214,[-78.73,-0.01],'Published regions','',/Gralarias/],
    ['Pelobatrachus nasuta',377254,[103.81,1.36],'Published regions','',/Singapore/],
    ['Pelodryas caerulea',30344,[146.2,-19.5],'Published regions','',/Queensland/],

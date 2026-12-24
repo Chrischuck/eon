@@ -683,6 +683,20 @@
     ]
   },
   {
+    "id": 294758, "latin": "Dicamptodon aterrimus",
+    "status": "region",
+    "place": "Inland northwestern United States",
+    "description": "This giant salamander occurs in the forested mountains of northern Idaho and neighbouring western Montana. A 2005 observation south of Haugan confirmed its presence in Mineral County. The markers show broad regions on either side of the state border.",
+    "sources": [
+      ["American Museum of Natural History · Documented range","https://amphibiansoftheworld.amnh.org/Amphibia/Caudata/Ambystomatidae/Dicamptodon/Dicamptodon-aterrimus"],
+      ["Montana Field Guide · Mineral County surveys","https://www.fieldguide.mt.gov/speciesDetail.aspx?elcode=AAAAH01030"]
+    ],
+    "sites": [
+      [-115.36,46.67,"North-central Idaho mountains",0],
+      [-115.39,47.29,"Haugan area, Montana",1]
+    ]
+  },
+  {
     "id": 302537, "latin": "Anaxyrus baxteri",
     "status": "recovery",
     "place": "Laramie Basin, Wyoming",
@@ -1580,6 +1594,18 @@
     "sites": [
       [149.89,-36.9,"Merimbula Lake, New South Wales",0],
       [115.52,-32,"Rottnest Island, Western Australia",1]
+    ]
+  },
+  {
+    "id": 3098648, "latin": "Neblinaphryne mayeri",
+    "status": "region",
+    "place": "Serra da Neblina, northern Brazil",
+    "description": "The original specimens came from the highlands of Pico da Neblina in Amazonas. Most were found above 2,600 metres. The point marks the mountain region and does not establish the limits of the species’ range.",
+    "sources": [
+      ["American Museum of Natural History · Type locality and elevation","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Brachycephaloidea/Neblinaphrynidae/Neblinaphryne/Neblinaphryne-mayeri"]
+    ],
+    "sites": [
+      [-66.01,0.8,"Pico da Neblina area",0]
     ]
   },
   {

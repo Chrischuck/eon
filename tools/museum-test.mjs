@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17416&&!stats.links)
+  assert(stats.direct>=17450&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -62,6 +62,10 @@ try{
    await page.keyboard.press('Escape')
    await page.waitForSelector('.printViewer',{state:'detached'})
    await page.getByRole('button',{name:'Browse museum plates'}).click()
+  }
+  for(const [term,id] of [['northern glass frog',356210],['Litoria aurea',8371],['annulated caecilian',320579],['two-toed amphiuma',8312]]){
+   await page.fill('#plateQuery',term)
+   assert.equal(await page.locator('.plateChoice[data-taxon="'+id+'"]').count(),1,term)
   }
   await page.fill('#plateQuery','buff-tip moth')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'753216')

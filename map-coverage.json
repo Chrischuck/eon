@@ -23,7 +23,7 @@
   "directSources": {
     "ants": 3362,
     "aquatic": 6272,
-    "archive": 847653,
+    "archive": 847651,
     "basin": 12062,
     "catalogue": 28073,
     "checklist": 83,
@@ -35,7 +35,7 @@
     "material": 2702,
     "mdd": 6069,
     "ocean": 17783,
-    "study": 93,
+    "study": 95,
     "vert": 22,
     "voucher": 126
   },
