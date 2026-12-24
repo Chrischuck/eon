@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 18287,
-    "ncbi": 18286,
+    "plates": 18313,
+    "ncbi": 18312,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 18286,
+    "species": 18312,
     "synonym": 24,
-    "genus": 556739,
-    "family": 1142028,
-    "order": 584803,
+    "genus": 558627,
+    "family": 1151671,
+    "order": 573246,
     "group": 413367,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 97051
   },
   "collections": {
-    "eon": 1920,
+    "eon": 1946,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975141,
+    "binomials": 975115,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -72,9 +72,9 @@
     },
     "Other animals": {
       "records": 267401,
-      "species": 776,
+      "species": 785,
       "synonyms": 0,
-      "binomialsWaiting": 130009,
+      "binomialsWaiting": 130000,
       "otherNamesWaiting": 136616
     },
     "Fungi": {
@@ -93,9 +93,9 @@
     },
     "Insects": {
       "records": 829369,
-      "species": 189,
+      "species": 206,
       "synonyms": 0,
-      "binomialsWaiting": 196035,
+      "binomialsWaiting": 196018,
       "otherNamesWaiting": 633145
     },
     "Arachnids": {
@@ -575,11 +575,6 @@
       "count": 2106
     },
     {
-      "id": 187607,
-      "family": "Bourletiellidae",
-      "count": 2089
-    },
-    {
       "id": 116933,
       "family": "Dactylogyridae",
       "count": 2030
@@ -663,6 +658,11 @@
       "id": 103887,
       "family": "Bionectriaceae",
       "count": 1722
+    },
+    {
+      "id": 72294,
+      "family": "Campylobacteraceae",
+      "count": 1701
     }
   ]
 }

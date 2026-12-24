@@ -109,6 +109,8 @@ You can also pass `--renderer` to `plan` to run planning, rendering and review p
 
 The packer tests the final image against the same transparency rules as the published site. A sheet can have transparent margins and still contain an opaque rectangle behind one specimen. In that case the reviewer disables that cell and keeps the others available. A direct import without a review file rejects the sheet before writing any plates. White scales, fur and feathers can stay opaque.
 
+Check glassy insect wings against the navy mount. For an opaque wash on a clear membrane, `clearWingSheets` in [the packer](../tools/pack-museum.mjs) records a reviewed 3 × 3 sheet’s SHA-256 and nine limits in reading order. Zero leaves a cell unchanged. One lets the pale membrane show the mount out to the edge. A smaller positive value stops the adjustment at that distance from the body axis, measured as a fraction of the full wingspan. Keep bands and opaque tips outside that area. Review the resulting WebP before approval. A different source file gets no adjustment until reviewed.
+
 Automatic planning groups beetles, true flies, Hymenoptera and Lepidoptera by order. A supplied list retains its row order. The prompt includes a suggested pose and anatomical details alongside your species notes. Check the published descriptions for the life stage and sex you chose, especially in groups with wingless females.
 
 1. Open `review.html` in the working directory. Open a painting and choose **Zoom 2×** to inspect its edges. Close the viewer and use the checkbox to approve the painting. Compare it with the taxon, references and diagnostic features. Check appendage counts, edge fragments and transparency. Leave every doubtful crop unchecked.

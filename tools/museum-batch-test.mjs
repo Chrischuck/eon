@@ -12,7 +12,7 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
-import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash} from './pack-museum.mjs'
+import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -113,6 +113,28 @@ async function exerciseReview(file){
   assert.equal(alpha(45),255)
   assert.equal(pixels.readUInt32BE((44*w+44)*4),0xffffffff)
  }
+}
+
+// Membrane translucence affects only the light wash beyond the body.
+{
+ const width=100,data=Buffer.alloc(width*width*4,255)
+ const at=(x,y)=>4*(y*width+x)
+ data.writeUInt32BE(0x852412ff,at(78,32)) // red wing patch
+ data.writeUInt32BE(0x585757f1,at(20,27)) // dark crossvein
+ data.writeUInt32BE(0xfffcfd00,at(18,23)) // transparent space
+ wingOpacity(data,width,0,0,99,99)
+ assert.equal(data.readUInt32BE(at(78,32)),0x852412ff)
+ assert.equal(data.readUInt32BE(at(20,27)),0x585757f1)
+ assert.equal(data.readUInt32BE(at(18,23)),0xfffcfd00)
+ assert.equal(data.readUInt32BE(at(50,33)),0xffffffff)
+ assert.equal(data.readUInt32BE(at(20,92)),0xffffffff)
+ const white=data[at(80,30)+3]
+ assert.ok(white>25&&white<65)
+ assert.equal(data[at(20,30)+3],white)
+ data.fill(255)
+ wingOpacity(data,width,0,0,99,99,.35)
+ assert.equal(data[at(80,30)+3],white)
+ assert.equal(data[at(86,30)+3],255)
 }
 
 // Faint corner haze has no nearby ink. Keep the faint edges around a

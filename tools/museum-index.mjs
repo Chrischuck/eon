@@ -64,6 +64,8 @@ const cladeNames=new Map([
  [7878,['lungfish','lungfishes']],[7894,['coelacanths']],[8808,['moa','moas']],
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
+ [6961,['odonates']],[2510002,['dragonfly','dragonflies']],[50488,['damselfly','damselflies']],
+ [30001,['springtails']],[6752,['true crabs']],[6683,['decapods']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
  [52185,['worm lizards','amphisbaenians']],[52187,['Mexican mole lizards']],[261508,['blind skinks']],

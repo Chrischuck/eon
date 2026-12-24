@@ -1,5 +1,6 @@
 // One transparent, square illustration (or an evenly spaced square atlas).
 // Write each painting under its stable ID. No changes to older tile numbers.
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {taxonomy} from './taxonomy.mjs'
 import {runInNewContext} from 'node:vm'
@@ -93,6 +94,35 @@ export function softenFringe(pixels,w,l,t,r,b,pad){
  }
 }
 
+// A scan or an illustration can depict clear membranes as opaque white.
+// Only apply this at packing time to individually checked wing studies.
+// Keep strong colored markings, dark veins and the white legs intact.
+// A new edition of the source must be reviewed again before opting in.
+// Outer extent on either side of the body in each cell. Keep opaque
+// wings and the helicopter damselfly’s white band just inside its tips.
+const clearWingSheets=new Map([
+ ['5240c293ad0a2f4545d33d60cf0242d2bccaee5cb2c0e42888dbf86c013aed56',[1,1,1,1,1,1,1,1,1]],
+ ['2bf34892fe9b23e50b837a170f6835df68a6e8fc80d403ea9dde4873384eafcf',[1,1,0,1,0,.35,1,1,0]]
+])
+export function wingOpacity(rgba,w,l,t,r,b,reach=1){
+ const width=r-l+1,height=b-t+1
+ const smooth=f=>f<=0?0:f>=1?1:f*f*(3-2*f)
+ for(let y=t;y<=b;y++){
+  const v=(y-t)/height
+  const band=smooth((v-.04)/.06)*smooth((.7-v)/.12)
+  if(!band)continue
+  for(let x=l;x<=r;x++){
+   const k=4*(w*y+x)
+   if(!rgba[k+3])continue
+   const distance=Math.abs((x-l)/width-.5)
+   const side=smooth((distance-.065)/.068)*smooth((reach-distance)/.039)
+   const low=Math.min(rgba[k],rgba[k+1],rgba[k+2])
+   const wash=smooth((low-96)/145)
+   rgba[k+3]=Math.round(rgba[k+3]*(1-.84*side*band*wash))
+  }
+ }
+}
+
 export async function encodeSheet(file,ids,onIssue){
  const n=Math.sqrt(ids.length)
  assert.ok(Number.isInteger(n)&&n>0&&ids.length<65535,'Invalid grid')
@@ -104,6 +134,7 @@ export async function encodeSheet(file,ids,onIssue){
  // the next specimen. Retain separate parts like spores in their own cells.
  const pixels=await image.toColourspace('srgb').ensureAlpha().raw().toBuffer()
  checkTransparency(pixels)
+ const glass=n===3&&clearWingSheets.get(createHash('sha256').update(typeof file==='string'?readFileSync(file):file).digest('hex'))
  const owner=new Uint16Array(width*height),queue=new Int32Array(owner.length)
  // Track the entire assigned silhouette, including any wing, spine or tail
  // that extends beyond the usual gutter. A faint fringe alone must not
@@ -185,6 +216,7 @@ export async function encodeSheet(file,ids,onIssue){
    else console.warn('Check atlas boundary at '+id)
   }
   clearLooseWash(rgba,w,h)
+  if(glass?.[i])wingOpacity(rgba,w,left,top,right,bottom,glass[i])
   left=Math.max(0,left-2);top=Math.max(0,top-2)
   right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
   const extent=()=>Math.max(right-left+1,bottom-top+1)
