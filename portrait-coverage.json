@@ -4,17 +4,17 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17951,
-    "ncbi": 17950,
+    "plates": 17987,
+    "ncbi": 17986,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17950,
+    "species": 17986,
     "synonym": 22,
-    "genus": 542233,
+    "genus": 542269,
     "family": 1051862,
-    "order": 678773,
-    "group": 424407,
+    "order": 678705,
+    "group": 424403,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -25,10 +25,10 @@
     "domain": 71721,
     "phylum": 52093,
     "clade": 35290,
-    "group": 106463
+    "group": 106459
   },
   "collections": {
-    "eon": 1628,
+    "eon": 1664,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975479,
+    "binomials": 975443,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -107,9 +107,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1849,
+      "species": 1885,
       "synonyms": 12,
-      "binomialsWaiting": 36136,
+      "binomialsWaiting": 36100,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -431,6 +431,26 @@
       "genus": 641,
       "family": 576,
       "commonNamesWaiting": 622
+    },
+    "Actinopterygii": {
+      "id": 7898,
+      "records": 70617,
+      "binomials": 36483,
+      "species": 1721,
+      "synonyms": 12,
+      "genus": 10009,
+      "family": 24741,
+      "commonNamesWaiting": 8060
+    },
+    "Vertebrata": {
+      "id": 7742,
+      "records": 134248,
+      "binomials": 77783,
+      "species": 13338,
+      "synonyms": 22,
+      "genus": 18848,
+      "family": 45575,
+      "commonNamesWaiting": 18921
     }
   },
   "largestFamiliesWithoutClosePlates": [

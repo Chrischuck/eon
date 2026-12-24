@@ -16,6 +16,14 @@ For example, select [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=
 
 The [coverage report](../portrait-coverage.json) counts catalog entries, including provisional records. Check `gallery.plates` for the whole collection and `modernPortraits.species` for NCBI records with a dedicated plate. The difference is the Dolloff cave spider. `painted` counts every cellular record with a painting of any kind. `coverageByBranch` reports named scorpions, deathstalkers and true pufferfish separately. The binomial counts cover two-part scientific names. A provisional label or a hybrid record does not establish another species. `broaderExamples` breaks down the broadest matches. Viruses and other noncellular records are excluded from the cellular search and never inherit a host’s artwork.
 
+### Check a vertebrate match
+
+The [audit](../tools/portrait-audit.mjs) checks the displayed source for every standard two-part vertebrate name. It accepts a dedicated plate, a reviewed synonym or a painted relative in the same genus or family. When the catalog has no ranked family, it requires a shared genus. Two documented synonym pairs have explicit checks for their changes in classification. Provisional names are counted separately.
+
+You can reproduce the counts in `coverageByBranch.Vertebrata` by running `node tools/portrait-audit.mjs`. The `binomials` total is the sum of `species`, `synonyms`, `genus` and `family`. The separate `Actinopterygii` row is a subset of the vertebrates.
+
+### Inspect the original artwork
+
 Use **Collections** in the museum filter to browse by book, artist or archive. Choose **Enlarge plate** in Evolution Studio to zoom in on the illustration. The gallery, timeline, relief and zoom view use the same transparent specimen. Eon isolates the main figure from a scan and adjusts its tones for the dark background. Fine marks and secondary drawings may be missing. To check the original colors, annotations or scale, open the credit link in Evolution Studio.
 
 **Flora Danica** plates link to the full engraving at the Royal Danish Library. A historical identification may use a different name or refer to a particular variety or subspecies. [The published correspondence](../assets/museum/albums/flora/records.tsv) preserves the original identification, family, matching method, and reference codes. [Rebuild the library matches](museum-batches.md#check-flora-danica) to review the source records.

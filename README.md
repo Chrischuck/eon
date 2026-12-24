@@ -86,7 +86,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,951 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,987 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
@@ -94,6 +94,8 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Fishes from caves, rivers and the open ocean</strong></summary>
 
+- See how the [roosterfish](https://chrischuck.github.io/eon/?view=museum&filter=173244) carries a comb of spines and the [threetooth puffer](https://chrischuck.github.io/eon/?view=museum&filter=300227) unfolds a spotted flap below its belly.
+- Look for the hooked teeth outside the jaws of the [toothed seadevil](https://chrischuck.github.io/eon/?view=museum&filter=412630) and the long lower tail of the [telescopefish](https://chrischuck.github.io/eon/?view=museum&filter=172116).
 - Compare the [reedfish](https://chrischuck.github.io/eon/?view=museum&filter=27687) with the [slender snipe eel](https://chrischuck.github.io/eon/?view=museum&filter=118170). Look for the row of small fins on one and the long, curved jaws on the other.
 - Zoom in on the [Ozark cavefish](https://chrischuck.github.io/eon/?view=museum&filter=940464) to see the red of the gills through its skin. On the [trapjaw anglerfish](https://chrischuck.github.io/eon/?view=museum&filter=412642), look inside the mouth for the lure.
 - Explore [cave fish](https://chrischuck.github.io/eon/?view=museum&filter=cave%20fish) from the United States, Mexico, Ecuador and Thailand. The [cave angel fish](https://chrischuck.github.io/eon/?view=museum&filter=2769383) uses its wide paired fins to climb against a current. Its map marks the limestone region where researchers observed it.
@@ -156,7 +158,9 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. Over 1.5 million have one from the same family or closer. That includes every standard two-part name in this catalog for mammals (6,970), amphibians (8,884) and the reptile branch including birds (23,932). The same holds for all 1,368 named cartilaginous fishes and 138 jawless fishes. All six lungfishes and both coelacanths have their own plates. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
+Every searchable record has a painted example. Over 1.5 million have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,338 have their own plate and 22 match a reviewed synonym. The remaining 64,423 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+
+The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 
 Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20simulans&taxon=7240). Its card says **Genus example**. Open the card to see the name of the painted relative, *Drosophila melanogaster*, and the branch they share. Some comparisons are much broader, even at domain level. A shared branch alone cannot tell us what a species looked like.
 
