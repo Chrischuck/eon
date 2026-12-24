@@ -16,7 +16,7 @@ const locations={
  flora:['','','metadata.json',''],
  batava:['','','metadata.json',''],
  commons:['','','metadata.json',''],
- sea:['https://seaalbum.com/','search.json','catalog.json','img/s/'],
+ sea:['https://seaalbum.com/','search.json','catalog.json','img/l/'],
  arcadia:['https://arcadia-science.github.io/organism-illustration-library/','','index.html','previews/']
 }
 const limit=Number(limitArg??Infinity)

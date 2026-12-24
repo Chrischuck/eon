@@ -97,12 +97,13 @@ try{
   await page.click('#life')
   await page.waitForSelector('.studioMuseum .museumNote')
   assert.match(await page.innerText('.studioMuseum'),/Chelonoidis denticulatus/)
-  const enlarge=async(latin,kind='img')=>{
+  const enlarge=async(latin,kind='img',width=0)=>{
    await page.getByRole('button',{name:'Enlarge plate'}).click()
    await page.waitForSelector('.printTools button:enabled')
    const art=page.locator('.printMedia '+kind)
    assert((await art.getAttribute(kind==='img'?'alt':'aria-label')).includes(latin))
    if(kind==='canvas')assert(await art.evaluate(el=>getComputedStyle(el).filter.includes('cutout')))
+   if(width)assert.equal(await art.evaluate(el=>el.naturalWidth),width)
    const fit=await art.boundingBox()
    await page.click('.printTools button')
    const large=await art.boundingBox()
@@ -173,6 +174,7 @@ try{
   await page.click('#life')
   await page.waitForSelector('.studioMuseum .plateCredit')
   assert.equal(await page.locator('.studioMuseum .plateCredit a').first().getAttribute('href'),'https://seaalbum.com/en/species/takifugu-pardalis/')
+  await enlarge('Takifugu pardalis','img',576)
   await page.getByRole('button',{name:'Browse museum plates'}).click()
   await page.fill('#plateQuery','Abeoforma whisleri')
   await page.click('.plateChoice[data-taxon="749232"]')

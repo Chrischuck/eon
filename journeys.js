@@ -304,7 +304,9 @@ function taxonomy(){
  bindTaxonomyChips(inside)
 }
 function recordsPanel(){
- openPanel('Species records','<p>'+esc(title(current))+' · '+esc(current.latin)+'</p>')
+ const name=title(current)
+ const detail=name===current.latin?current.line?.find(t=>t.rank==='family')?.latin:current.latin
+ openPanel('Species records','<p>'+esc(name)+(detail?' · '+esc(detail):'')+'</p>')
  pairGuideRow()
  if($('records').title){
   row(inside,'Retry loading records',$('records').title,()=>{panel.close();choose(current)})

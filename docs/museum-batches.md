@@ -87,7 +87,7 @@ mkdir -p sources/studio
 git clone https://github.com/alchaincyf/huashu-bird-sticker.git sources/studio/huashu
 git -C sources/studio/huashu checkout --detach a425bee367d725fca97bf81b0dd25856dc1774cb
 node tools/museum-fetch.mjs arcadia sources/studio/arcadia
-node tools/museum-fetch.mjs sea sources/studio/sea
+node tools/museum-fetch.mjs sea sources/studio/sea-detail
 ```
 
 The fetcher reuses the local catalog and files. It requests at most one file per second from each source. Append a positive integer to limit new downloads. To evaluate a new catalog revision, use a fresh cache directory and compare the reports before publishing.
@@ -95,7 +95,7 @@ The fetcher reuses the local catalog and files. It requests at most one file per
 ```sh
 node tools/museum-import.mjs bird sources/studio/huashu --check
 node tools/museum-import.mjs arcadia sources/studio/arcadia --check
-node tools/museum-import.mjs sea sources/studio/sea --check
+node tools/museum-import.mjs sea sources/studio/sea-detail --check
 ```
 
 Use `--preview` to count eligible records and files. Use `--extend` to add available new plates while retaining the existing encoded artwork. Without a flag the tool rebuilds the collection and refuses to drop a published ID. Review `sources/<collection>-import.json` for skipped records and rejected images. Changes to published metadata need review. A successful import establishes a name match and file integrity. It cannot certify every depicted feature.
@@ -114,6 +114,8 @@ This NCBI join checks for a single documented synonym, compatible epithets and t
 Every plate shares the same dark background in the gallery and the timeline. For scans, [the importer](../tools/museum-matte.mjs) estimates the paper color across the page, removes binding shadows and scale bars, and selects the main connected figure. It retains light details inside the subject, adjusts contrast and centers the artwork with a transparent margin. The original scan stays in the build cache. The library or Commons credit opens the unaltered source.
 
 For Bird Album, the importer measures distance from the outer edge of the original sticker and follows connected white ink into small gaps. Interior whites keep their opacity. It trims empty margins on the birds and the Arcadia Science illustrations before fitting each subject to a 320-pixel square. Changes to the source dimensions require a new review.
+
+For Sea Album, use a fresh cache for the 900-pixel exports. The importer fits each silhouette inside a 576-pixel square. Soft lighting follows the contour of the existing illustration, with the same light direction as the Eon paintings. It leaves the opacity of the fitted figure unchanged, including translucent fins. This is a display effect. It supplies no additional information about anatomy. The lighting is computed once during import, so phones and laptops load ordinary transparent WebP files.
 
 Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Rebuild the affected collection without `--extend` after changing an existing cutout. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
 

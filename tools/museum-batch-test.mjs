@@ -12,7 +12,7 @@ import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
-import {cutPrint,checkPlateMask,removeSticker,fitSpecimen} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -63,6 +63,28 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const {data,info}=await fitSpecimen(sticker,w,h).raw().toBuffer({resolveWithObject:true})
  assert.equal(info.width,320)
  checkPlateMask(data,info,'bird')
+}
+
+// Imported marine art keeps soft fins and interior whites. In particular,
+// a second pass through Sharp must not unpremultiply the edges twice.
+{
+ const w=900,h=420,marine=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const r=((x-w/2)/412)**2+((y-h/2)/188)**2
+  const color=r>1?0:r>.76?0x322d2c44:r<.04?0xffffffff:0x564937ff
+  marine.writeUInt32BE(color,(y*w+x)*4)
+ }
+ const lit=await marineSpecimen(marine,w,h)
+ const {data,info}=await lit.raw().toBuffer({resolveWithObject:true})
+ assert.equal(info.width,576)
+ assert.equal(info.height,576)
+ checkPlateMask(data,info,'marine')
+ const sample=(x,y)=>4*((y+288)*576+x+288)
+ assert.equal(data.readUInt32BE(sample(0,0)),0xffffffff)
+ assert(data[sample(0,-74)]>data[sample(0,74)])
+ assert.equal(data[sample(240,0)+3],68)
+ assert(data[sample(240,0)]<90)
+ await assert.rejects(marineSpecimen(marine,360,h),/changed Sea Album/)
 }
 
 // A historical caption can refer to a different name. Test the modern

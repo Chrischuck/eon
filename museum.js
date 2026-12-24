@@ -162,7 +162,7 @@ function museumCredit(credit,summary=false){
    (summary?'':'<br>Names from the AviList Core Team · '+names+' · CC BY 4.0'+evidence)+'</small>'
  }
  const from=link('https://seaalbum.com/en/'+(species?'species/'+slug+'/':'illustrations/'),'Sea Album (seaalbum.com)')
- return '<small class="plateCredit">'+also+from+' · '+license+' · Resized for Eon'+
+ return '<small class="plateCredit">'+also+from+' · '+license+' · Resized and shaded for Eon'+
   (summary?'':'<br>Names via Sea Album and '+link('https://www.marinespecies.org/','WoRMS')+' · CC BY 4.0')+'</small>'
 }
 

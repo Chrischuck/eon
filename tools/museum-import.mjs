@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
-import {cutPrint,checkPlateMask,removeSticker,fitSpecimen} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
@@ -49,8 +49,6 @@ async function encode(row){
  }else if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
  else if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
- const background='#00000000'
- const fitted=album==='bird'||album==='arcadia'
  const image=input.toColourspace('srgb')
  if(paper){
   if(album==='batava'||album==='commons')image.resize(640,640,{fit:'inside',withoutEnlargement:true})
@@ -58,7 +56,7 @@ async function encode(row){
  }else if(album==='bird'){
   assert.equal(Math.max(width,height),1070,'Review changed Bird Album export')
   image.resize(535,535,{fit:'inside'})
- }else if(!fitted)image.resize(288,288,{fit:'contain',background}).extend({left:16,right:16,top:16,bottom:16,background})
+ }
  const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
  const {channels}=info
  assert.equal(channels,4)
@@ -74,10 +72,15 @@ async function encode(row){
   // Some early editions have dark tan paper. The cutout and its decoded
   // opacity are checked below, independently of the page's brightness.
   assert.ok(visible>=size*.005&&bright-dark>48,'Blank or unreadable scan')
- }else assert.ok(visible>0.005*size&&visible<0.78*size,'Empty or opaque artwork')
+ }else{
+  // A razor clam can nearly fill the source rectangle. The decoded
+  // fitted plate must still pass the shared transparent margin checks.
+  const occupancy=visible/size
+  assert.ok(occupancy>.005&&occupancy<(album==='sea'?0.96:0.78),'Empty or opaque artwork')
+ }
  if(album==='bird')removeSticker(data,info.width,info.height)
  const subject=paper?cutPrint(data,info.width,info.height,album,row).image:
-  fitted?fitSpecimen(data,info.width,info.height):sharp(data,{raw:{channels,width:info.width,height:info.height}})
+  album==='sea'?await marineSpecimen(data,info.width,info.height):fitSpecimen(data,info.width,info.height)
  const options=paper?{quality:88,alphaQuality:94,effort:4}:album==='bird'?
   {quality:81,alphaQuality:55,effort:4}:{quality:85,alphaQuality:92,effort:4}
  const bytes=await subject.webp(options).toBuffer()

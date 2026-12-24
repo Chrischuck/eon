@@ -14,7 +14,7 @@ const [, ,names,base]=process.argv
 assert.ok(names&&base,'Usage: node tools/museum-synonyms.mjs names.dmp input-directory > links.tsv')
 const {ranks,path:chain,label}=taxonomy()
 const candidates=new Map(),albumsById=new Map()
-const routes={bird:'huashu',sea:'sea',arcadia:'arcadia'}
+const routes={bird:'huashu',sea:fs.existsSync(path.join(base,'sea-detail','catalog.json'))?'sea-detail':'sea',arcadia:'arcadia'}
 const birdData=JSON.parse(fs.readFileSync(path.join(base,routes.bird,'data/species.json'),'utf8'))
 const birds=new Map(birdData.species.map(r=>[r.scientificName,r]))
 for(const album of albums){

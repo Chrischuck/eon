@@ -59,6 +59,7 @@ try{
   await page.click('#records')
   await page.waitForSelector('.locationRecords')
   assert.match(await page.innerText('#inside'),/TaiBIF.*t0028499/)
+  assert.doesNotMatch(await page.innerText('#inside'),/Videnoida pellucida · Videnoida pellucida/)
   await page.click('#close')
   await page.fill('#query','Amynthas lini')
   await page.press('#query','Enter')

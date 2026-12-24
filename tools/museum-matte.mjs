@@ -1,4 +1,4 @@
-// Prepare historical illustrations at import time. All clients consume the
+// Prepare museum illustrations at import time. All clients consume the
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -406,14 +406,55 @@ export function removeSticker(data,w,h){
 
 // Fit the silhouette rather than the input canvas. Different collections
 // export very different margins. Preserve natural proportions throughout.
-export function fitSpecimen(data,w,h){
+export function fitSpecimen(data,w,h,{side=288,pad=16,cutoff=72}={}){
  let l=w,t=h,r=-1,b=-1
- for(let j=0;j<w*h;j++)if(data[j*4+3]>=72){
+ for(let j=0;j<w*h;j++)if(data[j*4+3]>=cutoff){
   const x=j%w,y=(j-x)/w
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
  }
  assert.ok(r>l&&b>t,'No visible subject')
  l=Math.max(0,l-2);t=Math.max(0,t-2);r=Math.min(w-1,r+2);b=Math.min(h-1,b+2)
  return sharp(data,{raw:{width:w,height:h,channels:4}}).extract({left:l,top:t,width:r-l+1,height:b-t+1})
-  .resize(288,288,{fit:'contain',background}).extend({left:16,right:16,top:16,bottom:16,background})
+  .resize(side,side,{fit:'contain',background}).extend({left:pad,right:pad,top:pad,bottom:pad,background})
+}
+
+// Match the light on the painted plates. Model a very soft light from the
+// upper left using only the supplied silhouette at several scales. Keep
+// markings, holes, translucent fins and white undersides in the source.
+async function lightMarine(data,w,h){
+ const alpha=Buffer.alloc(w*h)
+ for(let j=0;j<alpha.length;j++)alpha[j]=data[4*j+3]
+ const scales=[3,13,44]
+ const fields=await Promise.all(scales.map(sigma=>
+  sharp(alpha,{raw:{width:w,height:h,channels:1}}).greyscale().blur(sigma).raw().toBuffer()
+ ))
+ const shade=new Float32Array(alpha.length)
+ for(const [i,field] of fields.entries()){
+  const step=scales[i],dx=Math.ceil(.55*step),dy=step*w
+  const strength=[.14,.23,.32][i]/255
+  for(let j=0;j<alpha.length;j++){
+   if(!alpha[j])continue
+   const x=j%w,a=j+dy+dx,b=j-dy-dx
+   const up=x>=dx&&b>=0?field[b]:0
+   const down=x+dx<w&&a<field.length?field[a]:0
+   shade[j]+=strength*(down-up)
+  }
+ }
+ for(let j=0;j<alpha.length;j++){
+  if(!alpha[j])continue
+  const tone=shade[j],light=Math.max(0,tone),shadow=Math.min(0,tone)
+  for(let c=0;c<3;c++){
+   const k=j*4+c,v=data[k]
+   const reflect=(255-v)*(.43+v/255*.62)
+   const shift=reflect*light*(1-c*.055)+v*shadow*(1-c*.07)
+   data[k]=Math.max(0,Math.min(255,Math.round(v+shift)))
+  }
+ }
+}
+
+export async function marineSpecimen(data,w,h){
+ assert.equal(Math.max(w,h),900,'Review changed Sea Album export')
+ const {data:rgba,info}=await fitSpecimen(data,w,h,{side:518,pad:29,cutoff:12}).raw().toBuffer({resolveWithObject:true})
+ await lightMarine(rgba,info.width,info.height)
+ return sharp(rgba,{raw:{width:info.width,height:info.height,channels:4}})
 }
