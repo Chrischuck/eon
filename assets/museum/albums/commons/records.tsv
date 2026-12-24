@@ -20,6 +20,7 @@
 4214	5983612-lindman	Ambrosia trifida	533 Ambrosia trifida.jpg	Asteraceae	both	315739-2	AMTR	PD-old-95-expired	625e2f2e0f5a0ec48f8fba93655f00a66a7adfb4
 4222	9032-thome	Carthamus tinctorius	Illustration Carthamus tinctorius0.jpg	Asteraceae	title	324467-2	CATI	PD-old-100-expired	c2da863860fbcf2738178e00c0dd5152a6e20cdb
 4397	255345-kohler	Hamamelis virginiana	Hamamelis virginiana - Köhler–s Medizinal-Pflanzen-070.jpg	Hamamelidaceae	title	430697-1	HAVI4	PD Old	854e8cc69d3fa4d9f84e2f78b642c56265285dbb
+4443	759104-japonica	Camellia japonica	Camellia japonica SZ82.png	Theaceae	title	828524-1	CAJA9	PD Old	4dc902fd816ddc320d1c5c6deb3d400cc3c09aea
 4460	11015715-curtis-120	Colocasia esculenta	Colocasia esculenta CBM.png	Araceae	both	1170772-2	COES	PD-old-95-expired	a29514ffa9dd600ee5a9657ec60f0dde5446a53e
 4477	11087990-curtis-77	Pistia stratiotes	Pistia stratiotes CBM.png	Araceae	both	317684-2	PIST2	PD-old-100-expired	e6b4a7257ab11cd25d9a98e4b125deee824dcd3e
 4498	9494-thome	Avena sativa	Illustration Avena sativa0.jpg	Poaceae	title	391732-1	AVSA	PD-old-100-expired	3ee720d9da926de67ffc2b63baa7ef0c9698488a
@@ -33,10 +34,16 @@
 8090	41717416-kawahara	Oryzias latipes	Naturalis Biodiversity Center - RMNH.ART.138 - Oryzias latipes (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Adrianichthyidae	both	4669	-	PD-old-100-expired	1a58cfd18a6b832e0e86c79c2bb53b161e6bf2e2
 8167	24859944-raver	Perca flavescens	Yellow perch fish perca flavescens.jpg	Percidae	both	359	-	PD-author	0263a6ecfa1f3093c08fdbd80f4fd5f0aaaf1785
 8230	41730719-kawahara	Sarda orientalis	Naturalis Biodiversity Center - RMNH.ART.567 - Sarda orientalis (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Scombridae	both	114	-	PD-old-100-expired	261d1bb70cab62e14fb280035a8ba18fd509758b
+13331	753967-japonica	Akebia quinata	Akebia quinata SZ77.png	Lardizabalaceae	title	106376-1	-	PD Old	8f1ae5ee340388088934d5090fc1bf82b1dfb152
 13569	255564-kohler	Hydrastis canadensis	Hydrastis canadensis - Köhler–s Medizinal-Pflanzen-209.jpg	Ranunculaceae	title	305699-2	HYCA	PD Old	f94e434a9b49b0d560ad9fa453329b94477cf977
+16723	815144-japonica	Pterocarya rhoifolia	Pterocarya rhoifolia SZ150.png	Juglandaceae	title	442483-1	-	PD Old	107bf395123852ff8e28330bb26a551b6f4fa7b4
+16906	764663-japonica	Cornus officinalis	Cornus officinalis SZ50.png	Cornaceae	title	271629-1	COOF3	PD Old	0199d968cf2e1508c01064fe5e4485da1e9bf46d
 20340	9262-thome	Ceratonia siliqua	Illustration Ceratonia siliqua0.jpg	Fabaceae	title	485647-1	CESI3	PD-old-100-expired	8ae64c4ea1f3be7236dd641b5a4cd0096b192d82
 21020	8781-thome	Castanea sativa	Illustration Castanea sativa0.jpg	Fagaceae	title	295349-1	CASA27	PD-old-100-expired	aa1594048aa72a42ec0b0c2f26789216f151fb87
+23105	767915-japonica	Deutzia gracilis	Deutzia gracilis SZ8.png	Hydrangeaceae	both	790847-1	DEGR3	PD Old	db43645bf9257494dd97af52b1b019b6b1409da1
+23110	774666-japonica	Hydrangea macrophylla	Hydrangea macrophylla SZ51.png	Hydrangeaceae	both	791637-1	HYMA7	PD Old	1a276eb53a87fdd62ae28b3c02b20f9c12a16058
 27778	24859553-raver	Ameiurus nebulosus	Brown bullhead fish ameiurus nebulosus.jpg	Ictaluridae	both	3022	-	PD-author	d4298eff45c1ca4bb4f3af1c5ab7267bc2c52054
+28472	5773354-masclef	Epipactis helleborine	338 Epipactis latifolia All.jpg	Orchidaceae	caption	633228-1	EPHE	PD-old-70-expired	f55427a00a8daf2a68aa2759f93b8595ef70141b
 28473	10948376-curtis-89	Anchomanes difformis	Anchomanes difformis CBM.png	Araceae	both	84497-1	-	PD-old-100-expired	e51f2ec2f8e7263991317035f703b43fe26d2e4d
 28474	10953937-curtis-72	Ariopsis peltata	Ariopsis peltata CBM.png	Araceae	both	85549-1	-	PD-old-100-expired	a2c60a644a67bac4eff00546d427e9872a2e8d2b
 28477	11212349-curtis-60	Symplocarpus foetidus	Symplocarpus foetidus CBM.png	Araceae	both	1149384-2	SYFO	PD-old-100-expired	f2bbdf410dc99cf53bdd803aa88a45a738a05704
@@ -47,14 +54,17 @@
 28536	42739980-curtis-133	Streptocarpus holstii	Curtis's botanical magazine (Tab. 8150) (9600930518).jpg	Gesneriaceae	caption	382929-1	-	PD-old-70-expired	e154efcc87ebd930322586f39de6811a50c45f82
 28542	255339-kohler	Gelsemium sempervirens	Gelsemium sempervirens - Köhler–s Medizinal-Pflanzen-065.jpg	Gelsemiaceae	title	60448812-2	-	PD Old	c7b8b6e66ec6ba3a390a287caa31a587942276f6
 28545	255626-kohler	Strychnos nux-vomica	Strychnos nux-vomica - Köhler–s Medizinal-Pflanzen-266.jpg	Loganiaceae	title	547371-1	STNU4	PD Old	828db29706a52e0b92df9cbdc5fec1d8f8848684
+29746	756433-japonica	Aralia cordata	Aralia cordata SZ25.png	Araliaceae	title	89613-1	ARCO33	PD Old	d9b6b2f83beb1e81066a0282cd7d4b22a0416759
 29802	9471-thome	Rubia tinctorum	Illustration Rubia tinctorum0.jpg	Rubiaceae	title	765369-1	RUTI2	PD-old-100-expired	66efbcc786703af925e5ff946e23d9467dc4c023
 30991	41717410-kawahara	Silurus asotus	Naturalis Biodiversity Center - RMNH.ART.134 - Silurus asotus (Linnaeus) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Siluridae	both	6566	-	PD-old-100-expired	ad749b7dccbcd0805474dddd05295cd5a94f1465
 32219	9454656-curtis-141	Amelanchier alnifolia	Amelanchier florida 141-8611.jpg	Rosaceae	caption	721172-1	-	PD Old	791c536bf199f20c31f2f35709d8644aafdf4a77
+32224	772694-japonica	Eriobotrya japonica	Eriobotrya japonica SZ97.png	Rosaceae	title	724793-1	ERJA3	PD Old	1614710e7bed5a31359b296fa28dfb24365d0576
 32242	255608-kohler	Prunus laurocerasus	Prunus laurocerasus - Köhler–s Medizinal-Pflanzen-249.jpg	Rosaceae	title	324745-2	PRLA5	PD Old	6e94031fd11b38d890d4507206621ff99403c489
 32244	255445-kohler	Quillaja saponaria	Quillaja saponaria - Köhler–s Medizinal-Pflanzen-119.jpg	Quillajaceae	title	731377-1	-	PD Old	2cd66ae9306fe4c5332e152042ee5e13a2f76527
 34206	9459569-curtis-141	Iris bracteata	Iris bracteata 141-8640.jpg	Iridaceae	both	438433-1	IRBR	PD Old	bba9a4f131007840e57ee0045a16ef2dad69025d
 35933	255604-kohler	Podophyllum peltatum	Podophyllum peltatum - Köhler–s Medizinal-Pflanzen-246.jpg	Berberidaceae	title	107599-1	POPE	PD Old	992c208cc8509114c1dceb19a94fa2a5e587256d
 35974	255457-kohler	Santalum album	Santalum album - Köhler–s Medizinal-Pflanzen-128.jpg	Santalaceae	title	780592-1	SAAL16	PD Old	ea1d83e4b6246f16f8d8628cfc14e8f4174657d4
+36012	795309-japonica	Nageia nagi	Podocarpus nageia SZ137.png	Podocarpaceae	caption	262544-1	-	PD Old	266d61b7ecf147acf3f1c96033c80f67f69fb0dd
 36595	75882491-curtis-97	Prunus cerasifera	Prunus cerasifera from Curtis’s Botanical Magazine.jpg	Rosaceae	both	729568-1	PRCE2	PD-old-70-expired	b6c0d056eef26aed3dddd2490e34674d994ee435
 36610	9191-thome	Cydonia oblonga	Illustration Cydonia oblonga0.jpg	Rosaceae	title	724549-1	-	PD-old-100-expired	59a8b9765dec2f3eb11b96ea7d96f4ec5ea042c0
 37565	9144-thome	Ruta graveolens	Illustration Ruta graveolens0.jpg	Rutaceae	title	775099-1	RUGR3	PD-old-100-expired	6cfb1639b3e50ff1db760dde0f99bee513b58dc7
@@ -68,6 +78,7 @@
 38868	255453-kohler	Salvia officinalis	Salvia officinalis - Köhler–s Medizinal-Pflanzen-126.jpg	Lamiaceae	title	456833-1	SAOF2	PD Old	85957059c80e48b841978da38e5a5f3430742e37
 38873	8950-thome	Fraxinus excelsior	Illustration Fraxinus excelsior0.jpg	Oleaceae	title	609009-1	FREX80	PD-old-100-expired	0758df285bb0bca48d2fde95bfbf9a7318aa9eec
 38874	255334-kohler	Fraxinus ornus	Fraxinus ornus - Köhler–s Medizinal-Pflanzen-062.jpg	Oleaceae	title	609128-1	FROR2	PD Old	08601053440a513c5a1034c8ef3ad4641b9247a5
+38914	5773340-masclef	Corydalis solida	25 Corydalis solida L.jpg	Papaveraceae	both	60454743-2	-	PD-old-70-expired	a0dfa077557388c89d2ef7d6153a50087f94fe82
 39338	8716614-thome	Melissa officinalis	Illustration Melissa officinalis0.jpg	Lamiaceae	both	450084-1	MEOF2	PD-old-95-expired	a7f9eec72e961cbda9830c193ba770e42243a2dc
 40712	9105-thome	Paeonia mascula	Illustration Paeonia mascula0.jpg	Paeoniaceae	title	711821-1	-	PD-old-100-expired	aeb108d333d6f423e8953af684c1cea8cbf624f6
 40758	45911791-curtis-74	Cantua pyrifolia	Cantua pyrifolia.jpg	Polemoniaceae	both	688754-1	-	PD-old-70-expired	e647e430ff091b74a670f4cffbc071c3e64f1863
@@ -89,6 +100,7 @@
 46945	14495657-kohler	Sassafras albidum	Sassafras albidum - Köhler–s Medizinal-Pflanzen-260.jpg	Lauraceae	title	468624-1	SAAL5	PD Old	433c0e041f7f479426478b71ce498101b8bb16cf
 47091	43058670-curtis-6	Lessertia frutescens	The Botanical magazine, or, Flower-garden displayed (Plate 181) (8559497453).jpg	Fabaceae	caption	1017425-1	-	PD-old-70-expired	64e82068fcb58299b93936949f14237a216e73fa
 47101	9249-thome	Galega officinalis	Illustration Galega officinalis0.jpg	Fabaceae	title	495681-1	GAOF	PD-old-100-expired	b11975291b653dd19119b518c5f76933335a9481
+47966	752980-japonica	Acer japonicum	Acer japonicum SZ144.png	Sapindaceae	title	781349-1	-	PD Old	c87f1c1b852d7b62d3ccfbeb2717d5f7c5fee13c
 48042	8866-thome	Levisticum officinale	Illustration Levisticum officinale0.jpg	Apiaceae	title	844187-1	LEOF	PD-old-100-expired	d3264d2f698db8dca66e70bffdc1af63dcced91a
 49050	5983603-lindman	Antennaria carpatica	529 Antennaria carpatica.jpg	Asteraceae	both	77091531-1	-	PD-old-95-expired	25245aa6530c1e3abafe5ac47daa191aa83434f7
 49170	5968655-lindman	Rhododendron tomentosum	151 Ledum palustre.jpg	Ericaceae	caption	961622-1	-	PD-old-95-expired	e82886cec7da9f00a68ff1dae343b808d96710b6
@@ -105,6 +117,9 @@
 50283	3066218-curtis-103	Dendrobium crystallinum	Dendrobium crystallinum.jpg	Orchidaceae	both	627204-1	-	PD-old-100-expired	8e2406498f7e7bb4a2f0261a1cd7e0808f662912
 50364	14496078-curtis-19	Helonias bullata	Helonias bullata CBM.png	Melanthiaceae	both	328546-2	-	PD-old-100-expired	97fdc3a4bee887939a175c243f4cbda9baf71c9d
 50545	14517624-curtis-60	Trillium erectum	Trillium erectum CBM.png	Melanthiaceae	both	304585-2	-	PD-old-100-expired	7d5498b88a4bdbb0ff108e0952ae58a5e58041ac
+50993	765508-japonica	Corylopsis pauciflora	Corylopsis pauciflora SZ20.png	Hamamelidaceae	title	430577-1	-	PD Old	2b92ae77e94f80df64ccf270b88dc6de943d807b
+50995	765586-japonica	Corylopsis spicata	Corylopsis spicata SZ19.png	Hamamelidaceae	title	430582-1	-	PD Old	181afdbfe30e46921f4769798d7c610dd26a8c5b
+50998	770165-japonica	Distylium racemosum	Distylium racemosum SZ94.png	Hamamelidaceae	title	430636-1	-	PD Old	ac600f1281e43672d275564394b2fddc8b98a736
 51089	67005901-kohler	Myristica fragrans	Köhler Myristica.jpg	Myristicaceae	caption	586076-1	MYFR3	PD Old	fccdfc2dec1a1ef355ead079e2abfa5d4a2bf148
 51096	8761297-curtis-69	Dendrobium crumenatum	Dendrobium crumenatum - Curtis' 69 (N.S. 16) pl. 4013 (1843).jpg	Orchidaceae	both	627202-1	-	PD-old-100-expired	df507a8c311e4eb3469649e279d6b880fc3c592c
 51240	8639-thome	Juglans regia	Illustration Juglans regia0.jpg	Juglandaceae	both	442427-1	JURE80	PD-old-100-expired	aa424d85e10ecafba75625e65d0a58ad1a32555b
@@ -136,8 +151,10 @@
 56523	8983-thome	Buphthalmum salicifolium	Illustration Buphthalmum salicifolium0.jpg	Asteraceae	title	186459-1	BUSA7	PD-old-100-expired	ff437212524153c84e8e4cd807780bda37463756
 56539	43457409-curtis-63	Telekia speciosa	Telekia speciosa - 001x.jpg	Asteraceae	title	255191-1	-	PD Old	1c5c312dd05d4ae7088f6ab52778d083d0b52046
 56894	3362345-curtis-92	Microcachrys tetragona	Microcachrys tetragona.jpg	Podocarpaceae	both	262477-1	-	PD-old-100-expired	df452cafd548cd935c6a1846c9ac09d2ee103eb0
+57649	753635-japonica	Acer buergerianum	Acer sp SZ143.png	Sapindaceae	caption	781244-1	-	PD Old	5a2c7cbd1192516bd845df371f417657f5183dc7
 57921	255563-kohler	Hagenia abyssinica	Hagenia abyssinica - Köhler–s Medizinal-Pflanzen-208.jpg	Rosaceae	title	725448-1	-	PD Old	a3bb6e5e4c1a51af23fdc8ff001ea9f0be44ded9
 58026	42726202-curtis-128	Acmopyle pancheri	Curtis's botanical magazine (Tab 7854) (8346213363).jpg	Podocarpaceae	caption	828258-1	-	PD-old-70-expired	c3c2e4091e288144768415deb3e48ad663592c42
+58043	795325-japonica	Podocarpus macrophyllus	Podocarpus macrophyllus SZ133.png	Podocarpaceae	title	263522-1	POMA32	PD Old	9c1aa9d3eb0e8bf70c52f634b8ac389ca8241ce3
 58331	255613-kohler	Quercus suber	Quercus suber - Köhler–s Medizinal-Pflanzen-254.jpg	Fagaceae	title	296785-1	QUSU5	PD Old	ea14b41140c385e1da3797b7b5c85584d5f612b5
 58429	42739871-curtis-133	Conostomium quadrangulare	Curtis's botanical magazine (Tab. 8165) (9598186755).jpg	Rubiaceae	caption	747350-1	-	PD-old-70-expired	30852b3ce7ab076df3b1e66867190e5cb04c87c7
 58860	255465-kohler	Tamarindus indica	Tamarindus indica - Köhler–s Medizinal-Pflanzen-134.jpg	Fabaceae	title	520167-1	TAIN2	PD Old	8ea270a9e0349349f8d57a2f1f739afaca3fed3f
@@ -151,15 +168,19 @@
 63360	255367-kohler	Liquidambar orientalis	Liquidambar orientalis - Köhler–s Medizinal-Pflanzen-089.jpg	Altingiaceae	title	430714-1	-	PD Old	1ef4e6eb3149fcf666e4ee52ce2fd0b60b2a3626
 65558	7760599-thome	Capparis spinosa	Illustration Capparis spinosa0.jpg	Capparaceae	both	146789-1	-	PD-old-100-expired	dd6aa9800c6b83845cc61b82492a6dc6940f5cdf
 65948	8632-thome	Nasturtium officinale	Illustration Nasturtium officinale0.jpg	Brassicaceae	title	287534-1	NAOF	PD-old-100-expired	92c5d3d026d402ce41ddc19129e836ceea59a2e7
+66212	753207-japonica	Acer micranthum	Acer micranthum SZ141.png	Sapindaceae	title	781391-1	-	PD Old	0b241541b5a9da0459e00cc7b80c25e475812640
+66215	753607-japonica	Acer rufinerve	Acer rufinerve SZ148.png	Sapindaceae	title	781491-1	-	PD Old	96f6fbec40c7ca501e0d8140975c12e18ab796e2
 66672	42764317-curtis-35	Bixa orellana	Curtis's botanical magazine (Plate 1456) (8246936745).jpg	Bixaceae	caption	33335-2	BIOR	PD-old-70-expired	063072a3a57662165d29f9d872ba7d6d4fba61d6
 66912	24859936-raver	Ameiurus natalis	Yellow bullhead fish ameiurus natalis.jpg	Ictaluridae	both	3021	-	PD-author	ed3764e52b9c7d0a1fbaccd4e98718518b2f501d
 66913	10515759-raver	Ictalurus furcatus	Bluecat5A.jpg	Ictaluridae	caption	3019	-	PD US FWS	64385287fd5b18c60b2b0b7182bffecb7f454d9c
 69885	29745016-curtis-66	Cobaea lutea	Cobaea lutea.jpg	Polemoniaceae	both	688770-1	-	PD-old-100-expired	5aa94058d82c6e8a25dbc45c14dc7aebd5754113
 70001	5983578-lindman	Huperzia selago	516 Lycopodium selago.jpg	Lycopodiaceae	caption	1140250-2	-	PD-old-95-expired	d8ccdabe6b120803b5cd55557445adf659c76c73
 73283	43443845-curtis-63	Helianthus decapetalus	Helianthus decapetalus.jpg	Asteraceae	title	119102-2	HEDE	PD Old	fc854406ad65a807e801da75c1c475b2424261b5
+74645	829021-japonica	Rosa rugosa	Rosa rugosa SZ28.png	Rosaceae	title	927373-1	RORU	PD-old-70-expired	e5ed7c2964a2ab37911a242dafa0222ecfb7f9b1
 75288	3891163-raver	Pylodictis olivaris	Flathead catfish.jpg	Ictaluridae	caption	3051	-	PD US FWS	e33a987084973fd31725b41498fc944a6b659904
 75329	41717420-kawahara	Misgurnus anguillicaudatus	Naturalis Biodiversity Center - RMNH.ART.141 - Misgurnus anguillicaudatus (Cantor) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Cobitidae	both	3016	-	PD-old-100-expired	fe496cfa2cac22b4d90eab8e9547c835328a1acf
 75575	9453180-curtis-141	Rhododendron stamineum	Rhododendron stamineum 141-8601.jpg	Ericaceae	both	333399-1	-	PD Old	38712fe4819477a02588f24313bef1153d406dab
+76966	764287-japonica	Citrus japonica	Citrus japonica SZ15.png	Rutaceae	both	771939-1	-	PD Old	e0bbbeb760df3588f9b1d2d9df30162be88f814c
 77017	255596-kohler	Pilocarpus pennatifolius	Pilocarpus pennatifolius - Köhler–s Medizinal-Pflanzen-238.jpg	Rutaceae	title	774834-1	-	PD Old	12b85e29d87eec473677684570378e237d255cd9
 77027	77259249-curtis-146	Nuphar polysepala	Nuphar polysepalum Tab. 8852.jpg	Nymphaeaceae	caption	1021676-2	-	PD-old-95-expired	71bdb15c03b2ea442b4b9ba6a10d98d378757cf9
 78372	10946409-curtis-101	Amorphophallus konjac	Amorphophallus konjac CBM.png	Araceae	both	84377-1	AMKO2	PD-old-100-expired	3f56d44f9a4093b269b800198e2d94618b6bfa71
@@ -167,6 +188,7 @@
 78534	9284-thome	Trigonella foenum-graecum	Illustration Trigonella foenum-graecum0.jpg	Fabaceae	title	523957-1	TRFO80	PD-old-100-expired	b2cf65e3c302f6b09469a48e4fbbcd5df40c990f
 78697	8874945-curtis-85	Angraecum sesquipedale	Angraecum sesquipedale - Curtis' 85 (Ser. 3 no. 15) pl. 5113 (1859).jpg	Orchidaceae	both	616416-1	-	PD-old-100-expired	ce4b616fe4b58cf9702fbd1cedc8221ff5af18ad
 78708	8812189-curtis-76	Bulbophyllum lobbii	Bulbophyllum lobbii (spelled Bolbophyllum lobbii) - Curtis' 76 (Ser. 3 no. 6) pl. 4532 (1850).jpg	Orchidaceae	both	619351-1	-	PD-old-100-expired	ac4f003edbdeeff0299f4c99fcf2d528645fad4c
+78714	709379-lindman	Calypso bulbosa	Calypso bulbosa Nordens Flora 416.jpg	Orchidaceae	both	30005930-2	CABU	PD-old-95-expired	d0c3abcf0ab6e2b160acdd2d23883c010c107346
 78717	8966976-curtis-93	Cattleya dowiana	Cattleya dowiana - Curtis' 93 (Ser. 3 no. 23) pl. 5618 (1867).jpg	Orchidaceae	both	622063-1	-	PD-old-100-expired	30c152069eec24a92003414002c5b40e2c2e74bb
 78722	8885634-curtis-86	Chysis bractescens	Chysis bractescens - Curtis' 86 (Ser. 3 no. 16) pl. 5186 (1860).jpg	Orchidaceae	both	623112-1	-	PD-old-100-expired	1cc89d36454b04ac1ab84e827f082fd0d98b9019
 78745	8809232-curtis-76	Dendrobium kingianum	Dendrobium kingianum - Curtis' 76 (Ser. 3 no. 6) pl. 4527 (1850).jpg	Orchidaceae	both	627765-1	-	PD-old-100-expired	9b8178a3315fa0b4841953ae73c26a933bffd558
@@ -174,10 +196,14 @@
 78782	8881856-curtis-86	Grammatophyllum speciosum	Grammatophyllum speciosum - Curtis' 86 (Ser. 3 no. 16) pl. 5157 (1860).jpg	Orchidaceae	both	636310-1	-	PD-old-100-expired	63a50311be39f1e8b96e7cedb97a480aa62b68b8
 78792	9436305-curtis-104	Koellensteinia graminea	Koellensteinia graminea - Curtis' 104 (Ser. 3 no. 34) pl 6338 (1878).jpg	Orchidaceae	both	639505-1	KOGR	PD-old-100-expired	9119166c3634647db13b1d978b17f7f703119304
 78806	8753157-curtis-68	Maxillaria cucullata	Maxillaria cucullata - Curtis' 68 (N.S. 15) pl. 3945 (1842).jpg	Orchidaceae	both	643396-1	-	PD-old-100-expired	5276c719735bd521656fe83f2c7b20f303f90c0f
+78817	5773929-masclef	Ophrys apifera	346 Ophrys apifera Huds.jpg	Orchidaceae	both	647746-1	-	PD-old-70-expired	a12f1c1d5a35b35a1167d46202344b550e55606c
 78828	8889343-curtis-86	Phalaenopsis equestris	Phalaenopsis equestris (as Phalaenopsis rosea) - Curtis' 86 (Ser. 3 no. 16) pl. 5212 (1860).jpg	Orchidaceae	both	650531-1	-	PD-old-100-expired	d300560cfc541626a7c08dec210cc450e49e7343
 78844	8799438-curtis-75	Sobralia macrantha	Sobralia macrantha - Curtis' 75 (Ser. 3 no. 5) pl. 4446 (1849).jpg	Orchidaceae	both	657914-1	-	PD-old-100-expired	4b410f17eccf61ffd955e805cb8ce2d23d4c97ea
 78845	8893270-curtis-87	Spiranthes cernua	Spiranthes cernua - Curtis' 87 (Ser. 3 no. 17) pl. 5277 (1861).jpg	Orchidaceae	both	658193-1	SPCE	PD-old-100-expired	23bf44cb5b15dd58943507cf668bce659f37c741
 78846	3804447-curtis-81	Stanhopea ecornuta	Stanhopea ecornuta - Curtis v. 81 (ser. 3 no 11) pl 4885 (1855).jpg	Orchidaceae	title	330617-2	-	PD-old-100-expired	4afcaa8f10551eabe56e7b68bc7a18244a6d23f1
+78998	785777-japonica	Lilium callosum	Lilium callosum SZ41.png	Liliaceae	title	537507-1	-	PD Old	e0a72f01328f2a3ac218cf7e16e6eaed4a3fb17e
+79610	768244-japonica	Weigela coraeensis	Weigela coraeensis SZ31.png	Caprifoliaceae	title	150029-1	-	PD Old	7a1d77955ac1c70dd2632eb276b9aab83af325de
+79614	770128-japonica	Weigela hortensis	Weigela hortensis SZ29.png	Caprifoliaceae	both	60463213-2	-	PD Old	839055f527e2bd5a28400c082e8778ab281fa7a1
 80784	41717419-kawahara	Acheilognathus rhombeus	Naturalis Biodiversity Center - RMNH.ART.132 - Acheilognathus rhombeus Temminck and Schlegel - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Acheilognathidae	both	22891	-	PD-old-100-expired	1884a7c94d92a19a39d7924d96a28d1ba3800a40
 80810	41717415-kawahara	Zacco platypus	Naturalis Biodiversity Center - RMNH.ART.133 - Zacco platypus Temminck and Schlegel - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Xenocyprididae	both	7762	-	PD-old-100-expired	babb5d4a173f386fa6fe64c0274964c6e1a56288
 80923	12226991-curtis-135	Kalanchoe uniflora	Kitchingia uniflora 135-8286.jpg	Crassulaceae	caption	274508-1	-	PD-old-95-expired	86b7fa5d383254f5255efe38c985e1b0bd410e17
@@ -199,6 +225,7 @@
 90050	5983651-lindman	Taraxacum rubicundum	558 Taraxacum rubicundum.jpg	Asteraceae	both	254619-1	-	PD-old-95-expired	507ddc63ac60ce37dd2ae757df5e018de18090a8
 90988	24859629-raver	Pimephales promelas	Fathead minnow fish pimephales promelas.jpg	Leuciscidae	both	4785	-	PD-author	cbfb318a733513a99c5f8c6aeaf3590c1dc97973
 91074	45177854-curtis-94	Cotyledon velutina	Cotyledon velutina - Curtis's Botanical Magazine vol. 94 1868 t. 5684.jpg	Crassulaceae	both	272913-1	-	PD-old-100-expired	67920f2a8fe4400f7d98a0f5be34d0300e9acc00
+91224	795281-japonica	Platycarya strobilacea	Platycarya strobilacea SZ149.png	Juglandaceae	title	442460-1	-	PD Old	37694554fe0456819af95932da4dcec99e87da45
 91246	5966068-lindman	Erigeron acris	34 Erigeron acris.jpg	Asteraceae	both	93523-2	ERAC2	PD-old-95-expired	536ddae4b1c1d274e668e35c986865f168c586df
 93760	255532-kohler	Cola acuminata	Cola acuminata - Köhler–s Medizinal-Pflanzen-190.jpg	Malvaceae	title	822645-1	-	PD Old	a19758e85a5cd67930cb2b4fa94a7db9f9138f88
 93815	5968665-lindman	Chimaphila umbellata	156 Chimaphila umbellata.jpg	Ericaceae	both	60442655-2	-	PD-old-95-expired	82283193b9456c2e3e1609e36a555ba1e3d8cd3c
@@ -206,16 +233,23 @@
 98395	41717421-kawahara	Cobitis taenia	Naturalis Biodiversity Center - RMNH.ART.142 - Cobitis taenia taenia Linnaeus - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Cobitidae	both	6378	-	PD-old-100-expired	573fbce091341e4971a8c5239a72061759318dcb
 98504	9001-thome	Matricaria chamomilla	Illustration Matricaria chamomilla0.jpg	Asteraceae	title	154715-2	-	PD-old-100-expired	9d229186eb1e9708f9278ec0321b2d4ecfe91647
 99017	43097133-curtis-21	Swainsona galegifolia	Curtis's botanical magazine (No. 792) (8469881299).jpg	Fabaceae	caption	519771-1	-	PD-old-70-expired	e87cb3d3c1592d122bdbb71416e093a942c87fb2
+99035	5771435-masclef	Calendula arvensis	171 Calendula arvensis L.jpg	Asteraceae	both	187819-1	CAAR	PD-old-70-expired	63fc7e8f32cd2e6347c3580075f28da92c94ce79
 99070	37075548-curtis-54	Leucanthemella serotina	Leucanthemella serotina - Curtis's 1827.jpg	Asteraceae	both	229939-1	LESE6	PD-old-70-expired	378cd95dba080ba4d072109fadd9d518c769e43e
 99108	255518-kohler	Tripleurospermum inodorum	Tripleurospermum inodorum - Köhler–s Medizinal-Pflanzen-178.jpg	Asteraceae	title	256500-1	-	PD Old	c03467b4b63aab52be1f7b6c948251da554fb5c8
+99292	774649-japonica	Hovenia dulcis	Hovenia dulcis SZ73.png	Rhamnaceae	title	717558-1	HODU2	PD Old	21a22564ce6062c8f10ded32248822be97041bd5
 99658	2138573-curtis-113	Xanthoceras sorbifolium	Xanthoceras sorbifolia.jpg	Sapindaceae	caption	785606-1	XASO	PD Old	fe813645a11247beeff385316dda674695b2bcf4
 100149	255352-kohler	Indigofera suffruticosa	Indigofera suffruticosa - Köhler–s Medizinal-Pflanzen-076.jpg	Fabaceae	title	500063-1	INSU	PD Old	26e279f6c8c01df87411f19cd2077cd58a129fb7
+100292	5773364-masclef	Eriophorum angustifolium	359 Eriophorum angustifolium Roth.jpg	Cyperaceae	both	307335-1	ERAN6	PD-old-70-expired	1f174175dcfc50236bd16be26fba91ec97f6cd49
 100364	5980068-lindman	Elodea canadensis	482 Elodea canadensis.jpg	Hydrocharitaceae	both	90075-2	ELCA7	PD-old-95-expired	dacb333e358a17e946e4af43fc55be78fd0fe82e
 101961	9663598-curtis-146	Metrosideros collina	Metrosideros collina 146-8846.jpg	Myrtaceae	both	598184-1	-	PD-old-95-expired	bf55d843f56e1711d965aaccf9c123da8e8841f8
+102107	815122-japonica	Prunus mume	Prunus mume SZ11.png	Rosaceae	title	730000-1	PRMU5	PD Old	3f3250faf41acdbd026ec5e285c078ea1bdf2ff7
 103032	9662485-curtis-146	Hanabusaya asiatica	Symphyandra asiatica 146-8837.jpg	Campanulaceae	caption	142532-1	-	PD-old-95-expired	386577066eee85fe0d284d0bebd27b527b97dc43
 103529	4627382-curtis-62	Phlox drummondii	Phlox drummondii-Curtis-original.jpg	Polemoniaceae	caption	193463-2	PHDR	PD Old	ba717231a075a5ccefb9ea936c4547d2278067da
+103999	759152-japonica	Codonopsis lanceolata	Codonopsis lanceolata SZ91.png	Campanulaceae	title	141808-1	-	PD Old	2979fc02cefc5219c88570cda594e6cd85e327ff
 105181	255328-kohler	Elettaria cardamomum	Elettaria cardamomum - Köhler–s Medizinal-Pflanzen-057.jpg	Zingiberaceae	title	796556-1	ELCA19	PD Old	c39b67db00030316de2221fb8791da6d92deb99a
 105590	42743975-curtis-57	Lophospermum scandens	Curtis's botanical magazine (8293288957).jpg	Plantaginaceae	caption	279835-2	-	PD-old-70-expired	d96648c5d3cb77424b450f86bc5c6a7b380ec7bc
+105667	815137-japonica	Prunus tomentosa	Prunus tomentosa SZ22.png	Rosaceae	title	730359-1	PRTO80	PD Old	1729fc749060251cee03bd3ccc80d9b83562fc1e
+105750	785739-japonica	Kadsura japonica	Kadsura japonica SZ17.png	Schisandraceae	title	554582-1	-	PD Old	f8938aeabc2844866ab306c639d49124421b3582
 110297	8909-thome	Eleocharis palustris	Illustration Eleocharis palustris0.jpg	Cyperaceae	title	1094314-2	ELPA3	PD-old-100-expired	bb80f90bbac17d833aabc03e6836cfed69df5894
 111141	20039944-cooke	Lactarius quietus	Lactarius quietus-Cooke.jpg	Russulaceae	both	col-6NT22	2073	PD Old	48ad344d60c77de632dff97dbe5196041e081e27
 112409	12227149-curtis-135	Euryops virgineus	Euryops virgineus 135-8291.jpg	Asteraceae	both	207507-1	-	PD-old-95-expired	6fa23c8e9b2c60951c33566c2c8c2217c4334e4d
@@ -223,12 +257,14 @@
 113456	42726542-curtis-128	Echium wildpretii	Curtis's botanical magazine (Tab 7847) (8346206751).jpg	Boraginaceae	caption	115955-1	-	PD-old-70-expired	be4a1857a5e094ede747a2d018b107cf42586ad5
 113466	11936172-curtis-86	Heterocentron subtriplinervium	Heterocentron mexicanum 86-5166.jpg	Melastomataceae	caption	569110-1	HESU4	PD-old-100-expired	413cccada59a67c939a54230e54a6234117c5622
 114204	5979196-lindman	Narthecium ossifragum	394 Narthecium ossifragum.jpg	Nartheciaceae	both	538658-1	-	PD-old-95-expired	1c52b4d85a55fa1ac00b2ee9c36dcdc6c7bd677e
+114816	815200-japonica	Castanopsis cuspidata	Castanopsis cuspidata SZ2.png	Fagaceae	title	358351-1	-	PD Old	068077adaf316ab9ea4d8c2a1f452dbdb27087e7
 117952	8814172-curtis-78	Dendrobium farmeri	Dendrobium farmeri - Curtis' 78 (Ser. 3 no. 8) pl. 4659 (1852).jpg	Orchidaceae	both	627414-1	-	PD-old-100-expired	99bc235875b7b3c8314c69bbe776d4e657ec78cb
 118510	255629-kohler	Tanacetum cinerariifolium	Tanacetum cinerariifolium - Köhler–s Medizinal-Pflanzen-269.jpg	Asteraceae	title	252275-1	-	PD Old	16add861413f4aa541481b628cd995ad02299273
 118850	41723195-kawahara	Takydromus tachydromoides	Naturalis Biodiversity Center - RMNH.ART.271 - Takydromus tachydromoides - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Lacertidae	both	col-54KS4	1008	PD-old-100-expired	2f5a12bd9781de0edd3dbc2f34260ca132f3bc54
 119820	11897733-curtis-76	Bertolonia maculata	Bertolonia maculata 76-4551.jpg	Melastomataceae	both	566638-1	-	PD-old-100-expired	b9135e61182d72da8f9556f153f29020c444cc40
 119869	11898129-curtis-90	Amphiblemma cymosum	Amphiblemma cymosum 90-5473.jpg	Melastomataceae	both	566166-1	-	PD-old-100-expired	6d68d488eb5ef8f040a671d8cb118c66fe4d18ac
 119995	13265246-curtis-39	Lophiola aurea	Lophiola aurea CBM.png	Nartheciaceae	both	429761-1	-	PD-old-100-expired	dedcff22d2150a313b6495b5b1bc1004577263ef
+120385	785755-japonica	Kerria japonica	Kerria japonica SZ98.png	Rosaceae	title	725814-1	KEJA	PD Old	40aff2ba1958e5bdcae01d251c94a2ce070aacc3
 123108	8753201-curtis-68	Barkeria skinneri	Barkeria skinneri (as Epidendrum skinneri) - Curtis' 68 (N.S. 15) pl. 3951 (1842).jpg	Orchidaceae	both	617397-1	-	PD-old-100-expired	74b3ab7a5d4330274713edfe402df4ecab3d2c00
 123110	8721060-curtis-66	Brassavola cucullata	Brassavola cucullata (as Brassavola cuspidata) - Curtis' 66 (N.S. 13) pl. 3722 (1840).jpg	Orchidaceae	both	618026-1	BRCU	PD-old-100-expired	d99dd43ed49989a371f8f6f871f40661776c4700
 123112	8725848-curtis-66	Brassavola tuberculata	Brassavola tuberculata (as Brassavola perrinii) - Curtis' 66 (N.S. 13) pl. 3761 (1840).jpg	Orchidaceae	both	618067-1	-	PD-old-100-expired	2d5a7f2c1e6753cbc571973184c5763e408cd379
@@ -261,6 +297,7 @@
 125431	9035853-curtis-98	Masdevallia coccinea	Masdevallia coccinea (as Masdevallia lindenii) - Curtis' 98 (Ser. 3 no. 28) pl. 5990 (1872).jpg	Orchidaceae	both	642746-1	-	PD-old-100-expired	c4a20c1931b82934890e28db437b9ae7c5f17a99
 125549	8755559-curtis-69	Stelis ciliaris	Stelis ciliaris (as Stelis atropurpurea) - Curtis' 69 (N.S. 16) pl. 3975 (1843).jpg	Orchidaceae	both	243808-2	-	PD-old-100-expired	e827d5c268e4720ef938caec85d52a4743f4f1eb
 125562	8777917-curtis-71	Zootrophion atropurpureum	Zootrophion atropurpureum (as Masdevallia fenestrata) - Curtis' 71 (Ser. 3 no. 1) pl. 4164 (1845).jpg	Orchidaceae	both	271255-2	-	PD-old-100-expired	36abbe11709f388b81fcb7e3ffb4091d98feb57b
+126418	772763-japonica	Forsythia suspensa	Forsythia suspensa SZ3.png	Oleaceae	title	608900-1	FOSU	PD Old	dba86e90b203899b2f0f63549fe94aa642bc64d4
 126619	5125468-curtis-80	Epidendrum stamfordianum	Epidendrum stamfordianum - Curtis' vol. 80 pl. 4759 (1854).jpg	Orchidaceae	both	323040-2	-	PD-old-100-expired	49ba26159d6d31cac0ecd8f2e7474df7df9e818d
 128608	255523-kohler	Cinnamomum verum	Cinnamomum verum - Köhler–s Medizinal-Pflanzen-182.jpg	Lauraceae	title	463752-1	-	PD Old	cbf41f3d8f6242b100dfbc1106fec95e74253454
 128734	11906074-curtis-91	Gravesia guttata	Bertolonia guttata 91-5524.jpg	Melastomataceae	caption	568835-1	-	PD-old-100-expired	ffe8968cbac7afec0edb7aad99890a7f6f63efa9
@@ -331,6 +368,7 @@
 155439	2254427-curtis-44	Chelone lyonii	Chelone lyonii.jpg	Plantaginaceae	both	801552-1	-	PD Old	bf6c01e8cd94375aa6f90946475e9b0919b63707
 156522	9454618-curtis-141	Gentianopsis barbata	Gentiana barbata grandiflora 141-8609.jpg	Gentianaceae	caption	369371-1	-	PD Old	7f31ac95540662955983ca2ac5e5030f42b548f0
 157519	255336-kohler	Gaultheria procumbens	Gaultheria procumbens - Köhler–s Medizinal-Pflanzen-064.jpg	Ericaceae	title	330655-1	GAPR2	PD Old	c31dc2e6b826611924a78b2ce21a7e1d1ab61498
+157794	815266-japonica	Lithocarpus glaber	Lithocarpus glaber SZ89.png	Fagaceae	both	358769-1	-	PD Old	c0d24c8245bf9ccf2be867da9dd83e586e887005
 159011	52245661-curtis-57	Primula mistassinica	Primula mistassinica - Curtis-2973.jpg	Primulaceae	both	210225-2	PRMI	PD-old-70-expired	3e8b3541efe2086154ff90ade51533e0686231ec
 159698	86301262-kohler	Anacyclus pyrethrum	Piretrum Köhler.jpg	Asteraceae	caption	941366-1	-	PD Old	b4e0ecd610334d3c3af9afd8e51be04fe11e28cf
 159736	41713651-kawahara	Macrobrachium nipponense	Naturalis Biodiversity Center - RMNH.ART.56 - Macrobrachium nipponense - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Palaemonidae	both	col-9GQCK	2144	PD-old-100-expired	cdbe5804ace6217cac761dee3635daa79b777efb
@@ -344,10 +382,12 @@
 161756	5969435-lindman	Isatis tinctoria	213 Isatis tinctoria.jpg	Brassicaceae	both	285873-1	ISTI	PD-old-95-expired	3070a9459b2e0f3c8ce787859d4009fc2e852b05
 161865	3059718-curtis-84	Dendrobium chrysotoxum	Dendrobium chrysotoxum.jpg	Orchidaceae	both	627099-1	-	PD-old-100-expired	7cda57253af703bd496122f783dd4e2a87567fdc
 161869	8701118-curtis-65	Dendrobium lindleyi	Dendrobium lindleyi (as Dendrobium aggregatum) - Curtis' 65 (N.S. 12) pl. 3643 (1839).jpg	Orchidaceae	both	627858-1	-	PD-old-100-expired	f16c1cf4701189aa4fb6ff60fe9fef155286063c
+162646	10226245-wallich	Amherstia nobilis	Plantae Asiaticae Rariores - plate 001 - Amherstia nobilis.jpg	Fabaceae	both	473718-1	-	PD Old	84c060e6afb2fe0228b3d98d498f74d6ddbcd5d0
 163068	8890475-curtis-87	Dendrobium linguiforme	Dendrobium linguiforme (spelled linguaeforme) (Dockrillia linguiforme) - Curtis' 87 (Ser. 3 no. 17) pl. 5249 (1861).jpg	Orchidaceae	both	627862-1	-	PD-old-100-expired	45d59b6a484fef1ef452682f09ad1822e038b5e5
 163120	41722147-kawahara	Scorpaenopsis cirrosa	Naturalis Biodiversity Center - RMNH.ART.250 - Scorpaenopens cirrosa (Thunberg) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Scorpaenidae	caption	12080	-	PD-old-100-expired	7def27a95c736e386ad6e43decbf280fef59263b
 163267	8779389-curtis-72	Cycnoches loddigesii	Cycnoches loddigesii - Curtis' 72 (Ser. 3 no. 2) pl. 4215 (1846).jpg	Orchidaceae	both	624896-1	-	PD-old-100-expired	851d60ecae81599f727862dad3748fff6402f624
 164936	255370-kohler	Melaleuca leucadendra	Melaleuca leucadendra - Köhler–s Medizinal-Pflanzen-092.jpg	Myrtaceae	title	598002-1	-	PD Old	ff9090d5ba9151c994e253fc5cd1a90d184d8745
+167987	815161-japonica	Pterostyrax corymbosus	Pterostyrax corymbosus SZ47.png	Styracaceae	title	826654-1	-	PD Old	5e7f79d626d4ddd5a4c9eddfdf59f16cd034e24a
 168835	8667-thome	Epimedium alpinum	Illustration Epimedium alpinum0.jpg	Berberidaceae	title	107260-1	-	PD-old-100-expired	301add267a17386a237e4fe301bd0b4e26ab1fd8
 169179	8988820-curtis-95	Dendrobium pendulum	Dendrobium pendulum (as Dendrobium crassinode) - Curtis' 95 (Ser. 3 no. 25) pl. 5766 (1869).jpg	Orchidaceae	both	628241-1	-	PD-old-100-expired	b0bd885b0648d82b44fde7965a5a176dce716a4c
 171896	8566-thome	Helleborus niger	Illustration Helleborus niger0.jpg	Ranunculaceae	title	711348-1	HENI6	PD-old-100-expired	72a2e1f45fa2e4e9a22db71e02f924176e450564
@@ -433,6 +473,7 @@
 227244	10866900-curtis-110	Steudnera colocasiifolia	Steudnera colocasiifolia CBM.png	Araceae	both	89076-1	-	PD-old-95-expired	bc6aa6151038d0ccf0a1706c9071e93da4a25b9d
 227487	11125033-curtis-136	Typhonodorum lindleyanum	Typhonodorum lindleyanum CBM.png	Araceae	both	89272-1	-	PD-old-95-expired	b9ea09d32b18547e010b87bd863de5d4ecf58192
 228254	41643514-kawahara	Niphon spinosus	Naturalis Biodiversity Center - RMNH.ART.1 - Niphon spinosus Cuvier - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Niphonidae	both	12128	-	PD-old-100-expired	2693501c7bb7ce27c1e722f44772d420d1c80789
+228616	777332-japonica	Hydrangea hirta	Hydrangea hirta SZ62.png	Hydrangeaceae	both	791603-1	-	PD Old	641672268c75dc90afc2de8cf919b667d9d2e2eb
 228636	255362-kohler	Krameria lappacea	Krameria lappacea - Köhler–s Medizinal-Pflanzen-084.jpg	Krameriaceae	title	912741-1	-	PD Old	cbca369242d4acd226d6e416a7990b70f4686381
 228808	10958253-curtis-146	Arisaema fargesii	Arisaema fargesii CBM.jpg	Araceae	both	85641-1	-	PD-old-95-expired	70c8b713aee9d975cf0319ba9c647490b0ba52bd
 230616	3059788-curtis-85	Dendrobium albosanguineum	Dendrobium albosanguineum.jpg	Orchidaceae	both	626767-1	-	PD-old-100-expired	fd1abbb98058fef34e40ef5b1798860a30c2f373
@@ -441,7 +482,9 @@
 237863	492320-curtis-57	Passiflora ligularis	Passiflora ligularis (1830).jpg	Passifloraceae	both	675142-1	PALI8	PD Old	c2c995fd15b492f393d634a8e24df9ea842ca36f
 238298	119507276-curtis-10	Oenothera rosea	The Botanical Magazine, Plate 347 (Volume 10, 1796) - clean.jpg	Onagraceae	caption	173348-2	OERO	PD-old-70-expired	ad86683f71ab39ab46654044f23d85cb6715cc53
 238924	20048253-cooke	Lactarius serifluus	Lactarius serifluus-Cooke.jpg	Russulaceae	both	col-3RS8R	2073	PD Old	1b23f5e65ce359302f44f322cd1c86d0a79a0b10
+239410	5966369-lindman	Campanula latifolia	54 Campanula latifolia.jpg	Campanulaceae	both	140562-1	CALA40	PD-old-95-expired	761746236e44dc5a046ec0a1e34b16a83facf842
 240844	8870-thome	Sium sisarum	Illustration Sium sisarum0.jpg	Apiaceae	title	849059-1	SISI4	PD-old-100-expired	394e7928607def86be80c48aeed84e38cfaae091
+242627	5773924-masclef	Limodorum abortivum	340 Limodorum abortivum Sw.jpg	Orchidaceae	both	640520-1	-	PD-old-70-expired	3dc7b91307050d39e6222204400e6e91095717e1
 242801	41711848-kawahara	Calotomus japonicus	Naturalis Biodiversity Center - RMNH.ART.47 - Leptoscarus japonicus (Valenciennes) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Labridae	caption	4356	-	PD-old-100-expired	e8b2671af17909e06a6cd1591c9e3e503045895b
 242818	41710592-kawahara	Iniistius dea	Naturalis Biodiversity Center - RMNH.ART.25 - Iniistius dea (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Labridae	both	10501	-	PD-old-100-expired	f78f1325b84a20d06721f8b3e88644f5a2970431
 244455	41714357-kawahara	Pleuronichthys cornutus	Naturalis Biodiversity Center - RMNH.ART.69 - Pleuronichthys cornutus (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Pleuronectidae	both	8551	-	PD-old-100-expired	3bdc8a635caf0a35e566be567e71e9d6cad99e58
@@ -487,6 +530,7 @@
 279676	16687493-curtis-102	Fritillaria recurva	Fritillaria recurva CBM.png	Liliaceae	both	535302-1	FRRE	PD-old-70-expired	0a8ff0b4fc207ba7a2f84f0ba274dc0bacc81988
 280449	8764577-curtis-70	Aerides multiflora	Aerides multiflora (as Aerides affinis) - Curtis' 70 (N.S. 17) pl. 4049 (1844).jpg	Orchidaceae	both	1009116-1	-	PD-old-100-expired	613e15889cdcdabaef7785f1bb669692731c4c1d
 280450	8974187-curtis-93	Rhynchostylis gigantea	Rhynchostylis gigantea (as Saccolabium giganteum) - Curtis' 93 (Ser. 3 no. 23) pl. 5635 (1867).jpg	Orchidaceae	both	655695-1	-	PD-old-100-expired	27f973fd6c7359316e752b0fbcaed5b3ddb4f9d6
+280456	2692753-wallich	Apostasia nuda	Apostasia nuda.jpg	Orchidaceae	both	616788-1	-	PD-old-100-expired	57f4a308980168d5bd150b4673add1a422176020
 281174	2183471-curtis-131	Brachyglottis repanda	Brachyglottis repanda.jpg	Asteraceae	both	186076-1	-	PD Old	8303ae2476e7789349631ea8bea28172f60e3ebe
 282776	42726721-curtis-128	Corydalis saxicola	Curtis's botanical magazine (Tab 7830) (8347244568).jpg	Papaveraceae	caption	672482-1	-	PD-old-70-expired	bca5d024160f7a7b7fc073c58a744cf615419bc3
 283027	41721800-kawahara	Pholis nebulosa	Naturalis Biodiversity Center - RMNH.ART.234 - Enedrias nebulosus (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Pholidae	caption	10388	-	PD-old-100-expired	316c0392ebd67a9197197780b08ef46dbfd46503
@@ -543,12 +587,14 @@
 339107	8776722-curtis-70	Papilionanthe teres	Papilionanthe teres (as Vanda teres) - Curtis' 70 (N.S. 17) pl. 4114 (1844).jpg	Orchidaceae	both	649872-1	-	PD-old-100-expired	b2a7cdb7faeb60717f98e858e60ad0073f4d9503
 339335	19259734-curtis-72	Fagraea ceilanica	Fagraea ceilanica.jpg	Gentianaceae	both	546114-1	-	PD-old-100-expired	4564d57c9934d5f527b6fe46453ee6825ef2b633
 341733	41716432-kawahara	Paraplagusia japonica	Naturalis Biodiversity Center - RMNH.ART.120 - Paraplagusia japonica (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Cynoglossidae	both	8972	-	PD-old-100-expired	56aedfd8c5915e0e11d351e454291dfec8349407
+344448	772792-japonica	Xylosma congesta	Xylosma congesta SZ88.png	Salicaceae	title	366060-1	-	PD Old	4b716ddff0340ffdb68e80654813f5c3f8c8970c
 345127	12227018-curtis-135	Parthenocissus tricuspidata	Parthenocissus tricuspidata 135-8287.jpg	Vitaceae	both	50912710-1	PATR6	PD-old-95-expired	df8ed9cf5759f5a07a82ec991f38d3790e683ce0
 346959	42740146-curtis-17	Senna corymbosa	Curtis's botanical magazine (No. 633) (8318301776).jpg	Fabaceae	caption	234450-2	SECO9	PD-old-70-expired	e47c0ba58aecae4c73147a5b5b6eb22e3c7a9b68
 350329	8755123-curtis-69	Maxillaria picta	Maxillaria picta - Brasiliorchis picta (as Maxillaria acutipetala) - Curtis' 69 (N.S. 16) pl. 3966 (1843).jpg	Orchidaceae	both	30156984-2	-	PD-old-100-expired	dcaff3d89d185c350e946460f6c3854905b1e1f2
 350367	8791836-curtis-75	Maxillaria setigera	Maxillaria setigera (as Maxillaria leptosepala) - Curtis' 75 (Ser. 3 no. 5) pl. 4434 (1849).jpg	Orchidaceae	both	643804-1	-	PD-old-100-expired	db75b568802f2088a6650f87d01be82cbbf3f137
 353873	43102686-curtis-19	Hillia parasitica	Curtis's botanical magazine (No. 721) (8447531363).jpg	Rubiaceae	caption	315606-2	HIPA4	PD-old-70-expired	0e0855eeb70507b9aea5abedf9cacb149ced08d5
 353959	43096614-curtis-21	Bignonia capreolata	Curtis's botanical magazine (No. 864) (8469926255).jpg	Bignoniaceae	caption	319109-2	BICA	PD-old-70-expired	8bef03b0899ee941e3528e7c418f07a530389aa7
+354523	758452-japonica	Tetradium ruticarpum	Rutaceae sp SZ21.png	Rutaceae	caption	909759-1	-	PD Old	60f92137f913cfd7f2d7fa7c6bc07e5cef4ebcd0
 360628	2406664-curtis-58	Schizanthus grahamii	Schizanthus grahamii.jpg	Solanaceae	both	817900-1	-	PD Old	02f7ec605c2cc7f43c807e964a24e33e8f0cd2dd
 361372	629274-curtis-24	Campanula alpina	Campanula alpina 1.jpg	Campanulaceae	title	139881-1	-	PD Old	32e1aa28493155e18283877b6fe4e7e7934acf14
 361423	5980088-lindman	Sparganium emersum	492 Sparganium simplex.jpg	Typhaceae	caption	836755-1	-	PD-old-95-expired	b64a768ac743326e2cff042c5d38d13a56e5eb19
@@ -669,10 +715,12 @@
 687636	9461758-curtis-141	Polystachya paniculata	Polystachya paniculata 141-8618.jpg	Orchidaceae	both	654468-1	-	PD Old	22346bf3765f17a1ce1ba54e3a555e69c0cd57bd
 690508	9454674-curtis-141	Primula pycnoloba	Primula pycnoloba 141-8612.jpg	Primulaceae	both	702495-1	-	PD Old	3a7543ae15f457b0a97c1d19b9aedaaef6452483
 696529	3022126-curtis-59	Coccoloba pubescens	Coccoloba pubescens PDold.jpg	Polygonaceae	both	62241-2	COPU	PD-old-100-expired	4e2d876e651913f9a8add5d522f21be13b412b3f
+698544	765794-japonica	Deutzia crenata	Deutzia crenata SZ6.png	Hydrangeaceae	both	790823-1	DECR	PD Old	57c612dd59d5f47f79f12047988945c4b2850f17
 701514	12227104-curtis-135	Cylindropuntia imbricata	Opuntia imbricata 135-8290.jpg	Cactaceae	caption	73870-2	CYIM2	PD-old-95-expired	e79c0a978025cb0c0212f085b45bd17a15f86b3c
 707229	20041842-cooke	Lactarius picinus	Lactarius picinus-Cooke.jpg	Russulaceae	both	col-3RS4T	2073	PD-old-100	1cfdf1fbb7d028804d759e7179b4a63a80602bf1
 709072	2481269-curtis-98	Treculia africana	Treculia africana.jpg	Moraceae	both	856719-1	TRAF2	PD-old-70-expired	03709fe32f7c9cac95af761665d61c6b2331d92a
 714471	43020608-curtis-54	Justicia ventricosa	Curtis's botanical magazine (Plate 2766) (8611166412).jpg	Acanthaceae	caption	51818-1	-	PD-old-70-expired	68a841dc23293c033eeacd2aef4f38b7d22371b6
+716921	777346-japonica	Hydrangea involucrata	Hydrangea involucrata SZ63.png	Hydrangeaceae	both	791614-1	-	PD Old	b7e5c42c82a91fcd2ff6e9a337b90be608e80fb9
 722799	43118435-curtis-58	Rhipsalis baccifera	Curtis's botanical magazine (Plate 3080) (8411493896).jpg	Cactaceae	caption	219250-2	RHBA2	PD-old-70-expired	e25f1ec448a9def77a923504841be454de4e9b20
 749322	8856258-curtis-83	Papilionanthe vandarum	Papilionanthe vandarum (as Aerides cylindrica) - Curtis' 83 (Ser. 3 no. 13) pl. 4982 (1857).jpg	Orchidaceae	both	649875-1	-	PD-old-100-expired	a8b9128957d61fe16fd1739f4309f44ea9c59a79
 749327	8876086-curtis-85	Vanda testacea	Vanda testacea (as Aerides wightiana or Aerides wightianum) - Curtis' 85 (Ser. 3 no. 15) pl. 5138 (1859).jpg	Orchidaceae	both	661085-1	-	PD-old-100-expired	c918923d93d5c07fa01100dca0b3bf7f5afdc58c
@@ -702,6 +750,7 @@
 906848	8816142-curtis-78	Dendrobium polyanthum	Dendrobium polyanthum (as Dendrobium cretaceum) - Curtis' 78 (Ser. 3 no. 8) pl. 4686 (1852).jpg	Orchidaceae	both	628303-1	-	PD-old-100-expired	737deedc9e9a470bfefd1b4f1c7ff29c67cc8b81
 906878	8814401-curtis-78	Dendrobium transparens	Dendrobium transparens - Curtis' 78 (Ser. 3 no. 8) pl. 4663 (1852).jpg	Orchidaceae	both	628795-1	-	PD-old-100-expired	7901650ac07c9d584b43923d0b094f3400a205b3
 907953	8813741-curtis-78	Coelogyne cumingii	Coelogyne cumingii - Curtis' 78 (Ser. 3 no. 8) pl. 4645 (1852).jpg	Orchidaceae	both	623831-1	-	PD-old-100-expired	47f05d01fc70fcfc7450a05b0b39ecdccc7a7e14
+979637	3368158-wallich	Jackiopsis ornata	Plantae Plate293.jpg	Rubiaceae	caption	754594-1	-	PD Old	d597c5a4a7d6cdcdfd0a835868eac1e6afee93b6
 985382	9662464-curtis-146	Erica eugenea	Erica haroldiana 146-8835.jpg	Ericaceae	caption	328650-1	-	PD-old-95-expired	8c302335d2e73884ae40f525afbdbb8f77503523
 990932	41721240-kawahara	Apistus carinatus	Naturalis Biodiversity Center - RMNH.ART.223 - Apistus carinatus (Bloch and Schneider) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Apistidae	both	6383	-	PD-old-100-expired	80f38119943c1c7f7cde6af49e1cc86799589cae
 992641	12039536-curtis-139	Aloe marlothii	Aloe marlothii 139-8484.jpg	Asphodelaceae	both	529640-1	-	PD-old-95-expired	ffaa7eb341a79c32d6d8b8c26af8a697ad5eb91e
@@ -770,6 +819,7 @@
 1470447	8778029-curtis-71	Bulbophyllum careyanum	Bulbophyllum careyanum (spelled Bolbophyllum) - Curtis' 71 (Ser. 3 no. 1) pl. 4166 (1845).jpg	Orchidaceae	both	618531-1	-	PD-old-100-expired	260c35cc27b96ed520bc52f47e2cf0e4afe29cd1
 1470450	8822419-curtis-79	Bulbophyllum helenae	Bulbophyllum helenae (as Cirrhopetalum cornutum) - Curtis' 79 (Ser. 3 no. 9) pl. 4753 (1853).jpg	Orchidaceae	both	619089-1	-	PD-old-100-expired	a563bea3b5ae6929704c8451384580f5d01964bf
 1475388	35042132-curtis-49	Crotalaria longirostrata	Crotalaria longirostrata from Curtis s Botanical Magazine.jpg	Fabaceae	both	488407-1	CRLO3	PD Old	c9102b7c211b65451828b1b84d623734bf56f7bd
+1477590	765726-japonica	Daphne genkwa	Daphne genkwa SZ73.png	Thymelaeaceae	title	831227-1	-	PD Old	6b80d3da1e73f8b133e76da4ae91a0c20e4cd7f7
 1505678	8800114-curtis-75	Mormodes buccinator	Mormodes buccinator (as Mormodes lentiginosa) - Curtis' 75 (Ser. 3 no. 5) pl. 4455 (1849).jpg	Orchidaceae	both	644946-1	-	PD-old-100-expired	4eac077c4d916e691d94d0366c01d29955858e09
 1505680	8995228-curtis-96	Mormodes colossus	Mormodes colossus - Curtis' 96 (Ser. 3 no. 26) pl. 5840 (1870).jpg	Orchidaceae	both	644952-1	-	PD-old-100-expired	e53f708081012fa5792a9ba862cfc14950f9e500
 1505685	8812373-curtis-77	Mormodes hookeri	Mormodes hookeri (as Mormodes atropurpurea spelled atro-purpurea) - Curtis' 77 (Ser. 3 no. 7) pl. 4577 (1851).jpg	Orchidaceae	both	644964-1	-	PD-old-100-expired	b6f591886e6d3fa11fa823352089f25d1cb1841c
@@ -781,14 +831,17 @@
 1522401	41725814-kawahara	Parascolopsis inermis	Naturalis Biodiversity Center - RMNH.ART.366 - Scolopsis inermis (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Nemipteridae	caption	5860	-	PD-old-100-expired	0239198ccce305bf1e34e948008086395f641cfd
 1524299	255378-kohler	Palaquium gutta	Palaquium gutta - Köhler–s Medizinal-Pflanzen-099.jpg	Sapotaceae	title	60456374-2	PAGU2	PD Old	f71e97a2036ac757c06657cd57d15280e0b8ded2
 1532413	77385409-curtis-146	Fritillaria pontica	Fritillaria pontica 146-8865.jpg	Liliaceae	both	535278-1	-	PD-old-70-expired	5f9126968326b67066e3cedc433c88522e09fd9d
+1533086	5814175-masclef	Gladiolus palustris	331 Gladiolus palustris Gand.jpg	Iridaceae	both	437708-1	-	PD-old-70-expired	f91d8b3dff62759b3912c2d90e8400dce3e8cb19
 1533149	43500318-curtis-1	Iris variegata	Iris variegata 1787.jpg	Iridaceae	both	439226-1	IRVA	PD-old-70-expired	c599474b255588d64b33454c49f0569ff109a460
 1533278	114441122-curtis-34	Petasites pyrenaicus	Petasites pyrenaicus - Curtis’s Botanical Magazine - Vol. 34 - t. 1388 original.jpg	Asteraceae	title	942865-1	-	PD-old-70-expired	910fe163199401675af68c7486efe210ac1007fa
 1534765	3661588-curtis-77	Sobralia decora	Sobralia sessilis (= decora) - Curtis v. 77 ser. 3 (1851) pl. 4570.jpg	Orchidaceae	caption	657877-1	-	PD-old-100-expired	4bcfc802931e6e2776e99f72252bd17c949fff30
 1534767	3658154-curtis-78	Sobralia macrophylla	Sobralia macrophylla (= chlorantha- - Curtis v. 78 pl .4682.jpg	Orchidaceae	both	657915-1	-	PD-old-100-expired	56332a2ac278916fe55880f618385170b2b09a2c
+1539870	768220-japonica	Weigela floribunda	Weigela floribunda SZ32.png	Caprifoliaceae	title	60463212-2	WEFL	PD Old	752637442e0ee2b5fb9cbf2a14c0812a96efa059
 1550661	41739166-kawahara	Gomeza bicornis	Naturalis Biodiversity Center - RMNH.ART.878 - Gomeza bicornis - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Corystidae	both	col-3GS8P	1108	PD-old-100-expired	8ffd60ba46ef95b8903ed81f122db8ce4fcbf721
 1565488	41714965-kawahara	Myra fugax	Naturalis Biodiversity Center - RMNH.ART.88 - Myra fugax - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Leucosiidae	both	col-456PB	1108	PD-old-100-expired	37dfe7fd390f1c26be981b36d6eb95295d137b84
 1578184	11397429-curtis-126	Pothos repens	Pothos repens CBM.png	Araceae	both	88350-1	-	PD-old-95-expired	c77ba95a33db2c8535e18bb7670dcc4bd7efa986
 1582848	20025875-cooke	Lactarius aspideus	Lactarius aspideus-Cooke.jpg	Russulaceae	both	col-3RRM5	2073	PD Old	2fb28a68e42349a42c4e178632402192968a7f97
+1604314	795353-japonica	Gynura japonica	Asteraceae sp SZ84.png	Asteraceae	caption	77063998-1	-	PD Old	673e2c30cbfdacc4ad2d4333c8f0a59342e99255
 1604578	41717885-kawahara	Lotella phycis	Naturalis Biodiversity Center - RMNH.ART.155 - Lotella phycis (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg	Moridae	both	23157	-	PD-old-100-expired	21276f39e81c503f63ec42fcd0fbbc6933869f53
 1617327	8813137-curtis-78	Cleisostoma filiforme	Cleisostoma filiforme (as Sarcanthus filiformis) - Curtis' 78 (Ser. 3 no. 8) pl. 4639 (1852).jpg	Orchidaceae	both	623453-1	-	PD-old-100-expired	e698e925170e32aa9bda7a5bb2967b2a52faf396
 1617334	8889523-curtis-86	Cleisostoma parishii	Cleisostoma parishii (as Sarcanthus parishii) - Curtis' 86 (Ser. 3 no. 16) pl. 5217 (1860).jpg	Orchidaceae	both	623517-1	-	PD-old-100-expired	bc6ef345f7e8d1809bcea02f33044ddb9acfd48c
@@ -964,6 +1017,7 @@
 3852508	8779269-curtis-72	Mormodes cartonii	Mormodes cartonii (spelled Mormodes cartoni) - Curtis' 72 (Ser. 3 no. 2) pl. 4214 (1846).jpg	Orchidaceae	both	644948-1	-	PD-old-100-expired	f6ceacf141d6a56590863c45e4ad328812881658
 3854844	12806838-curtis-136	Neoglaziovia concolor	Neoglaziovia concolor CBM.png	Bromeliaceae	both	168561-2	-	PD-old-95-expired	60c8ab6edbc4bc3247d07c98dc36223cb7a3c243
 3858618	9462482-curtis-141	Ornithoboea lacei	Ornithoboea lacei 141-8627.jpg	Gesneriaceae	both	382044-1	-	PD Old	36f576697042e863ef10a2e794d8807e6ecc6bad
+3866090	11863455-wallich	Pinalia leucantha	Pinalia leucantha as Eria alba - Nathaniel Wallich - Plantae Asiaticae Rariores - vol. II plate 197 (1831).jpg	Orchidaceae	both	651535-1	-	PD-old-100-expired	3c1ec6f0c5c742a5caff29ae579918d45702b065
 3884421	45336137-curtis-66	Stevia breviaristata	Stevia breviaristata-Curtis's.jpg	Asteraceae	caption	251270-1	-	PD-old-100-expired	109e8988a59da6ad08df4597b333a592890aa5c1
 3888783	9495050-curtis-70	Thunbergia chrysops	Thunbergia chrysops Bot. Mag. 70. 4119. 1844.jpg	Acanthaceae	title	56226-1	-	PD-old-100-expired	d7ccc2428a1b0c6e55e26e83cf8fc8130a4115c4
 3889194	8776763-curtis-70	Tolumnia guttata	Tolumnia guttata (as Oncidium tricolor) - Curtis' 70 (N.S. 17) pl. 4130 (1844).jpg	Orchidaceae	both	979445-1	-	PD-old-100-expired	81c3a5c7bc53eea7a395de8127e8eaaf990d4731

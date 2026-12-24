@@ -17,11 +17,20 @@ function paintedCatalog(){
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
 const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
+ florajaponica:'japonica',sieboldandzuccarini:'japonica',masclef:'masclef',amedeemasclef:'masclef',atlasdesplantesdefrance:'masclef',wallich:'wallich',plantaeasiaticaerariores:'wallich',
  cooke:'cooke',mordecaicubittcooke:'cooke',illustrationsofbritishfungi:'cooke',
  kawahara:'kawahara',kawaharakeiga:'kawahara',keiga:'kawahara',naturalis:'kawahara',
  thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',
  bilderurnordensflora:'lindman',lindman:'lindman',curtissbotanicalmagazine:'curtis',curtisbotanicalmagazine:'curtis',
  botanicalmagazine:'curtis',thebotanicalmagazine:'curtis',curtis:'curtis'}
+// Use the same artist or AI marking in the card and the full-size viewer.
+function plateOrigin(credit){
+ const collection=plateSource(credit)
+ if(collection==='eon')return 'Eon · AI'
+ if(credit[0]==='commons')return printSources[collection]
+ if(collection==='flora'||collection==='batava')return museumAlbums[collection]+' · '+credit[1].split('-')[1]
+ return museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
+}
 function matchesPlate(p,term){
  if(Object.hasOwn(sourceTerms,term))return plateSource(p.credit)===sourceTerms[term]
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
@@ -125,11 +134,7 @@ function openMuseum(initial=''){
    detail.textContent=alias?'Shares plate with '+p.latin:p.latin===p.display?p.category:p.latin
    const source=document.createElement('span')
    source.className='plateOrigin'
-   const collection=plateSource(p.credit)
-   source.textContent=collection==='eon'?'Eon · AI':
-    p.credit[0]==='commons'?printSources[collection]:
-    isMuseumSheet(p.tile)?museumAlbums[collection]+' · '+p.credit[1].split('-')[1]:
-    museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
+   source.textContent=plateOrigin(p.credit)
    button.append(art,name,detail,source)
    button.onclick=()=>select(alias||p)
    grid.append(button)
@@ -192,7 +197,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const [,latin,display,,,credit,field]=museumPortraits[id]
  const album=credit?.[0],origin=museumAlbums[album]||'Eon'
  const scan=isMuseumSheet(tile)&&engravingInfo(credit)
- const name=scan?scan.name:origin
+ const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
  const url=scan?scan.url:field?.[1]||taxonURL(id)
  const link=scan?(album==='flora'?'Library scan':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
  const dialog=document.createElement('dialog')

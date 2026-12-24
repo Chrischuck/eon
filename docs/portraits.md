@@ -22,6 +22,8 @@ Use **Collections** in the museum filter to browse by book, artist or archive. C
 
 **Flora Batava** adds Dutch botanical prints. Open the credit links to compare the original illustration, its [documented identification](../assets/museum/albums/batava/records.tsv) and the reference copy held by the National Library of the Netherlands. [Rebuild these matches](museum-batches.md#check-flora-batava) with the same local name indexes.
 
+The [giant bellflower](https://chrischuck.github.io/eon/?view=museum&filter=239410) and [fairy slipper](https://chrischuck.github.io/eon/?view=museum&filter=78714) now use Lindman’s plates. Their flowers are clearer in those drawings. When the source has a white margin, the importer estimates the amount of ink at the edge and removes the paper there. It preserves pale petals and white markings within the image.
+
 A painting and a location are checked separately. Every NCBI entry with a dedicated plate has its own [geographic evidence or historical range](geography.md). A shared illustration never supplies a location by itself.
 
 Most plates are AI illustrations. Arcadia Science supplies scientific illustrations. See the [source and license guide](sources.md#museum-illustration-credits). When a field note is available, open **Species reference** in Evolution Studio to compare the markings with the source. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.

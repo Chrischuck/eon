@@ -163,6 +163,11 @@ export function plantMatches(dir,{n,ranks,label,record,path:lineage},already){
   return row
  }).filter(r=>!r.why)
  for(const row of candidates.sort((a,b)=>order.indexOf(a.method)-order.indexOf(b.method))){
+  // Lindman shows the bellflower's blossoms and a more complete view of
+  // the fairy slipper. Keep the same choice on a clean, empty rebuild.
+  if((row.id===239410&&row.slug==='0085-1763')||(row.id===78714&&row.slug==='s0099-1865')){
+   skip(row.file,'use the flowering specimen from Nordens Flora');continue
+  }
   if(already.has(row.id)){skip(row.file,'existing Eon plate');continue}
   if(chosen.has(row.id)){skip(row.file,'another sheet for this species');continue}
   chosen.add(row.id)

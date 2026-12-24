@@ -22,6 +22,9 @@ const heldPages=new Map([
  [37526332,'historical homonym needs review'],
  [10866938,'verify the corrected determination in volume 110'],
  [9444961,'verify the corrected determination in volume 104'],
+ // The chamber and inflorescence on the first plate are shown in pieces.
+ // The two Curcuma plates truncate their leaves at the engraved border.
+ [6607951,'sectioned inflorescence'],[10567471,'cropped foliage'],[10572898,'cropped foliage'],
  // Caps cropped at the left or right edge, or covered by a section.
  [20026073,'incomplete milkcap'],[20043718,'incomplete milkcap'],
  [20048352,'incomplete milkcap'],[20208831,'incomplete brittlegill'],
@@ -33,7 +36,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]

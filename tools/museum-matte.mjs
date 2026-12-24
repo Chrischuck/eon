@@ -319,9 +319,26 @@ export function cutPrint(px,w,h,album,row){
  }
  const guide=outlines.get(row.slug)
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide):inkMask(px,paper,w,h,album,row,watercolour,fish)
+ if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
  return finishPrint(paper,w,h,watercolour||!!guide,fish,matte,l,r,t,b)
 }
 
+// Keep the colored sprig without its overlapping pencil study.
+const coloredSprigs=new Set([
+ '753635-japonica', // Acer buergerianum
+ '756433-japonica', // Aralia cordata
+ '815200-japonica', // Castanopsis cuspidata
+ '764663-japonica', // Cornus officinalis
+ '767915-japonica', // Deutzia gracilis
+ '770165-japonica', // Distylium racemosum
+ '772763-japonica', // Forsythia suspensa
+ '758452-japonica', // Tetradium ruticarpum
+ '785777-japonica', // Lilium callosum
+ '795309-japonica', // Nageia nagi
+ '815137-japonica', // Prunus tomentosa
+ '815144-japonica', // Pterocarya rhoifolia
+ '770128-japonica', // Weigela hortensis
+])
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const score=paperField(paper,w,h,watercolour)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
@@ -359,6 +376,13 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
    if(paper[j*4]>paper[j*4+1]+2||x<.032*w||y>.78*h)score[j]=0
   }
  }
+ if(coloredSprigs.has(row.slug)){
+  for(let j=0;j<score.length;j++){
+   const k=j*4,r=paper[k],g=paper[k+1],b=paper[k+2],light=Math.min(r,g,b)
+   const pigment=Math.max(r,g,b)-light
+   if(light>115&&pigment<22)score[j]=Math.round(score[j]*clamp((pigment-7)/15))
+  }
+ }
  if(album==='flora')removeScale(paper,w,h,score)
  if(row.slug==='8950-thome'){
   for(let y=Math.floor(.654*h);y<h;y++)for(let x=Math.ceil(.70*w);x<w;x++)score[y*w+x]=0
@@ -376,6 +400,37 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug)
  if(colour)trimContour(matte,colour,w,h)
  return {matte,l,r,t,b}
+}
+
+// Scans are already anti-aliased against the paper. At an outside edge,
+// estimate the fraction of pigment in the mixed pixel from a nearby paper
+// sample and the next intact stroke. On navy, carrying that paper color
+// into the final image would leave a bright outline. Ignore highlights,
+// pale petals and isolated lines where no inward sample supports a blend.
+export function releasePaper(px,matte,w,h,l,r,t,b){
+ const dirs=[1,-1,w,-w,1+w,1-w,w-1,-w-1]
+ const alpha=matte.slice(),sample=Buffer.from(px)
+ for(let y=Math.max(1,t);y<=Math.min(h-2,b);y++)for(let x=Math.max(1,l);x<=Math.min(w-2,r);x++){
+  const i=y*w+x,k=i*4
+  if(!alpha[i]||px[k]+px[k+1]+px[k+2]<325)continue
+  let weight=0,opacity=1,inside=0
+  for(const d of dirs){
+   if(alpha[i+d]>64||alpha[i-d]<222)continue
+   const a=(i+d)*4,z=(i-d)*4
+   if(Math.min(px[a],px[a+1],px[a+2])<181)continue
+   const dr=px[a]-sample[z],dg=px[a+1]-sample[z+1],db=px[a+2]-sample[z+2]
+   if(dr+dg+db<130)continue
+   const red=px[a]-px[k],green=px[a+1]-px[k+1],blue=px[a+2]-px[k+2]
+   const part=(red*dr+green*dg+blue*db)/(dr*dr+dg*dg+db*db)
+   if(part<0||part>.9)continue
+   const error=Math.hypot(red-part*dr,green-part*dg,blue-part*db)
+   const score=clamp((45-error)/25)*clamp((dr+dg+db-130)/145)*(1-part)
+   if(score>weight){weight=score;opacity=part;inside=z}
+  }
+  if(!weight)continue
+  for(let c=0;c<3;c++)px[k+c]=Math.round(px[k+c]*(1-weight)+sample[inside+c]*weight)
+  matte[i]=Math.min(alpha[i],Math.round(255*Math.max(.18,opacity,1-weight)))
+ }
 }
 
 function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b){
@@ -411,6 +466,46 @@ function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b){
 
 // A transparent margin alone does not make a transparent specimen. Reject a
 // white page inset inside a clear WebP as well as a fully opaque background.
+// In a botanical print a small explanatory figure can touch the main
+// plant. Its corners can survive extraction even when every outer margin
+// is transparent. Look for adjacent straight edges and a filled interior.
+function insetPanel(data,w,h,l,r,t,b){
+ const run=Math.max(15,Math.ceil(Math.max(b-t,r-l)*.062))
+ const stride=w*4
+ function corner(i,step,down){
+  // Demand support along both edges. Allow two soft pixels at the corner.
+  let side=0,filled=0,pale=0
+  for(let k=0;k<run;k++){
+   const j=i+k*down
+   if(data[j]>=140&&data[j-step]<128)side++
+   if(data[j+(run-1)*step]>=140&&data[j+(run>>1)*step]>=140)filled++
+   // Straight cuts at a stem or waterline are common in nature prints.
+   // A sheet has a broad, consistently pale area behind the figure.
+   for(let q=1;q<run;q+=3){
+    const p=j+q*step
+    const low=Math.min(data[p-3],data[p-2],data[p-1]),high=Math.max(data[p-3],data[p-2],data[p-1])
+    if(low>162&&high-low<42)pale++
+   }
+  }
+  return side>=run-2&&filled>=run-2&&pale>run*Math.ceil((run-1)/3)*.58
+ }
+ for(let y=Math.max(t,2);y<=Math.min(h-3,b);y++){
+  let up=0,down=0
+  for(let x=l;x<=r;x++){
+   const i=y*stride+x*4+3
+   if(data[i]<156){up=down=0;continue}
+   up=data[i-2*stride]<72?up+1:0
+   down=data[i+2*stride]<72?down+1:0
+   if(up>=run||down>=run){
+    const dy=up>=run?stride:-stride
+    if(y+(run-1)*Math.sign(dy)<0||y+(run-1)*Math.sign(dy)>=h)continue
+    if(x<=w-3&&corner(i,-4,dy)||x>=run+1&&corner(i-(run-1)*4,4,dy))return true
+   }
+  }
+ }
+ return false
+}
+
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
  let l=w,t=h,r=-1,b=-1,visible=0,clear=0,edge=0,open=0
@@ -426,6 +521,7 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(visible>w*h*.005,'Blank painting for '+name)
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
  assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
+ assert.ok(!insetPanel(data,w,h,l,r,t,b),'Inset panel on '+name)
 }
 
 // Bird Album exports a roughly ten-pixel white sticker edge on a 1070 px

@@ -17,10 +17,20 @@ from urllib.parse import urlencode, urlsplit
 import journey_catalog as c
 
 BOOKS = {
+    'japonica': 'Flora Japonica',
+    'masclef': 'Atlas des plantes de France',
+    'wallich': 'Plantae Asiaticae Rariores',
     'raver': 'Duane Raver',
     'thome': 'Thomé, Flora von Deutschland',
     'kohler': 'Köhlers Medizinal-Pflanzen',
     'lindman': 'Bilder ur Nordens Flora',
+}
+# A collection name alone is insufficient for these historical atlases.
+# Use the creator or publisher credit recorded on each source file.
+FLORA_CREDITS = {
+    'japonica': r'Philipp Franz von Siebold and Joseph Gerhard Zuccarini',
+    'masclef': r'Amédée Masclef',
+    'wallich': r'Nathaniel (?:Wolff )?Wallich.*|Wallich, N[.].*|Vishnupersaud',
 }
 COLLECTIONS = {
     'cooke': 'Illustrations of British Fungi (Hymenomycetes), to serve as an atlas to the "Handbook of British Fungi"',
@@ -55,7 +65,7 @@ def pages(directory, title, fetch):
     tag = hashlib.sha256(title.encode()).hexdigest()[:12]
     continuation = {}
     seen = set()
-    for i in range(1, 32):
+    for i in range(1, 65):
         query = dict(dutch['QUERY'], gcmtitle='Category:' + title, gcmlimit=40, **continuation)
         file = directory / f'scan-{tag}-{i}.json'
         raw = json.loads(dutch['get'](file, dutch['API'] + '?' + urlencode(query), fetch))
@@ -94,6 +104,8 @@ def candidate(page, book, category):
         return
     if any(re.search(r'(disputed|deletion requests|misidentified|unidentified |wrong species)', g, re.I)
            for g in groups):
+        return
+    if book in FLORA_CREDITS and not re.fullmatch(FLORA_CREDITS[book], label(get('Artist'))):
         return
     if animal:
         if ('Media donated by Naturalis Biodiversity Center' not in groups or

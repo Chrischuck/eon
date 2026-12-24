@@ -13,7 +13,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,releasePaper,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -36,6 +36,9 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const {image}=cutPrint(pixels,w,h,'commons',{slug:'1234-raver'})
  const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
  checkPlateMask(data,info,'clear')
+ const inset=Buffer.from(data)
+ for(let y=17;y<54;y++)for(let x=15;x<58;x++)inset.writeUInt32BE(0xf9f5eeff,(y*info.width+x)*4)
+ assert.throws(()=>checkPlateMask(inset,info,'cropped study'),/Inset panel/)
  const original=printSignature(data,info,'first')
  const lighter=Buffer.from(data)
  for(let i=0;i<lighter.length;i+=4)lighter[i]=Math.min(255,lighter[i]+5)
@@ -46,6 +49,23 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const center=(Math.floor(info.height/2)*info.width+Math.floor(info.width/2))*4
  assert.equal(data.readUInt32BE(center),0xffffffff,'White markings must remain opaque')
  assert.throws(()=>cutPrint(Buffer.alloc(w*h*4,255),w,h,'flora',{slug:'1234-1810'}),/No distinct specimen/)
+}
+
+// A partially covered scan pixel should bring pigment, not paper, to
+// the navy gallery. Keep a white marking deeper inside the same subject.
+{
+ const w=50,h=31,data=Buffer.alloc(w*h*4,255),alpha=Buffer.alloc(w*h)
+ for(let y=9;y<=21;y++)for(let x=10;x<=40;x++){
+  const i=y*w+x
+  data.writeUInt32BE(x===10?0xcbdacfff:x===27?0xffffffff:0x325741ff,i*4)
+  alpha[i]=255
+ }
+ const y=16*w
+ releasePaper(data,alpha,w,h,10,40,9,21)
+ assert.ok(alpha[y+10]<120&&data[(y+10)*4]<120)
+ assert.equal(alpha[y+27],255)
+ assert.equal(data.readUInt32BE((y+27)*4),0xffffffff)
+ assert.equal(data.readUInt32BE((y+11)*4),0x325741ff)
 }
 
 // The outline guide follows a printed edge on grey paper, preserving

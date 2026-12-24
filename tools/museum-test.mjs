@@ -33,6 +33,11 @@ try{
   await page.waitForTimeout(200)
   assert(await page.evaluate(()=>$('panel').scrollWidth<=$('panel').clientWidth+1))
   await page.screenshot({path:'sources/museum/gallery'+width+'.png'})
+  for(const [book,term,min] of [['Flora Japonica','Flora Japonica',41],['Atlas des plantes de France','Masclef',7],['Plantae Asiaticae Rariores','Wallich',4]]){
+   await page.fill('#plateQuery',term)
+   assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
+   assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
+  }
   await page.fill('#plateQuery','Travancore tortoise')
   assert.equal(await page.locator('.plateChoice').count(),1)
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'260633')
@@ -110,6 +115,9 @@ try{
    await page.getByRole('button',{name:'Enlarge plate'}).click()
    await page.waitForSelector('.printTools button:enabled')
    const art=page.locator('.printMedia '+kind)
+   const heading=await page.innerText('.printHeading small')
+   if(latin==='Iris persica')assert.doesNotMatch(heading,/ · AI/)
+   else assert.match(heading,/ · AI$/)
    assert((await art.getAttribute(kind==='img'?'alt':'aria-label')).includes(latin))
    if(kind==='canvas')assert(await art.evaluate(el=>getComputedStyle(el).filter.includes('cutout')))
    if(width)assert.equal(await art.evaluate(el=>el.naturalWidth),width)
