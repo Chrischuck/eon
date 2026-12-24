@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {traceSpecimen} from './museum-contours.mjs'
 import {outlines} from './museum-outlines.mjs'
-import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles} from './museum-regions.mjs'
+import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
@@ -233,8 +233,15 @@ function selectSubject(score,w,h,fish,slug){
  // box of the plant. Use distances to ink, not distances to rectangles.
  const nearby=new Uint8Array(n),eligible=new Uint8Array(id+1)
  for(const p of parts)if(p.mass>Math.max(10,first.mass*.00065))eligible[p.id]=1
+ const shoot=shoots.get(slug)
+ if(shoot){
+  const [x,y]=shoot
+  const part=labels[Math.floor(y*h)*w+Math.floor(x*w)]
+  assert.ok(eligible[part]&&part!==first.id,'Check separate flowering shoot '+slug)
+  keep[part]=1
+ }
  let last=0
- for(let j=0;j<n;j++)if(labels[j]===first.id){queue[last++]=j;nearby[j]=1}
+ for(let j=0;j<n;j++)if(keep[labels[j]]){queue[last++]=j;nearby[j]=1}
  for(let next=0;next<last;next++){
   const j=queue[next]
   if(nearby[j]>(fish?2:slug==='42739856-curtis-133'?22:5))continue
@@ -339,6 +346,81 @@ const coloredSprigs=new Set([
  '815144-japonica', // Pterocarya rhoifolia
  '770128-japonica', // Weigela hortensis
 ])
+// The engraver placed grayscale studies directly across colored branches.
+// Remove neutral hatching on these sheets only. Keep dark contours that
+// touch colored ink, and leave the interior of white flowers alone.
+const grayscaleStudies=new Set([
+ '5864907-blanco', // Canna indica
+ '5959163-blanco', // Pangium edule
+ '5994951-blanco', // Jatropha curcas
+ '6590115-blanco', // Arenga pinnata
+ '6593482-blanco', // Codiaeum variegatum
+ '761524-blanco', // Morinda citrifolia
+ '762346-blanco', // Senna occidentalis
+ '790455-blanco', // Senna alata
+ '940127-blanco', // Oroxylum indicum
+ '940148-blanco', // Aleurites moluccanus
+ '942495-blanco', // Clerodendrum chinense
+ '977689-blanco', // Abelmoschus moschatus
+ '1006106-blanco', // Luffa acutangula
+ '1222577-blanco', // Benincasa hispida
+ '1222604-blanco', // Crescentia alata
+ '1224653-blanco', // Peltophorum pterocarpum
+ '1273975-blanco', // Phaseolus lunatus
+ '5908216-blanco', // Maclura cochinchinensis
+ '5933178-blanco', // Pisonia aculeata
+ '5967818-blanco', // Osbeckia chinensis
+ '6210289-blanco', // Synedrella nodiflora
+ '6590353-blanco', // Pongamia pinnata
+ '6590597-blanco', // Coccinia grandis
+ '6592173-blanco', // Blumea balsamifera
+ '6593541-blanco', // Dendrobium anosmum
+ '6599155-blanco', // Amaranthus cruentus
+ '6601972-blanco', // Artocarpus ovatus
+ '6603677-blanco', // Delonix regia
+ '6605431-blanco', // Pterospermum semisagittatum
+ '6605454-blanco', // Artocarpus camansi
+ '998669-blanco', // Artocarpus altilis
+])
+function excludeStudies(score,paper,w,h){
+ const color=new Uint8Array(score.length)
+ for(let j=0;j<color.length;j++){
+  const i=4*j,r=paper[i],g=paper[i+1],b=paper[i+2]
+  color[j]=Math.max(r,g,b)-Math.min(r,g,b)
+ }
+ for(let j=w+1;j<score.length-w-1;j++){
+  if(score[j]<20||color[j]>24)continue
+  let local=0
+  for(let y=j-w;y<=j+w;y+=w)local=Math.max(local,color[y-1],color[y],color[y+1])
+  score[j]=Math.round(score[j]*clamp((Math.max(color[j],local*.70)-9)/14))
+ }
+}
+
+// A few yellowed sheets have a pronounced amber shadow near the binding.
+// The ink in the affected side margins is green. The center of the plant,
+// including warm-colored fruit, is outside these reviewed areas.
+const amberTop=new Set([
+ '9449-thome','8566-thome','8930-thome','9032-thome','9494-thome',
+ '9571-thome','9087-thome','9555031-hartinger','9555434-hartinger'
+])
+const greenMargin=new Set(['8689-thome','8948-thome','9449-thome'])
+function fadeBinding(score,paper,w,h,slug){
+ const margin=greenMargin.has(slug)
+ const top=amberTop.has(slug)
+ if(!margin&&!top)return
+ for(let y=0;y<h;y++){
+  const edge=top&&y<h*.08
+  if(!edge&&!margin)break
+  const end=edge?w:Math.ceil(.245*w)
+  for(let x=0;x<end;x++){
+   const j=y*w+x
+   if(score[j]<20)continue
+   const i=j*4,r=paper[i],g=paper[i+1],b=paper[i+2]
+   if(edge&&r>168&&g>126&&b>53&&r-g>13&&g-b>=27)score[j]=0
+   else if(margin&&x<w*.245&&r>=g+3)score[j]=Math.round(score[j]*clamp((13-r+g)/10))
+  }
+ }
+}
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const score=paperField(paper,w,h,watercolour)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
@@ -383,6 +465,8 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
    if(light>115&&pigment<22)score[j]=Math.round(score[j]*clamp((pigment-7)/15))
   }
  }
+ if(grayscaleStudies.has(row.slug))excludeStudies(score,paper,w,h)
+ fadeBinding(score,paper,w,h,row.slug)
  if(album==='flora')removeScale(paper,w,h,score)
  if(row.slug==='8950-thome'){
   for(let y=Math.floor(.654*h);y<h;y++)for(let x=Math.ceil(.70*w);x<w;x++)score[y*w+x]=0
@@ -506,6 +590,29 @@ function insetPanel(data,w,h,l,r,t,b){
  return false
 }
 
+// Warm, aged paper can leave a thin discolored strip at a cut edge even
+// without a complete rectangle. A long, perfectly straight pale margin on
+// the very outside of the specimen calls for another pass through review.
+function paperStrip(data,w,l,r,t,b){
+ const run=Math.max(34,Math.ceil(Math.max(b-t,r-l)*.15))
+ const line=(i,step,inward,length)=>{
+  const edge=j=>+(data[j]>=93&&data[j-inward]<65&&data[j-3]>=176&&data[j-2]>=136&&data[j-1]>=48)
+  let found=0
+  for(let a=0;a<length;a++,i+=step){
+   found+=edge(i)
+   if(a>=run)found-=edge(i-run*step)
+   if(found>=run*.55)return true
+  }
+  return false
+ }
+ const stride=4*w
+ for(let k=0;k<3;k++){
+  if(line((t+k)*stride+4*l+3,4,stride,r-l+1)||line((b-k)*stride+4*l+3,4,-stride,r-l+1)||
+     line(t*stride+4*(l+k)+3,stride,4,b-t+1)||line(t*stride+4*(r-k)+3,stride,-4,b-t+1))return true
+ }
+ return false
+}
+
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
  let l=w,t=h,r=-1,b=-1,visible=0,clear=0,edge=0,open=0
@@ -522,6 +629,7 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
  assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
  assert.ok(!insetPanel(data,w,h,l,r,t,b),'Inset panel on '+name)
+ return {straightMargin:paperStrip(data,w,l,r,t,b)}
 }
 
 // Bird Album exports a roughly ten-pixel white sticker edge on a 1070 px

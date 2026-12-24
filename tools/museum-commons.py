@@ -17,6 +17,8 @@ from urllib.parse import urlencode, urlsplit
 import journey_catalog as c
 
 BOOKS = {
+    'hartinger': 'Atlas der Alpenflora',
+    'blanco': 'Flora de Filipinas',
     'japonica': 'Flora Japonica',
     'masclef': 'Atlas des plantes de France',
     'wallich': 'Plantae Asiaticae Rariores',
@@ -28,6 +30,8 @@ BOOKS = {
 # A collection name alone is insufficient for these historical atlases.
 # Use the creator or publisher credit recorded on each source file.
 FLORA_CREDITS = {
+    'hartinger': r'Anton Hartinger|Dalla Torre, K[.] W[.] von; Deutscher Alpenverein .*',
+    'blanco': r'Francisco Manuel Blanco .*|Fr[.] Manuel Blanco .*',
     'japonica': r'Philipp Franz von Siebold and Joseph Gerhard Zuccarini',
     'masclef': r'Amédée Masclef',
     'wallich': r'Nathaniel (?:Wolff )?Wallich.*|Wallich, N[.].*|Vishnupersaud',
@@ -200,17 +204,49 @@ def candidate(page, book, category):
                 basis=source, url=url, kind=kind, original=image['sha1'], caption=caption[:240])
 
 
+def title_taxon(row):
+    """The printed binomial may differ from a modern identification."""
+    if row['book'] in ('blanco', 'hartinger') and row['basis'] == 'caption':
+        old = re.match(r'(' + BINOMIAL + r') (?:Atlas Alpenflora|Blanco)', row['title'])
+        if old:
+            return old[1]
+    return None
+
+
+def conflicting_editions(rows):
+    # Cropped, retouched and original scans of a plate can be catalogued
+    # under different species. Stop before choosing one of those scans.
+    by_plate = defaultdict(list)
+    for row in rows:
+        if row['book'] == 'blanco':
+            number = re.search(r'Blanco(\d+[.]\d+[a-z]?)\b', row['title'])
+            if number:
+                by_plate[number[1]].append(row)
+    return {r['page'] for group in by_plate.values()
+            if len({r['latin'] for r in group}) > 1 for r in group}
+
+
+def quality(row):
+    """Choose one rendition for review when Commons has several editions."""
+    title = row['title'].lower()
+    return (row['basis'] == 'caption', 'original' in title, 'clean' not in title,
+            row['kind'] != 'png', row['basis'] != 'both', row['page'])
+
+
 def sources(folder, through, fetch, collections=False):
     folder.mkdir(parents=True, exist_ok=True)
     result, seen = [], set()
     for book, title in volumes(through, collections):
         count = 0
+        start = len(result)
         for row in pages(folder, title, fetch):
             count += 1
             item = candidate(row, book, title)
             if item and item['page'] not in seen:
                 result.append(item)
                 seen.add(item['page'])
+        if book in ('hartinger', 'blanco'):
+            result[start:] = sorted(result[start:], key=quality)
         print(book, count, 'files', len(result), 'cumulative candidate labels', flush=True)
     return result
 
@@ -273,7 +309,9 @@ def catalogue_names(archive, wanted):
 def prepare(rows, folder, kew, usda, fish, archive=None):
     plant = runpy.run_path(str(HERE / 'museum-flora.py'))
     wanted = {row['latin'] for row in rows}
-    taxa = plant['plant_names'](kew, wanted)['taxa']
+    printed = {title_taxon(row) for row in rows} - {None}
+    conflicts = conflicting_editions(rows)
+    taxa = plant['plant_names'](kew, wanted | printed)['taxa']
     us_names = plant['common_names'](usda)
     fish_names = checklist(fish, wanted)
     needed = {row['latin'] for row in rows if row['book'] in COLLECTIONS}
@@ -283,6 +321,9 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
     output, rejected = [], Counter()
     for row in rows:
         name = row['latin']
+        if row['page'] in conflicts:
+            rejected['conflicting plate labels'] += 1
+            continue
         animal = row['book'] in ('raver', 'kawahara')
         fungus = row['book'] == 'cooke'
         root = 4751 if fungus else 33208 if animal else 58023
@@ -324,6 +365,12 @@ def prepare(rows, folder, kew, usda, fish, archive=None):
             if any(t['family'] != family or t['accepted'] != known['id'] for t in local):
                 rejected['ambiguous botanical name'] += 1
                 continue
+            earlier = title_taxon(row)
+            if earlier:
+                previous = {t['accepted'] for t in taxa.get(earlier, []) if t['rank'] == 'Species'}
+                if previous != {known['id']}:
+                    rejected['unverified historical label'] += 1
+                    continue
             key = known['key']
             choices = [n for n in us_names.get(name, []) if n['family'] == family]
             if len(choices) == 1 and choices[0]['english'] != name:

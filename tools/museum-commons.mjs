@@ -16,6 +16,14 @@ const unresolved=new Set(['Micropterus salmoides','Rubus fruticosus'])
 // different Acianthera species. Both source pages remain outside the atlas.
 // Other ambiguous historical determinations need independent confirmation.
 const heldPages=new Map([
+ // The two scans use one engraving with different accepted names.
+ [9530345,'conflicting Alyssum identification'],[42714405,'conflicting Alyssum identification'],
+ [9554769,'blossoms at edge of crop'],[9554770,'flower head cut off at top of sheet'],
+ // The same plate was assigned to two different magnolias.
+ [5744572,'conflicting magnolia identification'],[925197,'conflicting magnolia identification'],
+ [5744568,'conflicting magnolia identification'],
+ // These sheets show a frond segment and a separate black and white study.
+ [6593150,'frond segment only'],[1605466,'frond segment only'],[6593166,'frond segment only'],
  [2957944,'conflicting orchid identification'],[8751840,'conflicting orchid identification'],
  [43020826,'fruit sections without the parent plant'],
  [8782112,'caption reports a historical misidentification'],
@@ -36,7 +44,7 @@ const heldPages=new Map([
 ])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|kawahara|cooke|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]

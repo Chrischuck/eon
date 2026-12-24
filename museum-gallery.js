@@ -18,6 +18,7 @@ function paintedCatalog(){
 }
 const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
  florajaponica:'japonica',sieboldandzuccarini:'japonica',masclef:'masclef',amedeemasclef:'masclef',atlasdesplantesdefrance:'masclef',wallich:'wallich',plantaeasiaticaerariores:'wallich',
+ atlasderalpenflora:'hartinger',hartinger:'hartinger',antonhartinger:'hartinger',floradefilipinas:'blanco',blanco:'blanco',franciscomanuelblanco:'blanco',
  cooke:'cooke',mordecaicubittcooke:'cooke',illustrationsofbritishfungi:'cooke',
  kawahara:'kawahara',kawaharakeiga:'kawahara',keiga:'kawahara',naturalis:'kawahara',
  thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',

@@ -33,7 +33,7 @@ try{
   await page.waitForTimeout(200)
   assert(await page.evaluate(()=>$('panel').scrollWidth<=$('panel').clientWidth+1))
   await page.screenshot({path:'sources/museum/gallery'+width+'.png'})
-  for(const [book,term,min] of [['Flora Japonica','Flora Japonica',41],['Atlas des plantes de France','Masclef',7],['Plantae Asiaticae Rariores','Wallich',4]]){
+  for(const [book,term,min] of [['Atlas der Alpenflora','Anton Hartinger',87],['Flora de Filipinas','Blanco',167],['Flora Japonica','Flora Japonica',41],['Atlas des plantes de France','Masclef',7],['Plantae Asiaticae Rariores','Wallich',4]]){
    await page.fill('#plateQuery',term)
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)

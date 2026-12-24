@@ -22,6 +22,8 @@ Use **Collections** in the museum filter to browse by book, artist or archive. C
 
 **Flora Batava** adds Dutch botanical prints. Open the credit links to compare the original illustration, its [documented identification](../assets/museum/albums/batava/records.tsv) and the reference copy held by the National Library of the Netherlands. [Rebuild these matches](museum-batches.md#check-flora-batava) with the same local name indexes.
 
+[**Atlas der Alpenflora**](https://chrischuck.github.io/eon/?view=museum&filter=Hartinger) and [**Flora de Filipinas**](https://chrischuck.github.io/eon/?view=museum&filter=Blanco) include plants that the artists drew in sections. In [*Orchis spitzelii*](https://chrischuck.github.io/eon/?view=museum&filter=59349) you can see the flowering shoot beside the leaves and roots. The source link opens the full page with its additional studies.
+
 The [giant bellflower](https://chrischuck.github.io/eon/?view=museum&filter=239410) and [fairy slipper](https://chrischuck.github.io/eon/?view=museum&filter=78714) now use Lindman’s plates. Their flowers are clearer in those drawings. When the source has a white margin, the importer estimates the amount of ink at the edge and removes the paper there. It preserves pale petals and white markings within the image.
 
 A painting and a location are checked separately. Every NCBI entry with a dedicated plate has its own [geographic evidence or historical range](geography.md). A shared illustration never supplies a location by itself.

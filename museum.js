@@ -65,6 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons'}
 const printSources={
+ hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
  raver:'Duane Raver',kawahara:'Kawahara Keiga',cooke:'Mordecai Cubitt Cooke',thome:'Thomé',kohler:'Köhler',lindman:'Nordens Flora',curtis:'Curtis’s Botanical Magazine'
 }

@@ -9,6 +9,7 @@ import {onPaper,checkPrint} from './museum-albums.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {printSize} from './museum-regions.mjs'
 import {readPaintings} from './museum-art.mjs'
 
@@ -31,7 +32,7 @@ for(const other of albums)if(other!==album)for(const row of albumIndex(other).va
 const target=root+'/'+album
 fs.mkdirSync(root,{recursive:true})
 const work=fs.mkdtempSync(root+'/.build-'+album+'-')
-const issues=[],prepared=new Map()
+const issues=[],marginReview=[],signatures=[],prepared=new Map()
 let count=0,totalBytes=0
 async function encode(row){
  const file=path.join(dir,row.file)
@@ -91,7 +92,11 @@ async function encode(row){
   {quality:81,alphaQuality:55,effort:4}:{quality:85,alphaQuality:92,effort:4}
  const bytes=await subject.webp(options).toBuffer()
  const decoded=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
- checkPlateMask(decoded.data,decoded.info,row.latin)
+ const {straightMargin}=checkPlateMask(decoded.data,decoded.info,row.latin)
+ if(paper){
+  if(straightMargin)marginReview.push({id:row.id,slug:row.slug,name:row.latin})
+  signatures.push(printSignature(decoded.data,decoded.info,row.latin))
+ }
  fs.writeFileSync(work+'/'+row.id+'.webp',bytes,{flag:'wx'})
  totalBytes+=bytes.length
  prepared.set(row.id,{...row,hash:sha(bytes)})
@@ -105,7 +110,11 @@ try{
    assert.ok(old&&row&&old.latin===row.latin&&old.slug===row.slug&&old.display===row.display,'Metadata changed. Review '+key)
    const bytes=Buffer.from(encoded,'base64')
    fs.writeFileSync(work+'/'+key+'.webp',bytes,{flag:'wx'})
-   if(onPaper(album))assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
+   if(onPaper(album)){
+    assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
+    const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+    signatures.push(printSignature(data,info,old.latin))
+   }
    prepared.set(+key,old)
    totalBytes+=bytes.length
   }
@@ -117,6 +126,9 @@ try{
    if(++count%1000===0)console.log('Checked',count,'of',selected.length)
   }
  }))
+ // Check the complete album before changing any published file. The site
+ // audit repeats this across albums from the actual delivery assets.
+ if(onPaper(album))checkPrintReuse(signatures)
  const buckets=new Map(),lines=[],records=[]
  for(const [id,row] of [...prepared].sort((a,b)=>a[0]-b[0])){
   if(seen.has(row.hash)){
@@ -135,8 +147,9 @@ try{
  }
  const report='sources/'+album+'-import.json'
  fs.mkdirSync('sources',{recursive:true})
- fs.writeFileSync(report,JSON.stringify({reasons,issues,skipped},null,2)+'\n')
- console.log({included:lines.length,issues:issues.length,totalBytes,report})
+ marginReview.sort((a,b)=>a.id-b.id)
+ fs.writeFileSync(report,JSON.stringify({reasons,issues,marginReview,skipped},null,2)+'\n')
+ console.log({included:lines.length,issues:issues.length,marginReview:marginReview.length,totalBytes,report})
  assert.ok(lines.length&&previous.size===0,'Would drop '+previous.size+' published plates. Check source files and review '+report)
  function save(name,value){
   if(mode==='--check'){
