@@ -323,7 +323,34 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false){
   if(!outer&&(fish||end<holeSize||fillDetail(slug,queue,end,w,h)))
    for(let i=0;i<end;i++)matte[queue[i]]=255
  }
+ // Shell engravings share the fish thresholds, but their fine engraved
+ // spines must retain the original transparency.
+ if(fish&&!slug.includes('-shells-'))sealHighlights(matte,w,h,queue,seen)
  return {matte,l,r,t,b}
+}
+
+// Partly transparent strokes can form a dark seam around a restored fish
+// belly. Seal only weak ink enclosed by fully opaque pigment. A zero-alpha
+// pixel or a path to the exterior protects the entire gap.
+export function sealHighlights(matte,w,h,queue=new Uint32Array(w*h),seen=new Uint8Array(w*h)){
+ seen.fill(0)
+ const n=w*h
+ for(let j=0;j<n;j++){
+  if(seen[j]||!matte[j]||matte[j]===255)continue
+  let start=0,end=1,open=false
+  queue[0]=j;seen[j]=1
+  while(start<end){
+   const k=queue[start++]
+   if(k<w||k>=n-w||k%w===0||k%w===w-1){open=true;continue}
+   for(let d=0;d<4;d++){
+    const a=k+(d===0?-w:d===1?w:d===2?-1:1)
+    if(!matte[a]){open=true;continue}
+    if(seen[a]||matte[a]===255)continue
+    seen[a]=1;queue[end++]=a
+   }
+  }
+  if(!open)for(let i=0;i<end;i++)matte[queue[i]]=255
+ }
 }
 
 // Retain the enclosed white petals and bulbs in very light engravings.

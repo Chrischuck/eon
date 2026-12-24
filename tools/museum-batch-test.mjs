@@ -14,11 +14,12 @@ import {checkLilyProof,lilyURL,lilyCredits} from './museum-lilies.mjs'
 import {birdEvidence,albumIndex} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
+import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {suppressStudies,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {magazinePrint,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -192,6 +193,51 @@ async function exerciseReview(file){
  assert.deepEqual(plates.map(([id])=>id),['2'])
  assert.deepEqual(warnings,[['1','Rectangular backing for 1']])
  await assert.rejects(encodeSheet(atlas,ids),/Rectangular backing for 1/)
+}
+
+// A pale fish belly can have a thin translucent seam under the scales.
+// Leave the antialiased outline, open fin notches and true holes alone.
+{
+ const w=20,h=16,matte=new Uint8Array(w*h)
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++)matte[y*w+x]=255
+ for(let y=3;y<10;y++)matte[y*w+2]=117
+ for(let x=5;x<14;x++)matte[5*w+x]=85
+ matte[5*w+9]=208
+ matte[9*w+6]=0
+ matte[10*w+6]=142
+ for(let x=9;x<18;x++)matte[11*w+x]=128
+ const expected=matte.slice()
+ expected.fill(255,5*w+5,5*w+14)
+ sealHighlights(matte,w,h)
+ assert.deepEqual(matte,expected)
+ sealHighlights(matte,w,h)
+ assert.deepEqual(matte,expected)
+}
+
+// Scattered highlights and enclosed whites do not resemble exposed paper.
+// An irregular tab on an otherwise transparent plate merits a close look.
+{
+ const w=240,h=196,info={width:w,height:h,channels:4},pixels=Buffer.alloc(w*h*4)
+ const paint=(x,y,color)=>pixels.writeUInt32BE(color,(y*w+x)*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const d=((x-110)/77)**2+((y-98)/64)**2
+  paint(x,y,d<.15?0xfffcf5ff:d<1?0x4d794fff:0xfff4db00)
+ }
+ // RGB hidden in the clear margin and the pale flower center stay out.
+ assert.equal(paleEdge(pixels,info),null)
+ assert.throws(()=>paleEdge(pixels,{...info,channels:3}),/decoded RGBA/)
+ for(let y=71;y<112;y++)for(let x=168;x<211-Math.abs(y-91)/2;x++)paint(x,y,0xfff7dcff)
+ const before=Buffer.from(pixels)
+ checkPlateMask(pixels,info,'attached tab')
+ const patch=paleEdge(pixels,info)
+ assert.ok(patch&&patch.score>=reviewScore)
+ assert.ok(patch.left>=168&&patch.top>=71&&patch.left+patch.width<=211&&patch.top+patch.height<=112)
+ assert.ok(patch.area>900&&patch.exposed>60)
+ // It is a review hint. A valid pale subject must survive intact too.
+ assert.deepEqual(pixels,before)
+ const webp=await sharp(pixels,{raw:info}).webp({quality:88,alphaQuality:94}).toBuffer()
+ const decoded=await sharp(webp).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ assert.ok(paleEdge(decoded.data,decoded.info)?.score>=reviewScore)
 }
 
 // A white subject is valid. A white rectangular sheet, even on transparent

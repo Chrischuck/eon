@@ -164,7 +164,22 @@ For Bird Album, the importer measures distance from the outer edge of the origin
 
 For Sea Album, use a fresh cache for the 900-pixel exports. The importer fits each silhouette inside a 576-pixel square. Soft lighting follows the contour of the existing illustration, with the same light direction as the Eon paintings. It leaves the opacity of the fitted figure unchanged, including translucent fins. This is a display effect. It supplies no additional information about anatomy. The lighting is computed once during import, so phones and laptops load ordinary transparent WebP files.
 
-Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Rebuild the affected collection without `--extend` after changing an existing cutout. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
+Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Use `--refresh` with the species IDs to replace individual cutouts, or rebuild the affected collection without `--extend`. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
+
+### Find small pieces of paper
+
+A torn edge or an unpainted gap can cling to a flower even when all four corners are transparent. Run the [paper review](../tools/museum-paper-review.mjs) on the packaged illustrations. It needs the checked-in albums and Sharp. No download or raw scan is required.
+
+```sh
+node tools/museum-paper-review.mjs sources/studio/paper-review
+node tools/museum-paper-review.mjs sources/studio/closer-look --min-score=20 commons
+```
+
+The first command checks the five scanned collections. The second takes a closer look at one collection by lowering the default score of 40. Open `paper-review.json` in the output directory to find the current sheets. Each pair shows the full painting and a close-up of the highest-scoring patch on the same dark mount. Positions go from left to right and start at 1. The report gives the species ID, source, image hash and pixel bounds in the decoded WebP.
+
+Compare the close-up with the source before editing. The tool ranks pale, flat areas at a transparent edge. Pale petals, scales and mushroom stems can score highly too. It never changes artwork. An empty list still calls for a visual check for missing details, broken stems and stray studies.
+
+The importer also lists new or refreshed candidates in `paperReview` in the collection report under `sources/`. Correct any cutout in the source-specific settings, refresh the affected IDs, then compare the gallery card and zoom view. Keep the proof sheets in `sources/` so they stay out of the app download.
 
 ## Check Smithsonian watercolors
 

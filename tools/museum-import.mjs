@@ -13,6 +13,7 @@ import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albu
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {printSize} from './museum-regions.mjs'
+import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode,...taxa]=process.argv
@@ -41,7 +42,7 @@ for(const other of albums)if(other!==album)for(const row of albumIndex(other).va
 const target=root+'/'+album
 fs.mkdirSync(root,{recursive:true})
 const work=fs.mkdtempSync(root+'/.build-'+album+'-')
-const issues=[],marginReview=[],signatures=[],prepared=new Map()
+const issues=[],marginReview=[],paperReview=[],signatures=[],prepared=new Map()
 let count=0,totalBytes=0
 async function encode(row){
  const file=path.join(dir,row.file)
@@ -141,6 +142,8 @@ async function encode(row){
  const {straightMargin}=checkPlateMask(decoded.data,decoded.info,row.latin)
  if(paper){
   if(straightMargin)marginReview.push({id:row.id,slug:row.slug,name:row.latin})
+  const patch=paleEdge(decoded.data,decoded.info)
+  if(patch&&patch.score>=reviewScore)paperReview.push({id:row.id,slug:row.slug,name:row.latin,patch})
   signatures.push(printSignature(decoded.data,decoded.info,row.latin,hash))
  }
  fs.writeFileSync(work+'/'+row.id+'.webp',bytes,{flag:'wx'})
@@ -195,8 +198,9 @@ try{
  const report='sources/'+album+'-import.json'
  fs.mkdirSync('sources',{recursive:true})
  marginReview.sort((a,b)=>a.id-b.id)
- fs.writeFileSync(report,JSON.stringify({reasons,issues,marginReview,skipped},null,2)+'\n')
- console.log({included:lines.length,issues:issues.length,marginReview:marginReview.length,totalBytes,report})
+ paperReview.sort((a,b)=>b.patch.score-a.patch.score||a.id-b.id)
+ fs.writeFileSync(report,JSON.stringify({reasons,issues,marginReview,paperReview,skipped},null,2)+'\n')
+ console.log({included:lines.length,issues:issues.length,marginReview:marginReview.length,paperReview:paperReview.length,totalBytes,report})
  assert.ok(lines.length&&previous.size===0,'Would drop '+previous.size+' published plates. Check source files and review '+report)
  function save(name,value){
   if(mode==='--check'){
