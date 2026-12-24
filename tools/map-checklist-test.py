@@ -21,6 +21,23 @@ assert lookup(b'tdwg', b'83', b'') == ('Western South America',)
 assert lookup(b'tdwg', b'JAP-XX', b'') == ()
 assert lookup(b'text', b'', b'Georgia') == ()
 assert lookup(b'text', b'', b'Madagascar (extinct)') == ()
+for code, place in ((b'IN', 513), (b'MO', 565), (b'GP', 'Guadeloupe')):
+    assert lookup(b'text', b'', code, source=1082) == lookup(b'iso', code, b'') == (place,)
+    assert lookup(b'text', b'', code, source=315880) == ()
+assert lookup(b'text', b'', b'UK', source=1082) == lookup(b'iso', b'GB', b'') == (400,)
+assert lookup(b'text', b'', b'AN', source=1082) == ()
+assert lookup(b'text', b'', b'IN?', source=1082) == ()
+assert lookup(b'text', b'', b'BORSB,BORSR,MLYPM', source=1143) == ('Sabah', 'Sarawak', 'Peninsular Malaysia')
+assert lookup(b'text', b'', b'BORSB,MLYZZ', source=1143) == ()
+assert lookup(b'text', b'', b'BORSB,BORSR,MLYPM') == ()
+assert lookup(b'text', b'', b'VIEOO', source=1143) == (346,)
+for publisher, term, label in ((2144, b'Antarctica/Southern Ocean', 'Antarctica and the Southern Ocean'),
+                               (2130, b'Cape', 'Cape region of southern Africa'),
+                               (2130, b'Malaysian', 'Malaysian biogeographic region')):
+    assert lookup(b'text', b'', term, source=publisher) == (label,)
+    assert lookup(b'text', b'', term, source=1141) == ()
+    assert lookup(b'text', b'', term + b'?', source=publisher) == ()
+    assert lookup(b'text', b'unknown', term, source=publisher) == ()
 for raw, key in ((b'TAIOO', 314), (b'JAPHN', 'Honshu'), (b'KORSK', 424),
                  (b'MLYPM', 'Peninsular Malaysia'), (b'84', 579)):
     assert lookup(b'text', b'', raw, True) == (key,)

@@ -144,6 +144,14 @@ for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)
 }
 const checklistNames=new Map(),checklistOwners=new Set(),checklistSynonyms={}
 const itisCoverage=new Set(),itisRegions={}
+const bioregions=new Map(),longLists=new Map()
+for(const line of read('assets/geography/bioregions.tsv').trim().split('\n')){
+ const [src,raw,code,name,x,y]=line.split('\t')
+ assert([2130,2144].includes(+src)&&raw&&code&&!bioregions.has(name))
+ assert.deepEqual(areas[name],[+x,+y])
+ assert(Math.abs(+x)<=180&&Math.abs(+y)<=90)
+ bioregions.set(name,+src)
+}
 const checklistAuthors={},authorRows=new Map(),mappedAuthorities=new Set()
 const authoritySources=JSON.parse(read('assets/geography/author-sources.json'))
 for(const [key,src] of Object.entries(authoritySources))assert.deepEqual(checklists[key],src)
@@ -357,7 +365,17 @@ function checkRow(id,row,depth=0,secondary=false){
   }
  }else if(type==='catalogue'){
   const [code,taxon,alias]=Array.isArray(x)?x:[x]
-  assert(/^[A-Z0-9]{2,12}$/.test(code)&&y.length>0&&y.length<=12)
+  assert(/^[A-Z0-9]{2,12}$/.test(code)&&y.length>0)
+  if(!depth&&y.length>12)longLists.set(id,y.length)
+  for(const [region,,source] of y){
+   if(bioregions.has(region))assert.equal(source,bioregions.get(region))
+  }
+  if(y.some(([,status,source])=>source===2130&&status!==3)){
+   const view=readLocations(row,areas,checklists)
+   assert.equal(view.key,'Biogeographic regions')
+   assert(view.area.includes('springtail checklist')&&view.points.every(p=>p.region))
+   assert(view.credits.some(s=>s[1]==='https://collembola.org/loc/regions.htm'))
+  }
   if(authorRows.has(code)){
    const [expected,regions]=authorRows.get(code)
    assert.deepEqual(x,expected)
@@ -566,6 +584,12 @@ assert.deepEqual(marineSupplement,metadata.marineSupplement)
 assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
 assert(pairCoverage.primary>=524&&pairCoverage.alternate>=1013)
 console.log('Verified reciprocal synonym maps',pairCoverage)
+if(!process.argv.includes('--preview')){
+ for(const [key,min] of [[170843,224],[249532,188],[32264,105]]){
+  assert(longLists.get(key)>=min,'Truncated checklist for '+label(key))
+ }
+}
+console.log('Checked',longLists.size,'species with more than twelve checklist regions')
 console.log('Checked ITIS regions for',itisCoverage.size,'species, including',itisRegions.Australasia,'in Australasia')
 assert.equal(mappedAuthorities.size,authorRows.size)
 assert.deepEqual(checklistAuthors,metadata.checklistAuthors)

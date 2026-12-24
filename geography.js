@@ -195,6 +195,8 @@ function readLayer(data,areas,checklists){
    identity=difference+' The scientific name, authorship ('+author.replace(/^\((.+)\)$/,'$1')+'), phylum and at least one of class or order agree. '
   }
   const divisions=b.some(([,,id])=>id===2144)
+  const springtails=b.some(([,status,id])=>id===2130&&status!==3)
+  if(springtails)credits.push(['Springtail regions','https://collembola.org/loc/regions.htm'])
   if(divisions)credits.push(['ITIS · geographic divisions','https://itis.gov/data_definition.html'])
   const points=b.map(([key,status,id])=>{
    const place=placeFor(key)
@@ -203,7 +205,7 @@ function readLayer(data,areas,checklists){
     const [label,url,license]=checklists[id]
     refs.set(id,[label+' · '+license,url])
    }
-   return {x,y,name,region:true,detail:id===2144&&!status?'ITIS region':meanings[status],introduced:status===2,cite:refs.get(id)||credits[1]}
+   return {x,y,name,region:true,detail:id===2144&&!status?'ITIS region':id===2130&&!status?'Biogeographic region':meanings[status],introduced:status===2,cite:refs.get(id)||credits[1]}
   })
   const place=points.length===1?points[0].name:points.length+' reporting areas'
   const desc=oneType?'The type specimen for this name was collected in '+place+'. This documents the origin of that specimen.':
@@ -212,8 +214,9 @@ function readLayer(data,areas,checklists){
     'Diamonds mark selected regions listed in taxonomic checklists. Blue diamonds indicate introductions. A reference point within a region does not show the extent of occupancy.'
   const scope=divisions?'The ITIS regions are broad. '+(points.some(p=>p.name==='Australasia')?
     'Australasia includes Australia, New Guinea, New Zealand and nearby island groups. ':'')+
-    'A region alone cannot establish which countries the species inhabits. ':''
-  return {type,points,place,credits,alias,author,divisions,key:oneType?'Type specimen':divisions?'ITIS regions':'Checklist distribution',
+    'A region alone cannot establish which countries the species inhabits. ':springtails?
+    'The springtail checklist places this species somewhere in each named region. The marker is a guide to the region. The actual site may be far away. ':''
+  return {type,points,place,credits,alias,author,divisions,key:oneType?'Type specimen':divisions?'ITIS regions':springtails?'Biogeographic regions':'Checklist distribution',
    desc:(alias?'The checklist uses the name '+alias+'. ':'')+desc,
    area:(alias?'NCBI lists '+alias+' as a synonym of this species. The Catalogue of Life uses that name for these records. ':identity)+scope+area}
  }
@@ -469,12 +472,20 @@ function mapRecords(container,record){
 // Group only symbols that overlap at this zoom. The anchor remains a real
 // record. Zooming in separates the points without moving them off their sites.
 function locationClusters(points,dot,px){
- const clusters=[]
+ const clusters=[],radius=16*px,square=radius*radius
  for(const point of points){
   const [x,y,z]=dot(point.x,point.y)
   if(z<0)continue
-  const near=clusters.find(c=>Math.hypot(c.x-x,c.y-y)<16*px)
-  if(near)near.points.push(point)
+  // Keep the first overlapping record as the anchor. Avoid allocating
+  // a callback or taking a square root for each pair on dense maps.
+  let hit
+  for(let i=0;i<clusters.length;i++){
+   const c=clusters[i],dx=c.x-x
+   if(dx<=-radius||dx>=radius)continue
+   const dy=c.y-y
+   if(dx*dx+dy*dy<square){hit=c;break}
+  }
+  if(hit)hit.points.push(point)
   else clusters.push({x,y,points:[point]})
  }
  return clusters
@@ -523,7 +534,9 @@ function drawLocationRecords(ctx,px,dot,record,secondary=false){
  const related=record.type==='context'||record.type==='link'
  const mainColor=related&&!secondary?'#d7b9ff':gold
  ctx.save()
+ const pad=16*px,right=ctx.canvas.width+pad,bottom=ctx.canvas.height+pad
  for(const {x:u,y:v,points} of locationClusters(record.points,dot,px)){
+  if(u< -pad||v< -pad||u>right||v>bottom)continue
   const p=points[0],count=points.length,d=5.2*px
   const color=!secondary&&!related&&points.every(p=>p.introduced)?'#9ae4ff':mainColor
   ctx.beginPath()

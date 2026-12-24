@@ -18,6 +18,7 @@ import re
 import journey_catalog as c
 import fish_history
 import plant_history
+from checklist_regions import bioregions
 from map_inventories import inventories
 
 ASSETS = Path('assets/geography')
@@ -609,6 +610,9 @@ def pack(records, stats, credits, offshore):
     additional = json.loads((ASSETS / 'checklist-areas.json').read_text())
     assert not directory.keys() & additional.keys()
     directory.update(additional)
+    _, regions = bioregions()
+    assert not directory.keys() & regions.keys()
+    directory.update(regions)
     assert not directory.keys() & offshore.keys()
     directory.update(offshore)
     metadata = [base64.b64encode(bits).decode(), directory, credits]

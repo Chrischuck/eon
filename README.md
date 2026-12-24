@@ -59,7 +59,7 @@ Try the [deathstalker scorpion along the Nile](https://chrischuck.github.io/eon/
 
 The [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905) has both occurrence records and a native-water report. Open **Records** and choose **Show native waters** to compare them. This view is available for 59,518 species. Diamonds show the reporting region, which can be much larger than the habitat. For [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988), **Records** shows why SeaLifeBase uses the name *Patella adansonii*.
 
-For 148,713 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
+For 149,194 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
 
 Compare [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20ocellatus&taxon=3352788), a deep-water fish off Venezuela, with the [anchovy in the Orinoco Delta](https://chrischuck.github.io/eon/?q=Anchoviella%20perezi&taxon=3351935). A river checklist can include fish found near its mouth. Eon checks the habitat before placing a marker inland.
 
@@ -67,7 +67,7 @@ Compare the tails on [Allen’s squirrel galago](https://chrischuck.github.io/eo
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,591,784 entries** have geographic evidence linked to the entry itself. Another 516 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,052,769 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,591,886 entries** have geographic evidence linked to the entry itself. Another 516 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,052,667 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -88,9 +88,10 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,332 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,350 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
+- Find the two false eyes of the [eyed click beetle](https://chrischuck.github.io/eon/?view=museum&filter=374458) among the [beetles](https://chrischuck.github.io/eon/?view=museum&filter=beetles). Compare them with the smaller eyes on its head.
 - Compare two Hawaiian mints with white flowers. [*Phyllostegia rockii*](https://chrischuck.github.io/eon/?view=museum&filter=141779) had deeply divided leaves. [*Phyllostegia variabilis*](https://chrischuck.github.io/eon/?view=museum&filter=141781) had broad, toothed leaves. Open either plate to follow its [historical records](docs/geography.md#historical-plant-records).
 - Count the dots on each wing of a [six-spot burnet](https://chrischuck.github.io/eon/?view=museum&filter=287375). Compare the [moths](https://chrischuck.github.io/eon/?view=museum&filter=moths) with folded and spread wings. In the [mite drawer](https://chrischuck.github.io/eon/?view=museum&filter=mites), look for the long snout of *Neomolgus littoralis* and the plush coat of the red velvet mite.
 - Compare the long limbs of [*Pisa armata*](https://chrischuck.github.io/eon/?view=museum&filter=1732119) with the rounded shell of [*Calappa granulata*](https://chrischuck.github.io/eon/?view=museum&filter=1129475) in the University of Amsterdam’s [*Iconographia Zoologica*](https://chrischuck.github.io/eon/?view=museum&filter=amsterdam). Open either animal’s plate to see the original print.
@@ -177,7 +178,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,735,517 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,739,006 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 

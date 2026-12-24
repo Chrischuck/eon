@@ -17,6 +17,7 @@ from zipfile import ZipFile
 import journey_catalog as c
 from checklist_names import ChecklistNames, NAMES
 from checklist_pairs import MutualNames
+from checklist_regions import bioregions
 
 CHECKSUM = '78f7894175652561d36b72a56a0bbeeda3c85d78309f9db5f2f39eb136a8dc82'
 KINGDOMS = {33208: b'Animalia', 33090: b'Plantae', 4751: b'Fungi',
@@ -99,9 +100,9 @@ def match(z, aliases, pairs):
     return result
 
 
-# Three insect catalogues also publish WGSRPD codes in text fields.
+# Four insect catalogues also publish WGSRPD codes in text fields.
 # Elsewhere e.g. "IND" may be an ISO code, and numbers are ambiguous.
-COMPACT = {1054, 1142, 1144}
+COMPACT = {1054, 1142, 1143, 1144}
 
 
 def botanical_areas(places, level3):
@@ -157,6 +158,12 @@ def area_lookup():
         places.setdefault(key.casefold(), key)
     for key in json.loads(Path('assets/geography/checklist-areas.json').read_text()):
         places.setdefault(key.casefold(), key)
+    # Natural Earth groups several islands with their administering country.
+    # Only add a code when a separate region with the correct name exists.
+    for code, place in {'GP': 'Guadeloupe', 'MQ': 'Martinique', 'YT': 'Mayotte',
+                        'CC': 'Cocos (Keeling) I.'}.items():
+        iso.setdefault(code, places[place.casefold()])
+    local, _ = bioregions()
     botanical = botanical_areas(places, level3)
     for name, code in {'United States': 'US', 'USA': 'US', 'China': 'CN', 'UK': 'GB',
                        'Vietnam': 'VN', 'Czechia': 'CZ', 'Russian Federation': 'RU',
@@ -190,7 +197,7 @@ def area_lookup():
         places[name.casefold()] = places[target.casefold()]
 
     @lru_cache(maxsize=75000)
-    def get(kind, key, area, compact=False):
+    def get(kind, key, area, compact=False, source=0):
         if kind == b'iso':
             region = iso.get(key.decode())
             return () if region is None else (region,)
@@ -200,10 +207,21 @@ def area_lookup():
         if kind not in (b'text', b'mrgid'):
             return ()
         text = area.decode().strip()
-        if compact and kind == b'text':
-            code = text[:3] + '-' + text[3:] if re.fullmatch('[A-Z]{5}', text) else text
-            if code in botanical:
-                return (botanical[code],)
+        if kind == b'text' and not key:
+            if (source, text) in local:
+                return local[source, text]
+            # Spider Mites Web exports country codes as text. Elsewhere
+            # IN, AZ and MO could instead be US state abbreviations.
+            if source == 1082 and re.fullmatch('[A-Z]{2}', text):
+                code = 'GB' if text == 'UK' else text
+                return (iso[code],) if code in iso else ()
+        if kind == b'text' and (compact or source in COMPACT):
+            # Decode a list only when every element is a complete known
+            # code. Keep the existing text lookup for ordinary names.
+            parts = text.split(',') if source == 1143 else [text]
+            codes = [v[:3] + '-' + v[3:] if re.fullmatch('[A-Z]{5}', v) else v for v in parts]
+            if all(v in botanical for v in codes):
+                return tuple(dict.fromkeys(botanical[v] for v in codes))
         if text.casefold() in places:
             return (places[text.casefold()],)
         if REJECT.search(text):
@@ -256,7 +274,7 @@ def records(z, matched, sources):
                     if row[5] == b'uncertain' or row[6] == b'cultivated' or row[8]:
                         continue
                     flag = 2 if row[5] == b'introduced' else 1 if row[5] == b'native' else 0
-                    areas = lookup(row[4], row[2], row[3], source in COMPACT)
+                    areas = lookup(row[4], row[2], row[3], source=source)
                     if not areas:
                         skipped[row[3][:120]] += 1
                 if not areas:
@@ -280,7 +298,9 @@ def write(directory, rows, sources, linked):
             regions = [[i, *v] for i, v in records.items()]
             regions.sort(key=lambda p: ([1, 0, 2, 3][p[1]], str(p[0])))
             identity = [code, *linked[code]] if code in linked else code
-            record = json.dumps(['catalogue', identity, regions[:12]], separators=(',', ':'))
+            # These records contain one entry per distinct region. Slicing
+            # by the internal region number can hide entire continents.
+            record = json.dumps(['catalogue', identity, regions], separators=(',', ':'))
             f.write(f'{tid}\t{record}\n'.encode())
     temp.replace(output)
     (directory / 'col-sources.json').write_text(json.dumps(sources, ensure_ascii=False))
