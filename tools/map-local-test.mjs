@@ -246,6 +246,7 @@ try{
    ['Rheobatrachus vitellinus',3372576,[148.63,-21.03],'Extinct','Extinct',/Eungella/],
    ['Incilius periglenes',3371960,[-84.79,10.31],'Extinct','Extinct',/Monteverde/],
    ['Macrauchenia patachonica',1566623,[-67.72,-49.3],'Extinct','Extinct',/San Julián/],
+   ['Euclemensia woodiella',3692739,[-2.28,53.52],'Extinct','Extinct',/Kersal Moor[\s\S]*1829/],
    ['Palaeopropithecus maximus',1597978,[46.73,-18.9],'Extinct','Extinct',/Ampasambazimba/],
    ['Paramylodon harlani',2546661,[-118.36,34.06],'Extinct','Extinct',/Rancho La Brea/],
    ['Glossotherium robustum',2591764,[-58.43,-34.6],'Extinct','Extinct',/Buenos Aires/],

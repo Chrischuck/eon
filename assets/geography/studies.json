@@ -3029,5 +3029,21 @@
     "sites": [
       [76.1,11.6,"Western Ghats · India",0]
     ]
+  },
+  {
+    "id": 3692739,
+    "latin": "Euclemensia woodiella",
+    "status": "EX",
+    "place": "Kersal Moor, Salford, England",
+    "description": "In 1829 Robert Cribb collected the Manchester moth on Kersal Moor. Manchester Museum holds one of three surviving specimens and lists the moth as extinct. The marker shows the moor. The species’ original range remains uncertain.",
+    "sources": [
+      ["Hampshire Moths · Collection history and Curtis’s account","https://www.hantsmoths.org.uk/lep.php?code=34.003"],
+      ["Manchester Museum · Manchester moth","https://www.museum.manchester.ac.uk/collections/entomology/"],
+      ["Salford City Council · Kersal Moor","https://www.salford.gov.uk/kersalmoor"],
+      ["European Nucleotide Archive · Historical sample","https://www.ebi.ac.uk/ena/browser/view/SAMEA121971205"]
+    ],
+    "sites": [
+      [-2.28,53.52,"Kersal Moor · 1829",0]
+    ]
   }
 ]

@@ -184,6 +184,7 @@ function museumCredit(credit,summary=false){
   const linkText={insects:'Original sheet',shells:'Original sheet',amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(collection==='insects')sources.push(link('https://www.biodiversitylibrary.org/bibliography/8148',printSources.insects))
+  if(collection==='insects'&&credit[5])sources.push(link('https://www.ukmoths.org.uk/species/'+credit[5]+'/','UKMoths'))
   if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))
   if(record.startsWith('col-')){
    const [source,doi,rights]=printChecklists[credit[4]]

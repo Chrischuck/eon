@@ -56,8 +56,8 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1595702,
-    "historical": 517,
+    "direct": 1595701,
+    "historical": 518,
     "nameLink": 1,
     "relatives": 1048850,
     "sampleLabels": 3055,
@@ -67,7 +67,7 @@
   "directSources": {
     "ants": 3362,
     "aquatic": 6683,
-    "archive": 847036,
+    "archive": 847035,
     "basin": 10453,
     "catalogue": 29843,
     "checklist": 83,

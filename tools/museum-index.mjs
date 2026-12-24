@@ -99,6 +99,15 @@ export function compileMuseum({ranks,record,label,path}){
  // The World Spider Catalog's species LSIDs are separate from NCBI IDs.
  // These plates can be selected directly but never donated to an NCBI branch.
  const supplemental={}
+ const mothNames=new Map()
+ for(const row of read('assets/museum/moth-names.tsv').trim().split(/\r?\n/)){
+  const [key,latin,common,...extra]=row.split('\t')
+  const id=+key
+  assert.ok(!extra.length&&/^\d+$/.test(key)&&ranks[id]===1&&!mothNames.has(id)&&
+   label(id)===latin&&path(id).includes(7088)&&/^[A-Z][A-Za-z '’.-]{1,79}$/.test(common),
+   'Inconsistent UKMoths name '+key)
+  mothNames.set(id,common)
+ }
  const otherNames=new Map()
  for(const line of read('assets/museum/aliases.tsv').trim().split(/\r?\n/)){
   const [key,...names]=line.split('\t')
@@ -250,9 +259,17 @@ export function compileMuseum({ranks,record,label,path}){
    }
    linked.delete(id)
   }
-  add(id,10000000+id,latin,display,credit)
+  const english=mothNames.get(id)
+  if(english){
+   assert.ok(album==='commons'&&slug.includes('-insects-')&&credit.length===5)
+   if(display!==latin)otherNames.set(id,[...otherNames.get(id)||[],english])
+   credit.push(latin.toLowerCase().replace(' ','-'))
+   mothNames.delete(id)
+  }
+  add(id,10000000+id,latin,display===latin&&english||display,credit)
   expected++
  }
+ assert.equal(mothNames.size,0,'Unmatched UKMoths name')
  assert.equal(linked.size,0,'Unlinked album names '+[...linked.keys()].join(', '))
  for(const {images} of readPacks())found+=Object.keys(images).length
  assert.equal(found,expected)
