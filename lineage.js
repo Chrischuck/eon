@@ -315,7 +315,7 @@ $('life').onclick=()=>{
   const box=document.createElement('div');box.className='studioStage'
   const viewport=document.createElement('div');viewport.className='studioViewport'
   const stillEl=document.createElement('span');stillEl.className='studioStill'
-  const c=document.createElement('canvas');c.width=360;c.height=360;c.className='studioCanvas';c.ariaLabel='Interactive 3D lineage morph viewer. Drag to rotate.'
+  const c=studioCanvas
   c.hidden=true
   viewport.append(stillEl,c)
   const caption=document.createElement('div');caption.className='studioCaption'
@@ -333,7 +333,7 @@ $('life').onclick=()=>{
   controls.append(playBtn,slider)
   box.append(viewport,caption,controls,note)
   inside.append(box)
-  const controller=studioCtrl=createStudioMorph(c,illustrated)
+  const controller=studioCtrl=createStudioMorph(illustrated)
   let sPlaying=false,sPos=0,yaw=0,pitch=0,dragStart=null,lastTs=0
   // Start slider at current species position
   const curIdx=Math.max(0,illustrated.indexOf(form))
@@ -352,21 +352,22 @@ $('life').onclick=()=>{
    const resting=!sPlaying&&!dragStart&&!tilted&&nearPlate
    describe(nearPlate?(w>=0.5?b:a):null)
    if(resting){
+    controller.cancel()
     const chosen=w>=0.5?b:a
     sprite(stillEl,chosen[1])
     stillEl.hidden=false;c.hidden=true
     caption.textContent=chosen[2]+' · '+short(chosen[0])
     return
    }
-   stillEl.hidden=true;c.hidden=false
-   const info=await studioCtrl?.renderAt(sPos)
-   if(request!==frameId||!panel.open)return
+   const info=await controller.renderAt(sPos)
+   if(request!==frameId||controller!==studioCtrl||!panel.open)return
    if(!info){
     const chosen=w>=0.5?b:a
     sprite(stillEl,chosen[1]);stillEl.hidden=false;c.hidden=true
     caption.textContent=chosen[2]+' · '+short(chosen[0])
     describe(chosen)
    }else{
+    stillEl.hidden=true;c.hidden=false
     const label=info.weight>0.12&&info.weight<0.88?info.from[2]+' → '+info.to[2]:(info.weight>=0.88?info.to[2]:info.from[2])
     const ageEst=interpolate(info.from[0],info.to[0],info.weight)
     caption.textContent=label+' · '+short(ageEst)
@@ -391,9 +392,14 @@ $('life').onclick=()=>{
    if(!dragStart)return
    yaw=dragStart[2]+(e.clientX-dragStart[0])*0.012
    pitch=dragStart[3]+(e.clientY-dragStart[1])*0.010
-   studioCtrl?.setTilt(yaw,pitch);showAt(sPos)
+   controller.setTilt(yaw,pitch);showAt(sPos)
   }
   viewport.onpointerup=viewport.onpointercancel=()=>{dragStart=null}
+  function refreshStudio(){
+   if(controller===studioCtrl&&panel.open&&box.isConnected)showAt(sPos)
+  }
+  c.addEventListener('webglcontextlost',refreshStudio)
+  c.addEventListener('webglcontextrestored',refreshStudio)
   showAt(sPos)
   function leaveStudio(event){
    if(event&&panel.open&&box.isConnected)return
@@ -401,6 +407,8 @@ $('life').onclick=()=>{
    if(studioCtrl===controller){
     cancelAnimationFrame(studioRaf);controller?.dispose();studioCtrl=null
    }
+   c.removeEventListener('webglcontextlost',refreshStudio)
+   c.removeEventListener('webglcontextrestored',refreshStudio)
    panel.removeEventListener('close',leaveStudio)
   }
   browse.onclick=()=>{leaveStudio();openMuseum()}

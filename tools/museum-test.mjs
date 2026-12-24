@@ -14,13 +14,23 @@ try{
   page.setDefaultTimeout(30000)
   page.on('pageerror',error=>{errors.push(error.message);console.error(error.message)})
   page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
+  // A standalone viewer can stay open for hundreds of museum visits.
+  // Count actual context requests without retaining the canvases ourselves.
+  await page.addInitScript(()=>{
+   window.studioContexts=0
+   const original=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if(type==='webgl2'&&this.classList.contains('studioCanvas'))window.studioContexts++
+    return original.call(this,type,...args)
+   }
+  })
   await page.goto(pathToFileURL(process.cwd()+'/'+file).href)
   await page.waitForFunction(()=>ready&&readyMap)
   const stats=await page.evaluate(()=>({
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17655&&!stats.links)
+  assert(stats.direct>=17704&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -41,6 +51,15 @@ try{
   for(const [term,id] of [['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
+  }
+  for(const [term,ids] of [
+   ['lungfish',[7883,7886,7888,7892,27779,286788]],
+   ['panrays',[596112,3362100]],
+   ['moa',[8811,8813,8815,8818,147466,230980,239969,314500,693865]]
+  ]){
+   await page.fill('#plateQuery',term)
+   const shown=await page.locator('.plateChoice').evaluateAll(nodes=>nodes.map(el=>+el.dataset.taxon))
+   assert.deepEqual(shown.sort((a,b)=>a-b),ids,term)
   }
   await page.fill('#plateQuery','island shrews')
   const shrews=page.locator('.plateChoice')
@@ -207,12 +226,14 @@ try{
   }
   await enlarge('Chelonoidis denticulatus')
   assert(await page.evaluate(async()=>!!await morphSurfaceCache.load(form[1])))
+  assert.equal(await page.evaluate(()=>studioContexts),0,'Still plates should not allocate 3D contexts')
   await page.locator('.studioViewport').scrollIntoViewIfNeeded()
   const viewport=await page.locator('.studioViewport').boundingBox()
   const x=viewport.x+viewport.width/2,y=viewport.y+viewport.height/2
   await page.mouse.move(x,y);await page.mouse.down()
   await page.mouse.move(x+60,y+12,{steps:3});await page.mouse.up()
   await page.waitForFunction(()=>!document.querySelector('.studioCanvas').hidden)
+  assert.equal(await page.evaluate(()=>studioContexts),1)
   assert.match(await page.innerText('.studioMuseum'),/Chelonoidis denticulatus/)
   await page.getByRole('button',{name:'Browse museum plates'}).click()
   await page.fill('#plateQuery','Felis catus')
@@ -231,6 +252,15 @@ try{
   await page.click('#life')
   assert.match(await page.innerText('.studioMuseum'),/Drosophila melanogaster/)
   assert.match(await page.innerText('.studioMuseum'),/Drosophila simulans/)
+  // Halfway through an odd-length journey is a still checkpoint.
+  // Scrub halfway between two paintings to exercise the shared 3D viewer.
+  await page.locator('.studioRange').evaluate(s=>{
+   const count=stages.filter(st=>st[1]!=null).length
+   s.value=String(Math.round(500/(count-1)))
+   s.dispatchEvent(new Event('input'))
+  })
+  await page.waitForFunction(()=>!document.querySelector('.studioCanvas').hidden)
+  assert.equal(await page.evaluate(()=>studioContexts),1,'Changing species must reuse the studio context')
   await page.click('#close')
   await page.evaluate(()=>jump(250))
   assert.equal(await page.getAttribute('#life','data-match'),'historical')

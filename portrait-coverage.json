@@ -4,17 +4,17 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17677,
-    "ncbi": 17676,
+    "plates": 17704,
+    "ncbi": 17703,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17676,
+    "species": 17703,
     "synonym": 22,
-    "genus": 537838,
-    "family": 1039776,
-    "order": 693614,
-    "group": 426321,
+    "genus": 538011,
+    "family": 1039900,
+    "order": 693307,
+    "group": 426304,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -24,11 +24,11 @@
     "class": 119718,
     "domain": 71721,
     "phylum": 52093,
-    "clade": 36245,
+    "clade": 36228,
     "group": 107422
   },
   "collections": {
-    "eon": 1354,
+    "eon": 1381,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975753,
+    "binomials": 975726,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -107,9 +107,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1584,
+      "species": 1611,
       "synonyms": 12,
-      "binomialsWaiting": 36401,
+      "binomialsWaiting": 36374,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -361,6 +361,76 @@
       "genus": 3906,
       "family": 9024,
       "commonNamesWaiting": 2775
+    },
+    "Tetrapoda": {
+      "id": 32523,
+      "records": 60240,
+      "binomials": 39786,
+      "species": 11444,
+      "synonyms": 10,
+      "genus": 8104,
+      "family": 20228,
+      "commonNamesWaiting": 10204
+    },
+    "Sarcopterygii": {
+      "id": 8287,
+      "records": 60260,
+      "binomials": 39794,
+      "species": 11452,
+      "synonyms": 10,
+      "genus": 8104,
+      "family": 20228,
+      "commonNamesWaiting": 10204
+    },
+    "Dipnomorpha": {
+      "id": 7878,
+      "records": 17,
+      "binomials": 6,
+      "species": 6,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Coelacanthiformes": {
+      "id": 7894,
+      "records": 3,
+      "binomials": 2,
+      "species": 2,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Cyclostomata": {
+      "id": 1476529,
+      "records": 639,
+      "binomials": 138,
+      "species": 5,
+      "synonyms": 0,
+      "genus": 77,
+      "family": 56,
+      "commonNamesWaiting": 40
+    },
+    "Geotriidae": {
+      "id": 2748623,
+      "records": 8,
+      "binomials": 2,
+      "species": 2,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Chondrichthyes": {
+      "id": 7777,
+      "records": 2727,
+      "binomials": 1368,
+      "species": 151,
+      "synonyms": 0,
+      "genus": 641,
+      "family": 576,
+      "commonNamesWaiting": 622
     }
   },
   "largestFamiliesWithoutClosePlates": [

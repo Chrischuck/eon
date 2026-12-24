@@ -55,6 +55,9 @@ const preferences=[
 // These names describe the whole clade. They are search terms, never
 // display names or evidence that an illustration depicts another species.
 const cladeNames=new Map([
+ [7777,['cartilaginous fishes','cartilaginous fish']],[119203,['sharks']],[117893,['rays']],[7858,['skates']],
+ [117845,['panrays']],[7864,['chimaeras','ghost sharks']],[7745,['lampreys']],
+ [7878,['lungfish','lungfishes']],[7894,['coelacanths']],[8808,['moa','moas']],
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],

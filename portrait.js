@@ -347,10 +347,21 @@ const transitionPortrait=(()=>{
  return transition
 })()
 
-// Interactive drag-to-tilt WebGL2 studio renderer used inside Evolution Studio.
-function createStudioMorph(canvas,stageList){
- const gpu=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true})
- if(!gpu)return null
+// The studio and globe share the browser's WebGL context budget. Reuse
+// one surface across visits and allocate nothing for still-only sessions.
+const studioCanvas=document.createElement('canvas')
+studioCanvas.width=studioCanvas.height=360
+studioCanvas.className='studioCanvas'
+studioCanvas.ariaLabel='Interactive 3D lineage morph viewer. Drag to rotate.'
+let studioDevice=null
+studioCanvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault()
+ studioDevice=null
+})
+function studioGraphics(){
+ if(studioDevice)return studioDevice.gpu.isContextLost()?null:studioDevice
+ const gpu=studioCanvas.getContext('webgl2',{alpha:true,antialias:true,depth:true})
+ if(!gpu||gpu.isContextLost())return null
  const program=makeMorphProgram(gpu)
  gpu.useProgram(program);gpu.enable(gpu.DEPTH_TEST)
  const locs={}
@@ -364,18 +375,29 @@ function createStudioMorph(canvas,stageList){
    gpu.vertexAttribPointer(slot,3,gpu.UNSIGNED_BYTE,true,6,3*j)
   }
  }
+ studioDevice={gpu,program,locs,buffers}
+ return studioDevice
+}
+
+function createStudioMorph(stageList){
  let yaw=0,pitch=0,pairKey='',curA=null,curB=null,flipA=0,flipB=0,disposed=false
+ let pending=0,loaded=null
  async function renderAt(t){
   if(disposed||!stageList.length)return
+  const request=++pending
   const maxI=stageList.length-1
   const scaled=clamp01(t)*maxI
   const i=Math.min(maxI-1,Math.max(0,Math.floor(scaled)))
   const w=maxI===0?0:scaled-i
   const a=stageList[i],b=stageList[Math.min(maxI,i+1)]
   const [sa,sb]=await Promise.all([morphSurfaceCache.load(a[1]),morphSurfaceCache.load(b[1])])
-  if(disposed||!sa||!sb)return
+  if(disposed||request!==pending||!sa||!sb)return
+  const device=studioGraphics()
+  if(!device)return
+  const {gpu,program,locs,buffers}=device
   const key=a[1]+'->'+b[1]
-  if(pairKey!==key){
+  if(loaded!==device||pairKey!==key){
+   loaded=device
    pairKey=key;curA=sa;curB=sb
    flipA=typeof a[1]==='number'&&leftFacingTiles.has(a[1])?1:0
    flipB=typeof b[1]==='number'&&leftFacingTiles.has(b[1])?1:0
@@ -386,10 +408,10 @@ function createStudioMorph(canvas,stageList){
    }
   }
   const density=Math.sqrt(interpolate(curA.area,curB.area,w)/8192)
-  gpu.viewport(0,0,canvas.width,canvas.height)
+  gpu.viewport(0,0,studioCanvas.width,studioCanvas.height)
   gpu.useProgram(program)
   gpu.uniform1f(locs.weight,w)
-  gpu.uniform1f(locs.diameter,Math.max(2.8,canvas.width*density*(2.7+.35*Math.sin(Math.PI*w))))
+  gpu.uniform1f(locs.diameter,Math.max(2.8,studioCanvas.width*density*(2.7+.35*Math.sin(Math.PI*w))))
   gpu.uniform1f(locs.flipA,flipA)
   gpu.uniform1f(locs.flipB,flipB)
   gpu.uniform1f(locs.userYaw,yaw)
@@ -401,6 +423,7 @@ function createStudioMorph(canvas,stageList){
  return {
   renderAt,
   setTilt(y,p){yaw=y;pitch=Math.max(-0.8,Math.min(0.8,p))},
-  dispose(){disposed=true}
+  cancel(){pending++},
+  dispose(){disposed=true;loaded=curA=curB=null}
  }
 }
