@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17367&&!stats.links)
+  assert(stats.direct>=17384&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -42,6 +42,10 @@ try{
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }
+  await page.fill('#plateQuery','island shrews')
+  const shrews=page.locator('.plateChoice')
+  assert.equal(await shrews.count(),8)
+  assert.ok((await shrews.locator('.plateOrigin').allTextContents()).every(s=>s.startsWith('Extinct · ')))
   // Keep the meaning of old records visible through the whole selection.
   for(const [term,id,history] of [['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
    await page.fill('#plateQuery',term)

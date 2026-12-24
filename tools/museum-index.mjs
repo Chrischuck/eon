@@ -61,6 +61,7 @@ const cladeNames=new Map([
  [8555,['monitor lizards']],[40248,['chameleons']],[66056,['skinks']],
  [30458,['owls']],[9223,['parrots']],[9231,['penguins']],[9242,['hummingbirds']],
  [57380,['hornbills']],[57381,['toucans']],[8937,['kingfishers']],
+ [2778087,['island shrew','island shrews','West Indian shrew','West Indian island shrew']],
  [9632,['bears']],[9681,['cats']],[9397,['bats']],[9709,['seals']],
  [37572,['butterflies','butterfly']],[7041,['beetles']],[6638,['octopuses']],
  [4747,['orchids']],[9443,['primates']],[8342,['frogs']],[8292,['amphibians']]

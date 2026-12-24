@@ -81,7 +81,7 @@ for(const group of protectedGroups)assert.ok(museumBranches[group],'Lost the las
 // Protect the family coverage of named scorpions and puffers. Track
 // provisional names separately so an unidentified record is never treated
 // as a new species from the presence of a common name or collection tag.
-const focusGroups=[6855,6882,31031,8487]
+const focusGroups=[6855,6882,31031,8487,40674,2778087]
 const coverageByBranch=Object.fromEntries(focusGroups.map(id=>[label(id),{
  id,records:0,binomials:0,species:0,synonyms:0,genus:0,family:0,commonNamesWaiting:0
 }]))
@@ -138,6 +138,11 @@ for(let k=1;k<n;k++){
   summary.binomials++
   assert.ok(['species','synonym','genus','family'].includes(kind),'Lost close plate for '+label(k))
   assert.ok(family&&path(source).includes(family),'Wrong family for '+label(k))
+  if(id===2778087){
+   assert.equal(kind,'species','Missing island shrew '+label(k))
+   assert.equal(museumPortraits[k][7],'Extinct')
+   assert.ok(ownOnly.has(k))
+  }
   if(id===6882)assert.equal(kind,'species','Missing deathstalker '+label(k))
   if(id===31031||id===8487)assert.ok(kind==='species'||kind==='synonym','Missing plate for '+label(k))
   summary[kind==='synonym'?'synonyms':kind]++

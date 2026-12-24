@@ -13,9 +13,9 @@
   "counts": {
     "clusters": 67122,
     "direct": 1583098,
-    "historical": 215,
+    "historical": 222,
     "nameLink": 1,
-    "relatives": 1061756,
+    "relatives": 1061749,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -46,13 +46,13 @@
     "sealifebasePrimary": 3339
   },
   "sharedRank": {
-    "clade": 6764,
+    "clade": 6763,
     "class": 19511,
     "domain": 58423,
     "family": 100642,
     "genus": 801500,
     "kingdom": 11053,
-    "order": 48794,
+    "order": 48788,
     "phylum": 15069
   },
   "supportedBranches": 109963

@@ -1188,6 +1188,33 @@
     ]
   },
   {
+    "id": 1566623, "latin": "Macrauchenia patachonica",
+    "status": "EX",
+    "place": "Patagonia, Argentina",
+    "description": "Darwin collected bones from a partial skeleton on the south side of Puerto San Julián. The marker shows the harbour region. Later finds elsewhere in South America extended the known distribution of this three-toed relative of horses and rhinos.",
+    "sources": [
+      ["Natural History Museum · San Julián specimen","https://data.nhm.ac.uk/dataset/collection-specimens/resource/05ff2255-c38a-40c9-b657-4ccb55ab2feb/record/2932825/1787475689135"],
+      ["Natural History Museum · Darwin’s fossil and reconstruction","https://www.nhm.ac.uk/our-science/services/collections/digital/programme/macrauchenia.html"]
+    ],
+    "sites": [
+      [-67.72,-49.3,"Puerto San Julián area, Argentina",0]
+    ]
+  },
+  {
+    "id": 1597978, "latin": "Palaeopropithecus maximus",
+    "status": "EX",
+    "place": "Central highlands of Madagascar",
+    "description": "Bones attributed to this sloth lemur came from the former wetland at Ampasambazimba. Some researchers group it with Palaeopropithecus ingens. This marker follows the published identification of the highland material.",
+    "sources": [
+      ["Madagascar · Extinct mammals of Ampasambazimba","https://protectedareas.mg/content/documents/d62e198f-f14f-4f13-8b38-4f5d87350f5d/23fd271c341a4b7cb56327a58bfbc09f.pdf#page=12"],
+      ["Sloth lemurs · Comparisons of limb bones","https://academic.oup.com/zoolinnean/article/206/3/zlag021/8509525"],
+      ["Lemurs of Madagascar · Species boundaries","https://www.conservation.org.co/media/JV7.lemures%203.pdf#page=35"]
+    ],
+    "sites": [
+      [46.73,-18.9,"Ampasambazimba, Itasy",0]
+    ]
+  },
+  {
     "id": 1747994, "latin": "Hypancistrus zebra",
     "status": "region",
     "place": "Xingu River, Pará, Brazil",
@@ -1314,6 +1341,19 @@
     ]
   },
   {
+    "id": 2546661, "latin": "Paramylodon harlani",
+    "status": "EX",
+    "place": "Western North America",
+    "description": "Harlan’s ground sloth was the largest of three ground sloths found at Rancho La Brea. The asphalt deposits in Los Angeles preserve bones and tiny bony plates that lay inside its skin. The marker identifies this fossil site.",
+    "sources": [
+      ["La Brea Tar Pits · Ground sloths","https://tarpits.org/stories/pick-your-summer-chill-or-fierce-sloth-or-saber-toothed"],
+      ["La Brea Tar Pits · Reconstructing Harlan’s ground sloth","https://tarpits.org/learning-resource/diy-paleoart"]
+    ],
+    "sites": [
+      [-118.36,34.06,"Rancho La Brea, California",0]
+    ]
+  },
+  {
     "id": 2558236, "latin": "Aptornis otidiformis",
     "status": "EX",
     "place": "North Island, New Zealand",
@@ -1323,6 +1363,19 @@
     ],
     "sites": [
       [175.6,-38.6,"North Island",0]
+    ]
+  },
+  {
+    "id": 2591764, "latin": "Glossotherium robustum",
+    "status": "EX",
+    "place": "South America",
+    "description": "A fossil in the Paris natural history museum comes from the area around Buenos Aires in Argentina. It once bore a different name. The museum now identifies it as Glossotherium robustum. The marker shows the general area.",
+    "sources": [
+      ["Muséum national d’Histoire naturelle · Specimen PAM141","https://science.mnhn.fr/institution/mnhn/collection/f/item/pam141?lang=en_US"],
+      ["Natural History Museum · South American ground sloths","https://www.nhm.ac.uk/our-science/services/collections/digital/programme/darwins-ground-sloths.html"]
+    ],
+    "sites": [
+      [-58.43,-34.6,"Buenos Aires area, Argentina",0]
     ]
   },
   {
@@ -1383,6 +1436,19 @@
     ],
     "sites": [
       [76.4,10.3,"Kerala, India",0]
+    ]
+  },
+  {
+    "id": 2885232, "latin": "Notiomastodon platensis",
+    "status": "EX",
+    "place": "South America",
+    "description": "A skull from a young animal was found in Lapa do Caetano, a cave in Minas Gerais, Brazil. The fossil documents one locality within this extinct elephant relative’s wider South American distribution.",
+    "sources": [
+      ["Instituto de Geociências · Lapa do Caetano record","https://ppegeo.igc.usp.br/portal/wp-content/uploads/tainacan-items/1974/63936/12957-17100-1-SM.pdf#page=9"],
+      ["South American gomphotheres · Skull and tusks","https://escholarship.org/content/qt05x7c9hw/qt05x7c9hw.pdf#page=76"]
+    ],
+    "sites": [
+      [-44.1,-18.47,"Lapa do Caetano area, Minas Gerais",0]
     ]
   },
   {
@@ -1775,6 +1841,33 @@
     ],
     "sites": [
       [-68.4,44.2,"Coast of Maine",0]
+    ]
+  },
+  {
+    "id": 3370395, "latin": "Nesophontes hemicingulus",
+    "status": "EX",
+    "place": "Cayman Islands",
+    "description": "The reference specimen came from Patton’s Fissure near Spot Bay on Cayman Brac. Other finds include jaws from Dolphin Cave on Grand Cayman. The markers show the two island regions where this small mammal once lived.",
+    "sources": [
+      ["Mammal Diversity Database · Cayman island shrew","https://www.mammaldiversity.org/taxon/1003831/"],
+      ["Fossil description · Material from both islands","https://tb.plazi.org/GgServer/html/03AA87B0FFDBFFAAFD2410D7FCA5FD3D"]
+    ],
+    "sites": [
+      [-79.75,19.75,"Spot Bay area, Cayman Brac",0],
+      [-81.24,19.32,"Grand Cayman",1]
+    ]
+  },
+  {
+    "id": 3370397, "latin": "Nesophontes longirostris",
+    "status": "EX",
+    "place": "Eastern Cuba",
+    "description": "A cave close to the beach at Daiquirí yielded the specimen on which this island shrew was described. The marker identifies the coastal area in southeastern Cuba. It does not delimit the former distribution of the species.",
+    "sources": [
+      ["Mammal Diversity Database · Slender Cuban nesophontes","https://www.mammaldiversity.org/taxon/1006812/"],
+      ["Cuban island shrews · Taxonomic revision","https://www.sciencedirect.com/science/article/abs/pii/S0895981123003553"]
+    ],
+    "sites": [
+      [-75.64,19.93,"Daiquirí area, Cuba",0]
     ]
   },
   {

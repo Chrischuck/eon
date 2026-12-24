@@ -28,6 +28,8 @@ Use **Collections** in the museum filter to browse by book, artist or archive. C
 
 The [giant bellflower](https://chrischuck.github.io/eon/?view=museum&filter=239410) and [fairy slipper](https://chrischuck.github.io/eon/?view=museum&filter=78714) now use Lindman’s plates. Their flowers are clearer in those drawings. When the source has a white margin, the importer estimates the amount of ink at the edge and removes the paper there. It preserves pale petals and white markings within the image.
 
+For the [island shrews of Hispaniola](https://chrischuck.github.io/eon/?view=museum&filter=Nesophontes), look at the field notes as well as the artwork. Each plate fits the same frame, so the smallest animal can fill as much of the screen as the largest. [Woods and colleagues](https://link.springer.com/article/10.1186/s12862-020-01668-7) discuss estimates from molar measurements of about 10 g for *Nesophontes zamicrus*, 21–24 g for *N. hypomicrus* and 39–47 g for *N. paramicrus*. The portraits use similar coats because their colours are unknown.
+
 A painting and a location are checked separately. Every NCBI entry with a dedicated plate has its own [geographic evidence or historical range](geography.md). A shared illustration never supplies a location by itself.
 
 Look for the status next to a plate’s credit. **Historical records** describes the age of observations. **Extinct**, **Extinct in the wild** and **Possibly extinct** reflect the evidence behind the map. The same label appears in the gallery, on the selected species and in the enlarged view. Compare the [Pacific mastodon](https://chrischuck.github.io/eon/?view=museum&filter=3383205) and the [baiji](https://chrischuck.github.io/eon/?view=museum&filter=118797).
