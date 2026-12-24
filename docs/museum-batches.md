@@ -26,6 +26,21 @@ In the pufferfish family, 191 dedicated paintings and 12 reviewed name links acc
 
 In the tortoise family, 69 plates and two reviewed links cover all 71 two-part names. A name in the catalog can be a synonym or a disputed form. Consult the references before treating a pair of records as distinct species. The [portrait audit](../tools/portrait-audit.mjs) checks coverage of both families. The [web audit](../tools/pages-audit.mjs) checks that each linked name can reach both the requested record and the plate owner.
 
+### How close are the reptile examples?
+
+The [audit report](../portrait-coverage.json) counts each standard two-part name once per row. The first row includes snakes. A family example is a named relative, and the species can differ in size, markings and anatomy.
+
+| Group | Own plate | Reviewed name link | Genus example | Family example | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lizards, snakes and tuatara | 204 | 1 | 3,121 | 8,783 | 12,109 |
+| Snakes alone | 113 | 0 | 911 | 3,152 | 4,176 |
+| Turtles | 100 | 2 | 109 | 183 | 394 |
+| Crocodilians | 28 | 0 | 0 | 0 | 28 |
+
+When the catalog has no family rank for a branch, the audit requires a shared genus. A [reviewed name link](portraits.md) has its own checks. Historical reconstructions such as the [Round Island burrowing boa](https://chrischuck.github.io/eon/?view=museum&filter=1542753) cannot supply a comparison for a living relative.
+
+### Prepare the list
+
 The `gaps` command writes an editable list. Comments identify each species, its family where available and the level of the current comparison. Add `--common` to limit the list to species with a common name in the local taxonomy. Omit `--limit` for all eligible names. An empty file means no gaps matched. Exporting a list does not reserve work.
 
 Check the species and add distinguishing features and references in the third and fourth columns before preparing a batch. Use a fresh folder for a reviewed list.

@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17621,
-    "ncbi": 17620,
+    "plates": 17655,
+    "ncbi": 17654,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17620,
-    "synonym": 14,
-    "genus": 537741,
-    "family": 1039779,
-    "order": 693757,
+    "species": 17654,
+    "synonym": 15,
+    "genus": 537837,
+    "family": 1039776,
+    "order": 693629,
     "group": 426336,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 107436
   },
   "collections": {
-    "eon": 1298,
+    "eon": 1332,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975817,
+    "binomials": 975782,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -121,9 +121,9 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 299,
-      "synonyms": 2,
-      "binomialsWaiting": 12232,
+      "species": 333,
+      "synonyms": 3,
+      "binomialsWaiting": 12197,
       "otherNamesWaiting": 3667
     },
     "Birds": {
@@ -311,6 +311,36 @@
       "genus": 35,
       "family": 1,
       "commonNamesWaiting": 2
+    },
+    "Testudines": {
+      "id": 8459,
+      "records": 591,
+      "binomials": 394,
+      "species": 100,
+      "synonyms": 2,
+      "genus": 109,
+      "family": 183,
+      "commonNamesWaiting": 126
+    },
+    "Lepidosauria": {
+      "id": 8504,
+      "records": 15551,
+      "binomials": 12109,
+      "species": 204,
+      "synonyms": 1,
+      "genus": 3121,
+      "family": 8783,
+      "commonNamesWaiting": 2330
+    },
+    "Serpentes": {
+      "id": 8570,
+      "records": 5184,
+      "binomials": 4176,
+      "species": 113,
+      "synonyms": 0,
+      "genus": 911,
+      "family": 3152,
+      "commonNamesWaiting": 957
     }
   },
   "largestFamiliesWithoutClosePlates": [

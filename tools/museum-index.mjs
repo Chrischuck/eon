@@ -96,7 +96,12 @@ export function compileMuseum({ranks,record,label,path}){
   assert.ok(!extra.length&&!synonyms[old]&&ranks[+old]===1&&label(+old)===former&&label(+key)===accepted,'Bad synonym '+old)
   assert.match(source,/^https:\/\/[a-zA-Z0-9.\-]+\/[a-zA-Z0-9.\/_\-]+(?:\?(?:spid|species)=\d+)?$/)
   if(context!==undefined)assert.ok(context.trim()&&context.length<=300&&!/[<>]/.test(context),'Bad name note '+old)
-  assert.ok(path(+old).some(k=>ranks[k]===3&&path(+key).includes(k)),'Synonym outside family '+former)
+  // NCBI files the two names of the copper anole under different family
+  // names. Keep the exception to the exact pair in the cited treatment.
+  const copperAnole=+old===2919740&&+key===323579&&former==='Norops dariense'&&accepted==='Anolis cupreus'&&
+   path(+old).includes(2024747)&&path(+key).includes(3843548)&&
+   source==='https://reptile-database.reptarium.cz/Anolis/cupreus'&&!!context
+  assert.ok(copperAnole||path(+old).some(k=>ranks[k]===3&&path(+key).includes(k)),'Synonym outside family '+former)
   synonyms[old]=[+key,source,context||null,former]
   otherNames.set(+key,[...otherNames.get(+key)||[],former])
  }

@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17621&&!stats.links)
+  assert(stats.direct>=17655&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -38,7 +38,7 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }
@@ -47,7 +47,7 @@ try{
   assert.equal(await shrews.count(),8)
   assert.ok((await shrews.locator('.plateOrigin').allTextContents()).every(s=>s.startsWith('Extinct · ')))
   // Keep the meaning of old records visible through the whole selection.
-  for(const [term,id,history] of [['horned crocodile',2793280,'Extinct'],['golden toad',3371960,'Extinct'],['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
+  for(const [term,id,history] of [['Round Island burrowing boa',1542753,'Extinct'],['Tongan ground skink',1545933,'Historical records'],['horned crocodile',2793280,'Extinct'],['golden toad',3371960,'Extinct'],['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
    await page.fill('#plateQuery',term)
    const choice=page.locator('.plateChoice[data-taxon="'+id+'"]')
    assert.ok((await choice.locator('.plateOrigin').textContent()).startsWith(history+' · '))
@@ -129,6 +129,17 @@ try{
   await page.fill('#plateQuery','Sphoeroides psittacus')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'679668')
   assert.match(await page.innerText('.plateChoice'),/Shares plate with Colomesus psittacus/)
+  await page.fill('#plateQuery','Norops dariense')
+  assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'323579')
+  assert.match(await page.innerText('.plateChoice'),/Shares plate with Anolis cupreus/)
+  await page.click('.plateChoice')
+  await page.waitForFunction(()=>current.id===2919740&&!loadingJourney&&!panel.open)
+  assert.deepEqual(await page.evaluate(()=>[form[6].kind,form[6].source,mapAt(current).type]),['synonym',323579,'archive'])
+  await page.click('#life')
+  await page.waitForSelector('.studioMuseum .synonymLink')
+  assert.match(await page.innerText('.studioMuseum'),/McCranie and Köhler/)
+  await page.click('#close')
+  await page.click('#query');await page.click('#browsePlates')
   await page.fill('#plateQuery','176185')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'31033')
   await page.click('.plateChoice')
