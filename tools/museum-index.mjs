@@ -93,7 +93,10 @@ export function compileMuseum({ranks,record,label,path}){
   const ids=path(id)
   const category=museumCategory(ids)
   assert.ok(category,'Missing gallery group for '+id)
-  const names=[...record(id).slice(1),...otherNames.get(id)||[]]
+  // The snapshot still calls the Sulawesi species the Travancore tortoise.
+  // https://reptile-database.reptarium.cz/Indotestudo/travancorica
+  const names=record(id).slice(1).filter(name=>id!==260613||name.toLowerCase()!=='travancore tortoise')
+  names.push(...otherNames.get(id)||[])
   const family=ids.find(k=>ranks[k]===3)
   if(family)names.push(label(family))
   for(const key of ids)if(cladeNames.has(key))names.push(...cladeNames.get(key),label(key))

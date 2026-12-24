@@ -11,6 +11,7 @@ import {checkPlateMask} from './museum-matte.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
 const base=read('sw.js').toString().match(/^const base="([^"]+)"/)[1]
+assert.ok(read(base+'offline.html').equals(read('index.html')),'Offline HTML belongs to a different release')
 const app=read(base+'app.js').toString()
 const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
 const packed=gunzipSync(read(base+'museum.bin')).toString()
@@ -46,9 +47,11 @@ assert.equal(all.size,count)
 console.log('Verified',used.size,'search files and',all.size,'distinct species IDs')
 
 for(const [query,id] of [['cloudberry',57936],['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428],
+ ['Travancore tortoise',260633],['Forsten’s tortoise',260613],['Ploughshare tortoise',532073],
  ['Kākāpō',2489341],['Tauraco rossae',119412],['Palawan frogmouth',3149464],['Pomatomus saltatrix',94948],['Giardia intestinalis',5741]]){
  await worker.onmessage({data:query})
  assert.equal(response.hits[0]?.id,id,'Unexpected result for '+query)
+ if(id===260633)assert(!response.hits.some(r=>r.id===260613),'Old Travancore alias resurfaced')
 }
 for(const [query,group] of [['pufferfish','tetraodontidae'],['scorpion','scorpiones']]){
  assert.equal(source.museumClades[query],group)

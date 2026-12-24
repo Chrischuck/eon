@@ -43,7 +43,7 @@ function openMuseum(initial=''){
  const sources={eon:'Eon',...museumAlbums,...printSources}
  const collections=Object.entries(sources).filter(([key])=>available.has(key))
  openPanel('Museum plates',
-  '<p>Browse by group or collection. Choose a plate to follow its lineage. Most plates are AI illustrations.</p>'+
+  '<p>Choose a species to follow its lineage. AI marks generated artwork.</p>'+
   '<div class="plateFilters"><input type="search" id="plateQuery" aria-label="Search museum plates" placeholder="Common or scientific name" autocomplete="off">'+
   '<select id="plateGroup" aria-label="Filter by group or collection"><option value="">All groups</option>'+
   '<optgroup label="Collections">'+collections.map(([key,name])=>'<option value="collection:'+key+'">'+esc(name)+'</option>').join('')+
@@ -121,15 +121,14 @@ function openMuseum(initial=''){
    name.textContent=alias?alias.latin:p.display
    const detail=document.createElement('small')
    detail.textContent=alias?'Shares plate with '+p.latin:p.latin===p.display?p.category:p.latin
-   button.append(art,name,detail)
-   if(p.credit){
-    const source=document.createElement('span')
-    source.className='plateOrigin'
-    source.textContent=p.credit[0]==='commons'?printSources[plateSource(p.credit)]:
-     isMuseumSheet(p.tile)?museumAlbums[p.credit[0]]+' · '+p.credit[1].split('-')[1]:
-     museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
-    button.append(source)
-   }
+   const source=document.createElement('span')
+   source.className='plateOrigin'
+   const collection=plateSource(p.credit)
+   source.textContent=collection==='eon'?'Eon · AI':
+    p.credit[0]==='commons'?printSources[collection]:
+    isMuseumSheet(p.tile)?museumAlbums[collection]+' · '+p.credit[1].split('-')[1]:
+    museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
+   button.append(art,name,detail,source)
    button.onclick=()=>select(alias||p)
    grid.append(button)
    observer.observe(art)

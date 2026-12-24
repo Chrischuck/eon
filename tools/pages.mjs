@@ -208,6 +208,7 @@ function failed(){
 start().catch(failed)
 </script>
 </body></html>`
+write('offline.html',html)
 fs.writeFileSync(root+'index.html',html)
 fs.writeFileSync(root+'sw.js','const base='+json(base)+',core='+json(core)+'\n'+read('tools/pages-sw.js'))
 const size=core.reduce((sum,name)=>sum+fs.statSync(out+name).size,Buffer.byteLength(html))

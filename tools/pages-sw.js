@@ -3,9 +3,12 @@
 const scope=self.registration.scope
 const prefix='eon:'+scope+':',name=prefix+base
 const url=file=>new URL(file,scope).href
+// The top-level page and worker may update at different times. Cache the
+// immutable copy alongside its assets so an offline visit never mixes builds.
+const shell=base+'offline.html'
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(name).then(cache=>cache.addAll(
-  ['index.html',...core.map(file=>base+file)].map(file=>new Request(url(file),{cache:'force-cache'}))
+  [shell,...core.map(file=>base+file)].map(file=>new Request(url(file),{cache:'force-cache'}))
  )))
 })
 self.addEventListener('activate',event=>{
@@ -19,7 +22,15 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||!req.url.startsWith(scope))return
  const path=req.url.split('?')[0]
  if(req.mode==='navigate'&&(path===scope||path===url('index.html'))){
-  event.respondWith(fetch(req).catch(async()=> (await caches.open(name)).match(url('index.html'))))
+  event.respondWith((async()=>{
+   try{
+    const res=await fetch(req,{cache:'no-cache'})
+    if(res.ok||res.status!==404&&res.status<500)return res
+    return await caches.match(url(shell),{cacheName:name})||res
+   }catch{
+    return await caches.match(url(shell),{cacheName:name})||Response.error()
+   }
+  })())
  }else if(req.url.startsWith(url(base))){
   event.respondWith((async()=>{
    const cache=await caches.open(name)

@@ -39,12 +39,17 @@ function database(){
    const [latin,common]=rawParts
    return {id:original?original.getUint32(id*4,true):id,latin,common,rank:['group','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade'][rank[id]],rawParts}
  }
- function readSpecies(id){
+ function readSpecies(id,prefix){
    const result=rawRecord(id);result.line=[]
    const plate=artNames[result.id]
    if(plate){
+     // The compiled plate includes reviewed catalog names. Reject a raw
+     // WASM hit if its only matching name was removed during review.
+     const raw=result.rawParts
      if(plate[0])result.common=plate[0]
-     for(const name of plate)if(name&&!result.rawParts.includes(name))result.rawParts.push(name)
+     result.rawParts=[result.latin,...plate.filter(Boolean)]
+     if(prefix&&raw.some((s,i)=>i&&s&&!plate.includes(s)&&normKey(s).startsWith(prefix))&&
+        !result.rawParts.some(s=>normKey(s).includes(prefix)))return null
    }
    for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
    result.cellular=result.line.some(a=>a.id===131567)
@@ -219,8 +224,8 @@ function database(){
     const qLower=q.toLowerCase()
     const rawById=new Map()
     for(const id of matches){
-      const r=readSpecies(id)
-      if(r.cellular&&!r.viral&&!r.synthetic)rawById.set(r.id,r)
+      const r=readSpecies(id,key)
+      if(r?.cellular&&!r.viral&&!r.synthetic)rawById.set(r.id,r)
     }
     // Check fuzzy probes when exact cellular hits are scarce (never for virus/phage terms)
     let cleanCount=0

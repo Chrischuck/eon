@@ -80,7 +80,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **16,704 species have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **16,722 species have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
@@ -89,6 +89,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 - Explore [1,348 original engravings from *Flora Danica*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Danica). Enlarge a plate and follow its library credit to see the original scan.
 - Browse [123 Dutch botanical prints from *Flora Batava*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Batava). Try [fool’s parsley](https://chrischuck.github.io/eon/?q=Aethusa%20cynapium&taxon=40954) and compare the drawing to the library copy.
 - Explore [671 illustrations from *Curtis’s Botanical Magazine*](https://chrischuck.github.io/eon/?view=museum&filter=Curtis). Start with the [Persian iris](https://chrischuck.github.io/eon/?q=Iris%20persica&taxon=292548) or [eastern purple coneflower](https://chrischuck.github.io/eon/?q=Echinacea%20purpurea&taxon=53751).
+- Compare [47 tortoises](https://chrischuck.github.io/eon/?view=museum&filter=Testudinidae). The [ploughshare tortoise](https://chrischuck.github.io/eon/?view=museum&filter=532073) has a projection below its chin. Look for the serrated rim of [*Psammobates oculifer*](https://chrischuck.github.io/eon/?view=museum&filter=286023).
 - Browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies) or [find a species still waiting for its own artwork](docs/museum-batches.md#find-missing-plates).
 
 Every searchable record has a painted example. Over 1.4 million have one from the same family or closer. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
@@ -123,6 +124,7 @@ To reproduce the web build in a clean checkout, install the project dependencies
 node tools/pages.mjs
 node tools/pages-audit.mjs
 node tools/pages-test.mjs
+node tools/pages-update-test.mjs
 ```
 
-The last command uses Playwright Chromium to test the project subpath, mobile viewport, zoom, species search, evidence and a return visit offline. The generated output lives in `sources/pages/`. It is separate from the self-contained HTML built by `node tools/package.mjs`.
+The browser tests use Playwright Chromium to check the project subpath, mobile viewport, zoom, species search, evidence and a return visit offline. They also simulate a release while an old tab is open and verify that an interrupted update preserves the working copy. The generated output lives in `sources/pages/`. It is separate from the self-contained HTML built by `node tools/package.mjs`.
