@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 18023,
-    "ncbi": 18022,
+    "plates": 18059,
+    "ncbi": 18058,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 18022,
+    "species": 18058,
     "synonym": 22,
-    "genus": 548475,
-    "family": 1090959,
-    "order": 633366,
+    "genus": 549115,
+    "family": 1090489,
+    "order": 633160,
     "group": 424403,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 106459
   },
   "collections": {
-    "eon": 1700,
+    "eon": 1736,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975407,
+    "binomials": 975371,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -100,9 +100,9 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 79,
+      "species": 115,
       "synonyms": 0,
-      "binomialsWaiting": 19361,
+      "binomialsWaiting": 19325,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -451,6 +451,16 @@
       "genus": 18848,
       "family": 45575,
       "commonNamesWaiting": 18921
+    },
+    "Ixodida": {
+      "id": 6935,
+      "records": 1112,
+      "binomials": 635,
+      "species": 38,
+      "synonyms": 0,
+      "genus": 564,
+      "family": 33,
+      "commonNamesWaiting": 0
     }
   },
   "largestFamiliesWithoutClosePlates": [

@@ -55,6 +55,8 @@ The [coverage report](../map-coverage.json) counts one primary result per search
 
 The last category answers **where have members of this group been recorded?** It leaves the selected species’ own range unresolved. Eon uses the lineage in the local index to find the closest ranked branch with references. It favors named examples. A historical range, a record already borrowed from another taxon or a published reintroduction cannot seed a range for a relative. The [illustration](portraits.md) and the geography are resolved independently.
 
+The [bat tick](https://chrischuck.github.io/eon/?q=Alectorobius%20kelleyi&taxon=471497) shows three regions with published records. Each marker links to its source. The [survey in Delaware](https://pmc.ncbi.nlm.nih.gov/articles/PMC12271736/) confirmed specimens there and left open whether a population is established.
+
 ### Comparing a checklist with other evidence
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.

@@ -82,6 +82,7 @@ const groupHints=[
  [7399,'Adult Hymenoptera in dorsal view, head at the top. Three legs on each side. On winged forms show a smaller hindwing behind each forewing. Check sex, waist and antennae.'],
  [7088,'Adult moths and butterflies in dorsal view, head at the top. Respect the sex and seasonal form. On winged adults show the full upper surfaces of both pairs, including fringes.'],
  [50557,'Adult entomological specimen, six legs and one pair of antennae. Reproduce wing shape, wing pattern, venation and body proportions.'],
+ [6935,'Adult ticks in dorsal view, body in one piece with four pairs of jointed legs. Check the shield, mouthparts and leg markings for this stage and sex.'],
  [6854,'Adult arachnid. Four pairs of walking legs, no antennae. Pay close attention to the mouthparts and body segments.'],
  [6447,'Natural view of a living specimen with the characteristic shell or soft anatomy visible.'],
  [33090,'Natural botanical specimen. Show one representative sprig or whole plant. Respect leaf arrangement, flower structure and typical colors.'],

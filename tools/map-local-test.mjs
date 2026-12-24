@@ -158,6 +158,7 @@ try{
    ['Chalarodon madagascariensis',44147,[45.32,-22.56],'Published regions','',/Isalo/],
    ['Dibamus tropcentr',3146346,[109.18,11.73],'Published regions','',/Núi Chúa/],
    ['Crocodylus johnstoni',184234,[132.27,-14.47],'Published regions','',/Katherine/],
+   ['Alectorobius kelleyi',471497,[-74.68,40.17],'Published regions','',/Newark/],
    ['Tomistoma schlegelii',184245,[103.6,-1.4],'Published regions','',/Sumatra/],
    ['Voay robustus',2793280,[44.705,-22.315],'Extinct','Extinct',/Ampoza/],
    ['Dicamptodon aterrimus',294758,[-115.36,46.67],'Published regions','',/Haugan/],

@@ -1285,6 +1285,23 @@
     ]
   },
   {
+    "id": 471497, "latin": "Alectorobius kelleyi",
+    "status": "region",
+    "place": "Midwestern and eastern United States",
+    "description": "Published records include New Jersey, Delaware and eastern Iowa. The Delaware survey confirmed three specimens in Newark in 2023 and left establishment there unresolved. Some sources use Carios kelleyi or Ornithodoros kelleyi. Markers indicate reporting regions.",
+    "sources": [
+      ["Rutgers University · New Jersey bat tick","https://ticks.rutgers.edu/ticks/4"],
+      ["Delaware tick survey · Specimens and establishment","https://pmc.ncbi.nlm.nih.gov/articles/PMC12271736/"],
+      ["Journal of Medical Entomology · Eastern Iowa","https://academic.oup.com/jme/article/41/6/1179/878404"],
+      ["ITIS · Scientific names","https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=1116834"]
+    ],
+    "sites": [
+      [-74.68,40.17,"New Jersey",0],
+      [-75.75,39.68,"Newark area, Delaware",1],
+      [-91.58,41.88,"Eastern Iowa",2]
+    ]
+  },
+  {
     "id": 490146, "latin": "Lophiosilurus alexandri",
     "status": "region",
     "place": "São Francisco basin, Brazil",

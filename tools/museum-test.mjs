@@ -30,7 +30,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=18023&&!stats.links)
+  assert(stats.direct>=18059&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -48,7 +48,7 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['Ivy bee','338708'],['Casemaking clothes moth','41014'],['Black soldier fly','343691'],['Cycad weevil','122736'],['Roosterfish','173244'],['Kissing gourami','243708'],['Threetooth puffer','300227'],['Toothed seadevil','412630'],['Australian bass','45783'],['Paedocypris carbunculus','857642'],['Bembrops ocellatus','3352788'],['Engineer goby','390368'],['Cave gudgeon','308092'],['Gollum snakehead','2586744'],['Bowfin','7924'],['Chinese algae eater','154816'],['Fanfin anglerfish','181422'],['Thorny tinselfish','245699'],['New Zealand pygmy sleeper','1703788'],['Sciurus griseus','53278'],['Western grey squirrel','53278'],['Microsciurus mimulus','2749092'],['Long-tailed dunnart','3369714'],['Ozark cave fish','940464'],['Ropefish','27687'],['Tridentiger nudicervicus','3363770'],['Trapjaw anglerfish','412642'],['Bigmouth manefish','740692'],['Black arowana','55109'],['New Zealand rockling','546519'],['Giraffe catfish','390418'],['Bedotia geayi','206112'],['Fartet','3363530'],['Hemiodus gracilis','270556'],['Pacman catfish','490146'],['Reticulated hillstream loach','516038'],['Peters elephantnose fish','42645'],['Cave angelfish','2769383'],['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['Lone Star tick','6943'],['Alectorobius kelleyi','471497'],['Nuttalliella namaqua','1029659'],['Ivy bee','338708'],['Casemaking clothes moth','41014'],['Black soldier fly','343691'],['Cycad weevil','122736'],['Roosterfish','173244'],['Kissing gourami','243708'],['Threetooth puffer','300227'],['Toothed seadevil','412630'],['Australian bass','45783'],['Paedocypris carbunculus','857642'],['Bembrops ocellatus','3352788'],['Engineer goby','390368'],['Cave gudgeon','308092'],['Gollum snakehead','2586744'],['Bowfin','7924'],['Chinese algae eater','154816'],['Fanfin anglerfish','181422'],['Thorny tinselfish','245699'],['New Zealand pygmy sleeper','1703788'],['Sciurus griseus','53278'],['Western grey squirrel','53278'],['Microsciurus mimulus','2749092'],['Long-tailed dunnart','3369714'],['Ozark cave fish','940464'],['Ropefish','27687'],['Tridentiger nudicervicus','3363770'],['Trapjaw anglerfish','412642'],['Bigmouth manefish','740692'],['Black arowana','55109'],['New Zealand rockling','546519'],['Giraffe catfish','390418'],['Bedotia geayi','206112'],['Fartet','3363530'],['Hemiodus gracilis','270556'],['Pacman catfish','490146'],['Reticulated hillstream loach','516038'],['Peters elephantnose fish','42645'],['Cave angelfish','2769383'],['Orange tree snake','292871'],['Madagascar leaf nosed snake','224554'],['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }
@@ -115,6 +115,8 @@ try{
   assert.equal(await page.evaluate(()=>paintedCatalog().filter(p=>matchesPlate(p,'scorpion')).every(p=>p.category==='Arachnids'&&p.names.includes('scorpiones'))),true)
   const count=()=>page.evaluate(()=>paintedCatalog().filter(p=>matchesPlate(p,foldName($('plateQuery').value))).length)
   assert.ok(await count()>=57)
+  await page.fill('#plateQuery','ticks')
+  assert.ok(await count()>=38)
   await page.fill('#plateQuery','Leiurus')
   assert.ok(await count()>=6)
   await page.fill('#plateQuery','death stalker')
