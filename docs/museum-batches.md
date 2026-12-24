@@ -169,11 +169,13 @@ Start with the local Kew and USDA inputs above and the FishBase tables from the 
 ```sh
 dir=sources/studio/commons
 python3 tools/museum-commons.py sources/studio/commons-meta "$dir" \
-  --fetch --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
+  --fetch --curtis 92 --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
+
+The `--curtis` argument specifies the final volume of *Curtis’s Botanical Magazine* to include. The reader supports volumes 1–146. Some volumes have no eligible files. The [duplicate check](../tools/museum-reuse.mjs) compares the shape and color of the visible subject after background removal. It flags different scans of the same illustration for review. For example, [one copy](https://commons.wikimedia.org/?curid=2957944) and [another copy](https://commons.wikimedia.org/?curid=8751840) of the same orchid illustration carry conflicting species names. Eon withholds both.
 
 Omit `--fetch` once the public catalog files are cached. Review the images before extending the [manifest](../assets/museum/albums/commons/manifest.tsv). Check the depiction, captions, artist and source, including changes in how a scientific name has been applied. For example, these [two bass species](https://myfwc.com/news/all-news/florida-bass-224/) require more information than the older binomial supplies. The [matcher](../tools/museum-commons.mjs) holds these files for review. The importer accepts only the corresponding Commons file or its 500-pixel preview, verifies unscaled originals against the recorded fingerprint and isolates the main specimen.
 

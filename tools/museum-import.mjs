@@ -66,9 +66,14 @@ async function encode(row){
  let visible=0
  for(let i=3;i<data.length;i+=4)if(data[i]>=96)visible++
  if(paper){
-  let ink=0
-  for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]<495)ink++
-  assert.ok(visible>=size*.005&&ink>size*.002&&(hasAlpha||ink<size*.7),'Blank or unreadable scan')
+  let dark=255,bright=0
+  for(let i=0;i<data.length;i+=4)if(data[i+3]>=96){
+   const v=(data[i]+data[i+1]+data[i+2])/3
+   dark=Math.min(dark,v);bright=Math.max(bright,v)
+  }
+  // Some early editions have dark tan paper. The cutout and its decoded
+  // opacity are checked below, independently of the page's brightness.
+  assert.ok(visible>=size*.005&&bright-dark>48,'Blank or unreadable scan')
  }else assert.ok(visible>0.005*size&&visible<0.78*size,'Empty or opaque artwork')
  if(album==='bird')removeSticker(data,info.width,info.height)
  const subject=paper?cutPrint(data,info.width,info.height,album,row).image:

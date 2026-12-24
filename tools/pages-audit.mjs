@@ -4,8 +4,9 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {readPaintings} from './museum-art.mjs'
-import {albums,albumIndex,sha} from './museum-albums.mjs'
+import {albums,albumIndex,sha,onPaper} from './museum-albums.mjs'
 import sharp from 'sharp'
+import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {checkPlateMask} from './museum-matte.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
@@ -67,6 +68,7 @@ function shard(latin){
  while(prefix.length<key.length&&Object.hasOwn(prefixes,key.slice(0,prefix.length+1)))prefix=key.slice(0,prefix.length+1)
  return prefixes[prefix]
 }
+const signatures=[]
 const cards=Object.entries(registry).map(([key,p])=>[key,p,shard(p[1])]).sort((a,b)=>a[2]-b[2])
 for(const [key,[tile,latin,,, ,source]] of cards){
  const id=key.startsWith('wsc')?key:+key
@@ -86,7 +88,10 @@ for(const [key,[tile,latin,,, ,source]] of cards){
  }else if(extra)assert.deepEqual(bytes,Buffer.from(paintings[key],'base64'))
  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
  checkPlateMask(data,info,latin)
+ if(source&&onPaper(source[0]))signatures.push(printSignature(data,info,latin))
 }
+checkPrintReuse(signatures)
+console.log('Compared',signatures.length,'scanned illustrations for reuse')
 assert.equal(imported.size,0,'Unlinked album artwork')
 for(const [key,[target,,,latin]] of Object.entries(source.museumSynonyms)){
  const taxon=Number(key)

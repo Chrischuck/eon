@@ -11,6 +11,7 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
+import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {cutPrint,checkPlateMask,removeSticker,fitSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
@@ -34,6 +35,12 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const {image}=cutPrint(pixels,w,h,'commons',{slug:'1234-raver'})
  const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
  checkPlateMask(data,info,'clear')
+ const original=printSignature(data,info,'first')
+ const lighter=Buffer.from(data)
+ for(let i=0;i<lighter.length;i+=4)lighter[i]=Math.min(255,lighter[i]+5)
+ assert.throws(()=>checkPrintReuse([original,printSignature(lighter,info,'second')]),/possible duplicate/)
+ for(let i=0;i<lighter.length;i+=4)lighter[i+1]=0
+ checkPrintReuse([original,printSignature(lighter,info,'other')])
  assert.equal(data[3],0)
  const center=(Math.floor(info.height/2)*info.width+Math.floor(info.width/2))*4
  assert.equal(data.readUInt32BE(center),0xffffffff,'White markings must remain opaque')

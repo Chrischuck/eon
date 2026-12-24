@@ -18,7 +18,8 @@ function paintedCatalog(){
 }
 const sourceTerms={florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
  thome:'thome',ottowilhelmthome:'thome',kohler:'kohler',nordensflora:'lindman',
- bilderurnordensflora:'lindman',lindman:'lindman',curtissbotanicalmagazine:'curtis'}
+ bilderurnordensflora:'lindman',lindman:'lindman',curtissbotanicalmagazine:'curtis',curtisbotanicalmagazine:'curtis',
+ botanicalmagazine:'curtis',thebotanicalmagazine:'curtis',curtis:'curtis'}
 function matchesPlate(p,term){
  if(Object.hasOwn(sourceTerms,term))return plateSource(p.credit)===sourceTerms[term]
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])

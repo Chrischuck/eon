@@ -12,10 +12,22 @@ const fishRights=['PD US FWS','PD US Government','PD US NOAA','PD-author']
 // https://myfwc.com/news/all-news/florida-bass-224/
 // The Rubus plate also shows a second species with its own designation.
 const unresolved=new Set(['Micropterus salmoides','Rubus fruticosus'])
+// The same Curtis engraving of Pleurothallis picta was assigned to two
+// different Acianthera species. Both source pages remain outside the atlas.
+// Other ambiguous historical determinations need independent confirmation.
+const heldPages=new Map([
+ [2957944,'conflicting orchid identification'],[8751840,'conflicting orchid identification'],
+ [43020826,'fruit sections without the parent plant'],
+ [8782112,'caption reports a historical misidentification'],
+ [37526332,'historical homonym needs review'],
+ [10866938,'verify the corrected determination in volume 110'],
+ [9444961,'verify the corrected determination in volume 104']
+])
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
  const match=/^([1-9]\d{2,9})-(raver|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
+ assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
 export function checkCommonsProof(row){
@@ -67,6 +79,7 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   assert.ok(Number.isSafeInteger(page)&&!pages.has(page))
   pages.add(page)
   const slug=page+'-'+book
+  if(heldPages.has(page)){reject(item,heldPages.get(page));continue}
   if(already.has(id)){reject(item,'existing Eon plate');continue}
   if(unresolved.has(latin)){reject(item,'historical species concept needs review');continue}
   if(seen.has(id)||previous.has(id)&&previous.get(id).slug!==slug){
