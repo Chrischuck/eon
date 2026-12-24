@@ -8,6 +8,8 @@ Try the [deathstalker](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestri
 
 The [zebra pleco](https://chrischuck.github.io/eon/?q=Hypancistrus%20zebra&taxon=1747994) shows why scale matters. Its [published distribution](https://cites.org/sites/default/files/documents/E-CoP19-Prop-41_0.pdf#page=2) covers a short stretch of Brazil’s Xingu River. The diamond marks the Altamira region. Switch to the drainage layer to see how much larger the Amazon basin is.
 
+The [baiji](https://chrischuck.github.io/eon/?q=Lipotes%20vexillifer&taxon=118797) has two historical markers on the Yangtze. The [IUCN Cetacean Specialist Group](https://iucn-csg.org/baiji/) describes the last confirmed records and the unsuccessful 2006 survey. The [conservation assessment](https://uk.whales.org/whales-dolphins/species-guide/baiji/) treats this dolphin as Critically Endangered and possibly extinct (`CR(PE)`). Eon labels the map and illustration **Possibly extinct** and keeps the painting specific to this species.
+
 For extinct mammals such as [Mylodon](https://chrischuck.github.io/eon/?q=Mylodon%20darwinii&taxon=48784) and the [American mastodon](https://chrischuck.github.io/eon/?q=Mammut%20americanum&taxon=39053), **Records** identifies fossil sites. A site tells us where remains were found. It leaves the full extent of the former range open.
 
 <p>

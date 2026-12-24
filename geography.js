@@ -253,10 +253,11 @@ function readLayer(data,areas,checklists){
  if(type==='study'){
   const overview=status==='region',recovery=status==='recovery'
   const points=sites.map(([x,y,name,credit])=>({x,y,name,cite:sources[credit],region:overview||recovery}))
-  const historical=status==='EW'?'Extinct in the wild':status==='EX'?'Extinct':''
+  const historical=status==='EW'?'Extinct in the wild':status==='EX'?'Extinct':status==='CR(PE)'?'Possibly extinct':''
   return {type,points,place:a,desc:b,credits:sources,historical,
    key:historical||(recovery?'Conservation history':overview?'Published regions':'Published localities'),
-   area:historical?'Hollow squares mark historical localities or regions. Where the origin is uncertain, the record explains why. Living collections are excluded.':
+   area:status==='CR(PE)'?'Hollow squares mark past records. They do not establish whether the species survives today.':
+    historical?'Hollow squares mark historical localities or regions. Where the origin is uncertain, the record explains why. Living collections are excluded.':
     recovery?'These areas document the history of a conservation program. A release does not establish a self-sustaining wild population.':
     overview?'Diamonds identify regions covered by the source. Individual sightings and precise range boundaries are not shown.':
     'Gold markers locate the published study areas approximately. The full range may extend beyond these places.'}

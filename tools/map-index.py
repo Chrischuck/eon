@@ -67,7 +67,7 @@ def curated(records, bird_file):
         tid = item['id']
         identity(tid, item['latin'])
         assert tid not in records and item['place'] and item['description'] and item['sites']
-        assert item.get('status') in (None, 'EW', 'EX', 'recovery', 'region')
+        assert item.get('status') in (None, 'EW', 'EX', 'CR(PE)', 'recovery', 'region')
         for title, url in item['sources']:
             assert title and url.startswith('https://') and not re.search(r'[\s<>"\\]', url)
         for x, y, label, ref in item['sites']:
@@ -356,7 +356,7 @@ def match_groups(records, areas):
             excluded_status.add(tid)
         if data.startswith(b'["study"'):
             kind = json.loads(data)[5]
-            if kind in ('EW', 'EX'):
+            if kind in ('EW', 'EX', 'CR(PE)'):
                 excluded_status.add(tid)
             if kind == 'recovery':
                 exclude.add(tid)

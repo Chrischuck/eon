@@ -137,7 +137,8 @@ function openMuseum(initial=''){
    detail.textContent=alias?'Shares plate with '+p.latin:p.latin===p.display?p.category:p.latin
    const source=document.createElement('span')
    source.className='plateOrigin'
-   source.textContent=plateOrigin(p.credit)
+   const status=museumPortraits[p.id][7]
+   source.textContent=(status?status+' · ':'')+plateOrigin(p.credit)
    button.append(art,name,detail,source)
    button.onclick=()=>select(alias||p)
    grid.append(button)
@@ -197,7 +198,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const tile=Number(trigger.dataset.print)
  if(!museumSources.has(tile))return
  const id=museumSources.get(tile)
- const [,latin,display,,,credit,field]=museumPortraits[id]
+ const [,latin,display,,,credit,field,status]=museumPortraits[id]
  const album=credit?.[0],origin=museumAlbums[album]||'Eon'
  const scan=isMuseumSheet(tile)&&engravingInfo(credit)
  const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
@@ -207,7 +208,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')
  dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
-  '<small>'+esc(latin===display?name:latin+' · '+name)+'</small></div>'+
+  '<small>'+esc([latin===display?'':latin,status,name].filter(Boolean).join(' · '))+'</small></div>'+
   '<button class="pillBtn" autofocus>Close</button></div>'+
   '<div class="printMedia" tabindex="0" aria-label="Plate image"><img hidden draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+

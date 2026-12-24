@@ -74,6 +74,11 @@ try{
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
    ['Hypancistrus zebra',1747994,[-52.2,-3.2],'Published regions','',/Altamira/],
+   ['Echymipera kalubu',42733,[130.8,-.23],'Published regions','',/Waigeo/],
+   ['Lipotes vexillifer',118797,[117.8,30.96],'Possibly extinct','Possibly extinct',/Tongling/],
+   ['Laonastes aenigmamus',340180,[104.85,17.55],'Published regions','',/Minh Hóa/],
+   ['Megatherium americanum',2546660,[-59.1,-34.56],'Extinct','Extinct',/Luján/],
+   ['Mammut pacificus',3383205,[-117.04,33.68],'Extinct','Extinct',/Diamond Valley Lake/],
    ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
    ['Mylodon darwinii',48784,[-72.62,-51.57],'Extinct','Extinct',/Milodón/],
    ['Nothrotheriops shastensis',136416,[-114,36],'Extinct','Extinct',/Rampart Cave/],
@@ -92,6 +97,11 @@ try{
    const details=await page.innerText('#inside .locationRecords')
    assert.match(details,line)
    assert.ok(details.includes(expected))
+   if(id===118797){
+    assert.match(details,/2006/)
+    assert.match(details,/survival remains unconfirmed/)
+    assert.equal(await page.evaluate(()=>regional),null)
+   }
    if(id===1747994){
     assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'basin')
     assert.match(details,/Xingu/)

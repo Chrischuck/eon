@@ -128,6 +128,19 @@
     ]
   },
   {
+    "id": 42733, "latin": "Echymipera kalubu",
+    "status": "region",
+    "place": "New Guinea and nearby islands",
+    "description": "The common spiny bandicoot occurs on New Guinea and nearby islands. The species was described from Waigeo. The markers show two locations in western New Guinea and its offshore islands. The range also extends into Papua New Guinea.",
+    "sources": [
+      ["Mammal Diversity Database · Common spiny bandicoot","https://www.mammaldiversity.org/taxon/1000226/"]
+    ],
+    "sites": [
+      [130.8,-0.23,"Waigeo Island, Indonesia",0],
+      [133.8,-1,"Manokwari region, West Papua",0]
+    ]
+  },
+  {
     "id": 43332, "latin": "Elaphurus davidianus",
     "status": "recovery",
     "place": "Dongting Lake, China",
@@ -316,6 +329,20 @@
     ],
     "sites": [
       [-110.99,18.79,"Socorro Island, Mexico",0]
+    ]
+  },
+  {
+    "id": 118797, "latin": "Lipotes vexillifer",
+    "status": "CR(PE)",
+    "place": "Yangtze River, China",
+    "description": "The baiji is Critically Endangered and possibly extinct. A dolphin was photographed near Tongling in 2002. A six-week search of the main channel in 2006 found no evidence of the species. The markers show past records, and survival remains unconfirmed.",
+    "sources": [
+      ["IUCN Cetacean Specialist Group · Last verified reports","https://iucn-csg.org/baiji/"],
+      ["Whale and Dolphin Conservation · Baiji status","https://uk.whales.org/whales-dolphins/species-guide/baiji/"]
+    ],
+    "sites": [
+      [117.8,30.96,"Tongling reach · May 2002",0],
+      [119.45,32.22,"Zhenjiang reach · November 2001",0]
     ]
   },
   {
@@ -673,6 +700,19 @@
     ],
     "sites": [
       [-100.5,24.9,"El Potosí, Nuevo León, Mexico",0]
+    ]
+  },
+  {
+    "id": 340180, "latin": "Laonastes aenigmamus",
+    "status": "region",
+    "place": "Central Laos and north-central Vietnam",
+    "description": "Records of this rock rat come from limestone country on both sides of the border. Researchers found it in the rocky hills of Minh Hóa District in Vietnam after the species had been described from central Laos. The markers refer to regions of karst habitat.",
+    "sources": [
+      ["Laotian rock rat · Distribution and habitat in Vietnam","https://pmc.ncbi.nlm.nih.gov/articles/PMC4290499/"]
+    ],
+    "sites": [
+      [104.85,17.55,"Khammouane limestone region, Laos",0],
+      [105.9,17.85,"Minh Hóa district, Vietnam",0]
     ]
   },
   {
@@ -1261,6 +1301,19 @@
     ]
   },
   {
+    "id": 2546660, "latin": "Megatherium americanum",
+    "status": "EX",
+    "place": "Pampas of South America",
+    "description": "Fossils of this giant ground sloth came to light in 1787 along the Luján River in Argentina. The bones went to Madrid, where the mounted skeleton helped scientists describe the species. This marker locates the river region.",
+    "sources": [
+      ["Museo Nacional de Ciencias Naturales · Luján skeleton","https://www.mncn.csic.es/es/quienes_somos/fundacion-y-primera-epoca-1771-1814"],
+      ["Natural History Museum · Giant ground sloths","https://www.nhm.ac.uk/discover/what-was-megatherium.html"]
+    ],
+    "sites": [
+      [-59.1,-34.56,"Luján River region, Argentina",0]
+    ]
+  },
+  {
     "id": 2558236, "latin": "Aptornis otidiformis",
     "status": "EX",
     "place": "North Island, New Zealand",
@@ -1722,6 +1775,19 @@
     ],
     "sites": [
       [-68.4,44.2,"Coast of Maine",0]
+    ]
+  },
+  {
+    "id": 3383205, "latin": "Mammut pacificus",
+    "status": "EX",
+    "place": "Western North America",
+    "description": "A fossil skull recovered during work on the west dam of Diamond Valley Lake near Hemet, California, became the reference specimen for the Pacific mastodon. The lake area represents one part of its former range.",
+    "sources": [
+      ["Dooley and colleagues · Pacific mastodon, 2019","https://pmc.ncbi.nlm.nih.gov/articles/PMC6441323/"],
+      ["Western Science Center · Diamond Valley Lake","https://www.westernsciencecenter.org/introducing-the-pacific-mastodon"]
+    ],
+    "sites": [
+      [-117.04,33.68,"Diamond Valley Lake area, California",0]
     ]
   },
   {

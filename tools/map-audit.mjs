@@ -116,7 +116,7 @@ function checkRow(id,row,depth=0,secondary=false){
    assert.equal(label(donor),name)
    assert(path(donor).includes(id),'Unrelated map example for '+id)
    assert.equal(ranks[donor],1)
-   assert(!['link','context'].includes(point[0])&&!['EX','EW','recovery'].includes(point[5]))
+   assert(!['link','context'].includes(point[0])&&!['EX','EW','CR(PE)','recovery'].includes(point[5]))
    checkRow(donor,point,depth+1)
   }
  }else if(type==='link'){
@@ -236,7 +236,7 @@ function checkRow(id,row,depth=0,secondary=false){
    if(alternate[0]!=='aquatic')inc(comparisons,type+'/'+alternate[0])
   }
   else assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
-   ['gard','basin'].includes(alternate[0])&&!['EX','EW','recovery'].includes(row[5]))
+   ['gard','basin'].includes(alternate[0])&&!['EX','EW','CR(PE)','recovery'].includes(row[5]))
   assert(!secondary)
   checkRow(id,alternate,0,true)
  }
@@ -264,7 +264,7 @@ for(const [part,code] of mapIndex.entries()){
   checkRow(id,row)
   if(row[0]==='context')assert([2,3,4,5,6,7,8,10].includes(ranks[id]))
   else assert.equal(ranks[id],1)
-  const source=row[0]==='past'||row[0]==='study'&&['EX','EW'].includes(row[5])?'historical':row[0]
+  const source=row[0]==='past'||row[0]==='study'&&['EX','EW','CR(PE)'].includes(row[5])?'historical':row[0]
   if(row[0]==='study'&&row[5]==='recovery')protectedHistory.add(id)
   assert(sources.includes(source))
   types[id]=sources.indexOf(source)+1

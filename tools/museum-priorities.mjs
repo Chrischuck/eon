@@ -22,7 +22,7 @@ export function evidenceIndex(n){
  // The map browser gives the packed records priority over range-index.
  for(const code of readMapPacks())for(const [key,row] of Object.entries(table(code))){
   if(key==='0')continue
-  values[key]=row[0]==='study'&&['EX','EW'].includes(row[5])?0:source.get(row[0])||0
+  values[key]=row[0]==='study'&&['EX','EW','CR(PE)'].includes(row[5])?0:source.get(row[0])||0
  }
  return id=>codes[values[id]]
 }

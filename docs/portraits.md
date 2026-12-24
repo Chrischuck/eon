@@ -30,6 +30,8 @@ The [giant bellflower](https://chrischuck.github.io/eon/?view=museum&filter=2394
 
 A painting and a location are checked separately. Every NCBI entry with a dedicated plate has its own [geographic evidence or historical range](geography.md). A shared illustration never supplies a location by itself.
 
+Look for the status next to a plate’s credit. **Historical records** describes the age of observations. **Extinct**, **Extinct in the wild** and **Possibly extinct** reflect the evidence behind the map. The same label appears in the gallery, on the selected species and in the enlarged view. Compare the [Pacific mastodon](https://chrischuck.github.io/eon/?view=museum&filter=3383205) and the [baiji](https://chrischuck.github.io/eon/?view=museum&filter=118797).
+
 Most plates are AI illustrations. Arcadia Science supplies scientific illustrations. See the [source and license guide](sources.md#museum-illustration-credits). When a field note is available, open **Species reference** in Evolution Studio to compare the markings with the source. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.
 
 ## Examples for visual review

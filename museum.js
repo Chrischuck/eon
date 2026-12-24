@@ -220,7 +220,7 @@ function museumStage(s,id,ids){
  }
  if(exact){
   const desc=s.desc||'An illustration of '+painted[1]+'. Individuals, life stages and markings can vary.'
-  return [s.extinct?.ageMa||0,tile,label,desc,s.extinct?'Last known form':'Selected species',id,plate]
+  return [s.extinct?.ageMa||0,tile,label,desc,painted[7]||(s.extinct?'Last known form':'Selected species'),id,plate]
  }
  const [,rank,group,closer]=branch
  const role=rank[0].toUpperCase()+rank.slice(1)+' example'
@@ -241,7 +241,7 @@ function museumNote(stage){
  if(!plate)return ''
  const id=plate.source
  const name=plate.latin
- const role=plate.kind==='species'?'Species plate':stage[4]
+ const role=plate.kind==='species'?museumPortraits[id]?.[7]||'Species plate':stage[4]
  const color=plate.microbe?' Cell colors are illustrative.':''
  const print=isMuseumSheet(stage[1])
  const field=plate.kind==='species'&&museumPortraits[id]?.[6]

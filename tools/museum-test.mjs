@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17338&&!stats.links)
+  assert(stats.direct>=17367&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -38,9 +38,26 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
+  }
+  // Keep the meaning of old records visible through the whole selection.
+  for(const [term,id,history] of [['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
+   await page.fill('#plateQuery',term)
+   const choice=page.locator('.plateChoice[data-taxon="'+id+'"]')
+   assert.ok((await choice.locator('.plateOrigin').textContent()).startsWith(history+' · '))
+   await choice.click()
+   await page.waitForFunction(id=>current.id===id&&!loadingJourney&&!panel.open,id)
+   assert.equal(await page.evaluate(()=>mapAt(current).historical),history)
+   assert.equal(await page.textContent('#formKind'),history)
+   await page.click('#life')
+   assert.ok((await page.locator('.studioMuseum .museumNote').textContent()).includes(history))
+   await page.getByRole('button',{name:'Enlarge plate'}).click()
+   assert.ok((await page.locator('.printHeading small').textContent()).includes(history))
+   await page.keyboard.press('Escape')
+   await page.waitForSelector('.printViewer',{state:'detached'})
+   await page.getByRole('button',{name:'Browse museum plates'}).click()
   }
   await page.fill('#plateQuery','buff-tip moth')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'753216')
