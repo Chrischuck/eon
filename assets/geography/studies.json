@@ -102,6 +102,23 @@
     ]
   },
   {
+    "id": 30344, "latin": "Pelodryas caerulea",
+    "status": "region",
+    "place": "Australia and New Guinea",
+    "description": "This frog occurs across much of northern and eastern Australia, in the Torres Strait and in parts of New Guinea. Markers are examples of the regions in that distribution. Australian field guides also use the name Litoria caerulea.",
+    "sources": [
+      ["American Museum of Natural History · Distribution and names","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Pelodryadidae/Pelodryas/Pelodryas-caerulea"],
+      ["Western Australian Museum · Green tree frog","https://museum.wa.gov.au/explore/frogwatch/frogs/green-tree-frog/index.html"]
+    ],
+    "sites": [
+      [146.2,-19.5,"Northern Queensland",0],
+      [132.3,-13.5,"Northern Territory",1],
+      [125.4,-16.3,"Kimberley, Western Australia",1],
+      [143,-8.4,"Southern New Guinea",0],
+      [142.2,-10.4,"Torres Strait",0]
+    ]
+  },
+  {
     "id": 37349, "latin": "Mammuthus primigenius",
     "status": "EX",
     "place": "Wrangel Island, Arctic Siberia",
@@ -703,6 +720,20 @@
     ]
   },
   {
+    "id": 326985, "latin": "Rheobatrachus silus",
+    "status": "EX",
+    "place": "Southeast Queensland, Australia",
+    "description": "This frog lived in streams of the Blackall and Conondale ranges. The species was described in 1973 and had disappeared from the wild by 1981. The last captive frog died in 1983.",
+    "sources": [
+      ["Queensland Museum · Gastric-brooding frogs","https://blog.qm.qld.gov.au/2021/09/03/rheobatrachus-vitellinus-a-species-that-vanished-the-year-after-its-discovery/"],
+      ["American Museum of Natural History · Type locality","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Myobatrachoidea/Myobatrachidae/Rheobatrachus/Rheobatrachus-silus"]
+    ],
+    "sites": [
+      [152.87,-26.67,"Kondalilla area, Blackall Range",1],
+      [152.65,-26.68,"Conondale Range",0]
+    ]
+  },
+  {
     "id": 340180, "latin": "Laonastes aenigmamus",
     "status": "region",
     "place": "Central Laos and north-central Vietnam",
@@ -713,6 +744,22 @@
     "sites": [
       [104.85,17.55,"Khammouane limestone region, Laos",0],
       [105.9,17.85,"Minh Hóa district, Vietnam",0]
+    ]
+  },
+  {
+    "id": 377254, "latin": "Pelobatrachus nasuta",
+    "status": "region",
+    "place": "Southeast Asian forests",
+    "description": "Singapore’s National Parks Board records this frog in the Central Nature Reserves. The Malay Peninsula, Sumatra and Borneo form part of its wider range. The markers show broad regions. Many field guides list the frog as Megophrys nasuta.",
+    "sources": [
+      ["NParks Singapore · Malayan horned frog","https://www.nparks.gov.sg/florafaunaweb/fauna/1/2/1236"],
+      ["American Museum of Natural History · Range and names","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Megophryidae/Megophryinae/Megophrys/Megophrys-nasuta"]
+    ],
+    "sites": [
+      [103.81,1.36,"Central Nature Reserves, Singapore",0],
+      [101.4,3.7,"Malay Peninsula",0],
+      [100.35,-0.4,"West Sumatra",1],
+      [113.2,2.8,"Borneo",0]
     ]
   },
   {
@@ -1212,6 +1259,20 @@
     ],
     "sites": [
       [46.73,-18.9,"Ampasambazimba, Itasy",0]
+    ]
+  },
+  {
+    "id": 1602214, "latin": "Pristimantis mutabilis",
+    "status": "region",
+    "place": "Andean cloud forests of Ecuador",
+    "description": "This species was described from two reserves in northwestern Ecuador. In Las Gralarias, researchers found males tucked into moss on a tree. The points mark the two reserve areas.",
+    "sources": [
+      ["Guayasamin and colleagues · Original description","https://multimedia20stg.blob.core.windows.net/publicaciones/Guayasaminetal.%202015-Pristimantis%20mutabilis.pdf#page=10"],
+      ["American Museum of Natural History · Type locality","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Brachycephaloidea/Craugastoridae/Pristimantinae/Pristimantis/Pristimantis-mutabilis"]
+    ],
+    "sites": [
+      [-78.73,-0.01,"Las Gralarias, Pichincha",0],
+      [-78.78,0.32,"Los Cedros, Imbabura",0]
     ]
   },
   {
@@ -1868,6 +1929,32 @@
     ],
     "sites": [
       [-75.64,19.93,"Daiquirí area, Cuba",0]
+    ]
+  },
+  {
+    "id": 3371960, "latin": "Incilius periglenes",
+    "status": "EX",
+    "place": "Monteverde, Costa Rica",
+    "description": "The golden toad lived in a small area of highland cloud forest near Monteverde. A single male seen in 1989 is the last confirmed record. The marker identifies the cloud forest region.",
+    "sources": [
+      ["IUCN Amphibian Specialist Group · Extinct amphibians","https://www.iucn-amphibians.org/wp-content/uploads/sites/4/2018/11/2-TAW-Ex-Ew-Species-Profiles.pdf#page=3"],
+      ["American Museum of Natural History · Monteverde type locality","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Bufonidae/Incilius/Incilius-periglenes"]
+    ],
+    "sites": [
+      [-84.79,10.31,"Monteverde cloud forest",1]
+    ]
+  },
+  {
+    "id": 3372576, "latin": "Rheobatrachus vitellinus",
+    "status": "EX",
+    "place": "Clarke Range, Queensland, Australia",
+    "description": "This gastric-brooding frog lived around Eungella. First described in 1984, it was last recorded in the wild in 1985. The marker shows the area where the reference specimen was collected.",
+    "sources": [
+      ["American Museum of Natural History · Eungella type locality","https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Myobatrachoidea/Myobatrachidae/Rheobatrachus/Rheobatrachus-vitellinus"],
+      ["Queensland Museum · Discovery and disappearance","https://blog.qm.qld.gov.au/2021/09/03/rheobatrachus-vitellinus-a-species-that-vanished-the-year-after-its-discovery/"]
+    ],
+    "sites": [
+      [148.63,-21.03,"Eungella National Park",0]
     ]
   },
   {
