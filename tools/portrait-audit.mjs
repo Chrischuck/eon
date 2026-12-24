@@ -33,7 +33,7 @@ assert.equal(museumPortraits[570635][1],'Hemignathus kauaiensis')
 assert.equal(museumPortraits[570635][5][2],'Chlorodrepanis stejnegeri')
 assert.equal(museumPortraits[3036909][1],'Akialoa stejnegeri')
 assert.ok(ownOnly.has(3036909)&&!ownOnly.has(570635))
-for(const id of [106734,174718,175474,175475,180174,1873747])assert.ok(ownOnly.has(id))
+for(const id of [39053,48784,106734,136416,174718,175474,175475,180174,1873747,2779815])assert.ok(ownOnly.has(id))
 for(const id of ['wsc13872',407817,1506251,1661403,2016311,394811,34297,34296,3414,3415,8496,38654,7897,106881]){
  assert.ok(museumPortraits[id],'Lost the plate for '+id)
 }

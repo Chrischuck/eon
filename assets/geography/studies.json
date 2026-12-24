@@ -114,6 +114,20 @@
     ]
   },
   {
+    "id": 39053, "latin": "Mammut americanum",
+    "status": "EX",
+    "place": "Great Lakes and northeastern North America",
+    "description": "American mastodon fossils occur widely in North America. The marker highlights a skeleton discovered at Hyde Park in New York’s Hudson Valley in 1999. It represents one fossil locality within a much larger former range.",
+    "sources": [
+      ["Museum of the Earth · Hyde Park mastodon","https://www.priweb.org/blog-post/hyde-park-mastodon"],
+      ["University of Michigan · Mammutidae specimens","https://umorf.ummp.lsa.umich.edu/wp/vertebrate-2/mammutidae/"],
+      ["New York State Museum · Ice Age mammals","https://nysm.nysed.gov/sites/default/files/2024-10/ice_age_mammals_colonize_new_york_0.pdf#page=17"]
+    ],
+    "sites": [
+      [-73.93,41.79,"Hyde Park, New York",0]
+    ]
+  },
+  {
     "id": 43332, "latin": "Elaphurus davidianus",
     "status": "recovery",
     "place": "Dongting Lake, China",
@@ -123,6 +137,19 @@
     ],
     "sites": [
       [112.8,29.1,"Dongting Lake wetlands, Hunan",0]
+    ]
+  },
+  {
+    "id": 48784, "latin": "Mylodon darwinii",
+    "status": "EX",
+    "place": "Patagonia, South America",
+    "description": "Darwin’s ground sloth ranged from Bolivia to southern Patagonia. The marker identifies the region of Cueva del Milodón in Chile, where the remains include skin, hair and dung as well as bones.",
+    "sources": [
+      ["Natural History Museum · Darwin’s ground sloth","https://www.nhm.ac.uk/discover/mylodon-darwinii-darwins-ground-sloth.html"],
+      ["CONAF · Monumento Natural Cueva del Milodón","https://www.conaf.cl/parque_nacionales/monumento-natural-cueva-del-milodon/"]
+    ],
+    "sites": [
+      [-72.62,-51.57,"Cueva del Milodón, Chile",0]
     ]
   },
   {
@@ -316,6 +343,20 @@
     "sites": [
       [-155.5,19.5,"Hawaiʻi Island · historical range",0],
       [-156.2,20.75,"East Maui · 2024 release",1]
+    ]
+  },
+  {
+    "id": 136416, "latin": "Nothrotheriops shastensis",
+    "status": "EX",
+    "place": "Southwestern North America",
+    "description": "Shasta ground sloth fossils occur in the American Southwest. Remains from Rampart Cave in the western Grand Canyon include a skull, fur and dung. Fossils also occur at Tule Springs in Nevada.",
+    "sources": [
+      ["National Park Service · Shasta ground sloth","https://www.nps.gov/articles/shasta-ground-sloth.htm"],
+      ["National Park Service · Ground sloths at Tule Springs","https://www.nps.gov/articles/000/giant-ground-sloths.htm"]
+    ],
+    "sites": [
+      [-114,36,"Western Grand Canyon, Arizona",0],
+      [-115.32,36.39,"Tule Springs, Nevada",1]
     ]
   },
   {
@@ -1253,6 +1294,18 @@
     "sites": [
       [129.35,28.12,"Katetsu Cove, Amami Ōshima",0],
       [127.9,26.5,"Okinawa Island",0]
+    ]
+  },
+  {
+    "id": 2779815, "latin": "Elasmodontomys obliquus",
+    "status": "EX",
+    "place": "Puerto Rico, Caribbean",
+    "description": "This large rodent lived on Puerto Rico into the Holocene. Researchers used cave deposits, including a tooth plate from Cueva del Perro, to study its disappearance. The marker represents the island.",
+    "sources": [
+      ["Turvey and colleagues · Late Holocene extinction of Puerto Rican mammals (2007)","https://pmc.ncbi.nlm.nih.gov/articles/PMC2375922/"]
+    ],
+    "sites": [
+      [-66.41,18.23,"Puerto Rico",0]
     ]
   },
   {

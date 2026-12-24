@@ -74,6 +74,10 @@ try{
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
    ['Hypancistrus zebra',1747994,[-52.2,-3.2],'Published regions','',/Altamira/],
+   ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
+   ['Mylodon darwinii',48784,[-72.62,-51.57],'Extinct','Extinct',/Milodón/],
+   ['Nothrotheriops shastensis',136416,[-114,36],'Extinct','Extinct',/Rampart Cave/],
+   ['Elasmodontomys obliquus',2779815,[-66.41,18.23],'Extinct','Extinct',/Puerto Rico/],
    ['Chelonoidis abingdonii',106734,[-90.75,.59],'Extinct','Extinct',/Lonesome George/],
    ['Dipsochelys hololissa',174718,[55.647,-4.363],'Conservation history','',/Cousine/],
    ['Dipsochelys daudinii',175475,[55.5,-4.6],'Extinct','Extinct',/possible region of origin/],

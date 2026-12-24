@@ -12,8 +12,8 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1583105,
-    "historical": 208,
+    "direct": 1583101,
+    "historical": 212,
     "nameLink": 1,
     "relatives": 1061756,
     "sampleLabels": 3055,
@@ -23,16 +23,16 @@
   "directSources": {
     "ants": 3362,
     "aquatic": 6272,
-    "archive": 847663,
+    "archive": 847661,
     "basin": 12062,
     "catalogue": 28073,
     "checklist": 83,
     "gard": 9256,
-    "grid": 331322,
+    "grid": 331321,
     "inventory": 188,
     "ioc": 1889,
     "kew": 316143,
-    "material": 2703,
+    "material": 2702,
     "mdd": 6070,
     "ocean": 17783,
     "study": 88,
@@ -49,11 +49,11 @@
     "clade": 6764,
     "class": 19511,
     "domain": 58423,
-    "family": 100651,
-    "genus": 801506,
+    "family": 100644,
+    "genus": 801503,
     "kingdom": 11053,
-    "order": 48779,
+    "order": 48789,
     "phylum": 15069
   },
-  "supportedBranches": 109971
+  "supportedBranches": 109967
 }

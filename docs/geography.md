@@ -8,6 +8,8 @@ Try the [deathstalker](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestri
 
 The [zebra pleco](https://chrischuck.github.io/eon/?q=Hypancistrus%20zebra&taxon=1747994) shows why scale matters. Its [published distribution](https://cites.org/sites/default/files/documents/E-CoP19-Prop-41_0.pdf#page=2) covers a short stretch of Brazil’s Xingu River. The diamond marks the Altamira region. Switch to the drainage layer to see how much larger the Amazon basin is.
 
+For extinct mammals such as [Mylodon](https://chrischuck.github.io/eon/?q=Mylodon%20darwinii&taxon=48784) and the [American mastodon](https://chrischuck.github.io/eon/?q=Mammut%20americanum&taxon=39053), **Records** identifies fossil sites. A site tells us where remains were found. It leaves the full extent of the former range open.
+
 <p>
   <img src="images/map-redfoot.png" width="23%" alt="The shaded range of the red-footed tortoise in South America">
   <img src="images/map-nile.png" width="23%" alt="Deathstalker localities along the Nile">
