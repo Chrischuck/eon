@@ -17,6 +17,7 @@ function paintedCatalog(){
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
 function matchesPlate(p,term){
+ if(term==='florabatava')return p.credit?.[0]==='batava'
  if(term==='floradanica')return p.credit?.[0]==='flora'
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
  if(Object.hasOwn(museumSynonyms,term))return museumSynonyms[term][0]===p.id
@@ -117,7 +118,7 @@ function openMuseum(initial=''){
    if(p.credit){
     const source=document.createElement('span')
     source.className='plateOrigin'
-    source.textContent=p.credit[0]==='flora'?'Flora Danica · '+p.credit[1].split('-')[1]:
+    source.textContent=isMuseumSheet(p.tile)?museumAlbums[p.credit[0]]+' · '+p.credit[1].split('-')[1]:
      museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
     button.append(source)
    }
@@ -153,16 +154,16 @@ document.getElementById('inside').addEventListener('click',async event=>{
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')
  dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
-  '<small>'+esc(latin===display?'Flora Danica':latin)+' · '+esc(name)+'</small></div>'+
+  '<small>'+esc(latin===display?museumAlbums[credit[0]]:latin)+' · '+esc(name)+'</small></div>'+
   '<button class="pillBtn" autofocus>Close</button></div>'+
   '<div class="printMedia" tabindex="0" aria-label="Plate image"><img draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+
-  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Library scan ↗</a></div>'
+  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(credit[0]==='batava'?'Original scan':'Library scan')+' ↗</a></div>'
  document.body.append(dialog)
  const close=dialog.querySelector('.printHeading button'),zoom=dialog.querySelector('.printTools button')
  const media=dialog.querySelector('.printMedia'),img=media.firstChild
  zoom.disabled=true
- img.alt=latin+', Flora Danica, '+name
+ img.alt=latin+', '+museumAlbums[credit[0]]+', '+name
  dialog.onclose=()=>dialog.remove()
  close.onclick=()=>dialog.close()
  dialog.showModal()

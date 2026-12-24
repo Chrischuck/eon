@@ -4,14 +4,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
-import {checkPlantProof} from './museum-flora.mjs'
+import {onPaper,checkPrint} from './museum-albums.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
 assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
- 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora source-folder [--preview|--check|--extend]')
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava source-folder [--preview|--check|--extend]')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
 const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&fs.existsSync(path.join(dir,r.file)))
@@ -35,12 +35,16 @@ async function encode(row){
  const input=sharp(file,{limitInputPixels:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Historical plates are published whole, with their scale and lettering.
- const paper=album==='flora'
- if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')
+ const paper=onPaper(album)
+ if(album==='batava')assert.ok(format==='jpeg'&&width===500&&height>=400&&height<=1350,'Unexpected public print dimensions')
+ else if(paper)assert.ok(format==='jpeg'&&Math.max(width,height)===640&&Math.min(width,height)>=132,'Unexpected library scan')
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
  const background='#00000000'
  const image=input.toColourspace('srgb')
- if(paper)image.ensureAlpha()
+ if(paper){
+  if(album==='batava')image.resize(640,640,{fit:'inside',withoutEnlargement:true})
+  image.ensureAlpha()
+ }
  else image.resize(288,288,{fit:'contain',background}).extend({left:16,right:16,top:16,bottom:16,background})
  const {data,info}=await image.raw().toBuffer({resolveWithObject:true})
  const {channels}=info
@@ -68,7 +72,7 @@ try{
    assert.ok(old&&row&&old.latin===row.latin&&old.slug===row.slug&&old.display===row.display,'Metadata changed. Review '+key)
    const bytes=Buffer.from(encoded,'base64')
    fs.writeFileSync(work+'/'+key+'.webp',bytes,{flag:'wx'})
-   if(album==='flora')assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
+   if(onPaper(album))assert.deepEqual(old.proof,row.proof,'Changed identification '+key)
    prepared.set(+key,old)
    totalBytes+=bytes.length
   }
@@ -90,8 +94,8 @@ try{
   if(!buckets.has(part(id)))buckets.set(part(id),[])
   buckets.get(part(id)).push(id)
   lines.push([id,row.latin,row.display,row.slug,row.hash].join('\t'))
-  if(album==='flora'){
-   checkPlantProof(row)
+  if(onPaper(album)){
+   checkPrint(album,row)
    records.push([id,row.slug,...row.proof].join('\t'))
   }
   previous.delete(id)
@@ -116,7 +120,7 @@ try{
   save(key+'.js',serialize(images))
  }
  save('manifest.tsv',lines.join('\n')+'\n')
- if(album==='flora')save('records.tsv',records.join('\n')+'\n')
+ if(onPaper(album))save('records.tsv',records.join('\n')+'\n')
  // Quarantined duplicates are never included in the published packs.
  for(const item of fs.readdirSync(work))if(item.endsWith('.webp'))fs.unlinkSync(work+'/'+item)
  if(mode!=='--check'){

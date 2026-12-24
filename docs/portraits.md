@@ -18,6 +18,8 @@ The [coverage report](../portrait-coverage.json) counts catalog entries, includi
 
 **Flora Danica** plates retain the whole engraved page, scale and detail drawings. Tap the sheet in the gallery to enlarge it. A historical identification may use a different name or refer to a particular variety or subspecies. [The published correspondence](../assets/museum/albums/flora/records.tsv) preserves the original identification, family, matching method, and reference codes. [Rebuild the library matches](museum-batches.md#check-flora-danica) to review the source records.
 
+**Flora Batava** adds Dutch botanical prints. Open the enlarged page to compare the original illustration, its [documented identification](../assets/museum/albums/batava/records.tsv) and the reference copy held by the National Library of the Netherlands. [Rebuild these matches](museum-batches.md#check-flora-batava) with the same local name indexes.
+
 A painting and a location are checked separately. Every NCBI entry with a dedicated plate has its own [geographic evidence or historical range](geography.md). A shared illustration never supplies a location by itself.
 
 Most plates are AI illustrations. Arcadia Science supplies scientific illustrations. See the [source and license guide](sources.md#museum-illustration-credits). When a field note is available, open **Species reference** in Evolution Studio to compare the markings with the source. An NCBI match establishes the intended subject. It cannot validate the pixels. Confirm features with an independent museum specimen, field guide or publication before using a plate for scientific work.

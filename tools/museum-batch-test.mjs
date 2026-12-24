@@ -11,11 +11,30 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
+import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
 
 // A historical caption can refer to a different name. Test the modern
 // figure and family, as well as the checks that can veto an assignment.
+const parsley={latin:'Aethusa cynapium',display:"Fool's parsley",slug:'18881050-1800-1-39',
+ proof:['Aethusa cynapium','Aethusa cynapium','Apiaceae','checklist','837341-1','AECY2','Aethusa cynapium L.'],
+ url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg/500px-Aethusa_cynapium_—_Flora_Batava_—_Volume_v1.jpg'}
+assert.deepEqual(batavaSlug(parsley.slug),[18881050,1800,1,39])
+assert.ok(batavaURL(parsley).includes('Aethusa_cynapium'))
+checkDutchProof(parsley)
+for(const slug of ['18881050-2024-1-39','18881050-1800-29-39','18881050-1800-1-0']){
+ assert.throws(()=>checkDutchProof({...parsley,slug}))
+}
+for(const [i,invalid] of [[0,'Daucus carota'],[1,'Daucus carota'],[2,'Api'],[3,'new-name'],[4,'42'],[5,'Bad/1'],[6,'Daucus carota L.']]){
+ const proof=parsley.proof.slice()
+ proof[i]=invalid
+ assert.throws(()=>checkDutchProof({...parsley,proof}))
+}
+for(const url of [parsley.url.replace('thumb.wikimedia.org','example.com'),parsley.url.replace('500px-','160px-'),
+ parsley.url.replace('Aethusa','Daucus'),parsley.url.replace('v1.jpg','v3.jpg')]){
+ assert.throws(()=>batavaURL({...parsley,url}))
+}
 const sourceSheet={A:'floradanica_0061.tif',F:'1763',H:'Botanik:Karplanter',J:'Materialet er fri af ophavsret',
  G:'Flora Danica Hft. 2, Tab. 61\n\nFigur 1\nLatinsk navn: Rubus chamaemorus L.\nLatinsk familienavn: Rosaceae'}
 const plant=floraEntry(sourceSheet)

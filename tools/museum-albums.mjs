@@ -4,10 +4,14 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {checkDutchProof,batavaSlug} from './museum-batava.mjs'
 import {checkPlantProof} from './museum-flora.mjs'
 
-export const albums=['bird','arcadia','sea','flora']
+export const albums=['bird','arcadia','sea','flora','batava']
+export const onPaper=album=>album==='flora'||album==='batava'
+export const checkPrint=(album,row)=>album==='batava'?checkDutchProof(row):checkPlantProof(row)
 export function checkSlug(album,slug){
+ if(album==='batava'){batavaSlug(slug);return}
  if(album==='flora'){
   assert.match(slug,/^s?\d{4}-(?:17[6-9]\d|18[0-8]\d)$/)
   const [plate,year]=slug.split('-'),n=Number(plate.slice(-4))
@@ -76,14 +80,14 @@ export function albumIndex(album){
   assert.match(hash,/^[a-f0-9]{64}$/)
   rows.set(+id,{album,id:+id,latin,display,slug,hash})
  }
- if(album==='flora'){
+ if(onPaper(album)){
   const checked=new Set(),plates=new Set()
-  for(const line of fs.readFileSync(root+'/flora/records.tsv','utf8').trimEnd().split(/\r?\n/)){
+  for(const line of fs.readFileSync(root+'/'+album+'/records.tsv','utf8').trimEnd().split(/\r?\n/)){
    const [id,slug,...proof]=line.split('\t')
    const row=rows.get(+id),plate=slug.split('-')[0]
    assert.ok(row&&row.slug===slug&&String(row.id)===id&&!checked.has(row.id)&&!plates.has(plate),'Mismatched plant sheet '+id)
    row.proof=proof
-   checkPlantProof(row)
+   checkPrint(album,row)
    checked.add(row.id);plates.add(plate)
   }
   assert.equal(checked.size,rows.size,'Missing plant identifications')
@@ -96,7 +100,7 @@ export function *readPacks(){
   const dir=root+'/'+album
   if(!fs.existsSync(dir))continue
   const pending=albumIndex(album)
-  const files=fs.readdirSync(dir).filter(f=>!f.startsWith('.')&&f!=='manifest.tsv'&&!(album==='flora'&&f==='records.tsv')).sort()
+  const files=fs.readdirSync(dir).filter(f=>!f.startsWith('.')&&f!=='manifest.tsv'&&!(onPaper(album)&&f==='records.tsv')).sort()
   for(const file of files){
    const bucket=parseInt(file,10)
    assert.ok(bucket>=0&&bucket<128&&file===bucket+'.js','Unexpected pack '+file)

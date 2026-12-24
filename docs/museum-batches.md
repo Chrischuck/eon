@@ -136,6 +136,22 @@ The [metadata reader](../tools/museum-flora.py) validates the catalog and extrac
 
 For a new release, review the plates, source identifications and any differences against the [manifest](../assets/museum/albums/flora/manifest.tsv). Run `node tools/museum-import.mjs flora "$dir" --extend` to add eligible sheets. Run `--check` again and rebuild below. The gallery preserves the whole page and offers a link to the original. Each variety or subspecies illustrates its parent species and retains the finer identification in the credit.
 
+## Check Flora Batava
+
+The [National Library of the Netherlands](https://www.kb.nl/ontdekken-bewonderen/topstukken/flora-batava-bladerboeken/index-op-huidige-botanische-naam) indexes the botanical names. [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Flora_Batava,_Netherlands) supplies public-domain scans. These commands use the Kew, USDA and NCBI files from the previous section. Omit `--fetch` to reuse the cached file records.
+
+```sh
+dir=sources/studio/batava
+python3 tools/museum-batava.py "$dir" --fetch --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --ncbi sources/studio/ncbi/names.dmp
+node tools/museum-import.mjs batava "$dir" --preview
+node tools/museum-fetch.mjs batava "$dir"
+node tools/museum-import.mjs batava "$dir" --check
+```
+
+The [reader](../tools/museum-batava.py) checked 1,623 Commons file records in volume categories 1–21 against 2,400 library links. It requires an unambiguous page in the same volume and a public-domain statement on the individual file. The [matcher](../tools/museum-batava.mjs) excludes species with existing plates. For vascular plants, the library name, current caption and accepted Kew species must agree with the local family. An earlier title needs a synonym based on the same type, also cited in the caption. Other groups require a matching NCBI author citation. The [evidence table](../assets/museum/albums/batava/records.tsv) keeps the indexed name, older title, family, method, verification key, USDA symbol if used, and caption name.
+
+Review new scans as full pages. The source identifier encodes the Commons page ID, year, volume number and library page number in that order. Use `node tools/museum-import.mjs batava "$dir" --extend` to add verified plates, repeat the check and rebuild below.
+
 ## Check older bird names
 
 Bird Album follows AviList. Eon keeps the scientific names in its NCBI snapshot. To connect two names, the [bird matcher](../tools/museum-bird-names.mjs) checks the name under which a species was first described, called the *protonym*. It uses the original name, author and year together. A matching English name or a similar spelling never establishes identity.

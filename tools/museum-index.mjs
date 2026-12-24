@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
+import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
 
 const read=file=>readFileSync(file,'utf8')
@@ -135,13 +136,21 @@ export function compileMuseum({ranks,record,label,path}){
   assert.ok(!localHashes.has(hash),'Duplicate Eon artwork at '+id)
   const ids=path(id)
   const oldName=album==='flora'&&row.proof[3]==='nomenclator'
-  const required={bird:8782,arcadia:2759,flora:oldName?2759:58023}[album]
+  const required={bird:8782,arcadia:2759,flora:oldName?2759:58023,batava:row.proof?.[3]==='authority'?2759:58023}[album]
   assert.ok(required?ids.includes(required):album==='sea'&&!ids.includes(8782)&&
    [33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
   const credit=[album,slug],link=linked.get(id)
   if(album==='bird'){
    assert.ok(!ownOnly.has(id),'A living bird plate conflicts with a former distribution for '+latin)
    if(slug==='kauai-amakihi')assert.ok(id===570635&&link?.alternate==='Chlorodrepanis stejnegeri')
+  }
+  if(album==='batava'){
+   const [indexed,title,family,method,key,code]=row.proof
+   assert.ok(!link&&printGroups.some(k=>ids.includes(k))&&
+    ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong biological group for '+latin)
+   assert.equal(method==='authority',!ids.includes(58023))
+   credit.push(indexed===latin?null:indexed,method==='authority'?null:key,code==='-'?null:code)
+   if(title!==latin)credit.push(title)
   }
   if(album==='flora'){
    const [catalogName,,family,method,key,code]=row.proof

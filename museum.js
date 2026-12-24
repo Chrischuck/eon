@@ -63,11 +63,17 @@ function museumURL(tile){
  return museumPending.get(src).then(local)
 }
 
-const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica'}
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava'}
 function isMuseumSheet(tile){
- return typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]==='flora'
+ const album=typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]
+ return album==='flora'||album==='batava'
 }
 function engravingInfo(credit){
+ if(credit[0]==='batava'){
+  const [id,year,v,page]=credit[1].split('-')
+  return {name:'Volume '+v+' · '+year,url:'https://commons.wikimedia.org/?curid='+id,
+   index:'https://galerij.kb.nl/kb.html#/nl/florabatava'+v.padStart(2,'0')+'/page/'+page}
+ }
  const [plate,year]=credit[1].split('-')
  const n=Number(plate.slice(-4)),sup=plate.startsWith('s')
  const issue=(sup?'suppl':'h')+String(Math.ceil(n/60)).padStart(2,'0')
@@ -76,11 +82,13 @@ function engravingInfo(credit){
  return {name:(sup?'Supplement, plate ':'Plate ')+n+' · '+year,url}
 }
 function museumMedium(id){
+ if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
 }
 function museumAttribution(album){
  if(!album)return ''
+ if(album==='batava')return 'Flora Batava · Wikimedia Commons · Public domain'
  if(album==='flora')return 'Flora Danica · Royal Danish Library · Public domain'
  const name=museumAlbums[album]+(album==='bird'?' by Huashu':'')
  return name+' · '+(album==='arcadia'?'CC0':'CC BY 4.0')
@@ -90,6 +98,18 @@ function museumCredit(credit,summary=false){
  const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='batava'){
+  const source=link('https://www.kb.nl/en/ontdekken-bewonderen/topstukken/flora-batava-bladerboeken','Flora Batava')
+  const origin=source+' · Wikimedia Commons · Public domain'
+  if(!slug||summary)return '<small class="plateCredit">'+origin+'</small>'
+  const scan=engravingInfo(credit)
+  const sources=[link(scan.url,scan.name+' and credits'),link(scan.index,'KB copy')]
+  if(record)sources.push(link('https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+record,'Kew'))
+  if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
+  const caption=credit[5]?'Earlier name · <i>'+esc(credit[5])+'</i><br>':
+   alternate?'Library identification · <i>'+esc(alternate)+'</i><br>':''
+  return '<small class="plateCredit">'+caption+origin+'<br>'+sources.join(' · ')+'</small>'
+ }
  if(album==='flora'){
   const library=link('https://loar.kb.dk/handle/1902/49102','Royal Danish Library')
   const origin='Flora Danica · '+library+' · Public domain'

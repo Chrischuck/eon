@@ -49,6 +49,10 @@ def checklist(archive, records):
     species = {name for record in records[1:] for name in
                re.findall(r"^Latinsk navn: ([A-Z][a-z]+ [a-z][a-z-]+) ",
                           record.get("G", ""), flags=re.MULTILINE)}
+    return plant_names(archive, species)
+
+
+def plant_names(archive, species):
     result = {}
     accepted = {}
     lookup = set()
@@ -126,6 +130,10 @@ def authorities(dump, records):
     """
     names = {latin.encode() for record in records[1:] for latin in re.findall(
         r"^Lange nomenklator: ([A-Z][a-z]+ [a-z][a-z-]+) ", record.get("G", ""), flags=re.M)}
+    return name_authorities(dump, names)
+
+
+def name_authorities(dump, names):
     result = {}
     with dump.open("rb") as f:
         for row in f:

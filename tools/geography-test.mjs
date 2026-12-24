@@ -22,7 +22,7 @@ try{
   page.setDefaultTimeout(30000)
   const shot=label=>page.screenshot({path:'sources/maps/'+width+'-'+label+'.png'})
   const settled=async(id,kind)=>{
-   await page.waitForFunction(id=>current.id===id&&!loadingJourney&&readyMap&&!panel.open,id)
+   await page.waitForFunction(id=>typeof current!=='undefined'&&current?.id===id&&!loadingJourney&&readyMap&&!panel.open,id)
    const [type,aim,target,label,caption]=await page.evaluate(()=>{
     snapView()
     return [mapAt(current)?.type,current.aim,[targetLon,targetLat],$('label').textContent,$('key').textContent]
@@ -167,7 +167,7 @@ try{
   })
   assert(sides[0]>50&&sides[1]===0&&sides[2]>0,'Unexpected outline at the horizon '+sides)
   await page.goto(url+'?species=gecko')
-  await page.waitForFunction(()=>readyMap&&mapAt(current)?.type==='gard'&&mapAt(current).outlines.length)
+  await page.waitForFunction(()=>typeof readyMap!=='undefined'&&readyMap&&mapAt(current)?.type==='gard'&&mapAt(current).outlines.length)
   assert.equal(await page.evaluate(()=>current.ref),'gecko')
   await page.evaluate(()=>{snapView();changeZoom(2.7)})
   await page.waitForTimeout(380)
