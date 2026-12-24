@@ -170,6 +170,37 @@
     ]
   },
   {
+    "id": 44147, "latin": "Chalarodon madagascariensis",
+    "status": "region",
+    "place": "Western and southern Madagascar",
+    "description": "This ground-dwelling iguana lives in dry parts of western and southern Madagascar. Researchers compared populations from Isalo, Toliara and Tsingy de Bemaraha. The map excludes the separate species Chalarodon steinkampi.",
+    "sources": [
+      ["Isalo reptile survey · Localities and population comparisons","https://salamandra-journal.org/images/salamandra/articles/2018/54-3/SAL-2018-54-3-178.pdf#page=12"],
+      ["Taxonomic study · Two Chalarodon species","https://pubmed.ncbi.nlm.nih.gov/25947685/"]
+    ],
+    "sites": [
+      [45.32,-22.56,"Isalo region",0],
+      [43.68,-23.35,"Toliara region",0],
+      [44.83,-18.9,"Tsingy de Bemaraha",0]
+    ]
+  },
+  {
+    "id": 44151, "latin": "Oplurus cuvieri",
+    "status": "region",
+    "place": "Western Madagascar",
+    "description": "Cuvier’s Madagascar swift climbs trees in the dry forests of western Madagascar. Researchers studied it at Ankarafantsika. The other markers show protected areas with reports of the species, not the limits of its range.",
+    "sources": [
+      ["Seed dispersal field study · Ankarafantsika","https://vbn.aau.dk/ws/portalfiles/portal/768592639/ANAIS_FSD.pdf#page=188"],
+      ["MadaMagazine · Field localities","https://www.madamagazine.com/en/der-grosse-madagaskar-baumleguan-oplurus-cuvieri/"]
+    ],
+    "sites": [
+      [46.83,-16.3,"Ankarafantsika National Park",0],
+      [44.66,-20.06,"Kirindy Forest",1],
+      [44.83,-18.9,"Tsingy de Bemaraha",1],
+      [44.69,-22.85,"Zombitse-Vohibasia National Park",1]
+    ]
+  },
+  {
     "id": 48784, "latin": "Mylodon darwinii",
     "status": "EX",
     "place": "Patagonia, South America",
@@ -312,6 +343,25 @@
     ]
   },
   {
+    "id": 82663, "latin": "Liolaemus pictus",
+    "status": "region",
+    "place": "Southern Chile and Argentina",
+    "description": "This lizard lives in the temperate forests of southern Chile and on the Argentine side of the Andes. The markers include forested parks and islands where it has been reported. They sample a wider range with gaps between populations.",
+    "sources": [
+      ["Chilean Ministry of the Environment · Localities","https://simbio.mma.gob.cl/Especies/Details/19012"],
+      ["Argentina National Parks · Park records","https://sib.gob.ar/especies/liolaemus-pictus"]
+    ],
+    "sites": [
+      [-72.1,-39.25,"Lake Villarrica, Chile",0],
+      [-73.05,-37.78,"Nahuelbuta National Park, Chile",0],
+      [-73.75,-42.65,"Chiloé Island, Chile",0],
+      [-74.72,-43.6,"Guafo Island, Chile",0],
+      [-71.47,-39.91,"Lanín National Park, Argentina",1],
+      [-71.6,-40.92,"Nahuel Huapi National Park, Argentina",1],
+      [-71.86,-42.8,"Los Alerces National Park, Argentina",1]
+    ]
+  },
+  {
     "id": 94623, "latin": "Pinguinus impennis",
     "status": "EX",
     "place": "North Atlantic",
@@ -334,6 +384,21 @@
     ],
     "sites": [
       [-90.75,0.59,"Pinta Island",0]
+    ]
+  },
+  {
+    "id": 109441, "latin": "Phymaturus palluma",
+    "status": "region",
+    "place": "Andes of western Argentina",
+    "description": "These rock lizards use crevices in high mountain outcrops. A field observer recorded an adult basking in Aconcagua Provincial Park in 2014. The other markers are broader locality reports for Mendoza and San Juan.",
+    "sources": [
+      ["Ferrer · Observations in Aconcagua Provincial Park","https://sedici.unlp.edu.ar/bitstream/handle/10915/180943/Revista_completa.pdf-PDFA.pdf?isAllowed=y&sequence=1#page=34"],
+      ["Argentina National Parks · El Leoncito record","https://sib.gob.ar/especies/phymaturus-palluma"]
+    ],
+    "sites": [
+      [-69.764,-32.847,"Punta de Vacas valley, Mendoza",0],
+      [-69.18,-32.5,"Uspallata and Paramillos area, Mendoza",0],
+      [-69.32,-31.8,"El Leoncito National Park, San Juan",1]
     ]
   },
   {
@@ -401,6 +466,24 @@
     "sites": [
       [-114,36,"Western Grand Canyon, Arizona",0],
       [-115.32,36.39,"Tule Springs, Nevada",1]
+    ]
+  },
+  {
+    "id": 167112, "latin": "Ctenoblepharys adspersa",
+    "status": "region",
+    "place": "Coastal desert of Peru",
+    "description": "This lizard is endemic to the desert along Peru’s Pacific coast. Records come from separate patches of sandy habitat, including two national reserves. The markers represent areas where the species has been reported.",
+    "sources": [
+      ["Peruvian Forest and Wildlife Service · National reserves","https://repositorio.serfor.gob.pe/bitstream/SERFOR/579/1/SERFOR%202018%20Libro-Rojo.pdf#page=466"],
+      ["Published locality review · Coastal Peru","https://www.scielo.org.pe/scielo.php?pid=S1727-99332021000300005&script=sci_arttext"],
+      ["Peruvian field guide · Desert lizards","https://perulng.com/wp-content/uploads/2024/02/Guia_identificacion_anfibios-yreptiles.pdf#page=30"]
+    ],
+    "sites": [
+      [-76.26,-13.86,"Paracas National Reserve, Ica",0],
+      [-77.37,-11.36,"Lachay National Reserve, Lima",0],
+      [-77.6,-11.12,"Huacho region, Lima",1],
+      [-76.36,-13.06,"Cañete region, Lima",2],
+      [-76.1,-13.45,"Chincha region, Ica",2]
     ]
   },
   {
@@ -1654,6 +1737,19 @@
     ],
     "sites": [
       [-66.01,0.8,"Pico da Neblina area",0]
+    ]
+  },
+  {
+    "id": 3146346, "latin": "Dibamus tropcentr",
+    "status": "region",
+    "place": "Núi Chúa, Vietnam",
+    "description": "Researchers described the Ninh Thuan blind skink from specimens collected in Núi Chúa National Park. The marker covers the general area of those records. The study leaves the full extent of the range open.",
+    "sources": [
+      ["Kliukin and colleagues · Type specimens and habitat","https://treatment.plazi.org/GgServer/html/03C58028FFBDFFDEDCF0FE8E0E94FC30/5"],
+      ["Original description · Type locality","https://zenodo.org/records/10250412"]
+    ],
+    "sites": [
+      [109.18,11.73,"Núi Chúa National Park, southern Vietnam",0]
     ]
   },
   {

@@ -20,7 +20,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=17546&&!stats.links)
+  assert(stats.direct>=17585&&!stats.links)
   assert.equal(await page.evaluate(()=>!!document.querySelector('script[id^="album-bird-"]')),file==='Eon.html')
   assert.equal(stats.assets,file==='Eon.html'?stats.expected:0,'Unexpected initial set of local paintings')
   await page.click('#query');await page.click('#browsePlates')
@@ -38,7 +38,7 @@ try{
    assert.ok(await page.locator('.plateChoice').count()>=Math.min(12,min))
    assert.equal(await page.locator('.plateChoice .plateOrigin').first().innerText(),book)
   }
-  for(const [term,id] of [['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
+  for(const [term,id] of [['Armadillo lizard','885517'],['Lagartija pintada','82663'],['Five-toed worm lizard','52188'],['Anops kingii','261486'],['Indian gharial','94835'],['Malayan gharial','184245'],['Marsh crocodile','184238'],['Litoria caerulea','30344'],['Megophrys nasuta','377254'],['Darwin\'s frog','43563'],['Yaku glass frog','2019459'],['javelina','9829'],['boto','9725'],['Bhulan','48752'],['Chinese river dolphin','118797'],['Kitti’s hog-nosed bat','208972'],['Mexican free-tailed bat','9438'],['Thomomys townsendii','10012'],['numbat','55782'],['forked veilwort','37399'],['European mole','9375'],['coypu','10157'],['common wombat','29139'],['Australian echidna','9261']]){
    await page.fill('#plateQuery',term)
    assert.equal(await page.getAttribute('.plateChoice','data-taxon'),id,term)
   }
@@ -83,6 +83,10 @@ try{
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'260633')
   await page.fill('#plateQuery','Forsten’s tortoise')
   assert.equal(await page.getAttribute('.plateChoice','data-taxon'),'260613')
+  for(const [term,expected] of [['Bipes',3],['worm lizards',8],['night lizards',2],['blind skinks',2]]){
+   await page.fill('#plateQuery',term)
+   assert.equal(await page.locator('.plateChoice').count(),expected,term)
+  }
   for(const term of ['crocodilians','crocodylians','crocodilia']){
    await page.fill('#plateQuery',term)
    assert.equal(await page.evaluate(term=>paintedCatalog().filter(p=>matchesPlate(p,term)).length,term),28,term)

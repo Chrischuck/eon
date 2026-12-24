@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17546,
-    "ncbi": 17545,
+    "plates": 17585,
+    "ncbi": 17584,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17545,
+    "species": 17584,
     "synonym": 14,
-    "genus": 536168,
-    "family": 1037960,
-    "order": 697224,
+    "genus": 537216,
+    "family": 1038828,
+    "order": 695269,
     "group": 426336,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 107436
   },
   "collections": {
-    "eon": 1223,
+    "eon": 1262,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975892,
+    "binomials": 975853,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -121,9 +121,9 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 224,
+      "species": 263,
       "synonyms": 2,
-      "binomialsWaiting": 12307,
+      "binomialsWaiting": 12268,
       "otherNamesWaiting": 3667
     },
     "Birds": {
@@ -231,6 +231,86 @@
       "genus": 0,
       "family": 0,
       "commonNamesWaiting": 0
+    },
+    "Amphisbaenia": {
+      "id": 52185,
+      "records": 241,
+      "binomials": 202,
+      "species": 8,
+      "synonyms": 0,
+      "genus": 109,
+      "family": 85,
+      "commonNamesWaiting": 17
+    },
+    "Bipes": {
+      "id": 52187,
+      "records": 5,
+      "binomials": 3,
+      "species": 3,
+      "synonyms": 0,
+      "genus": 0,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Dibamidae": {
+      "id": 261508,
+      "records": 39,
+      "binomials": 30,
+      "species": 2,
+      "synonyms": 0,
+      "genus": 28,
+      "family": 0,
+      "commonNamesWaiting": 1
+    },
+    "Pygopodidae": {
+      "id": 52170,
+      "records": 54,
+      "binomials": 47,
+      "species": 1,
+      "synonyms": 0,
+      "genus": 21,
+      "family": 25,
+      "commonNamesWaiting": 3
+    },
+    "Anniellidae": {
+      "id": 1329921,
+      "records": 8,
+      "binomials": 6,
+      "species": 1,
+      "synonyms": 0,
+      "genus": 5,
+      "family": 0,
+      "commonNamesWaiting": 0
+    },
+    "Liolaemidae": {
+      "id": 223784,
+      "records": 519,
+      "binomials": 363,
+      "species": 3,
+      "synonyms": 0,
+      "genus": 360,
+      "family": 0,
+      "commonNamesWaiting": 14
+    },
+    "Opluridae": {
+      "id": 43602,
+      "records": 10,
+      "binomials": 8,
+      "species": 2,
+      "synonyms": 0,
+      "genus": 6,
+      "family": 0,
+      "commonNamesWaiting": 1
+    },
+    "Xantusiidae": {
+      "id": 8536,
+      "records": 51,
+      "binomials": 38,
+      "species": 2,
+      "synonyms": 0,
+      "genus": 35,
+      "family": 1,
+      "commonNamesWaiting": 2
     }
   },
   "largestFamiliesWithoutClosePlates": [

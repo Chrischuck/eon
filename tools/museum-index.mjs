@@ -59,6 +59,8 @@ const cladeNames=new Map([
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
+ [52185,['worm lizards','amphisbaenians']],[52187,['Mexican mole lizards']],[261508,['blind skinks']],
+ [223784,['liolaemids']],[43602,['Madagascan iguanas']],[8536,['night lizards']],
  [8445,['caecilians']],[8293,['salamanders']],
  [8555,['monitor lizards']],[40248,['chameleons']],[66056,['skinks']],
  [30458,['owls']],[9223,['parrots']],[9231,['penguins']],[9242,['hummingbirds']],

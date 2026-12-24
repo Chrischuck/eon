@@ -81,6 +81,12 @@ try{
    ['Megatherium americanum',2546660,[-59.1,-34.56],'Extinct','Extinct',/Luján/],
    ['Mammut pacificus',3383205,[-117.04,33.68],'Extinct','Extinct',/Diamond Valley Lake/],
    ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
+   ['Liolaemus pictus',82663,[-72.1,-39.25],'Published regions','',/Chiloé/],
+   ['Phymaturus palluma',109441,[-69.764,-32.847],'Published regions','',/Punta de Vacas/],
+   ['Ctenoblepharys adspersa',167112,[-76.26,-13.86],'Published regions','',/Paracas/],
+   ['Oplurus cuvieri',44151,[46.83,-16.3],'Published regions','',/Ankarafantsika/],
+   ['Chalarodon madagascariensis',44147,[45.32,-22.56],'Published regions','',/Isalo/],
+   ['Dibamus tropcentr',3146346,[109.18,11.73],'Published regions','',/Núi Chúa/],
    ['Crocodylus johnstoni',184234,[132.27,-14.47],'Published regions','',/Katherine/],
    ['Tomistoma schlegelii',184245,[103.6,-1.4],'Published regions','',/Sumatra/],
    ['Voay robustus',2793280,[44.705,-22.315],'Extinct','Extinct',/Ampoza/],
@@ -120,6 +126,9 @@ try{
     assert.match(details,/2006/)
     assert.match(details,/survival remains unconfirmed/)
     assert.equal(await page.evaluate(()=>regional),null)
+   }
+   if([82663,109441,167112,44151,44147,3146346].includes(id)){
+    assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'archive')
    }
    if(id===184234)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'aquatic')
    if(id===184245)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'catalogue')

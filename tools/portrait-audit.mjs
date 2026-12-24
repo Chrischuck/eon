@@ -81,7 +81,8 @@ for(const group of protectedGroups)assert.ok(museumBranches[group],'Lost the las
 // Protect the family coverage of named scorpions and puffers. Track
 // provisional names separately so an unidentified record is never treated
 // as a new species from the presence of a common name or collection tag.
-const focusGroups=[6855,6882,31031,8487,40674,2778087,326984,8292,1294634]
+const focusGroups=[6855,6882,31031,8487,40674,2778087,326984,8292,1294634,
+ 52185,52187,261508,52170,1329921,223784,43602,8536]
 const coverageByBranch=Object.fromEntries(focusGroups.map(id=>[label(id),{
  id,records:0,binomials:0,species:0,synonyms:0,genus:0,family:0,commonNamesWaiting:0
 }]))
@@ -137,7 +138,11 @@ for(let k=1;k<n;k++){
   if(!binomial.test(label(k)))continue
   summary.binomials++
   assert.ok(['species','synonym','genus','family'].includes(kind),'Lost close plate for '+label(k))
-  assert.ok(family&&path(source).includes(family),'Wrong family for '+label(k))
+  // Some families (including Liolaemidae) are unranked in this snapshot.
+  // Require a shared genus when there is no formally ranked family.
+  const branch=family||ids.find(i=>ranks[i]===2)
+  assert.ok(branch&&path(source).includes(branch),'Wrong family or genus for '+label(k))
+  if(id===52187)assert.equal(kind,'species','Missing Bipes plate for '+label(k))
   if(id===2778087||id===326984){
    assert.equal(kind,'species','Missing extinct species '+label(k))
    assert.equal(museumPortraits[k][7],'Extinct')

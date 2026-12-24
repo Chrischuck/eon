@@ -105,7 +105,7 @@ function workOrder(catalog,ids,grid,note,details){
   ...Array.from({length:grid},(_,row)=>'Row '+(row+1)+' from left to right. '+cells.slice(row*grid,(row+1)*grid).map((c,x)=>
    'Column '+(x+1)+'. '+c.latin+(c.display===c.latin?'':' ('+c.display+')')+
    (c.family?', '+c.family:'')+'. '+(c.traits||(!commonHint?c.hint:''))).join('  ')),
-  'Count all '+ids.length+' independent positions. No labels.'
+  'Count all '+ids.length+' independent positions. No labels. Deliver isolated RGBA cutouts for display on a dark navy mount. All empty space must have zero alpha, including the gaps between tails, limbs or leaves. No paper, solid fill, gradient, checkerboard or cast shadow.'
  ].filter(Boolean).join('\n')
  return {version:1,grid,cells:cells.map(({hint,...c})=>c),prompt}
 }
