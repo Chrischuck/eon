@@ -465,7 +465,7 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 .plateArt.museumArt,#mini.museumArt,.stage i.museumArt{filter:drop-shadow(0 6px 6px #01060980)}
 #mini[data-moving] .museumArt{filter:none}
 .studioStill.museumArt{inset:6%}
-.studioStill.museumArt,.printMedia img{filter:drop-shadow(0 10px 14px #01060980)}
+.studioStill.museumArt,.printMedia :is(img,canvas){filter:drop-shadow(0 10px 14px #01060980)}
 .inspectPrint{margin-top:12px;color:var(--accent);min-height:40px}
 .printViewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;width:min(680px,95vw);height:92dvh;max-height:96dvh;padding:18px;overflow:hidden}
 .printHeading,.printTools{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -474,9 +474,8 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 .printViewer .pillBtn{min-height:42px}
 .printTools a{font-size:13px;text-decoration:none}
 .printMedia{display:flex;overflow:auto;overscroll-behavior:contain;background:var(--specimen);border-radius:16px;scrollbar-width:thin}
-.printMedia img{max-width:100%;max-height:100%;width:auto;height:auto;margin:auto;cursor:zoom-in}
-.printMedia.expanded img{max-width:none;max-height:none;height:200%;flex-shrink:0;cursor:zoom-out}
-.printMedia.widePrint.expanded img{width:200%;height:auto}
+.printMedia :is(img,canvas){flex:none;margin:auto;cursor:zoom-in}
+.printMedia.expanded :is(img,canvas){cursor:zoom-out}
 @media(max-height:530px){.printViewer[open]{padding:8px 12px;gap:6px}.printHeading h2{font-size:18px}}
 
 /* Match the map key to the evidence markers, including the hollow glyphs. */

@@ -65,6 +65,11 @@ function shadedRelief(key,maskUrl){
  reliefCardPending.set(key,task)
  return task
 }
+function atlasCell(id){
+ const n=id<8?2:4,i=id<8?id%4:(id-8)%16
+ const sheet=id<8?Math.floor(id/4):2+Math.floor((id-8)/16)
+ return {n,i,sheet,src:window.eonWeb?eonWeb.base+'art/'+id+'.webp':illustrations[sheet]}
+}
 function sprite(el,id){
  if(el.dataset.tile===String(id))return
  el.dataset.tile=String(id)
@@ -110,9 +115,7 @@ function sprite(el,id){
   el.style.backgroundPosition='center'
   return
  }
- const n=id<8?2:4,i=id<8?id%4:(id-8)%16
- const sheet=id<8?Math.floor(id/4):2+Math.floor((id-8)/16)
- const src=window.eonWeb?eonWeb.base+'art/'+id+'.webp':illustrations[sheet]
+ const {n,i,sheet,src}=atlasCell(id)
  el.style.backgroundImage='url("'+src+'")'
  el.style.backgroundSize=window.eonWeb?'100% 100%':(n*100)+'% '+(n*100)+'%'
  el.style.backgroundPosition=(i%n/(n-1)*100)+'% '+(Math.floor(i/n)/(n-1)*100)+'%'

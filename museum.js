@@ -158,7 +158,7 @@ function museumCredit(credit,summary=false){
   const names=link('https://doi.org/10.2173/avilist.v2026','AviList v2026')
   const evidence=!record?'':/^\d+$/.test(record)?' · '+link('https://www.gbif.org/species/'+record,'GBIF name record'):
    '<br>Originally described as <i>'+esc(record)+'</i> · '+link('https://doi.org/10.2173/avilist.v2025','AviList v2025')
-  return '<small class="plateCredit">'+also+from+' by Huashu · '+repo+' · '+license+' · Resized for Eon'+
+  return '<small class="plateCredit">'+also+from+' by Huashu · '+repo+' · '+license+' · Sticker border removed and image resized for Eon'+
    (summary?'':'<br>Names from the AviList Core Team · '+names+' · CC BY 4.0'+evidence)+'</small>'
  }
  const from=link('https://seaalbum.com/en/'+(species?'species/'+slug+'/':'illustrations/'),'Sea Album (seaalbum.com)')
@@ -227,7 +227,7 @@ function museumNote(stage){
  const name=plate.latin
  const role=plate.kind==='species'?'Species plate':stage[4]
  const color=plate.microbe?' Cell colors are illustrative.':''
- const print=isMuseumSheet(stage[1]),scan=museumPortraits[id]?.[5]?.[0]==='commons'
+ const print=isMuseumSheet(stage[1])
  const field=plate.kind==='species'&&museumPortraits[id]?.[6]
  const reference=field?' <a class="synonymLink" target="_blank" rel="noopener noreferrer" href="'+esc(field[1])+'">Species reference ↗</a>':plate.reference?' <a class="synonymLink" target="_blank" rel="noopener" href="'+esc(plate.reference)+'">Name history ↗</a>':''
  const text=plate.kind==='species'
@@ -235,5 +235,5 @@ function museumNote(stage){
   :plate.note+color
  return '<aside class="museumNote"><div>'+esc(role)+' · '+museumMedium(id)+'</div>'+
   '<a target="_blank" rel="noopener" href="'+taxonURL(id)+'">'+esc(name)+' ↗</a><p>'+esc(text)+reference+'</p>'+museumCredit(museumPortraits[id]?.[5])+
-  (print?'<button type="button" class="pillBtn inspectPrint" data-print="'+stage[1]+'">Inspect '+(scan?'illustration':'engraving')+'</button>':'')+'</aside>'
+  '<button type="button" class="pillBtn inspectPrint" data-print="'+stage[1]+'">Enlarge plate</button></aside>'
 }

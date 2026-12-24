@@ -313,3 +313,71 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)
  assert.ok(visible<(r-l+1)*(b-t+1)*.956,'Rectangular backing for '+name)
 }
+
+// Bird Album exports a roughly ten-pixel white sticker edge on a 1070 px
+// canvas. Work at half scale before the final downsample. Only the outside
+// of the sticker loses opacity. Snowy plumage and eye glints are untouched.
+export function removeSticker(data,w,h){
+ assert.equal(Math.max(w,h),535,'Review changed sticker dimensions')
+ const n=w*h,d=new Float32Array(n)
+ for(let j=0;j<n;j++){
+  const a=data[4*j+3]
+  d[j]=a<128?a/255-.5:Math.min(12,a/255+.5)
+  if(a>207)d[j]=12
+ }
+ const diag=Math.SQRT2
+ for(let y=1;y<h;y++)for(let j=w*y+1;j<w*(y+1)-1;j++){
+  d[j]=Math.min(d[j],1+d[j-w],1+d[j-1],diag+d[j-w-1],diag+d[j-w+1])
+ }
+ for(let y=h-2;y>=0;y--)for(let j=w*(y+1)-2;j>w*y;j--){
+  d[j]=Math.min(d[j],1+d[j+w],1+d[j+1],diag+d[j+w-1],diag+d[j+w+1])
+ }
+ // The contour rounds off notches between toes and feathers. Follow only
+ // the connected pure white ink into these corners, bounded in depth.
+ const reach=new Uint8Array(n),queue=new Int32Array(n)
+ let end=0
+ for(let j=0;j<n;j++)if(d[j]>=2.8&&d[j]<4.6){
+  reach[j]=1;queue[end++]=j
+ }
+ for(let start=0;start<end;start++){
+  const j=queue[start]
+  if(reach[j]>22)continue
+  for(let v=0;v<4;v++){
+   const a=j+(v===0?-w:v===1?w:v===2?-1:1),k=a*4
+   if(a<0||a>=n||reach[a]||d[a]<4.6||data[k+3]<224)continue
+   if(Math.min(data[k],data[k+1],data[k+2])<250)continue
+   reach[a]=reach[j]+1;queue[end++]=a
+  }
+ }
+ for(let j=0;j<n;j++){
+  const k=j*4,a=data[k+3],distance=d[j]
+  if(reach[j]>1){data[k+3]=0;continue}
+  if(a===0||distance>10)continue
+  const lo=Math.min(data[k],data[k+1],data[k+2])
+  const paper=clamp((lo-225)/26)
+  const alpha=clamp((distance-4.45)*1.2+.4-paper*1.15)
+  const tint=clamp((250-lo)/50)
+  const keep=Math.min(alpha,Math.max(tint,clamp((distance-5.45)/1.1)))
+  data[k+3]=Math.round(a*keep)
+  if(keep<=0||distance>6.8||tint<.05)continue
+  // Reduce the white fringe where the old edge was antialiased with ink.
+  let nearest=j
+  for(const i of [j-1,j+1,j-w,j+w])if(d[i]>d[nearest])nearest=i
+  const blend=clamp((6.65-distance)*.55)*(1-Math.abs(lo-193)/205)
+  for(let ch=0;ch<3;ch++)data[k+ch]=Math.round(data[k+ch]*(1-blend)+data[4*nearest+ch]*blend)
+ }
+}
+
+// Fit the silhouette rather than the input canvas. Different collections
+// export very different margins. Preserve natural proportions throughout.
+export function fitSpecimen(data,w,h){
+ let l=w,t=h,r=-1,b=-1
+ for(let j=0;j<w*h;j++)if(data[j*4+3]>=72){
+  const x=j%w,y=(j-x)/w
+  if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
+ }
+ assert.ok(r>l&&b>t,'No visible subject')
+ l=Math.max(0,l-2);t=Math.max(0,t-2);r=Math.min(w-1,r+2);b=Math.min(h-1,b+2)
+ return sharp(data,{raw:{width:w,height:h,channels:4}}).extract({left:l,top:t,width:r-l+1,height:b-t+1})
+  .resize(288,288,{fit:'contain',background}).extend({left:16,right:16,top:16,bottom:16,background})
+}

@@ -11,7 +11,7 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
-import {cutPrint,checkPlateMask} from './museum-matte.mjs'
+import {cutPrint,checkPlateMask,removeSticker,fitSpecimen} from './museum-matte.mjs'
 import {checkCommonsProof,commonsURL} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -38,6 +38,24 @@ import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
  const center=(Math.floor(info.height/2)*info.width+Math.floor(info.width/2))*4
  assert.equal(data.readUInt32BE(center),0xffffffff,'White markings must remain opaque')
  assert.throws(()=>cutPrint(Buffer.alloc(w*h*4,255),w,h,'flora',{slug:'1234-1810'}),/No distinct specimen/)
+}
+
+// Remove the outer white sticker rim without cutting out white plumage.
+{
+ const w=535,h=260,sticker=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const r=Math.hypot(x-267,y-130)
+  const color=r>100?0:r>95||r<30?0xffffffff:0x4d7f6bff
+  sticker.writeUInt32BE(color,(y*w+x)*4)
+ }
+ removeSticker(sticker,w,h)
+ const sample=x=>sticker.readUInt32BE((130*w+x+267)*4)
+ assert.equal(sample(99)&255,0)
+ assert.equal(sample(90),0x4d7f6bff)
+ assert.equal(sample(0),0xffffffff)
+ const {data,info}=await fitSpecimen(sticker,w,h).raw().toBuffer({resolveWithObject:true})
+ assert.equal(info.width,320)
+ checkPlateMask(data,info,'bird')
 }
 
 // A historical caption can refer to a different name. Test the modern

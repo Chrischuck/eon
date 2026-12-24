@@ -113,6 +113,8 @@ This NCBI join checks for a single documented synonym, compatible epithets and t
 
 Every plate shares the same dark background in the gallery and the timeline. For scans, [the importer](../tools/museum-matte.mjs) estimates the paper color across the page, removes binding shadows and scale bars, and selects the main connected figure. It retains light details inside the subject, adjusts contrast and centers the artwork with a transparent margin. The original scan stays in the build cache. The library or Commons credit opens the unaltered source.
 
+For Bird Album, the importer measures distance from the outer edge of the original sticker and follows connected white ink into small gaps. Interior whites keep their opacity. It trims empty margins on the birds and the Arcadia Science illustrations before fitting each subject to a 320-pixel square. Changes to the source dimensions require a new review.
+
 Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Rebuild the affected collection without `--extend` after changing an existing cutout. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
 
 ## Check Flora Danica

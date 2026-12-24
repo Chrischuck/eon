@@ -148,45 +148,84 @@ function openMuseum(initial=''){
  panel.addEventListener('close',()=>{observer.disconnect();requestedPlate=null},{once:true})
  render()
 }
-// Magnify the same transparent plate used on the timeline. Only the
-// explicit source link opens the complete page at its original archive.
+// Local legacy tiles are cells of a shared PNG. Draw only the requested
+// cell into a canvas without reading its pixels. This works under file://.
+async function viewerArt(tile,media,alt){
+ const img=media.firstChild
+ img.alt=alt
+ const cell=tile<museumOffset&&atlasCell(tile)
+ const src=cell?cell.src:await museumURL(tile)
+ if(!src)throw Error('Missing museum image')
+ img.src=src
+ await img.decode()
+ if(!cell||window.eonWeb){img.hidden=false;return img}
+ const {n,i}=cell
+ const x=i%n,y=Math.floor(i/n),w=img.naturalWidth/n,h=img.naturalHeight/n
+ const crop=document.createElement('canvas')
+ const left=Math.round(x*w),top=Math.round(y*h)
+ crop.width=Math.round((x+1)*w)-left
+ crop.height=Math.round((y+1)*h)-top
+ crop.setAttribute('role','img');crop.setAttribute('aria-label',alt)
+ crop.getContext('2d').drawImage(img,left,top,crop.width,crop.height,0,0,crop.width,crop.height)
+ img.replaceWith(crop)
+ return crop
+}
+
+// Every collection uses the same viewer. Only an explicit source link
+// leaves the app. Keep the illustrated taxon for comparisons and synonyms.
 document.getElementById('inside').addEventListener('click',async event=>{
  const trigger=event.target.closest('button.inspectPrint')
  if(!trigger)return
  const tile=Number(trigger.dataset.print)
- if(!isMuseumSheet(tile))return
- const [,latin,display,,,credit]=museumPortraits[museumSources.get(tile)]
- const {name,url}=engravingInfo(credit)
+ if(!museumSources.has(tile))return
+ const id=museumSources.get(tile)
+ const [,latin,display,,,credit,field]=museumPortraits[id]
+ const album=credit?.[0],origin=museumAlbums[album]||'Eon'
+ const scan=isMuseumSheet(tile)&&engravingInfo(credit)
+ const name=scan?scan.name:origin
+ const url=scan?scan.url:field?.[1]||taxonURL(id)
+ const link=scan?(album==='flora'?'Library scan':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
  const dialog=document.createElement('dialog')
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')
  dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
-  '<small>'+esc(latin===display?museumAlbums[credit[0]]:latin)+' · '+esc(name)+'</small></div>'+
+  '<small>'+esc(latin===display?name:latin+' · '+name)+'</small></div>'+
   '<button class="pillBtn" autofocus>Close</button></div>'+
-  '<div class="printMedia" tabindex="0" aria-label="Plate image"><img draggable="false" alt=""></div>'+
+  '<div class="printMedia" tabindex="0" aria-label="Plate image"><img hidden draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+
-  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(credit[0]==='flora'?'Library scan':'Original scan')+' ↗</a></div>'
+  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+link+' ↗</a></div>'
  document.body.append(dialog)
  const close=dialog.querySelector('.printHeading button'),zoom=dialog.querySelector('.printTools button')
- const media=dialog.querySelector('.printMedia'),img=media.firstChild
+ const media=dialog.querySelector('.printMedia')
  zoom.disabled=true
- img.alt=latin+', '+museumAlbums[credit[0]]+', '+name
- dialog.onclose=()=>dialog.remove()
+ let observer,img
+ dialog.onclose=()=>{observer?.disconnect();dialog.remove()}
  close.onclick=()=>dialog.close()
  dialog.showModal()
  try{
-  img.src=await museumURL(tile)
-  await img.decode()
+  img=await viewerArt(tile,media,[latin,origin,scan&&name].filter(Boolean).join(', '))
  }catch{
   media.textContent='The illustration is unavailable on this device. Reconnect to load it.'
   return
  }
  if(!dialog.open)return
- media.classList.toggle('widePrint',img.naturalWidth>img.naturalHeight)
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height
+ function layout(){
+  // Fit the specimen first. Zoom doubles that size even for a long fish
+  // in portrait orientation or a tall plant on a short laptop screen.
+  const scale=Math.min(media.clientWidth/w,media.clientHeight/h)
+  const factor=media.classList.contains('expanded')?2:1
+  img.style.width=Math.floor(w*scale*factor)+'px'
+  img.style.height=Math.floor(h*scale*factor)+'px'
+ }
+ observer=new ResizeObserver(layout)
+ observer.observe(media)
+ layout()
  zoom.disabled=false
  function expand(x=.5,y=.5){
   const on=!media.classList.contains('expanded')
   media.classList.toggle('expanded',on)
+  layout()
   zoom.textContent=on?'Fit plate':'Zoom in'
   zoom.setAttribute('aria-pressed',String(on))
   if(on){
