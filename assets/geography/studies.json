@@ -65,6 +65,18 @@
     ]
   },
   {
+    "id": 8005, "latin": "Electrophorus electricus",
+    "status": "region",
+    "place": "Guiana Shield, northern South America",
+    "description": "A 2019 study distinguished three electric eel species. The name Electrophorus electricus applies to the Guiana Shield lineage. Older records across the Amazon can include other species. The Suriname River gives a reference for the name.",
+    "sources": [
+      ["de Santana and colleagues · Nature Communications (2019)","https://www.nature.com/articles/s41467-019-11690-z"]
+    ],
+    "sites": [
+      [-55.1,4.3,"Suriname River drainage",0]
+    ]
+  },
+  {
     "id": 8811, "latin": "Anomalopteryx didiformis",
     "status": "EX",
     "place": "North and South Islands, New Zealand",
@@ -1243,6 +1255,19 @@
     ]
   },
   {
+    "id": 585400, "latin": "Trichogenes longipinnis",
+    "status": "region",
+    "place": "Coastal southeastern Brazil",
+    "description": "The long-finned cambeva lives in short coastal streams near the boundary between São Paulo and Rio de Janeiro states. This marker shows the Ubatuba–Paraty region.",
+    "sources": [
+      ["FishBase · Trichogenes longipinnis","https://fishbase.org/FieldGuide/FieldGuideSummary.php?GenusName=Trichogenes&SpeciesName=longipinnis&print=&sps="],
+      ["Biodiversidade do Estado do Rio de Janeiro · Fishes","https://www.ufsm.br/app/uploads/sites/680/2019/06/EA_biodiversidadeRJ.pdf#page=174"]
+    ],
+    "sites": [
+      [-44.8,-23.3,"Coastal streams between Ubatuba and Paraty",1]
+    ]
+  },
+  {
     "id": 620300, "latin": "Cominella lineolata",
     "place": "Southern Australia",
     "description": "This whelk is native to southern Australia. Tasmanian records include the coast at Pirates Bay and Adventure Bay on Bruny Island.",
@@ -1714,6 +1739,18 @@
     ]
   },
   {
+    "id": 1843780, "latin": "Typhlias pearsei",
+    "status": "region",
+    "place": "Yucatán Peninsula, Mexico",
+    "description": "This blind fish lives in the groundwater of Mexico’s Yucatán Peninsula. Cenotes expose only small parts of the underground habitat. The marker represents the wider region.",
+    "sources": [
+      ["IUCN · The status and distribution of freshwater fishes in Mexico","https://portals.iucn.org/library/sites/library/files/documents/RL-72-002.pdf#page=51"]
+    ],
+    "sites": [
+      [-88.5,20.5,"Northern Yucatán Peninsula",0]
+    ]
+  },
+  {
     "id": 1873747, "latin": "Chelonoidis alburyorum",
     "status": "EX",
     "place": "Abaco, Bahamas",
@@ -1798,6 +1835,19 @@
     ],
     "sites": [
       [63.42,-19.71,"Rodrigues",0]
+    ]
+  },
+  {
+    "id": 2291069, "latin": "Astroblepus pholeter",
+    "status": "region",
+    "place": "Napo, Ecuador",
+    "description": "Several caves in the limestone foothills of the eastern Andes support this catfish. Water drains toward the Napo and then the Amazon. The marker gives the wider region of the cave records.",
+    "sources": [
+      ["Proudlove · Subterranean Fishes of the World","https://cavefishes.org.uk/species-record.php?id=114"],
+      ["Troglomorphic features of Astroblepus pholeter","https://www.biodiversitylibrary.org/part/271930"]
+    ],
+    "sites": [
+      [-77.8,-0.9,"Archidona area, Napo Province",0]
     ]
   },
   {
@@ -1886,6 +1936,18 @@
     "sites": [
       [129.35,28.12,"Katetsu Cove, Amami Ōshima",0],
       [127.9,26.5,"Okinawa Island",0]
+    ]
+  },
+  {
+    "id": 2769383, "latin": "Cryptotora thamicola",
+    "status": "region",
+    "place": "Mae Hong Son, Thailand",
+    "description": "Scientists watched this cave fish climbing against flowing water in the limestone caves of Pang Mapha. The regional marker keeps these observations separate from the much larger Salween drainage.",
+    "sources": [
+      ["Flammang and colleagues · Scientific Reports (2016)","https://www.nature.com/articles/srep23711"]
+    ],
+    "sites": [
+      [98.2,19.5,"Pang Mapha district, northern Thailand",0]
     ]
   },
   {

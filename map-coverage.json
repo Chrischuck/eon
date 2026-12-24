@@ -11,9 +11,9 @@
     "grid/catalogue": 67543,
     "grid/inventory": 675,
     "ocean/inventory": 5,
-    "study/archive": 17,
+    "study/archive": 18,
     "study/catalogue": 2,
-    "study/grid": 25,
+    "study/grid": 28,
     "study/ocean": 10
   },
   "counts": {
@@ -29,8 +29,8 @@
   "directSources": {
     "ants": 3362,
     "aquatic": 6272,
-    "archive": 847197,
-    "basin": 12062,
+    "archive": 847196,
+    "basin": 12058,
     "catalogue": 27754,
     "checklist": 83,
     "gard": 10390,
@@ -41,7 +41,7 @@
     "material": 2701,
     "mdd": 6069,
     "ocean": 17783,
-    "study": 104,
+    "study": 109,
     "vert": 22,
     "voucher": 126
   },
@@ -75,7 +75,7 @@
     "study/aquatic/archive": 2,
     "study/aquatic/grid": 10,
     "study/aquatic/ocean": 6,
-    "study/basin/grid": 7,
+    "study/basin/grid": 10,
     "study/gard/archive": 5
   }
 }
