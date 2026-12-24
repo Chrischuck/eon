@@ -49,6 +49,9 @@ export function findFold(px,w,h){
 }
 
 const folds=new Map([
+ ['29707229-curtis-128',[1005,1280,509,505,4]], // Streptocarpus goetzei
+ ['12180551-curtis-136',[1008,1280,806,826,4]], // Rehmannia henryi
+ ['12210029-curtis-136',[1009,1280,843,845,4]], // Rhododendron ungernii
  ['9658181-curtis-119',[997,1280,737,755,4]], // Cattleya iricolor
  ['3114816-curtis-123',[1017,1280,857,878,4]], // Renanthera storiei
  ['27327089-curtis-84',[1100,1280,151,183,4]], // Nepenthes veitchii
