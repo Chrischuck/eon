@@ -59,7 +59,9 @@ The [bat tick](https://chrischuck.github.io/eon/?q=Alectorobius%20kelleyi&taxon=
 
 ### Reading a museum label
 
-The collection index covers 3,361 species in 3,819 reporting areas across 15 published datasets. Eon shows one cited specimen for each species and area. A diamond marks a named region, which can include coastal waters. A year shows when the specimen was collected. A blank date means the archive gave no single usable year.
+The collection index covers 3,681 species in 4,270 reporting areas across 16 published datasets. Eon shows one cited specimen for each species and area. A diamond marks a named region, which can include coastal waters. A year shows when the specimen was collected. A blank date means the archive gave no single usable year.
+
+For [*Zoosphaerium neptunus*](https://chrischuck.github.io/eon/?q=Zoosphaerium%20neptunus&taxon=645021), the [museum specimen](https://www.gbif.org/occurrence/857822439) comes from Madagascar. [NCBI](https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=645021) and the [Catalogue of Life](https://www.catalogueoflife.org/data/taxon/5D7HL) assign the millipede to different families. Open **Records** to compare the names, shared author and year, and the higher rank that agrees. The location stays on this species’ map. Other species cannot inherit it as a family example.
 
 Open **Records** for [*Cyclophorus pearsoni*](https://chrischuck.github.io/eon/?q=Cyclophorus%20pearsoni&taxon=3182187). The India and Bhutan entries come from separate collections. Select **Locate** beside either specimen to move the globe. The GBIF link opens that specimen's public record. The collection credit links to the dataset. The atlas works offline without opening those links.
 
@@ -322,13 +324,20 @@ To prepare a fresh review, put the cited Darwin Core archives in one folder unde
 ```sh
 review=sources/studio/collections
 python3 tools/map-index.py "$geo" --birds "$birds" --review-collections "$review"
-python3 tools/map-collections.py "$review" --verify
+python3 tools/map-collections.py "$review" --verify \
+  --names sources/studio/ncbi/names.dmp --checklist "$geo/col-2026.zip"
 git diff --no-index assets/geography/collection-specimens.tsv "$review/collection-specimens.tsv"
+git diff --no-index assets/geography/collection-names.tsv "$review/collection-names.tsv"
+git diff --no-index assets/geography/collection-credits.json "$review/collection-credits.json"
 ```
 
 The first command scans for unambiguous species with no stronger map. The species name, genus, family and phylum must match between Eon and the public specimen record. If a Naturalis insect archive omits the phylum, the archive title, specimen and Eon must all agree on the insect order. The importer excludes doubtful identifications and records marked as captive or fossil. The second command checks public catalogue identifiers, classification, licenses and country codes against GBIF. It caches just the verification fields in `specimen-links.jsonl`. Omit `--verify` to rerun those checks from a complete cache.
 
-Read `withheld.tsv` and inspect the proposed table, especially disagreements between island and country labels. The importer keeps one example per named area, preferring the latest unambiguous collection year. A country marker is suppressed when the specimen evidence already supplies a more specific area in that country. Review the source before replacing existing evidence. After review, copy the proposed table to `assets/geography/collection-specimens.tsv` and run the packer below.
+When GBIF differs from the original archive on family, the [authorship check](../tools/checklist_authors.py) requires a unique accepted species, matching scientific name, author and year, genus and phylum, plus a shared order or class. The NCBI family must match the specimen archive. GBIF must match the listed family from the Catalogue of Life. The [reviewed identities](../assets/geography/collection-names.tsv) bind the name to specific occurrence IDs. Changes to the taxonomy, the referenced occurrences or the publisher credits trigger another review.
+
+Locality checks still apply. The [Arizona wildlife checklist](https://awcs.azgfd.com/appendices/appendix-c-master-species-list) and [Pima County survey](https://content.civicplus.com/api/assets/0d6990cf-1ea5-44f7-a0e1-134f5fa789e6#page=2) support records from Arizona. The Colorado label for *Sonorella insignis* and Oregon label for *S. sitiens* await confirmation. For [*Philalanka pirrieana*](https://chrischuck.github.io/eon/?q=Philalanka%20pirrieana&taxon=3210233), [Raheem and colleagues, account 129](https://www.academia.edu/129769638/A_Systematic_Revision_of_the_Land_Snails_of_the_Western_Ghats_of_India) identify the Western Ghats as its endemic region. The conflicting Cuba label remains on hold.
+
+Read `withheld.tsv` and inspect the proposed table, especially disagreements between island and country labels. The importer keeps one example per named area, preferring the latest unambiguous collection year. A country marker is suppressed when the specimen evidence already supplies a more specific area in that country. Review the source before replacing existing evidence. After review, copy all three proposed collection files to `assets/geography/` and run the packer below.
 
 ### Pack and test
 

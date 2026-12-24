@@ -97,6 +97,19 @@ class TestCollection(unittest.TestCase):
                      license='https://creativecommons.org/publicdomain/zero/1.0/')
         self.assertIsNone(check(item, [match], info))
         self.assertIsNone(check(item, [dict(match, countryCode=None, year=None)], info))
+        proof = [42, latin, 'AB12', '(Newcomb, 1854)', 'Amastridae',
+                 'Alternateidae', 'Mollusca', 5, 'Gastropoda', 1130]
+        listed = dict(match, family=proof[5])
+        self.assertIsNone(check(item, [listed], info, proof))
+        self.assertEqual(check(item, [listed], info), 'classification')
+        for index, value in ((0, 12), (1, 'Amastra magna'), (4, 'Otheridae'),
+                             (5, 'Otheridae'), (6, 'Arthropoda')):
+            other = proof.copy()
+            other[index] = value
+            self.assertEqual(check(item, [listed], info, other), 'classification')
+        for key, value in (('countryCode', 'IN'), ('year', 1903), ('issues', ['TAXON_MATCH_FUZZY']),
+                           ('phylum', 'Arthropoda'), ('family', None), ('key', 3416270069)):
+            self.assertTrue(check(item, [{**listed, key: value}], info, proof))
         for results in ([], [match, match]):
             self.assertTrue(check(item, results, info))
         for k, value in (

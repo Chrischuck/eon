@@ -131,7 +131,13 @@ try{
   }
   // Dates, country names, public identifiers and the museum location
   // can all differ. Navigate using only the area on the specimen label.
-  for(const [id,name,areas,code,gbif,doi] of [
+  for(const [id,name,areas,code,gbif,doi,identity] of [
+   [645021,'Zoosphaerium neptunus',['Madagascar'],'NHMD000051009',857822439,'nnobcm',
+    ['5D7HL','Sphaerotheriidae','Arthrosphaeridae','Butler, 1872','class Diplopoda','MilliBase']],
+   [3283664,'Lobophytum lighti',['Philippines · 1914'],'NHMD000075207',2012895974,'wodhis',
+    ['72LXY','Alcyoniidae','Sarcophytidae','Moser, 1919','order Malacalcyonacea','World List of Octocorallia']],
+   [3219190,'Sonorella sitiens',['Arizona · 1969'],'158562',2451527014,'lfwzak',
+    ['7T6TY','Helminthoglyptidae','Xanthonychidae','Pilsbry & Ferriss, 1915','class Gastropoda','MolluscaBase']],
    [104012,'Aclitus obscuripennis',['Netherlands · 1998'],'RMNH.INS.1531514',6550178339,'jgywgc'],
    [37799,'Albinaria hohorsti',['Greece · 2011'],'RMNH.MOL.333746',2444200738,'yefvnk'],
    [3169234,'Amastra biplicata',['Hawaii · 1940'],'153972',2451492005,'lfwzak'],
@@ -150,6 +156,11 @@ try{
    const section=page.locator('.locationRecords')
    const content=await section.innerText()
    assert(content.includes(code)&&content.includes('present range'),content)
+   if(identity){
+    assert(identity.every(field=>content.includes(field)),content)
+    assert.equal(await section.locator('a[href="https://www.catalogueoflife.org/data/taxon/'+identity[0]+'"]').count(),1)
+    assert.equal(await section.locator('a[href$="wwwtax.cgi?id='+id+'"]').count(),1)
+   }
    assert.equal(await section.locator('a[href="https://www.gbif.org/occurrence/'+gbif+'"]').count(),1)
    assert.equal(await section.locator('a[href="https://doi.org/10.15468/'+doi+'"]').count(),1)
    assert.equal(await section.locator('.row').count(),areas.length)
@@ -160,6 +171,13 @@ try{
    })
    await page.click('#reset')
   }
+  await page.fill('#query','Philalanka pirrieana')
+  await page.press('#query','Enter')
+  await page.waitForFunction(()=>current?.id===3210233&&!loadingJourney&&mapAt(current))
+  assert.deepEqual(await page.evaluate(()=>{
+   const m=mapAt(current)
+   return [m.key,m.points.map(p=>p.name),m.points.every(p=>p.region)]
+  }),['Published regions',['Western Ghats · India'],true])
   await page.fill('#query','Amastra albolabris')
   await page.press('#query','Enter')
   await page.waitForFunction(()=>current?.id===3169227&&!loadingJourney&&mapAt(current))

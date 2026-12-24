@@ -341,6 +341,17 @@ function readLayer(data,areas,checklists){
   // A country on a specimen label may include coastal waters. Never use
   // the museum's address or present an area reference as a collecting site.
   const credits=[],seen=new Set()
+  let identity=''
+  if(b){
+   const [code,taxon,local,listed,author,publisher,rank,group]=b
+   const [name,url,license]=checklists[publisher]
+   credits.push(['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon],
+    ['Catalogue of Life · '+code,'https://www.catalogueoflife.org/data/taxon/'+code],
+    [name+' · '+license,url])
+   identity=' NCBI places this species in '+local+'. GBIF and the Catalogue of Life place it in '+listed+
+    '. The scientific name, author and year ('+author.replace(/^\((.+)\)$/,'$1')+'), phylum and '+
+    (rank===4?'order ':'class ')+group+' agree in NCBI and the Catalogue of Life.'
+  }
   const points=a.map(([anchor,year,source,number,occurrence])=>{
    const [name,x,y]=placeFor(anchor)
    if(!seen.has(source)){
@@ -356,7 +367,7 @@ function readLayer(data,areas,checklists){
   return {type,points,place,credits,key:'Collection areas',
    desc:names.length===1?'A museum specimen has a collection record from '+place+'. Its present range is uncertain.':
     'Museums hold specimens from '+place+'. Their labels give clues to where the species has lived. Its present range is uncertain.',
-   area:'Each diamond marks an area on a specimen label. Coastal waters may be included. Dates show when specimens were collected. These records do not establish the exact site or present range.'}
+   area:'Each diamond marks an area on a specimen label. Coastal waters may be included. Dates show when specimens were collected. These records do not establish the exact site or present range.'+identity}
  }
  let key,area,points,credits=[]
  if(type==='voucher'){

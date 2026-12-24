@@ -410,3 +410,25 @@ def reviewed(records, regional, credits):
         assert credit not in credits
         credits[credit] = [info['attribution'], 'https://doi.org/' + info['doi'], info['license']]
     return result, used
+
+
+def family_names(listings, credits):
+    """Tie a changed family to the reviewed authority and the specific public occurrence IDs."""
+    from checklist_authors import verify_name
+
+    publications = json.loads((ROOT / 'collection-credits.json').read_text(encoding='utf-8'))
+    result, codes, refs = {}, set(), set()
+    with (ROOT / 'collection-names.tsv').open(encoding='utf-8', newline='') as stream:
+        for fields in csv.reader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):
+            key, latin, code, author, local, listed, phylum, rank, group, source, ids = fields
+            tid, rank = int(key), int(rank)
+            assert local != '-' and listed != '-' and local != listed
+            verify_name(tid, latin, code, author, local, listed, phylum, rank, group)
+            assert tid in listings and tid not in result and code not in codes
+            assert ids == ','.join(str(i) for i in sorted(row[4] for row in listings[tid]))
+            assert credits.setdefault(source, publications[source]) == publications[source]
+            codes.add(code)
+            refs.add(source)
+            result[tid] = [code, tid, local, listed, author, int(source), rank, group]
+    assert set(publications) == refs
+    return result

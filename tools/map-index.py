@@ -468,6 +468,10 @@ def match_groups(records, areas):
         if data.startswith(b'["tagged"'):
             # A provisional code is meaningful only for that sample.
             exclude.add(tid)
+        if data.startswith(b'["museum"') and len(json.loads(data)) > 2:
+            # A species-level name check cannot resolve which family
+            # should inherit an example. Keep the specimen on its own map.
+            exclude.add(tid)
         if data.startswith(b'["past"'):
             excluded_status.add(tid)
         if data.startswith(b'["study"'):
@@ -723,13 +727,18 @@ def main():
         collection_places.collect(args.review_collections, records, areas)
         return
     museums, specimens = collection_places.reviewed(records, areas, credits)
+    identities = collection_places.family_names(museums, credits)
     for tid, listings in museums.items():
-        records[tid] = dump(['museum', listings])
+        row = ['museum', listings]
+        if tid in identities:
+            row.append(identities[tid])
+        records[tid] = dump(row)
     print('Museum records', len(museums), 'species', sum(specimens.values()), 'areas', flush=True)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
     stats['collectionAreas'] = specimens
+    stats['collectionAuthorities'] = len(identities)
     stats['marineSupplement'] = marine
     stats['checklistAuthors'] = classifications
     stats['nativeWaters'] = native

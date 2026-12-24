@@ -3015,5 +3015,19 @@
     "sites": [
       [-158.01,21.5,"Oʻahu · Hawaiian Islands",0]
     ]
+  },
+  {
+    "id": 3210233,
+    "latin": "Philalanka pirrieana",
+    "status": "region",
+    "place": "Western Ghats, India",
+    "description": "A revision of the land snails of the Western Ghats lists this snail as endemic to the mountain chain. The marker represents the region. Its range within those mountains is uncertain.",
+    "sources": [
+      ["Raheem and colleagues · Species account 129","https://www.academia.edu/129769638/A_Systematic_Revision_of_the_Land_Snails_of_the_Western_Ghats_of_India"],
+      ["Ashoka Trust for Research in Ecology and the Environment · 2014 revision","https://archives.atree.org/id/eprint/1486/"]
+    ],
+    "sites": [
+      [76.1,11.6,"Western Ghats · India",0]
+    ]
   }
 ]

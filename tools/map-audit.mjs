@@ -137,6 +137,27 @@ for(const line of read('assets/geography/collection-specimens.tsv').trim().split
  inc(collectionAreas,src)
 }
 assert.deepEqual(collectionAreas,metadata.collectionAreas)
+const collectionNames=new Set(),collectionCodes=new Set(),usedPublications=new Set()
+const collectionCredits=JSON.parse(read('assets/geography/collection-credits.json'))
+for(const line of read('assets/geography/collection-names.tsv').trim().split('\n')){
+ const [key,latin,code,author,local,listed,phylum,rank,group,source,occurrences,...rest]=line.split('\t')
+ const id=+key,proof=byId.get(id),chain=path(id)
+ assert(!rest.length&&proof?.[0]==='museum'&&!collectionNames.has(id)&&label(id)===latin)
+ assert(/^[A-Z0-9]{2,12}$/.test(code)&&!collectionCodes.has(code)&&/\d{4}/.test(author))
+ assert(/^[A-Z][a-z-]+$/.test(listed)&&local!==listed&&/^[45]$/.test(rank))
+ for(const [level,value] of [[3,local],[6,phylum],[+rank,group]]){
+  assert.deepEqual(chain.filter(k=>ranks[k]===level).map(label),[value])
+ }
+ assert.equal(occurrences,proof[1].map(p=>p[4]).sort((a,b)=>a-b).join(','))
+ assert(collectionCredits[source])
+ assert.deepEqual(checklists[source],collectionCredits[source])
+ proof.push([code,id,local,listed,author,+source,+rank,group])
+ collectionNames.add(id)
+ collectionCodes.add(code)
+ usedPublications.add(source)
+}
+assert.equal(collectionNames.size,metadata.collectionAuthorities)
+assert.equal(usedPublications.size,Object.keys(collectionCredits).length)
 for(const [key,[name,url,license,region,note]] of Object.entries(checklists)){
  if(region!==undefined){
   assert.equal(key,'taiwan')
@@ -323,6 +344,7 @@ function checkRow(id,row,depth=0,secondary=false){
   assert.equal(depth,0)
   assert(x.length>0&&x.length<=3)
   for(const [donor,name,point] of x){
+   assert(!collectionNames.has(donor),'Specimen with differing family on another species’ map')
    assert.equal(label(donor),name)
    assert(path(donor).includes(id),'Unrelated map example for '+id)
    assert.equal(ranks[donor],1)
@@ -525,6 +547,16 @@ function checkRow(id,row,depth=0,secondary=false){
   const expected=byId.get(id),view=readLocations(row,areas,checklists)
   assert(expected&&expected[0]==='museum'&&view.key==='Collection areas'&&view.credits.length)
   assert(x.length>0&&x.length===view.points.length&&(!depth||x.length===1))
+  if(collectionNames.has(id)){
+   assert(!depth&&y)
+   const [code,taxon,local,listed,author,source,rank,group]=y
+   assert.equal(taxon,id)
+   assert([local,listed,author.replace(/[()]/g,''),(rank===4?'order ':'class ')+group].every(v=>view.area.includes(v)))
+   for(const link of ['https://www.catalogueoflife.org/data/taxon/'+code,
+    'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id,collectionCredits[source][1]]){
+    assert(view.credits.some(([,href])=>href===link))
+   }
+  }else assert.equal(y,undefined)
   for(let i=0;i<x.length;i++){
    const [anchor,year,src,num,gbif]=x[i],p=view.points[i],credit=checklists['museum:'+src]
    assert.deepEqual(x[i],expected[1][i])
@@ -639,7 +671,7 @@ for(let id=2;id<n;id++){
  assert.equal(present(id),!!types[id])
  if(ranks[id]!==1)continue
  const src=sources[(types[id]||areaTypes[id])-1]
- if(!src||protectedHistory.has(id)||src==='link'||src==='historical'||src==='tagged'||src==='ioc'||[9606,436495,37349,9275,187135,13266].includes(id))continue
+ if(!src||protectedHistory.has(id)||collectionNames.has(id)||src==='link'||src==='historical'||src==='tagged'||src==='ioc'||[9606,436495,37349,9275,187135,13266].includes(id))continue
  for(const node of path(id).slice(1))if(node!==131567&&[2,3,4,5,6,7,8,10].includes(ranks[node]))supported[node]=1
 }
 for(let id=2;id<n;id++){

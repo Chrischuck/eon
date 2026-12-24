@@ -98,6 +98,17 @@ def prepare(folder, names, ids):
     print(len(output), 'species ready for review', flush=True)
 
 
+def verify_name(tid, name, code, author, local, listed, phylum, rank, group):
+    """Check the catalog identity and classification stored with a reviewed name."""
+    assert 1 < tid < len(c.ranks) and c.ranks[tid] == 1 and c.name(tid) == name
+    lineage = ancestry(tid)
+    assert BINOMIAL.fullmatch(name) and name.split()[0] == lineage.get(2)
+    assert re.fullmatch('[A-Z0-9]{2,12}', code) and authority(author)
+    assert lineage[6] == phylum and rank in (4, 5) and lineage[rank] == group
+    assert lineage.get(3, '-') == local and (listed == '-' or listed != local)
+    assert all(re.fullmatch('[A-Z][a-z-]+|-', value) for value in (local, listed))
+
+
 def reviewed(table=TABLE, sources=SOURCES):
     credits = json.loads(sources.read_text(encoding='utf-8'))
     ids, labels, codes, refs = set(), set(), set(), set()
@@ -105,13 +116,7 @@ def reviewed(table=TABLE, sources=SOURCES):
         for row in csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
             (key, name, code, author, local, listed, phylum, rank, group, source, text) = row
             tid, rank, points = int(key), int(rank), json.loads(text)
-            assert 1 < tid < len(c.ranks) and c.ranks[tid] == 1 and c.name(tid) == name
-            lineage = ancestry(tid)
-            assert BINOMIAL.fullmatch(name) and name.split()[0] == lineage.get(2)
-            assert re.fullmatch('[A-Z0-9]{2,12}', code) and authority(author)
-            assert lineage[6] == phylum and rank in (4, 5) and lineage[rank] == group
-            assert lineage.get(3, '-') == local and (listed == '-' or listed != local)
-            assert all(re.fullmatch('[A-Z][a-z-]+|-', value) for value in (local, listed))
+            verify_name(tid, name, code, author, local, listed, phylum, rank, group)
             assert tid not in ids and code not in codes and name not in labels
             ids.add(tid)
             codes.add(code)

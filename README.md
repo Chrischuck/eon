@@ -67,7 +67,7 @@ Compare the tails on [Allen’s squirrel galago](https://chrischuck.github.io/eo
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,595,381 entries** have geographic evidence linked to the entry itself. Another 517 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,049,171 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,595,702 entries** have geographic evidence linked to the entry itself. Another 517 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,048,850 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>

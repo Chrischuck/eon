@@ -85,10 +85,15 @@ PROBLEMS = {'COUNTRY_COORDINATE_MISMATCH', 'COORDINATE_COUNTRY_MISMATCH', 'COUNT
 # conflicts with a published account. Records remain in withheld.tsv.
 # Orthalicus muelleri: Aarhus 34196 says Brazil, Thompson's checklist
 # (Florida Museum Bulletin 50, p. 105) records the name in Mexico.
-ON_HOLD = {3416265209: 'review locality'}
+# Philalanka pirrieana: Aarhus 30552 says Cuba. Raheem et al. (2014),
+# account 129, give the Western Ghats. For Sonorella, hold the Colorado
+# and Oregon records but retain the Arizona records for the same species.
+# See the source links in docs/geography.md.
+ON_HOLD = {3416265209: 'review locality', 3416270069: 'review locality',
+           2451527071: 'review locality', 2451535731: 'review locality'}
 
 
-def rejected(row, matches, info):
+def rejected(row, matches, info, proof=None):
     tid, latin, family, phylum, source, number, ref, year, location, iso, area, subdivision = row
     if len(matches) != 1:
         return 'missing or ambiguous ID'
@@ -107,8 +112,6 @@ def rejected(row, matches, info):
         return 'license'
     if match['species'] != latin or match['genus'] != latin.split()[0]:
         return 'species'
-    if match['phylum'] != phylum or match['family'] != family:
-        return 'classification'
     if set(match['issues'] or []) & PROBLEMS:
         return 'flagged match or geography'
     if year and match['year'] and year != match['year']:
@@ -121,20 +124,67 @@ def rejected(row, matches, info):
     if code and countries.get(code) not in (area, parent) and not any(
             places.get(n) in (area, parent) and value == code for n, value in ISLAND_CODES.items()):
         return 'country'
+    if match['phylum'] != phylum:
+        return 'classification'
+    if match['family'] != family:
+        if (not proof or proof[:2] != [tid, latin] or
+                proof[4:7] != [family, match['family'], phylum] or not match['family']):
+            return 'classification'
     return None
 
 
-def propose(folder, fetch):
+def crosscheck(candidates, indexed, sources, names, checklist):
+    """Reconcile species across two classifications, without changing either family."""
+    import journey_catalog as c
+    from checklist_authors import ancestry, compare
+    from marine_names import local_names, checklists
+
+    # Every cited occurrence must use the same GBIF family, even when
+    # several areas belong to the same species. Only the family may differ.
+    families = defaultdict(set)
+    held = {}
+    for row in candidates:
+        tid, latin, family, phylum, key, _, ref = row[:7]
+        matches = indexed[key, ref]
+        if len(matches) != 1:
+            continue
+        item, = matches
+        if item['species'] != latin or item['phylum'] != phylum:
+            continue
+        families[tid].add(item['family'])
+        if item['family'] and item['family'] != family and rejected(row, matches, sources[key]) == 'classification':
+            held[latin] = tid
+    if not held:
+        return {}, {}
+    owners, options, authors = local_names(names, held)
+    selected = {latin: tid for latin, tid in held.items()
+                if owners.get(latin) == tid and len(families[tid]) == 1
+                and (latin, 'scientific name') in options[tid] and authors[tid, latin] - {''}}
+    listings, publishers = checklists(checklist, selected)
+    c.load()
+    pairs = {}
+    for latin, tid in sorted(selected.items()):
+        if c.name(tid) != latin or c.ranks[tid] != 1:
+            continue
+        proof = compare(tid, latin, ancestry(tid), authors[tid, latin], listings[latin], publishers)
+        if proof and proof[5] in families[tid] and proof[4] != '-' and proof[5] != '-':
+            pairs[tid] = proof
+    uses = Counter(row[2] for row in pairs.values())
+    return {tid: row for tid, row in pairs.items() if uses[row[2]] == 1}, publishers
+
+
+def propose(folder, fetch, names, checklist):
     sources = publisher_info()
     candidates = json.loads((folder / 'candidates.json').read_text())
     indexed = verify(candidates, folder, sources, fetch)
+    pairs, publishers = crosscheck(candidates, indexed, sources, names, checklist)
     reasons = Counter()
     accepted = []
     withheld = []
     for row in candidates:
         key, ref = row[4], row[6]
         matches = indexed[key, ref]
-        why = rejected(row, matches, sources[key])
+        why = rejected(row, matches, sources[key], pairs.get(row[0]))
         if why:
             reasons[why] += 1
             withheld.append([row[0], row[1], key, row[5], why])
@@ -161,7 +211,19 @@ def propose(folder, fetch):
     accepted = filtered
     if not accepted or len({r[-1] for r in accepted}) != len(accepted):
         raise ValueError('Empty import or duplicate occurrence')
-    for name, records in ((TABLE.name, accepted), ('withheld.tsv', withheld)):
+    tables = [(TABLE.name, accepted), ('withheld.tsv', withheld)]
+    occurrences = defaultdict(list)
+    for row in accepted:
+        if row[0] in pairs:
+            occurrences[row[0]].append(row[-1])
+    checked = [[*pairs[tid], ','.join(map(str, sorted(keys)))]
+               for tid, keys in sorted(occurrences.items())]
+    refs = {row[9] for row in checked}
+    tables.append(('collection-names.tsv', checked))
+    (folder / 'collection-credits.json').write_text(json.dumps(
+        {k: publishers[k] for k in sorted(refs)}, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Family disagreements with independent name support', len(checked))
+    for name, records in tables:
         with (folder / name).open('w', encoding='utf-8', newline='') as stream:
             csv.writer(stream, delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE).writerows(records)
     print(len(accepted), 'areas for', len({row[0] for row in accepted}), 'species')
@@ -173,5 +235,9 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--verify', action='store_true', help='Check new occurrence IDs online')
+    parser.add_argument('--names', type=Path, default=Path('sources/studio/ncbi/names.dmp'),
+                        help='NCBI names.dmp for authorship checks')
+    parser.add_argument('--checklist', type=Path, default=Path('sources/studio/geo/col-2026.zip'),
+                        help='Catalogue of Life archive for authorship checks')
     args = parser.parse_args()
-    propose(args.folder, args.verify)
+    propose(args.folder, args.verify, args.names, args.checklist)
