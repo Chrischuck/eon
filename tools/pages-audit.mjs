@@ -35,11 +35,12 @@ assert.ok(app.includes('const {'+Object.keys(source).join(',')+'}=window.eonMuse
 const {museumPortraits:registry}=decoded
 const artNames=vm.runInNewContext(fs.readFileSync('database.js','utf8')+';museumSearchNames')(registry)
 const all=new Set(),used=new Set()
-let response
+let response,reads=0
 const worker={
  TextEncoder,TextDecoder,Response,DecompressionStream,
  postMessage:m=>{response=m},
  fetch:async path=>{
+  reads++
   const packed=read(base+path)
   const bytes=gunzipSync(packed),n=bytes.readUInt32LE(0)
   assert.equal(n%4,0)
@@ -97,22 +98,45 @@ function shard(latin){
 // including records with no museum illustration of their own.
 const alternatives=Object.entries(source.mapNames).flatMap(([id,list])=>list.map(n=>[+id,n,shard(n)]))
 for(const [id,name] of alternatives.sort((a,b)=>a[2]-b[2])){
+ const before=reads
  await worker.onmessage({data:name})
+ assert.ok(reads-before<=1,'Unnecessary search files for '+name)
  assert.equal(response.hits?.[0]?.id,id,'Wrong historical name match for '+name)
  assert(!response.hits[0].fuzzy)
 }
 console.log('Verified',alternatives.length,'map search aliases')
+for(const [name,taxon] of [['red foot tortoise',50047],['death stalker scorpion',6883],
+ ['Canthigaster punctata',3052905],['Drosophila suzukii',28584],['iiwi',3149790]]){
+ const before=reads
+ await worker.onmessage({data:name})
+ assert.ok(reads-before<=1,'Unnecessary search files for '+name)
+ assert.equal(response.hits[0]?.id,taxon,'Wrong exact result for '+name)
+}
+for(const [name,expected] of [['platipus',9258],['pupfsh',69136],['chimpanze',9598]]){
+ await worker.onmessage({data:name})
+ assert.ok(response.hits.slice(0,5).some(r=>r.id===expected),'Missing suggestion for '+name)
+}
+for(const name of ['adenovirus','coronavirus']){
+ await worker.onmessage({data:name})
+ assert.equal(response.hits.length,0,'Viral match in cellular search for '+name)
+}
 const signatures=[],marine=[]
 const cards=Object.entries(registry).map(([key,p])=>[key,p,shard(p[1])]).sort((a,b)=>a[2]-b[2])
-for(const [key,[tile,latin,,, ,source]] of cards){
- const id=key.startsWith('wsc')?key:+key
- if(typeof id==='number'){
-  await worker.onmessage({data:{q:latin,channel:'museum',taxon:id}})
-  assert.equal(response.channel,'museum')
-  assert.ok(response.hits?.length===1&&response.hits[0].id===id&&response.hits[0].latin===latin,'Wrong gallery result for '+latin)
- }else{
-  assert.ok(!artNames[id]&&app.includes("plateKey:'"+id+"'")&&app.includes("latin:'"+latin+"'"),'Missing WSC journey '+latin)
+// This worker has a single WASM memory and one current search table.
+async function checkSelections(){
+ for(const [key,[,latin]] of cards){
+  const id=key.startsWith('wsc')?key:+key
+  if(typeof id==='number'){
+   await worker.onmessage({data:{q:latin,channel:'museum',taxon:id}})
+   assert.equal(response.channel,'museum')
+   assert.ok(response.hits?.length===1&&response.hits[0].id===id&&response.hits[0].latin===latin,'Wrong gallery result for '+latin)
+  }else{
+   assert.ok(!artNames[id]&&app.includes("plateKey:'"+id+"'")&&app.includes("latin:'"+latin+"'"),'Missing WSC journey '+latin)
+  }
  }
+}
+async function checkPainting([key,[tile,latin,,, ,source]]){
+ const id=key.startsWith('wsc')?key:+key
  const extra=tile>=10000000
  const bytes=read(base+(extra?'assets/museum/'+id:'art/'+tile)+'.webp')
  if(source){
@@ -128,6 +152,13 @@ for(const [key,[tile,latin,,, ,source]] of cards){
  }
  if(source&&onPaper(source[0]))signatures.push(printSignature(data,info,latin))
 }
+// Decode a bounded number of WebPs alongside the serial search checks.
+// Limit peak memory even when the total number of plates grows.
+async function checkPaintings(){
+ const batch=4
+ for(let i=0;i<cards.length;i+=batch)await Promise.all(cards.slice(i,i+batch).map(checkPainting))
+}
+await Promise.all([checkSelections(),checkPaintings()])
 // Pale, round bivalves can have nearly identical silhouettes. Use a
 // tighter threshold here than for differently cleaned scans of one print.
 checkPrintReuse(marine,.025)

@@ -135,6 +135,16 @@ async function exerciseReview(file){
  wingOpacity(data,width,0,0,99,99,.35)
  assert.equal(data[at(80,30)+3],white)
  assert.equal(data[at(86,30)+3],255)
+ // Fly wings can extend to the base of the picture. Preserve the
+ // central body, red markings and dark veins right down to the tips.
+ data.fill(255)
+ data.writeUInt32BE(0x882412fa,at(76,88))
+ data.writeUInt32BE(0x282727fe,at(82,96))
+ wingOpacity(data,width,0,0,99,99,1,1.12)
+ assert.equal(data[at(80,96)+3],white)
+ assert.equal(data[at(50,98)+3],255)
+ assert.equal(data.readUInt32BE(at(76,88)),0x882412fa)
+ assert.equal(data.readUInt32BE(at(82,96)),0x282727fe)
 }
 
 // Faint corner haze has no nearby ink. Keep the faint edges around a

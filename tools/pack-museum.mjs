@@ -101,15 +101,19 @@ export function softenFringe(pixels,w,l,t,r,b,pad){
 // Outer extent on either side of the body in each cell. Keep opaque
 // wings and the helicopter damselfly’s white band just inside its tips.
 const clearWingSheets=new Map([
- ['5240c293ad0a2f4545d33d60cf0242d2bccaee5cb2c0e42888dbf86c013aed56',[1,1,1,1,1,1,1,1,1]],
- ['2bf34892fe9b23e50b837a170f6835df68a6e8fc80d403ea9dde4873384eafcf',[1,1,0,1,0,.35,1,1,0]]
+ ['5240c293ad0a2f4545d33d60cf0242d2bccaee5cb2c0e42888dbf86c013aed56',{reach:[1,1,1,1,1,1,1,1,1]}],
+ ['2bf34892fe9b23e50b837a170f6835df68a6e8fc80d403ea9dde4873384eafcf',{reach:[1,1,0,1,0,.35,1,1,0]}],
+ // True flies hold their wings farther back than damselflies and dragonflies.
+ ['e15c621f1abc4c0528600609e08f401c0ed018518ab7cbcbd02a7d51a3b4a9ac',{reach:[1,1,1,1,1,1,1,1,1],end:1.12}],
+ ['0cf4607d252457bcda54a5e209e17aebccd794ee6d4b95cebdcf0cd982e66125',{reach:[0,0,1,1,1,1,0,0,1],end:1.12}],
+ ['324a990ad269dc2e48347429654af77a2828bafcd14fc63909d1ce2f61af93c6',{reach:[1,1,1,1],end:1.12}]
 ])
-export function wingOpacity(rgba,w,l,t,r,b,reach=1){
+export function wingOpacity(rgba,w,l,t,r,b,reach=1,end=.7){
  const width=r-l+1,height=b-t+1
  const smooth=f=>f<=0?0:f>=1?1:f*f*(3-2*f)
  for(let y=t;y<=b;y++){
   const v=(y-t)/height
-  const band=smooth((v-.04)/.06)*smooth((.7-v)/.12)
+  const band=smooth((v-.04)/.06)*smooth((end-v)/.12)
   if(!band)continue
   for(let x=l;x<=r;x++){
    const k=4*(w*y+x)
@@ -134,7 +138,7 @@ export async function encodeSheet(file,ids,onIssue){
  // the next specimen. Retain separate parts like spores in their own cells.
  const pixels=await image.toColourspace('srgb').ensureAlpha().raw().toBuffer()
  checkTransparency(pixels)
- const glass=n===3&&clearWingSheets.get(createHash('sha256').update(typeof file==='string'?readFileSync(file):file).digest('hex'))
+ const glass=clearWingSheets.get(createHash('sha256').update(typeof file==='string'?readFileSync(file):file).digest('hex'))
  const owner=new Uint16Array(width*height),queue=new Int32Array(owner.length)
  // Track the entire assigned silhouette, including any wing, spine or tail
  // that extends beyond the usual gutter. A faint fringe alone must not
@@ -216,7 +220,7 @@ export async function encodeSheet(file,ids,onIssue){
    else console.warn('Check atlas boundary at '+id)
   }
   clearLooseWash(rgba,w,h)
-  if(glass?.[i])wingOpacity(rgba,w,left,top,right,bottom,glass[i])
+  if(glass?.reach[i])wingOpacity(rgba,w,left,top,right,bottom,glass.reach[i],glass.end)
   left=Math.max(0,left-2);top=Math.max(0,top-2)
   right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
   const extent=()=>Math.max(right-left+1,bottom-top+1)

@@ -673,15 +673,22 @@ function hasFrame(data,w,l,r,t,b){
 
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
- let l=w,t=h,r=-1,b=-1,visible=0,clear=0,edge=0,open=0
+ let l=w,t=h,r=-1,b=-1,visible=0,clear=0,open=0
  const rim=Math.max(2,Math.floor(Math.min(w,h)*.035))
- for(let j=0;j<w*h;j++){
-  const x=j%w,y=(j-x)/w,a=data[j*4+3]
-  if(a<24)clear++
-  if(x<rim||x>=w-rim||y<rim||y>=h-rim){edge++;if(a<24)open++}
-  if(a<96)continue
-  visible++
-  if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
+ const edge=w*h-(w-2*rim)*(h-2*rim)
+ // Walk the alpha channel by row. Only clear pixels need a margin test.
+ for(let y=0,k=3;y<h;y++){
+  const outer=y<rim||y>=h-rim
+  for(let x=0;x<w;x++,k+=4){
+   const a=data[k]
+   if(a<24){
+    clear++
+    if(outer||x<rim||x>=w-rim)open++
+   }else if(a>=96){
+    visible++
+    if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y
+   }
+  }
  }
  assert.ok(visible>w*h*.005,'Blank painting for '+name)
  assert.ok(clear>w*h*.14&&open>edge*.66,'Opaque background for '+name)

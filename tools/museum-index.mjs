@@ -65,6 +65,8 @@ const cladeNames=new Map([
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
  [6961,['odonates']],[2510002,['dragonfly','dragonflies']],[50488,['damselfly','damselflies']],
+ [7147,['fly','flies','true fly','true flies']],[34680,['hoverfly','hoverflies']],
+ [7157,['mosquito','mosquitoes']],[41829,['crane fly','crane flies']],
  [6933,[]],[7088,[]],
  [30001,['springtails']],[6752,['true crabs']],[6683,['decapods']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
@@ -280,7 +282,7 @@ export function compileMuseum({ranks,record,label,path}){
   for(const word of [...words,group]){
    const term=word.replaceAll(' ','')
    clades[term]=group
-   if(words.includes(word)&&term.endsWith('s')&&!term.endsWith('ies'))clades[term.slice(0,-1)]=group
+   if(words.includes(word)&&term.endsWith('s')&&!/(?:ies|oes)$/.test(term))clades[term.slice(0,-1)]=group
   }
  }
  clades.octopus=clades.octopuses

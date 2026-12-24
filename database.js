@@ -232,10 +232,17 @@ function database(requestFile){
       const r=readSpecies(id,key)
       if(r?.cellular&&!r.viral&&!r.synthetic)rawById.set(r.id,r)
     }
-    // Check fuzzy probes when exact cellular hits are scarce (never for virus/phage terms)
-    let cleanCount=0
-    for(const r of rawById.values())if(wantsJunk||!junkRe.test(r.latin))cleanCount++
-    if(cleanCount<4&&key.length>=4&&!/virus|viridae|phage/i.test(key)){
+    // All rows for a complete name share one prefix table. Keep those
+    // matches together, including synonyms that open different maps.
+    // Only guess spellings (and fetch other tables) for incomplete hits.
+    let cleanCount=0,complete=false
+    for(const r of rawById.values()){
+      if(!wantsJunk&&junkRe.test(r.latin))continue
+      cleanCount++
+      if(r.rawParts.some(name=>normKey(name)===key)){complete=true;break}
+      if(cleanCount>=4)break
+    }
+    if(!complete&&cleanCount<4&&key.length>=4&&!/virus|viridae|phage/i.test(key)){
       const maxD=key.length<=5?1:key.length<=9?2:3
       const probes=fuzzyProbes(key)
       const loadedPart=loaded
