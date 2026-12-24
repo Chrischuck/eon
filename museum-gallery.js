@@ -12,7 +12,7 @@ function paintedCatalog(){
  const favorites=new Map(featured.map(f=>[f.plateKey||f.id||featuredTaxon[f.ref],f]))
  return museumSorted=museumList.map(p=>{
   const display=favorites.get(p.id)?.common||p.display
-  const names=[display,p.latin,p.display,...p.aliases].map(foldName)
+  const names=[display,p.latin,p.display,...p.aliases,...(mapNames[p.id]||[])].map(foldName)
   return {...p,display,names}
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }

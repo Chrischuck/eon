@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync, gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 
-export function splitCatalog(write,artNames={}){
+export function splitCatalog(write,artNames={},mapNames={}){
  const read=file=>readFileSync(file,'utf8')
  const unzip=code=>gunzipSync(Buffer.from(code,'base64'))
  const [count,n,size,chunks]=JSON.parse(read('catalog.js').slice('const speciesData='.length).trim().slice(0,-1))
@@ -57,8 +57,8 @@ export function splitCatalog(write,artNames={}){
   cellCache.set(id,ok);return ok
  }
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
- // Include new museum names in the same prefix shards as scientific names.
- for(const [id,names] of Object.entries(artNames)){
+ // Index accepted names, reviewed museum labels and mapped synonyms together.
+ for(const index of [artNames,mapNames])for(const [id,names] of Object.entries(index)){
   const keys=new Set(extraAliases[id]||[])
   for(const name of names){
    const words=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)

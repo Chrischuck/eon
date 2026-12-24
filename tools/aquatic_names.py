@@ -50,7 +50,8 @@ def references(tables):
     return out
 
 
-def from_dump(lines, refs):
+def from_dump(lines, refs, *, accept=None):
+    accept = accept or eligible
     owners, options, authors = (defaultdict(set) for _ in range(3))
     canonical, synonyms = bytearray(len(c.ranks)), set()
     for line in lines:
@@ -79,7 +80,7 @@ def from_dump(lines, refs):
         code, family, author, valid = refs[name][0]
         if not valid or not authority(author) or authors[tid, name] != {authority(author)}:
             continue
-        if eligible(tid, c.name(tid), code, family):
+        if accept(tid, c.name(tid), code, family):
             yield tid, c.name(tid), code, name, family, author
 
 
@@ -92,7 +93,7 @@ def eligible(tid, name, code, family):
             and [c.name(i) for i in chain if c.ranks[i] == 3] == [family])
 
 
-def export_names(path, refs, dest):
+def export_names(path, refs, dest, *, accept=None):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(2**20), b''):
@@ -100,7 +101,7 @@ def export_names(path, refs, dest):
     if digest.hexdigest() != DUMP_SHA256:
         raise ValueError('Different NCBI names file. Verify its date and review name changes first.')
     with path.open(encoding='utf-8') as stream:
-        rows = list(from_dump(stream, refs))
+        rows = list(from_dump(stream, refs, accept=accept))
     with dest.open('w', encoding='utf-8', newline='') as out:
         csv.writer(out, delimiter='\t', lineterminator='\n').writerows(rows)
 

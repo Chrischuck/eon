@@ -110,6 +110,23 @@ for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)
  owners.add(+key)
  waterNames.set(code,[+key,alias])
 }
+const checklistNames=new Map(),checklistOwners=new Set(),checklistSynonyms={}
+const mapNames={}
+function verifyAlias(id,alias){
+ const names=mapNames[id]??=[]
+ if(!names.includes(alias))names.push(alias)
+ names.sort()
+}
+for(const line of read('assets/geography/checklist-names.tsv').trim().split(/\r?\n/)){
+ const [key,latin,code,alias,family,author,...rest]=line.split('\t')
+ assert(!rest.length&&/^[A-Z0-9]{2,12}$/.test(code)&&binomial.test(alias)&&binomial.test(latin)&&latin!==alias)
+ assert.equal(label(+key),latin)
+ assert.equal(ranks[+key],1)
+ assert(path(+key).some(k=>ranks[k]===3&&label(k)===family))
+ assert(!checklistOwners.has(+key)&&!checklistNames.has(code)&&author&&/\d{4}/.test(author))
+ checklistOwners.add(+key)
+ checklistNames.set(code,[+key,alias])
+}
 const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
 for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
  assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
@@ -172,6 +189,7 @@ function checkRow(id,row,depth=0,secondary=false){
    const loc=readLocations(row,areas,checklists)
    assert(loc.desc.includes(row[3][1])&&loc.area.includes(row[3][1]))
    assert(loc.credits.some(([,href])=>href==='https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id))
+   if(!depth)verifyAlias(id,row[3][1])
    if(!depth)inc(waterSynonyms,(x>0?'fishbase':'sealifebase')+(secondary?'Alternate':'Primary'))
   }
   if(!depth){
@@ -199,7 +217,20 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(checklists[key]?.[3]&&path(id).some(k=>[33208,33090,4751].includes(k)))
   }
  }else if(type==='catalogue'){
-  assert(/^[A-Z0-9]{2,12}$/.test(x)&&y.length>0&&y.length<=12)
+  const [code,taxon,alias]=Array.isArray(x)?x:[x]
+  assert(/^[A-Z0-9]{2,12}$/.test(code)&&y.length>0&&y.length<=12)
+  if(Array.isArray(x)){
+   assert.equal(x.length,3)
+   assert.equal(taxon,id)
+   assert.deepEqual([taxon,alias],checklistNames.get(code))
+   const loc=readLocations(row,areas,checklists)
+   assert.equal(loc.alias,alias)
+   assert(loc.desc.includes(alias)&&loc.area.includes(alias))
+   assert(loc.credits.some(src=>src[1].endsWith('/taxon/'+code)))
+   assert(loc.credits.some(src=>src[1].endsWith('wwwtax.cgi?id='+id)))
+   if(!depth)verifyAlias(id,alias)
+   if(!depth)inc(checklistSynonyms,secondary?'alternate':'primary')
+  }else assert(!checklistNames.has(code))
   assert.equal(new Set(y.map(p=>p[0])).size,y.length)
   for(const [region,flag,source] of y){
    assert(regionKey(region)&&[0,1,2,3].includes(flag))
@@ -258,11 +289,11 @@ function checkRow(id,row,depth=0,secondary=false){
     study:['gard','basin','aquatic','grid','archive','catalogue','ocean'],
     voucher:['gard','basin'],
     grid:['aquatic','catalogue','inventory'], archive:['aquatic','catalogue','inventory'],
-    ocean:['aquatic','inventory'], catalogue:['aquatic','archive','ocean','material','inventory'],
+    ocean:['aquatic','inventory','catalogue'], catalogue:['aquatic','archive','ocean','material','inventory'],
     gard:['grid','catalogue','archive','ocean','material'],basin:['grid','catalogue','archive','ocean','material']
    }
    assert(allowed[type]?.includes(other),'Unsupported comparison '+type+'/'+other)
-   if(index||(!['gard','basin','aquatic'].includes(other)&&!['gard','basin'].includes(type))){
+   if(index||(other==='catalogue'&&Array.isArray(alternate[1]))||(!['gard','basin','aquatic'].includes(other)&&!['gard','basin'].includes(type))){
     inc(comparisons,type+'/'+other)
    }
    checkRow(id,alternate,0,true)
@@ -356,6 +387,8 @@ assert.deepEqual(comparisonEntries,metadata.comparisonEntries)
 assert.deepEqual(threeViews,metadata.threeViews)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
+assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
+assert.deepEqual(mapNames,JSON.parse(read('map-names.js').trim().slice('const mapNames='.length,-1)))
 assert.deepEqual(totals,metadata.counts)
 assert.deepEqual(found,metadata.directSources)
 assert.deepEqual(closest,metadata.sharedRank)

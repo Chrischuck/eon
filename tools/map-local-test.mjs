@@ -77,6 +77,30 @@ try{
    assert.equal(await section.locator('a[href$="/summary/'+code+'"]').count(),1)
    await page.click('#close')
   }
+  for(const [id,latin,alias,key,prior] of [
+   [53278,'Hesperosciurus griseus','Sciurus griseus','4VNDB'],
+   [9111,'Anthropoides virgo','Grus virgo','CNWNW','grid'],
+   [2771001,'Nikomiklukha maculifrons','Sarimissus maculifrons','9F2GY']
+  ]){
+   await page.fill('#query',alias)
+   await page.press('#query','Enter')
+   await page.waitForFunction(id=>current?.id===id&&!loadingJourney,id)
+   assert.equal(await page.evaluate(()=>current.latin),latin)
+   if(prior){
+    assert.equal(await page.evaluate(()=>mapAt(current)?.type),prior)
+    await page.click('#records')
+    await page.click('.switchMap')
+   }
+   await page.waitForFunction(()=>mapAt(current)?.type==='catalogue')
+   assert.equal(await page.evaluate(()=>mapAt(current).alias),alias)
+   await page.click('#records')
+   const section=page.locator('.locationRecords')
+   assert((await section.innerText()).includes('NCBI lists '+alias+' as a synonym'))
+   if(id===2771001)assert.match(await section.innerText(),/Country of type specimen/)
+   assert.equal(await section.locator('a[href$="wwwtax.cgi?id='+id+'"]').count(),1)
+   assert.equal(await section.locator('a[href$="/taxon/'+key+'"]').count(),1)
+   await page.click('#close')
+  }
   await page.fill('#query','Videnoida pellucida')
   await page.press('#query','Enter')
   await page.waitForFunction(()=>current?.id===3226893&&!loadingJourney)

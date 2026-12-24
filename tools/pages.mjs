@@ -36,9 +36,10 @@ const unpack=(names,value)=>vm.runInNewContext(names.map(read).join('\n')+'\n;'+
 const bytes=code=>Buffer.from(code,'base64')
 
 const museum=unpack(['museum-index.js'],'({museumPortraits,museumBranches,museumSynonyms,museumClades})')
+museum.mapNames=unpack(['map-names.js'],'mapNames')
 write('museum.bin',gzipSync(json(museum),{level:9}))
 const artNames=unpack(['database.js'],'museumSearchNames')(museum.museumPortraits)
-const catalog=splitCatalog(write,artNames)
+const catalog=splitCatalog(write,artNames,museum.mapNames)
 for(const {images} of readPacks()){
  for(const [id,encoded] of Object.entries(images))write('assets/museum/'+id+'.webp',bytes(encoded))
 }
@@ -142,7 +143,7 @@ const runtime=[
  ...Object.entries(indexes).map(([name,meta])=>'const '+name+'='+json(meta))
 ]
 const replaced=new Set(['museum-index.js','form-index.js','bundle.js','terrain-tiles.js','terrain-south.js','motion.js','sites.js','silhouettes.js',
- 'portrait-geometry.js','map-index.js','fossil-index.js','range-index.js','catalog.js','catalog-names-0.js','catalog-names-1.js'])
+ 'portrait-geometry.js','map-index.js','map-names.js','fossil-index.js','range-index.js','catalog.js','catalog-names-0.js','catalog-names-1.js'])
 for(const name of scripts)if(!replaced.has(name))runtime.push(read(name))
 runtime.push('indexSpecies('+catalog.count+',0,0,null,'+json({worker:base+'worker.js',prefixes:catalog.prefixes})+')')
 const app=runtime.join('\n;\n')

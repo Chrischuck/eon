@@ -1,6 +1,6 @@
 function database(requestFile){
  let core,n,buf,offset,parents,rank,decoder=new TextDecoder()
- let prefixes,original,loaded,latest=0,artNames={}
+ let prefixes,original,loaded,latest=0,artNames={},mapNames={}
  const localIds=new Map(),artKeys=new Map()
  function allocate(count,bytes){
    n=count
@@ -41,15 +41,19 @@ function database(requestFile){
  }
  function readSpecies(id,prefix){
    const result=rawRecord(id);result.line=[]
-   const plate=artNames[result.id]
+   const plate=artNames[result.id],sources=mapNames[result.id]
    if(plate){
      // The compiled plate includes reviewed catalog names. Reject a raw
      // WASM hit if its only matching name was removed during review.
      const raw=result.rawParts
      if(plate[0])result.common=plate[0]
-     result.rawParts=[result.latin,...plate.filter(Boolean)]
+     result.rawParts=[result.latin,...plate.filter(Boolean),...(sources||[])]
      if(prefix&&raw.some((s,i)=>i&&s&&!plate.includes(s)&&normKey(s).startsWith(prefix))&&
         !result.rawParts.some(s=>normKey(s).includes(prefix)))return null
+   }else if(sources){
+     // Keep the catalog label. A synonym can identify a record without
+     // becoming its common name or implying a dedicated illustration.
+     result.rawParts.push(...sources)
    }
    for(let k=parents[id];k>1&&result.line.length<100;k=parents[k])result.line.push(record(k))
    result.cellular=result.line.some(a=>a.id===131567)
@@ -147,8 +151,9 @@ function database(requestFile){
   if(typeof q!=='string'){
    core=(await WebAssembly.instantiate(q.wasm,{env:{abort(){throw Error('WASM')}}})).instance.exports
    artNames=q.artNames||{}
+   mapNames=q.mapNames||{}
    artKeys.clear()
-   for(const [id,names] of Object.entries(artNames)){
+   for(const index of [artNames,mapNames])for(const [id,names] of Object.entries(index)){
     const keys=new Set()
     for(const name of names){
      const words=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
@@ -385,5 +390,5 @@ function indexSpecies(count,n,size,chunks,web){
  }
  db.onerror=e=>{console.error(e.message,e.lineno);statusText.textContent='Index unavailable · curated journeys still work'}
  const artNames=museumSearchNames(museumPortraits)
- db.postMessage({n,size,chunks,wasm,prefixes:web?.prefixes,artNames})
+ db.postMessage({n,size,chunks,wasm,prefixes:web?.prefixes,artNames,mapNames})
 }

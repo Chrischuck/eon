@@ -177,7 +177,7 @@ def catalogues(folder, records, areas, preview, additional):
     Type localities and barcode clusters only fill gaps. For these sources
     never displace an exact NCBI sample or an attributed distribution.
     """
-    credits, used = {}, set()
+    credits, used, synonyms = {}, set(), {}
     for source in ('col', 'ants', 'clusters', 'ocean', 'materials'):
         file = folder / (source + '.tsv.gz')
         if not file.exists() and preview:
@@ -198,6 +198,10 @@ def catalogues(folder, records, areas, preview, additional):
                 prior = records.get(tid, b'')
                 if row[0] == 'catalogue':
                     used.update(str(ref) for _, _, ref in row[2] if ref)
+                    if isinstance(row[1], list):
+                        assert row[1][1] == tid and row[1][2] != c.name(tid) and tid not in synonyms
+                        synonyms[tid] = raw
+                        continue
                     if prior.startswith(b'["grid"') or (not better and prior.startswith(b'["archive"')):
                         additional[tid] = raw
                     elif prior.startswith(b'["archive"'):
@@ -222,7 +226,22 @@ def catalogues(folder, records, areas, preview, additional):
                 records[tid] = raw
                 counts['new' if new else 'upgraded'] += 1
         print(source, dict(counts), flush=True)
-    return {key: credits[key] for key in sorted(used)}
+    return {key: credits[key] for key in sorted(used)}, synonyms
+
+
+def checklist_synonyms(synonyms, records, additional):
+    """Apply only after direct evidence, preserving the opening map and its focus."""
+    counts = Counter()
+    for tid, raw in synonyms.items():
+        if tid not in records:
+            records[tid] = raw
+            counts['primary'] += 1
+        elif tid not in additional and records[tid].startswith((
+                b'["grid"', b'["archive"', b'["ocean"', b'["gard"', b'["basin"')):
+            additional[tid] = raw
+            counts['alternate'] += 1
+    print('Checklist records under synonyms', dict(counts), flush=True)
+    return dict(counts)
 
 
 def distribution_maps(folder, records, areas, preview):
@@ -489,6 +508,35 @@ def comparison_entries(records):
     return dict(entries)
 
 
+def search_names(records):
+    """Index only verified synonyms used in the published map layers."""
+    wanted, owners = defaultdict(set), {}
+    for table in ('water-names.tsv', 'checklist-names.tsv'):
+        with (ASSETS / table).open(encoding='utf-8') as stream:
+            for key, _, _, alias, *_ in csv.reader(stream, delimiter='\t'):
+                tid = int(key)
+                if owners.setdefault(alias, tid) != tid:
+                    raise ValueError(f'Conflicting search aliases for {alias}')
+                wanted[tid].add(alias)
+    result = {}
+    for tid in sorted(wanted):
+        if tid not in records:
+            continue
+        row = json.loads(records[tid])
+        published = set()
+        for layer in [row, *row[1:]]:
+            if not isinstance(layer, list) or not layer:
+                continue
+            if layer[0] == 'aquatic' and len(layer) == 4:
+                published.add(layer[3][1])
+            if layer[0] == 'catalogue' and isinstance(layer[1], list):
+                published.add(layer[1][2])
+        if published:
+            assert published <= wanted[tid]
+            result[tid] = sorted(published)
+    return result
+
+
 def pack(records, stats, credits, offshore):
     bits = bytearray((len(c.ranks) + 7)//8)
     blocks = [bytearray(b'{') for _ in range(BINS)]
@@ -519,6 +567,7 @@ def pack(records, stats, credits, offshore):
     gecko = json.loads(records[481883])
     assert gecko[0] == 'gard'
     directory = dict(length=BINS, gecko=gecko[:4], sha256=digest.hexdigest())
+    Path('map-names.js').write_bytes(b'const mapNames=' + dump(search_names(records)) + b';\n')
     packed = b'const mapIndex=' + dump(directory) + b';\n'
     Path('map-index.js').write_bytes(packed)
     Path('map-coverage.json').write_text(json.dumps(stats, indent=2, sort_keys=True) + '\n')
@@ -539,7 +588,7 @@ def main():
     progress = gridded(args.folder, records, areas, args.preview)
     archive_records(args.folder, records, areas, args.preview)
     additional = {}
-    credits = catalogues(args.folder, records, areas, args.preview, additional)
+    credits, synonyms = catalogues(args.folder, records, areas, args.preview, additional)
     restore_studies(records, studies, additional)
     distribution_maps(args.folder, records, areas, args.preview)
     offshore, native, names = aquatic_maps(args.folder, records, areas, args.preview)
@@ -549,6 +598,7 @@ def main():
             additional[tid] = record
         else:
             records[tid] = record
+    linked = checklist_synonyms(synonyms, records, additional)
     comparisons, triple = comparison_layers(records, additional)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
@@ -556,6 +606,7 @@ def main():
     stats['cubeBatches'] = progress
     stats['nativeWaters'] = native
     stats['waterSynonyms'] = names
+    stats['checklistSynonyms'] = linked
     stats['comparisons'] = comparisons
     stats['threeViews'] = triple
     stats['comparisonEntries'] = comparison_entries(records)

@@ -16,6 +16,7 @@ const app=read(base+'app.js').toString()
 const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
 const packed=gunzipSync(read(base+'museum.bin')).toString()
 const source=vm.runInNewContext(fs.readFileSync('museum-index.js','utf8')+';({museumPortraits,museumBranches,museumSynonyms,museumClades})')
+source.mapNames=vm.runInNewContext(fs.readFileSync('map-names.js','utf8')+';mapNames')
 assert.ok(packed===JSON.stringify(source),'Web museum does not match the local catalog')
 assert.ok(app.includes('const {'+Object.keys(source).join(',')+'}=window.eonMuseum'),'Missing registry in Pages runtime')
 const {museumPortraits:registry}=JSON.parse(packed)
@@ -35,7 +36,7 @@ const worker={
  }
 }
 vm.runInNewContext(read(base+'worker.js').toString(),worker)
-await worker.onmessage({data:{prefixes,artNames,wasm:fs.readFileSync('assets/core.wasm')}})
+await worker.onmessage({data:{prefixes,artNames,mapNames:source.mapNames,wasm:fs.readFileSync('assets/core.wasm')}})
 assert.equal(response,'ready')
 for(const [prefix,part] of Object.entries(prefixes)){
  await worker.onmessage({data:prefix})
@@ -79,6 +80,15 @@ function shard(latin){
  while(prefix.length<key.length&&Object.hasOwn(prefixes,key.slice(0,prefix.length+1)))prefix=key.slice(0,prefix.length+1)
  return prefixes[prefix]
 }
+// A species remains searchable under names used by its published maps,
+// including records with no museum illustration of their own.
+const alternatives=Object.entries(source.mapNames).flatMap(([id,list])=>list.map(n=>[+id,n,shard(n)]))
+for(const [id,name] of alternatives.sort((a,b)=>a[2]-b[2])){
+ await worker.onmessage({data:name})
+ assert.equal(response.hits?.[0]?.id,id,'Wrong historical name match for '+name)
+ assert(!response.hits[0].fuzzy)
+}
+console.log('Verified',alternatives.length,'map search aliases')
 const signatures=[],marine=[]
 const cards=Object.entries(registry).map(([key,p])=>[key,p,shard(p[1])]).sort((a,b)=>a[2]-b[2])
 for(const [key,[tile,latin,,, ,source]] of cards){

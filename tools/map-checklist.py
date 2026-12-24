@@ -15,6 +15,7 @@ import re
 from zipfile import ZipFile
 
 import journey_catalog as c
+from checklist_names import ChecklistNames, NAMES
 
 CHECKSUM = '78f7894175652561d36b72a56a0bbeeda3c85d78309f9db5f2f39eb136a8dc82'
 KINGDOMS = {33208: b'Animalia', 33090: b'Plantae', 4751: b'Fungi',
@@ -50,9 +51,8 @@ def columns(stream, expected):
     return len(header)
 
 
-def match(z):
+def match(z, aliases):
     """Unique binomial, family and kingdom on both sides. Exclude extinct taxa."""
-    c.load()
     names = {}
     latin = re.compile('[A-Z][a-z-]+ [a-z][a-z-]+')
     for tid, rank in enumerate(c.ranks):
@@ -72,13 +72,15 @@ def match(z):
     c.ancestors.cache_clear()
     wanted = {}
     with z.open('NameUsage.tsv') as stream:
-        size = columns(stream, {0: 'ID', 6: 'status', 7: 'scientificName', 9: 'rank', 10: 'notho',
+        size = columns(stream, {0: 'ID', 3: 'sourceID', 6: 'status', 7: 'scientificName',
+                                8: 'authorship', 9: 'rank', 10: 'notho',
                                 13: 'genericName', 14: 'infragenericEpithet', 15: 'specificEpithet',
                                 16: 'infraspecificEpithet', 46: 'extinct', 57: 'family', 65: 'kingdom'})
         for line in stream:
             row = line.rstrip(b'\r\n').split(b'\t')
             if len(row) != size or row[6] != b'accepted' or row[9] != b'species':
                 continue
+            aliases.observe(row, row[13] + b' ' + row[15])
             if row[10] or row[16] or row[46] not in (b'', b'false'):
                 continue
             name = row[13] + b' ' + row[15]
@@ -266,14 +268,15 @@ def records(z, matched, sources):
     return result, {k: sources[k] for k in sorted(uses) if k}
 
 
-def write(directory, rows, sources):
+def write(directory, rows, sources, linked):
     output = directory / 'col.tsv.gz'
     temp = output.with_suffix('.part')
     with temp.open('wb') as out, gzip.GzipFile(filename='', fileobj=out, mode='wb', compresslevel=6, mtime=0) as f:
         for tid, (code, records) in sorted(rows.items()):
             regions = [[i, *v] for i, v in records.items()]
             regions.sort(key=lambda p: ([1, 0, 2, 3][p[1]], str(p[0])))
-            record = json.dumps(['catalogue', code, regions[:12]], separators=(',', ':'))
+            identity = [code, *linked[code]] if code in linked else code
+            record = json.dumps(['catalogue', identity, regions[:12]], separators=(',', ':'))
             f.write(f'{tid}\t{record}\n'.encode())
     temp.replace(output)
     (directory / 'col-sources.json').write_text(json.dumps(sources, ensure_ascii=False))
@@ -284,6 +287,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--archive', type=Path)
+    parser.add_argument('--names', type=Path, help='Regenerate checklist-names.tsv in the build directory')
     args = parser.parse_args()
     path = args.archive or args.directory / 'col-2026.zip'
     digest = hashlib.sha256()
@@ -294,9 +298,16 @@ def main():
         raise ValueError('Expected Catalogue of Life 2026 Base, ChecklistBank 317052')
     with ZipFile(path) as z:
         sources = metadata(z)
-        matched = match(z)
+        c.load()
+        table = args.directory / 'checklist-names.tsv' if args.names else NAMES
+        aliases = ChecklistNames(KINGDOMS, sources, dump=args.names, source=table)
+        matched = match(z, aliases)
+        linked = aliases.links(matched)
+        print('Verified alternative names', len(linked), flush=True)
+        matched.update({code.encode(): tid for code, (tid, _) in linked.items()})
         rows, used = records(z, matched, sources)
-        write(args.directory, rows, used)
+        print('Mapped under synonyms', sum(code in linked for code, _ in rows.values()))
+        write(args.directory, rows, used, linked)
 
 
 if __name__ == '__main__':

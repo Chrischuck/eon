@@ -160,8 +160,10 @@ function readLayer(data,areas,checklists){
  }
  if(type==='catalogue'){
   const oneType=b[0][1]===3
+  const [code,taxon,alias]=Array.isArray(a)?a:[a]
   const meanings=['Reported region','Native','Introduced','Country of type specimen']
-  const credits=[geographicSources.catalogue,['Taxon '+a,'https://www.catalogueoflife.org/data/taxon/'+a]]
+  const credits=[geographicSources.catalogue,[alias||'Taxon '+code,'https://www.catalogueoflife.org/data/taxon/'+code]]
+  if(alias)credits.push(['NCBI · name history','https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxon])
   const refs=new Map()
   const points=b.map(([key,status,id])=>{
    const [name,x,y]=placeFor(key)
@@ -174,9 +176,11 @@ function readLayer(data,areas,checklists){
   const place=points.length===1?points[0].name:points.length+' reporting areas'
   const desc=oneType?'The type specimen for this name was collected in '+place+'. This documents the origin of that specimen.':
     'The Catalogue of Life reports '+points.slice(0,3).map(p=>p.name).join(', ')+(points.length>3?' and '+(points.length-3)+' more areas':'')+'. Open Records for the regional sources.'
-  return {type,points,place,desc,credits,key:oneType?'Type specimen':'Checklist distribution',
-   area:oneType?'The diamond locates the country associated with the type specimen. Its present distribution may differ.':
-    'Diamonds mark selected regions listed in taxonomic checklists. Blue diamonds indicate introductions. A reference point within a region does not show the extent of occupancy.'}
+  const area=oneType?'The diamond locates the country associated with the type specimen. Its present distribution may differ.':
+    'Diamonds mark selected regions listed in taxonomic checklists. Blue diamonds indicate introductions. A reference point within a region does not show the extent of occupancy.'
+  return {type,points,place,credits,alias,key:oneType?'Type specimen':'Checklist distribution',
+   desc:(alias?'The checklist uses the name '+alias+'. ':'')+desc,
+   area:(alias?'NCBI lists '+alias+' as a synonym of this species. The Catalogue of Life uses that name for these records. ':'')+area}
  }
  if(type==='aquatic'){
   const fish=a>0,db=fish?'FishBase':'SeaLifeBase'
@@ -324,7 +328,7 @@ function interpretLocations(s,key,data,areas,checklists){
  const points=data[1].map(([id,latin,row])=>{
   const loc=readLocations(row,areas,checklists)
   return {...loc.points[0],id,donor:latin,via:loc.credits[0],
-   attribution:loc.type==='aquatic'?loc.credits.slice(1):null}
+   attribution:loc.type==='aquatic'||loc.alias?loc.credits.slice(1):null}
  })
  const one=points.length===1
  const desc=(one?'The map shows a record for '+points[0].donor:'The map shows records for '+points.length+' other species')+

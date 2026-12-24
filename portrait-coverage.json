@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17857,
-    "ncbi": 17856,
+    "plates": 17866,
+    "ncbi": 17865,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17856,
+    "species": 17865,
     "synonym": 22,
-    "genus": 541914,
-    "family": 1051819,
+    "genus": 541940,
+    "family": 1051784,
     "order": 679199,
     "group": 424437,
     "gap": 0,
@@ -28,7 +28,7 @@
     "group": 106490
   },
   "collections": {
-    "eon": 1534,
+    "eon": 1543,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975573,
+    "binomials": 975564,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -135,9 +135,9 @@
     },
     "Mammals": {
       "records": 12569,
-      "species": 346,
+      "species": 355,
       "synonyms": 0,
-      "binomialsWaiting": 6624,
+      "binomialsWaiting": 6615,
       "otherNamesWaiting": 5599
     }
   },
@@ -186,11 +186,11 @@
       "id": 40674,
       "records": 12569,
       "binomials": 6970,
-      "species": 346,
+      "species": 355,
       "synonyms": 0,
-      "genus": 1630,
-      "family": 4994,
-      "commonNamesWaiting": 3941
+      "genus": 1647,
+      "family": 4968,
+      "commonNamesWaiting": 3936
     },
     "Nesophontes": {
       "id": 2778087,
@@ -366,21 +366,21 @@
       "id": 32523,
       "records": 60240,
       "binomials": 39786,
-      "species": 11444,
+      "species": 11453,
       "synonyms": 10,
-      "genus": 8104,
-      "family": 20228,
-      "commonNamesWaiting": 10204
+      "genus": 8121,
+      "family": 20202,
+      "commonNamesWaiting": 10199
     },
     "Sarcopterygii": {
       "id": 8287,
       "records": 60260,
       "binomials": 39794,
-      "species": 11452,
+      "species": 11461,
       "synonyms": 10,
-      "genus": 8104,
-      "family": 20228,
-      "commonNamesWaiting": 10204
+      "genus": 8121,
+      "family": 20202,
+      "commonNamesWaiting": 10199
     },
     "Dipnomorpha": {
       "id": 7878,

@@ -59,9 +59,11 @@ Try the [deathstalker scorpion along the Nile](https://chrischuck.github.io/eon/
 
 The [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905) has both occurrence records and a native-water report. Open **Records** and choose **Show native waters** to compare them. This view is available for 58,076 species. Diamonds show the reporting region, which can be much larger than the habitat. For [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988), **Records** shows why SeaLifeBase uses the name *Patella adansonii*.
 
-For 147,489 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
+For 147,881 entries, **Records** lets you compare sources such as a checklist and a collection record. Try [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234) and switch from the reported observations to Taiwan’s endemic checklist.
 
-Every searchable cellular record has a map. **1,583,780 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,061,039 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
+
+Every searchable cellular record has a map. **1,584,036 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,060,783 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -82,7 +84,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,857 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **17,866 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
@@ -118,6 +120,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Birds, mammals and amphibians</strong></summary>
 
+- Look for the white fringe on the [western gray squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=53278) and the orange tip on the [Junín red squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=1473562). Search for either animal under the name on its checklist or the one in the gallery.
 - Compare the feathered legs of the [upland moa](https://chrischuck.github.io/eon/?view=museum&filter=8813) with the bare legs of the [little bush moa](https://chrischuck.github.io/eon/?view=museum&filter=8811). Look up [*Dinornis giganteus*](https://chrischuck.github.io/eon/?view=museum&filter=147464) to see why two scientific names share a painting. The map for each name keeps its own geographic evidence.
 - Try the [kākāpō](https://chrischuck.github.io/eon/?view=museum&filter=2489341) or [Asian frogmouths](https://chrischuck.github.io/eon/?view=museum&filter=Batrachostomus). [Check how older scientific names connect to the same bird](docs/museum-batches.md#check-older-bird-names).
 - Compare the [island shrews of the Caribbean](https://chrischuck.github.io/eon/?view=museum&filter=Nesophontes). The animals differed in size even though their paintings fill the same frame. The notes give estimates from fossil teeth where available.
