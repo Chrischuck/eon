@@ -61,6 +61,24 @@ export function fringeSpan(data,{width:w,height:h}){
  return best
 }
 
+// The sheet can contain isolated washes below the opacity of any
+// assigned ink. Clipping those washes to the crop leaves pale square
+// corners. Keep the soft edge of each assigned detail, including hairs
+// and separated markings, and discard unanchored background.
+export function clearLooseWash(pixels,w,h){
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const k=4*(w*y+x)+3
+  if(!pixels[k]||pixels[k]>=48)continue
+  let anchored=false
+  for(let b=Math.max(0,y-2);b<=Math.min(y+2,h-1)&&!anchored;b++){
+   for(let a=Math.max(0,x-2);a<=Math.min(x+2,w-1);a++){
+    if(pixels[(b*w+a)*4+3]>=48){anchored=true;break}
+   }
+  }
+  if(!anchored)pixels[k]=0
+ }
+}
+
 export function softenFringe(pixels,w,l,t,r,b,pad){
  const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
  for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
@@ -166,6 +184,7 @@ export async function encodeSheet(file,ids,onIssue){
    if(onIssue)onIssue(id,'Check cell boundary')
    else console.warn('Check atlas boundary at '+id)
   }
+  clearLooseWash(rgba,w,h)
   left=Math.max(0,left-2);top=Math.max(0,top-2)
   right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2)
   const extent=()=>Math.max(right-left+1,bottom-top+1)

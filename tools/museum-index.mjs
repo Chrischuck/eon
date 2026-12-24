@@ -19,7 +19,8 @@ const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
 // The two contested Seychelles shell forms are illustrated for their own entries.
 // The historical name Eresus cinnaberinus spans several species. Keep
 // its composite illustration and the explanatory label together.
-const nameLabels=new Map([[175337,'Species complex']])
+// Older catalogs list the black form of the katipō as a separate species.
+const nameLabels=new Map([[175337,'Species complex'],[260500,'Black form']])
 export const ownOnly=new Set([9606,174718,175474,...nameLabels.keys()])
 // Keep the gallery, viewer and map in agreement without loading geography
 // on each thumbnail. A historical record alone need not imply extinction.

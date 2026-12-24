@@ -37,6 +37,9 @@ try{
   await page.waitForFunction(()=>window.eonWeb&&ready&&readyMap&&evidence.length)
   assert.equal(await page.evaluate(()=>gl.getError()),0)
   assert.equal(await page.evaluate(()=>total),2715247)
+  assert(await page.evaluate(()=>plateData.points instanceof Int16Array&&
+   plateData.poles instanceof Int16Array&&plateData.indices instanceof Uint32Array&&
+   plateData.poles.length===plateData.ids.length*plateData.ages.length*4),'Invalid plate motion data')
  }
  await page.goto(url)
  await opened()

@@ -10,6 +10,7 @@ import {readMapPacks} from './map-packs.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {albums,root as albumRoot,readPacks} from './museum-albums.mjs'
 import {splitCatalog} from './pages-catalog.mjs'
+import {packMotion,unpackMotion} from './motion-codec.mjs'
 
 const read=name=>fs.readFileSync(name,'utf8')
 const json=JSON.stringify
@@ -26,7 +27,7 @@ for(const album of albums){
  if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
 }
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
- 'tools/pages.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
+ 'tools/pages.mjs','tools/motion-codec.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
@@ -149,7 +150,7 @@ runtime.push('indexSpecies('+catalog.count+',0,0,null,'+json({worker:base+'worke
 const app=runtime.join('\n;\n')
 new vm.Script(app)
 write('app.js',app)
-write('plates.bin',gzipSync(json(unpack(['motion.js'],'plateData'))))
+write('plates.bin',gzipSync(packMotion(unpack(['motion.js'],'plateData')),{level:9}))
 
 const core=['app.js','style.css','plates.bin','museum.bin','worker.js','earth.webp','assets/cloud.png',
  'assets/manrope.woff2','assets/display.woff2','art/0.webp','relief/0.bin']
@@ -187,10 +188,12 @@ const html=input.slice(0,input.indexOf('<script src=')).replace('href="style.css
 </head>`)+`<script>
 const base=${json(base)}
 ${request}
+${unpackMotion.toString()}
 async function table(file){
  const res=await fetchAtlasFile(base+file)
  if(!res.ok)throw Error('Unable to load '+file)
- return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json()
+ const body=new Response(res.body.pipeThrough(new DecompressionStream('gzip')))
+ return file==='plates.bin'?unpackMotion(new Uint8Array(await body.arrayBuffer())):body.json()
 }
 async function start(){
  const [motion,museum]=await Promise.all([table('plates.bin'),table('museum.bin')])

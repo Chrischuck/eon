@@ -12,7 +12,7 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
-import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe} from './pack-museum.mjs'
+import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -113,6 +113,26 @@ async function exerciseReview(file){
   assert.equal(alpha(45),255)
   assert.equal(pixels.readUInt32BE((44*w+44)*4),0xffffffff)
  }
+}
+
+// Faint corner haze has no nearby ink. Keep the faint edges around a
+// separate white seta as well as the body. Never wrap support across rows.
+{
+ const w=20,h=18,pixels=Buffer.alloc(w*h*4)
+ const pos=(x,y)=>(w*y+x)*4
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)pixels.writeUInt32BE(0xffeedf1f,pos(x,y))
+ pixels.writeUInt32BE(0xffffffff,pos(0,1))
+ for(let x=7;x<15;x++)pixels.writeUInt32BE(0xffffff3e,pos(x,10))
+ clearLooseWash(pixels,w,h)
+ const alpha=(x,y)=>pixels[pos(x,y)+3]
+ assert.equal(alpha(0,1),255)
+ assert.equal(alpha(19,0),0)
+ assert.equal(alpha(2,3),31)
+ assert.equal(alpha(3,3),0)
+ assert.equal(alpha(11,10),62)
+ assert.equal(alpha(11,9),31)
+ assert.equal(alpha(12,7),0)
+ assert.equal(alpha(19,17),0)
 }
 
 // Transparent gutters can hide a rectangular scrap of light paper.

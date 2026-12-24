@@ -65,7 +65,7 @@ Compare [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20oc
 
 Search for the [western gray squirrel](https://chrischuck.github.io/eon/?q=Sciurus%20griseus&taxon=53278) as *Sciurus griseus* or *Hesperosciurus griseus*. Both open the same animal. **Records** explains which name the checklist uses and links to its name history.
 
-Every searchable cellular record has a map. **1,584,043 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,060,776 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
+Every searchable cellular record has a map. **1,584,045 entries** have geographic evidence linked to the entry itself. Another 250 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,060,774 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -86,9 +86,10 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,095 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,131 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
+- Look for two forms of the New Zealand [katipō](https://chrischuck.github.io/eon/?view=museum&filter=katipo). The [red-striped](https://chrischuck.github.io/eon/?view=museum&filter=256738) and [black](https://chrischuck.github.io/eon/?view=museum&filter=260500) females belong to the same species. Older records list them separately.
 - Compare a [diving bell spider](https://chrischuck.github.io/eon/?view=museum&filter=375087) with the [Jorō spider](https://chrischuck.github.io/eon/?view=museum&filter=2740835). The silver sheen on the diving bell spider’s abdomen comes from trapped air. The Jorō spider has blue-grey bands across a yellow back.
 - Compare the [three families of ticks](https://chrischuck.github.io/eon/?view=museum&filter=ticks). Look for the single pale spot on the [lone star tick](https://chrischuck.github.io/eon/?view=museum&filter=6943), the soft back of the [bat tick](https://chrischuck.github.io/eon/?view=museum&filter=471497) and the orange markings on [*Nuttalliella namaqua*](https://chrischuck.github.io/eon/?view=museum&filter=1029659).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
@@ -190,13 +191,17 @@ Pick a species you know well. One fossil, one better date or one correction to a
 
 [Publish Eon](https://github.com/Chrischuck/eon/actions/workflows/pages.yml) builds the static site on pushes to `main`. It checks the initial download budget and runs the search worker against every generated catalog file. GitHub Pages serves only the generated site.
 
+The web edition sends [plate motion](tools/motion-codec.mjs) as changes in position and rotation between samples. Each build decodes the result and compares every vertex, index and rotation with the original data. The offline copy uses the same coordinates.
+
 To reproduce the web build in a clean checkout, install the project dependencies and use Node.js 24 or newer.
 
 ```sh
+node tools/motion-codec-test.mjs
 node tools/pages.mjs
 node tools/pages-audit.mjs
 node tools/pages-test.mjs
 node tools/pages-update-test.mjs
+node tools/pages-retry-test.mjs
 ```
 
 The browser tests use Playwright Chromium to check the project subpath, mobile viewport, zoom, species search, evidence and a return visit offline. They also simulate a release while an old tab is open and verify that an interrupted update preserves the working copy. The generated output lives in `sources/pages/`. It is separate from the self-contained HTML built by `node tools/package.mjs`.

@@ -1,7 +1,12 @@
 // Reconstruct spherical land geometry in a separate pass. Each triangle stays
 // attached to its plate, including when it crosses a pole or the antimeridian.
 function makeContinents(gl){
- const decode=(str,T)=>new T((Uint8Array.fromBase64?Uint8Array.fromBase64(str):Uint8Array.from(atob(str),ch=>ch.charCodeAt(0))).buffer)
+ // The web build already decodes these arrays. Local HTML stores base64.
+ const decode=(data,T)=>{
+  if(data instanceof T)return data
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),ch=>ch.charCodeAt(0))
+  return new T(bytes.buffer)
+ }
  const {ids,ages}=plateData
  const rotations=decode(plateData.poles,Int16Array)
  const points=decode(plateData.points,Int16Array)

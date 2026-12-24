@@ -993,6 +993,21 @@
     ]
   },
   {
+    "id": 260500, "latin": "Latrodectus atritus",
+    "status": "region",
+    "place": "Northern North Island, New Zealand",
+    "description": "Older surveys used Latrodectus atritus for black katipō. The markers indicate reported coastal limits near Ōakura in the west and Te Kaha in the east. Te Papa treats this spider as the black form of Latrodectus katipo. The two forms overlap in parts of the North Island.",
+    "sources": [
+      ["New Zealand Department of Conservation · Coastal limits","https://www.doc.govt.nz/globalassets/documents/science-and-technical/drds237.pdf#page=6"],
+      ["Museum of New Zealand Te Papa Tongarewa · Colour forms","https://collections.tepapa.govt.nz/topic/9431"],
+      ["World Spider Catalog · Name history","https://wsc.nmbe.ch/spec-data/45677"]
+    ],
+    "sites": [
+      [173.96,-39.11,"West coast near Ōakura",0],
+      [177.68,-37.74,"East coast near Te Kaha",0]
+    ]
+  },
+  {
     "id": 262081, "latin": "Liobagrus kingi",
     "status": "region",
     "place": "Southwestern China",
@@ -1299,6 +1314,21 @@
     ],
     "sites": [
       [143.88,-9.14,"Bramble Cay, Torres Strait",0]
+    ]
+  },
+  {
+    "id": 446524, "latin": "Avicularia versicolor",
+    "status": "region",
+    "place": "Martinique, Lesser Antilles",
+    "description": "Researchers documented the Antilles pinktoe in humid forest in northern Martinique. The markers indicate two ends of a study region from Le Prêcheur to Grand’Rivière. The original study used Avicularia versicolor. The current genus is Caribena.",
+    "sources": [
+      ["Observatoire Martiniquais de la Biodiversité · Rainforest habitat","https://www.biodiversite-martinique.fr/sites/default/files/gestion_de_la_biodiversite_dans_un_cadre_de_developpement_durable_et_legislation_concernant_les_mygales_en_martinique_louis_jean_l_2005.pdf#page=9"],
+      ["Martinique field report · 2013 population survey","https://www.biodiversite-martinique.fr/sites/default/files/etude_sur_l_etat_des_populations_de_avicularia_versicolor_rapport_complementaire_marechal_p_2013_0.pdf#page=14"],
+      ["World Spider Catalog · Caribena versicolor","https://www.wsc.nmbe.ch/spec-data/43853"]
+    ],
+    "sites": [
+      [-61.22,14.82,"Le Prêcheur area",0],
+      [-61.18,14.86,"Grand’Rivière area",0]
     ]
   },
   {

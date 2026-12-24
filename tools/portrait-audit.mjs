@@ -32,6 +32,8 @@ assert.equal(catalog.record(3036909)[1],'Kauai akialoa')
 assert.equal(museumPortraits[570635][1],'Hemignathus kauaiensis')
 assert.equal(museumPortraits[570635][5][2],'Chlorodrepanis stejnegeri')
 assert.equal(museumPortraits[3036909][1],'Akialoa stejnegeri')
+assert.equal(museumPortraits[260500][7],'Black form')
+assert.ok(ownOnly.has(260500)&&museumPortraits[260500][6][0].includes('katipō'))
 assert.equal(museumPortraits[175337][7],'Species complex')
 assert.ok(ownOnly.has(175337)&&museumPortraits[175337][6][0].includes('several ladybird spiders'))
 assert.ok(ownOnly.has(3036909)&&!ownOnly.has(570635))
@@ -134,6 +136,8 @@ for(let k=1;k<n;k++){
  assert.ok(history.every(st=>st[1]!=null),'Cellular history gap at '+k+' '+label(k))
  assert.notEqual(kind,'gap','Cellular present gap at '+k+' '+label(k))
  counts[kind]++
+ if(ids.includes(6893)&&binomial.test(label(k))&&catalog.record(k)[1])
+  assert.ok(kind==='species'||kind==='synonym','Missing named spider '+label(k))
  for(const id of focusGroups)if(ids.includes(id)){
   const summary=coverageByBranch[label(id)]
   summary.records++

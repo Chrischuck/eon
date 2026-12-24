@@ -27,6 +27,7 @@ jobs:
         run: npm install --prefix tools --no-save --no-package-lock --ignore-scripts sharp@0.35.6
       - name: Build static site and check every search file
         run: |
+          node tools/motion-codec-test.mjs
           node tools/museum-batch-test.mjs
           node tools/portrait-audit.mjs
           node tools/pages.mjs

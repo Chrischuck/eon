@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
+import {unpackMotion} from './motion-codec.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {albums,albumIndex,sha,onPaper} from './museum-albums.mjs'
 import sharp from 'sharp'
@@ -12,6 +13,15 @@ import {checkPlateMask} from './museum-matte.mjs'
 const read=p=>fs.readFileSync('sources/pages/'+p)
 const base=read('sw.js').toString().match(/^const base="([^"]+)"/)[1]
 assert.ok(read(base+'offline.html').equals(read('index.html')),'Offline HTML belongs to a different release')
+// Decode the actual motion table and verify every value against the source.
+assert.ok(read('index.html').toString().includes(unpackMotion.toString()),'Different browser motion decoder')
+const rawMotion=vm.runInNewContext(fs.readFileSync('motion.js','utf8')+';plateData')
+const motion=unpackMotion(gunzipSync(read(base+'plates.bin')))
+for(const key of ['ids','ages'])assert.deepEqual(motion[key],Array.from(rawMotion[key]),key)
+for(const key of ['poles','points','indices']){
+ assert.ok(Buffer.from(motion[key].buffer).equals(Buffer.from(rawMotion[key],'base64')),'Motion mismatch in '+key)
+}
+console.log('Verified',motion.poles.length/4,'plate rotations,',motion.points.length/6,'vertices and',motion.indices.length/3,'triangles')
 const app=read(base+'app.js').toString()
 const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
 const packed=gunzipSync(read(base+'museum.bin')).toString()
