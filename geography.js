@@ -77,7 +77,7 @@ function alternateLayer(data){
  switch(data[0]){
   case 'study':return data[6]
   case 'archive':case 'voucher':return data[2]
-  case 'grid':case 'ocean':return data[3]
+  case 'grid':case 'ocean':case 'catalogue':return data[3]
   case 'gard':case 'basin':return data[4]
   default:return null
  }
@@ -145,6 +145,19 @@ function readLayer(data,areas,checklists){
    ['Nathan · regional data and polygons','https://doi.org/10.5061/dryad.jm63xsjh6']],
    desc:'Ant records include '+points.slice(0,3).map(p=>p.name).join(', ')+(points.length>3?' and other regions':'')+'. Open Records for the underlying record numbers.',
    area:'Diamonds represent regions in the Global Ant Biodiversity Informatics checklist. Each marker has an example source record. It can be far from the original collection site.'}
+ }
+ if(type==='inventory'){
+  const credits=[],notes=[]
+  const points=a.map(([id,code])=>{
+   const [label,url,license,region,note]=checklists[id]
+   const [name,x,y]=placeFor(region)
+   const cite=[label+' · '+code+' · '+license,url]
+   credits.push(cite);notes.push(note)
+   return {x,y,name,region:true,detail:'Checklist region',cite}
+  })
+  return {type,points,credits,key:'Regional checklist',desc:notes.join(' '),
+   place:points.length===1?points[0].name:points.length+' reporting areas',
+   area:'Diamonds identify the regions covered by these lists. A diamond does not locate a sighting or outline the occupied habitat.'}
  }
  if(type==='catalogue'){
   const oneType=b[0][1]===3

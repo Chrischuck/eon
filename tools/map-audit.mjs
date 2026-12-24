@@ -22,7 +22,7 @@ const table=code=>JSON.parse(gunzipSync(Buffer.from(code,'base64')))
 const [raw,areas,checklists]=table(mapIndex[0])[0]
 const bits=Buffer.from(raw,'base64'),present=id=>!!(bits[id>>>3]&(1<<(id&7)))
 assert.equal(bits.length,Math.ceil(n/8))
-const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic']
+const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged','aquatic','inventory']
 const types=new Uint8Array(n),areaTypes=new Uint8Array(n)
 const supported=new Uint8Array(n)
 const byRank=['','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
@@ -79,8 +79,14 @@ const validXY=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&M
 const validCell=c=>Number.isInteger(c)&&c>0&&c<=64800
 const regionKey=key=>(Number.isInteger(key)&&key>=0&&key<regionCount)||Object.hasOwn(areas,key)
 for(const [x,y] of Object.values(areas))assert(validXY(x,y))
-for(const [key,[name,url,license]] of Object.entries(checklists)){
- assert(/^\d+$/.test(key)&&name&&['CC0','CC BY'].includes(license))
+for(const [key,[name,url,license,region,note]] of Object.entries(checklists)){
+ if(region!==undefined){
+  assert.equal(key,'taiwan')
+  assert.equal(url,'https://doi.org/10.48580/d4gj')
+  assert.equal(region,'Taiwan and offshore islands')
+  assert(regionKey(region)&&note)
+ }else assert(/^\d+$/.test(key))
+ assert(name&&['CC0','CC BY'].includes(license))
  checkURL(url)
 }
 for(const s of supplements){
@@ -91,7 +97,7 @@ for(const s of supplements){
 }
 assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
  Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
-const sampled={},nativeWaters={},waterIDs=new Set()
+const sampled={},nativeWaters={},comparisons={},waterIDs=new Set()
 const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
 for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
  assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
@@ -165,6 +171,12 @@ function checkRow(id,row,depth=0,secondary=false){
   for(const [lon,lat,place,record] of x){
    assert(validXY(lon,lat)&&place&&Number.isInteger(record)&&record>0&&record<1e8)
   }
+ }else if(type==='inventory'){
+  assert(binomial.test(label(id))&&x.length&&new Set(x.map(r=>r[0])).size===x.length)
+  for(const [key,code] of x){
+   assert(key==='taiwan'&&/^t[0-9]{7}$/.test(code))
+   assert(checklists[key]?.[3]&&path(id).some(k=>[33208,33090,4751].includes(k)))
+  }
  }else if(type==='catalogue'){
   assert(/^[A-Z0-9]{2,12}$/.test(x)&&y.length>0&&y.length<=12)
   assert.equal(new Set(y.map(p=>p[0])).size,y.length)
@@ -215,7 +227,14 @@ function checkRow(id,row,depth=0,secondary=false){
  const alternate=alternateLayer(row)
  if(alternate){
   assert.equal(depth,0)
-  if(['grid','archive','ocean'].includes(type))assert.equal(alternate[0],'aquatic')
+  if(['grid','archive','ocean','catalogue'].includes(type)){
+   const allowed={
+    grid:['aquatic','catalogue','inventory'], archive:['aquatic','catalogue','inventory'],
+    ocean:['aquatic','inventory'], catalogue:['aquatic','archive','ocean','material','inventory']
+   }
+   assert(allowed[type].includes(alternate[0]))
+   if(alternate[0]!=='aquatic')inc(comparisons,type+'/'+alternate[0])
+  }
   else assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
    ['gard','basin'].includes(alternate[0])&&!['EX','EW','recovery'].includes(row[5]))
   assert(!secondary)
@@ -225,7 +244,7 @@ function checkRow(id,row,depth=0,secondary=false){
   assert.deepEqual(alternate?row.slice(0,-1):row,byId.get(id),'Map differs from vetted data for '+id)
   checked.add(id)
  }
- if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic'].includes(type))){
+ if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic','inventory'].includes(type))){
   inc(sampled,type)
   for(const p of readLocations(row,areas,checklists).points){
    assert(p.name&&validXY(p.x,p.y))
@@ -293,6 +312,7 @@ for(let id=2;id<n;id++){
 assert.equal(Object.values(illustrated).reduce((a,b)=>a+b,0),Object.keys(registry).length)
 if(plateGaps.length)console.warn('Plates with only a relative’s location',plateGaps.length,plateGaps.slice(0,20))
 if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated plates still rely on a relative’s map')
+assert.deepEqual(comparisons,metadata.comparisons)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(totals,metadata.counts)
 assert.deepEqual(found,metadata.directSources)

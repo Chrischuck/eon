@@ -75,6 +75,11 @@ try{
  await find('redfoot tortoise',50047)
  await page.evaluate(()=>jump(.381492))
  assert.equal(await page.innerText('#formName'),'Red-footed tortoise')
+ await find('Isophya beybienkoi',910287)
+ assert.deepEqual(await page.evaluate(()=>[mapAt(current).type,mapAt(current).points[0].name,mapAt(current).other?.type]),
+  ['catalogue','Slovakia','archive'])
+ await find('Videnoida pellucida',3226893)
+ assert.deepEqual(await page.evaluate(()=>[mapAt(current).type,current.aim]),['inventory',[120.82,23.59]])
  await find('Panthera tigris',9694)
  assert.equal(await page.evaluate(()=>regional[0]),'mdd')
  assert(await page.evaluate(()=>current.line.some(a=>a.latin==='Felidae')))

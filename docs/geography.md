@@ -41,11 +41,21 @@ The [coverage report](../map-coverage.json) counts one primary result per search
 
 The last category answers **where have members of this group been recorded?** It leaves the selected species’ own range unresolved. Eon uses the lineage in the local index to find the closest ranked branch with references. It favors named examples. A historical range, a record already borrowed from another taxon or a published reintroduction cannot seed a range for a relative. The [illustration](portraits.md) and the geography are resolved independently.
 
+### Comparing a checklist with other evidence
+
+On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
+
+There are 76,469 comparisons in `comparisons`. The first source in each pair opens by default. The other can be selected under **Records** or **Map layers**. Each side retains its own labels, camera target, description and attribution. A second view for the same species adds no new species to the coverage count.
+
+The [checklist importer](../tools/map-checklist.py) recognizes the four levels of [WGSRPD edition 2](https://github.com/tdwg/wgsrpd/tree/52da7828aba9d461dd133c27b3bd7a4407161f54/109-488-1-ED/2nd%20Edition). The [local code table](../assets/geography/tdwg.tsv) lists larger regions, level-four subdivisions and selected finer matches. Where an exact subdivision has no marker, Eon uses the enclosing botanical territory. The table accepts both Slovakia codes in the print and electronic editions. Compact codes in free text are restricted to the psyllid, whitefly and lace bug checklists (1054, 1142 and 1144). Malformed codes and ambiguous place names are skipped.
+
+The [regional importer](../tools/map_inventories.py) verifies the original table and accepts only unique species concepts with matching binomial, genus, family and kingdom. Eon retains the TaiCOL identifier with the citation. Subspecies and homonyms cannot supply a regional record. The figures separate species with only a checklist from alternate views.
+
 ### Native waters
 
 Try [*Girella mezina*](https://chrischuck.github.io/eon/?q=Girella%20mezina&taxon=163148) off Japan and South Korea, the brachiopod [*Terebratella sanguinea*](https://chrischuck.github.io/eon/?q=Terebratella%20sanguinea&taxon=13284) off New Zealand, or [striped gambusia](https://chrischuck.github.io/eon/?q=Gambusia%20melapleura&taxon=37279) in Jamaica. For the [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905), **Records → Show native waters** switches from occurrence cells to a report for waters off Seychelles. A specimen can come from a different place than a native range report.
 
-The [aquatic matcher](../tools/map-aquatic.py) maps 6,274 entries that previously used related species. It offers an alternate view for 49,186 existing occurrence, marine and sample maps. These alternate layers are counted separately in `nativeWaters`. The 55,460 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
+The [aquatic matcher](../tools/map-aquatic.py) supplies the primary map for 6,272 entries and an alternate view for 49,387 occurrence, marine, sample and checklist maps. These alternate layers are counted separately in `nativeWaters`. The 55,659 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
 
 The scientific name must identify a unique species in the correct animal branch and match both genus and family. Taxonomic issues and historical or captive-only status exclude a match. [Country reports](https://www.fishbase.org/manual/English/FishbaseThe_Countries_Table.htm) must be native or endemic and marked present. [Fishing area records](https://www.fishbase.se/manual/fishbasethe_faoareas_table.htm) must be native or endemic. Conflicting, doubtful and introduced reports are excluded for that unit.
 
@@ -71,6 +81,7 @@ Eon simplifies, selects, aggregates and re-encodes the following evidence. Keep 
 - **Marine geography.** Reference points derived from [FAO major fishing areas](https://www.fao.org/cwp-on-fishery-statistics/handbook/general-concepts/main-water-areas/en/) and [Flanders Marine Institute (2023), Maritime Boundaries Geodatabase, World EEZ v12](https://doi.org/10.14284/632), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Eon uses the zones for geographic context. [Marine Regions terms and attribution](https://www.marineregions.org/disclaimer.php) apply.
 - **Ants.** Guénard et al. (2017), [Global Ant Biodiversity Informatics](https://antmaps.org/about.html), release 1.0, 18 January 2020. The table and reporting polygons match the files in [Nathan (2023), Dryad v5](https://doi.org/10.5061/dryad.jm63xsjh6), CC0. Eon excludes dubious records and keeps representative regions and GABI identifiers.
 - **Checklists.** [Catalogue of Life 2026 Base](https://doi.org/10.48580/dgzzv), ChecklistBank 317052. Accepted unique species, family and kingdom are checked together. Eon retains reporting areas, checklist identifiers and contributor attribution for the selected CC BY 4.0 and CC0 records. A type specimen’s country is labeled separately.
+- **Taiwan.** K. Shao (2024), [Endemic species in Taiwan](https://doi.org/10.48580/d4gj), Taiwan Biodiversity Information Facility (TaiBIF), CC0. Covers Taiwan and its offshore islands.
 - **Occurrence cells.** M. Trekels (2026), [Global Biodiversity Data Cube](https://doi.org/10.5281/zenodo.18474988), CC BY 4.0. Eon selects up to twelve one-degree cells from geographically spread reports for a unique GBIF key with matching name, family and kingdom. These summaries favor recent records. They do not represent sampling density.
 - **Archived sample geography.** European Nucleotide Archive and INSDC, [GBIF collection metadata v1.196](https://www.gbif.org/dataset/d8cd16ba-bb74-4420-821e-083f2bac17c2) and [environmental collection metadata v1.203](https://www.gbif.org/dataset/583d91fe-bbc0-4b4a-afe1-801f88263016), CC BY 4.0, plus [ENA sample reports](https://www.ebi.ac.uk/ena/browser/home) under the [INSDC terms](https://www.insdc.org/nucleotide-sequence-database-policies-2002/). The app keeps coarse sample geography and citation identifiers only. A collection country can differ from a natural habitat.
 - **Barcode references.** iBOL Consortium (2026), [International Barcode of Life occurrence records](https://doi.org/10.15468/inygc6), CC BY 4.0. The animal cluster layer checks the exact BIN and compatible taxonomic ranks. For material without a BIN, Eon checks the complete name against a unique animal record, requires the same genus and family, and rejects conflicts at higher ranks. Provisional labels need a distinguishing letter and number code. Both layers preserve BOLD record IDs and coarse geography without sequence data.
@@ -108,6 +119,7 @@ Save these inputs under `$geo`. The importers check pinned releases, checksums o
 | `insdc-sequences.zip` | [GBIF v1.196](https://cloud.gbif.org/eca/archive.do?r=insdc-sequences&v=1.196) |
 | `insdc-environment-sample-sequences.zip` | [GBIF v1.203](https://cloud.gbif.org/eca/archive.do?r=insdc-environment-sample-sequences&v=1.203) |
 | `col-2026.zip` | [Catalogue of Life ColDP, extended](https://api.checklistbank.org/dataset/317052/export.zip?extended=true&format=ColDP) |
+| `taiwan.zip` | [TaiBIF endemic species archive](https://ipt.taibif.tw/archive.do?r=taibnet_endemic) · [GBIF dataset](https://www.gbif.org/dataset/e1c9e885-9d8c-45b5-9f7d-b710ac2b303b) |
 | `ant.zip` | [GABI release 1.0](https://antmaps.org/data/GABI_Data_Release1.0_18012020.zip) |
 | `Gard_1_7_ranges` with `.shp`, `.shx`, `.dbf`, `.prj` | [GARD 1.7 files](https://zenodo.org/records/6499637) |
 | `freshwater.zip` | [Fish and drainage tables](https://ndownloader.figshare.com/files/8964583) |
@@ -123,6 +135,7 @@ curl --fail --location --range 3090-794769546 --max-filesize 794766457 \
   --output "$geo/ibol-occurrences.deflate"
 python3 tools/map-samples.py "$geo"
 python3 tools/map-samples.py "$geo" --fetch-areas archaea invertebrates vertebrates botany bacteria
+python3 tools/map-checklist-test.py
 python3 tools/map-checklist.py "$geo"
 python3 tools/map-ants.py "$geo"
 python3 tools/map-ranges.py "$geo"

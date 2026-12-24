@@ -1,0 +1,197 @@
+1	Europe
+2	Africa
+3	Temperate Asia
+4	Tropical Asia
+5	Australasia
+6	Pacific islands
+7	Northern America
+8	Southern America
+9	Antarctic region
+10	Northern Europe
+11	Middle Europe
+12	Southwestern Europe
+13	Southeastern Europe
+14	Eastern Europe
+20	Northern Africa
+21	Macaronesia
+22	West Tropical Africa
+23	West-Central Tropical Africa
+24	Northeast Tropical Africa
+25	East Tropical Africa
+26	South Tropical Africa
+27	Southern Africa
+28	Middle Atlantic Ocean
+29	Western Indian Ocean islands
+30	Siberia
+31	Russian Far East
+32	Middle Asia
+33	Caucasus
+34	Western Asia
+35	Arabian Peninsula
+36	China
+37	Mongolia
+38	Eastern Asia
+40	Indian subcontinent
+41	Indochina
+42	Malesia
+43	Papuasia
+50	Australia
+51	New Zealand
+60	Southwestern Pacific
+61	South-Central Pacific
+62	Northwestern Pacific
+63	North-Central Pacific
+70	Subarctic America
+71	Western Canada
+72	Eastern Canada
+73	Northwestern United States
+74	North-Central United States
+75	Northeastern United States
+76	Southwestern United States
+77	South-Central United States
+78	Southeastern United States
+79	Mexico
+80	Central America
+81	Caribbean
+82	Northern South America
+83	Western South America
+84	Brazil
+85	Southern South America
+90	Subantarctic islands
+91	Antarctic continent
+AGE	BA CH CN CO DF ER FO LP MI
+AGS	CB NE RN SC SF TF
+AGW	CA JU LR ME SA SE SJ SL TU
+AND	AN CO
+ASS	AS MA ME MI NA TR
+AUT	AU LI
+BGM	BE LU
+BLT	ES KA LA LI
+BOR	BR KA SB SR
+BZC	DF GO MS MT
+BZE	AL BA CE FN MA PB PE PI RN SE
+BZL	ES MG RJ SP TR
+BZN	AC AM AP PA RM RO TO
+BZS	PR RS SC
+CHC	CQ GZ HU SC YN
+CHI	NM NX
+CHM	HJ JL LN
+CHN	BJ GS HB SA SD SX TJ
+CHS	AH FJ GD GX HE HK HN JS JX KI MA MP SH ZJ
+CLC	BI CO LA MA OH SA VA
+CLN	AN AT TA
+CLS	AI LL MG
+COM	CO MA
+CPI	CL CO MA
+CPP	EC NC WC
+CRL	MF PA
+CZE	CZ SK
+EHM	AP BH DJ SI
+FRA	CI FR MO
+GGI	AN BI PR ST
+GST	BA QA UA
+HAI	HA NI
+HAW	HI JI MI
+IND	AP BI CH CT DD DE DI DM GO GU HA JK KE KL KT MH MP MR OR PO PU RA TN UP WB YA
+IRE	IR NI
+ITA	IT SM VC
+JAP	HK HN KY SH
+KOR	NK SK
+LBS	LB SY
+LEE	AB AG AV BV GU MO NL SK SM VI
+LIN	KI US
+LSI	BA ET LS
+MLY	PM SI
+MOR	MO SP
+MRN	GU NM
+MXC	DF ME MO PU TL
+MXE	AG CO CU DU GU HI NL QU SL TA ZA
+MXG	VC
+MXI	GU RA RG
+MXN	BC BS SI SO
+MXS	CL GR JA MI NA OA
+MXT	CA CI QR TB YU
+NCS	CH DA IN KB KC KR SO ST
+NFK	LH NI
+NFL	NE SP
+NLA	BO CU
+NSW	CT NS
+NWG	IJ PN
+PAL	IS JO
+QLD	CS QU
+SAM	AS WS
+SCS	PI SI
+SIC	MA SI
+SOL	NO SO
+SPA	AN GI SP
+SWC	CC HC NC
+TCS	AB AD AR AZ GR NA NK
+TOK	MA SW TO
+TVL	GA MP NP NW
+UKR	MO UK
+WAU	AC WA
+WHM	HP JK UT
+WIN	BA DO GR MA SL SV
+YEM	NY SY
+YUG	BH CR KO MA MN SE SL
+BOR-BR	Brunei
+BOR-KA	Kalimantan
+BOR-SB	Sabah
+BOR-SR	Sarawak
+BZE-BA	Bahia
+BZL-MG	Minas Gerais
+BZL-RJ	Rio de Janeiro state
+BZL-SP	São Paulo state
+CHC-CQ	Chongqing
+CHC-GZ	Guizhou
+CHC-HU	Hubei
+CHC-SC	Sichuan
+CHC-YN	Yunnan
+CHM-HJ	Heilongjiang
+CHM-LN	Liaoning
+CHN-BJ	Beijing
+CHN-GS	Gansu
+CHN-HB	Hebei
+CHN-SA	Shaanxi
+CHN-SD	Shandong
+CHN-SX	Shanxi
+CHS-AH	Anhui
+CHS-FJ	Fujian
+CHS-GD	Guangdong
+CHS-GX	Guangxi
+CHS-HE	Henan
+CHS-HK	Hong Kong
+CHS-HN	Hunan
+CHS-JS	Jiangsu
+CHS-JX	Jiangxi
+CHS-MA	Macau
+CHS-ZJ	Zhejiang
+CZE-CZ	Czech Republic
+CZE-SK	Slovakia
+IND-KE	Kerala
+IND-KT	Karnataka
+IND-MP	Madhya Pradesh
+IND-MR	Maharashtra
+IND-OR	Odisha
+IND-RA	Rajasthan
+IND-TN	Tamil Nadu
+IND-UP	Uttar Pradesh
+IND-WB	West Bengal
+JAP-HK	Hokkaido
+JAP-HN	Honshu
+JAP-KY	Kyushu
+JAP-SH	Shikoku
+KOR-NK	North Korea
+KOR-SK	South Korea
+LBS-LB	Lebanon
+LBS-SY	Syria
+MLY-PM	Peninsular Malaysia
+MLY-SI	Singapore
+MRN-GU	Guam
+MXG-VC	Veracruz
+NWG-IJ	Papua, western New Guinea
+NWG-PN	Papua New Guinea
+PAL-IS	Israel
+PAL-JO	Jordan
+TCS-AR	Armenia
+TCS-AZ	Azerbaijan

@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 
 import journey_catalog as c
+from map_inventories import inventories
 
 ASSETS = Path('assets/geography')
 BINS = 1024
@@ -148,7 +149,7 @@ def archive_records(folder, records, areas, preview):
         print(name, len(records) - before, 'new matches', flush=True)
 
 
-def catalogues(folder, records, areas, preview):
+def catalogues(folder, records, areas, preview, additional):
     """Use literature distributions ahead of sample localities.
 
     Type localities and barcode clusters only fill gaps. For these sources
@@ -172,10 +173,20 @@ def catalogues(folder, records, areas, preview):
                     continue
                 new = tid not in records
                 better = row[0] == 'ants' or row[0] == 'catalogue' and row[2][0][1] != 3
-                if not new and not (better and records[tid].startswith(b'["archive"')):
-                    continue
+                prior = records.get(tid, b'')
                 if row[0] == 'catalogue':
                     used.update(str(ref) for _, _, ref in row[2] if ref)
+                    if prior.startswith(b'["grid"') or (not better and prior.startswith(b'["archive"')):
+                        additional[tid] = raw
+                    elif prior.startswith(b'["archive"'):
+                        additional[tid] = prior
+                if not new and not (better and prior.startswith(b'["archive"')):
+                    if prior.startswith(b'["catalogue"') and row[0] in ('material', 'ocean'):
+                        assert c.name(tid) == row[1] if row[0] == 'material' else source == 'ocean'
+                        additional.setdefault(tid, raw)
+                    continue
+                if row[0] == 'catalogue':
+                    assert source == 'col'
                 elif row[0] == 'ocean':
                     assert source == 'ocean' and row[1] and row[2] and new
                 elif row[0] == 'ants':
@@ -252,7 +263,7 @@ def aquatic_maps(folder, records, areas, preview):
             if tid in areas:
                 continue
             earlier = records.get(tid)
-            if earlier and not earlier.startswith((b'["grid"', b'["archive"', b'["ocean"')):
+            if earlier and not earlier.startswith((b'["grid"', b'["archive"', b'["ocean"', b'["catalogue"')):
                 continue
             row = json.loads(data)
             assert row[0] == 'aquatic' and row[1] and 0 < len(row[2]) <= 12
@@ -271,6 +282,24 @@ def aquatic_maps(folder, records, areas, preview):
     return used, dict(counts)
 
 
+def comparison_layers(records, additional):
+    """Keep at most two independent sources. Existing outlines, river basins
+    and native-water views take precedence over checklist comparisons.
+    """
+    counts = Counter()
+    for tid, other in additional.items():
+        row = json.loads(records[tid])
+        kind = row[0]
+        if len(row) != {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3}.get(kind):
+            continue
+        second = other.split(b'"', 2)[1].decode()
+        assert second != kind
+        records[tid] = records[tid][:-1] + b',' + other + b']'
+        counts[f'{kind}/{second}'] += 1
+    print('Comparison layers', dict(counts), flush=True)
+    return dict(counts)
+
+
 def reference_links(records, areas):
     for row in csv.reader(Path('assets/museum/synonyms.tsv').open(), delimiter='\t'):
         key, name, target, alternate, source, *disagreement = row
@@ -286,7 +315,7 @@ def reference_links(records, areas):
             example = example[:3] + [[]]
         else:
             length = {'study': 6, 'voucher': 2, 'basin': 4, 'grid': 3, 'archive': 2,
-                      'ocean': 3}.get(example[0], len(example))
+                      'ocean': 3, 'catalogue': 3}.get(example[0], len(example))
             example = example[:length]
         records[tid] = dump(['link', related, alternate, source, example,
                              disagreement[0] if disagreement else None])
@@ -298,7 +327,7 @@ def single_record(data):
     if row[0] in ('study', 'checklist'):
         row[4] = row[4][:1]
         del row[6:]
-    elif row[0] in ('voucher', 'archive', 'ants'):
+    elif row[0] in ('voucher', 'archive', 'ants', 'inventory'):
         row[1] = row[1][:1]
         del row[2:]
     elif row[0] == 'gard':
@@ -308,7 +337,7 @@ def single_record(data):
         row = ['basin', row[1][:1], row[2], row[3]]
     elif row[0] in ('grid', 'cluster', 'catalogue', 'ocean', 'material', 'aquatic'):
         row[2] = row[2][:1]
-        if row[0] in ('grid', 'ocean'):
+        if row[0] in ('grid', 'ocean', 'catalogue'):
             del row[3:]
     return row
 
@@ -414,6 +443,9 @@ def pack(records, stats, credits, offshore):
         bucket = blocks[tid % BINS]
         bucket.extend(b'"%d":' % tid + records[tid] + b',')
     directory = json.loads((ASSETS / 'areas.json').read_text())
+    additional = json.loads((ASSETS / 'checklist-areas.json').read_text())
+    assert not directory.keys() & additional.keys()
+    directory.update(additional)
     assert not directory.keys() & offshore.keys()
     directory.update(offshore)
     metadata = [base64.b64encode(bits).decode(), directory, credits]
@@ -451,14 +483,23 @@ def main():
     areas = regional_records()
     progress = gridded(args.folder, records, areas, args.preview)
     archive_records(args.folder, records, areas, args.preview)
-    credits = catalogues(args.folder, records, areas, args.preview)
+    additional = {}
+    credits = catalogues(args.folder, records, areas, args.preview, additional)
     distribution_maps(args.folder, records, areas, args.preview)
     offshore, native = aquatic_maps(args.folder, records, areas, args.preview)
+    for tid, listings in inventories(args.folder, records, areas, credits, args.preview).items():
+        record = dump(['inventory', listings])
+        if tid in records:
+            additional[tid] = record
+        else:
+            records[tid] = record
+    comparisons = comparison_layers(records, additional)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
     stats['nativeWaters'] = native
+    stats['comparisons'] = comparisons
     pack(records, stats, credits, offshore)
 
 

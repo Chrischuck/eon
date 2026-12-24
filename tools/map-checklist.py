@@ -93,6 +93,39 @@ def match(z):
     return result
 
 
+# Three insect catalogues also publish WGSRPD codes in text fields.
+# Elsewhere e.g. "IND" may be an ISO code, and numbers are ambiguous.
+COMPACT = {1054, 1142, 1144}
+
+
+def botanical_areas(places, level3):
+    """Decode only recognized WGSRPD edition 2 combinations, at most
+    as specifically as reported. The local table lists the 61 larger
+    areas, exceptional suffixes and reviewed finer regional matches.
+    """
+    base = Path('assets/geography')
+    result = dict(level3)
+    suffixes = {key: ['OO'] for key in level3}
+    exact = {}
+    for line in (base / 'tdwg.tsv').read_text().splitlines():
+        code, value = line.split('\t')
+        if code.isdigit():
+            result[code] = places[value.casefold()]
+        elif code in level3:
+            suffixes[code] = value.split()
+        else:
+            assert re.fullmatch('[A-Z]{3}-[A-Z]{2}', code)
+            exact[code] = places[value.casefold()]
+    for key, units in suffixes.items():
+        for unit in units:
+            code = key + '-' + unit
+            result[code] = exact.pop(code, level3[key])
+    assert not exact and len(result) == 61 + 369 + 609
+    # The printed second edition uses SL for Slovakia, the text table SK.
+    result['CZE-SL'] = result['CZE-SK']
+    return result
+
+
 def area_lookup():
     regions = json.loads(Path('regions.js').read_text().split('=', 1)[1].strip()[:-1])
     places = {r[0].casefold(): i for i, r in enumerate(regions)}
@@ -103,7 +136,7 @@ def area_lookup():
         p = country['properties']
         assert p['NAME_EN'] == regions[i][0]
         code = p['ISO_A2']
-        if code == '-99' and p['NAME_EN'] in ('France', 'Norway', 'Kosovo'):
+        if p['NAME_EN'] in ('France', 'Norway', 'Kosovo', 'Taiwan'):
             code = p['ISO_A2_EH']
         if re.fullmatch('[A-Z]{2}', code):
             assert code not in iso
@@ -116,6 +149,9 @@ def area_lookup():
         places.pop(key.casefold(), None)
     for key in json.loads(Path('assets/geography/areas.json').read_text()):
         places.setdefault(key.casefold(), key)
+    for key in json.loads(Path('assets/geography/checklist-areas.json').read_text()):
+        places.setdefault(key.casefold(), key)
+    botanical = botanical_areas(places, level3)
     for name, code in {'United States': 'US', 'USA': 'US', 'China': 'CN', 'UK': 'GB',
                        'Vietnam': 'VN', 'Czechia': 'CZ', 'Russian Federation': 'RU',
                        'Democratic Republic of Congo': 'CD', 'Bahamas': 'BS', 'Cape Verde': 'CV'}.items():
@@ -130,6 +166,10 @@ def area_lookup():
         'West Pacific': 'Western Pacific Ocean', 'TWN': 'Taiwan', 'Sicily': 'Sicilia',
         'D. R. Congo [Zaire]': 'Democratic Republic of the Congo', "Primor'ye": 'Primorye',
         'Bosnia-Herzegovina': 'Bosnia and Herzegovina', 'ESP-00 (Canary Is. aggregation)': 'Canary Is.',
+        'AfroTropical': 'Afrotropics', 'Australasian': 'Australasia',
+        'East Palearctic region': 'Eastern Palearctic', 'West Palearctic region': 'Western Palearctic',
+        'Galapagos': 'Galápagos', 'Canary Islands': 'Canary Is.', 'Xizang': 'Tibet',
+        'Madagascan(Madagascar)': 'Madagascar', 'Australia: Western Australia': 'Western Australia',
         'Afrotropic': 'Afrotropics', 'Rep. South Africa': 'South Africa',
         'W-Cape Prov.': 'Western Cape', 'E-Cape Prov.': 'Eastern Cape',
         'South-East Asia': 'Southeast Asia', 'South East Asia': 'Southeast Asia',
@@ -144,17 +184,20 @@ def area_lookup():
         places[name.casefold()] = places[target.casefold()]
 
     @lru_cache(maxsize=75000)
-    def get(kind, key, area):
+    def get(kind, key, area, compact=False):
         if kind == b'iso':
             region = iso.get(key.decode())
             return () if region is None else (region,)
         if kind == b'tdwg':
-            # Use the parent TDWG botanical territory for level 4 codes.
-            region = level3.get(key.decode().split('-')[0])
+            region = botanical.get(key.decode())
             return () if region is None else (region,)
         if kind not in (b'text', b'mrgid'):
             return ()
         text = area.decode().strip()
+        if compact and kind == b'text':
+            code = text[:3] + '-' + text[3:] if re.fullmatch('[A-Z]{5}', text) else text
+            if code in botanical:
+                return (botanical[code],)
         if text.casefold() in places:
             return (places[text.casefold()],)
         if REJECT.search(text):
@@ -207,7 +250,7 @@ def records(z, matched, sources):
                     if row[5] == b'uncertain' or row[6] == b'cultivated' or row[8]:
                         continue
                     flag = 2 if row[5] == b'introduced' else 1 if row[5] == b'native' else 0
-                    areas = lookup(row[4], row[2], row[3])
+                    areas = lookup(row[4], row[2], row[3], source in COMPACT)
                     if not areas:
                         skipped[row[3][:120]] += 1
                 if not areas:
