@@ -1,4 +1,4 @@
-function database(){
+function database(requestFile){
  let core,n,buf,offset,parents,rank,decoder=new TextDecoder()
  let prefixes,original,loaded,latest=0,artNames={}
  const localIds=new Map(),artKeys=new Map()
@@ -18,7 +18,7 @@ function database(){
    while(prefix.length<key.length&&Object.hasOwn(prefixes,key.slice(0,prefix.length+1)))prefix=key.slice(0,prefix.length+1)
    const part=prefixes[prefix]
    if(loaded!==part){
-     const response=await fetch('search/'+part+'.bin')
+     const response=await requestFile('search/'+part+'.bin')
      if(!response.ok)throw Error('Search download failed')
      const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
      if(request!==latest)return false

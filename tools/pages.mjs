@@ -26,7 +26,7 @@ for(const album of albums){
  if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
 }
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
- 'tools/pages.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js'])hash.update(fs.readFileSync(path))
+ 'tools/pages.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
@@ -42,7 +42,8 @@ const catalog=splitCatalog(write,artNames)
 for(const {images} of readPacks()){
  for(const [id,encoded] of Object.entries(images))write('assets/museum/'+id+'.webp',bytes(encoded))
 }
-write('worker.js',read('database.js')+'\ndatabase()\n')
+const request=read('tools/pages-request.js')
+write('worker.js',request+read('database.js')+'\ndatabase(fetchAtlasFile)\n')
 for(const [id,encoded] of Object.entries(paintings))write('assets/museum/'+id+'.webp',bytes(encoded))
 for(const name of fonts)write('assets/'+name,fs.readFileSync('assets/'+name))
 write('style.css',read('style.css'))
@@ -116,7 +117,7 @@ function webAssets(base,areas){
  function relief(id){
   if(bodySurfaces[id])return Promise.resolve(true)
   if(!pending.has(id)){
-   pending.set(id,fetch(base+'relief/'+id+'.bin').then(async r=>{
+   pending.set(id,fetchAtlasFile(base+'relief/'+id+'.bin').then(async r=>{
     if(!r.ok)throw Error('Missing surface')
     const points=new Uint8Array(await r.arrayBuffer())
     if(points.length!==8192*6)throw Error('Incomplete surface')
@@ -126,7 +127,7 @@ function webAssets(base,areas){
   }
   return pending.get(id)
  }
- return {base,relief}
+ return {base,relief,read:fetchAtlasFile}
 }
 const runtime=[
  'const bodySurfaces=[]',
@@ -184,8 +185,9 @@ const html=input.slice(0,input.indexOf('<script src=')).replace('href="style.css
 <link rel="preload" as="image" href="${base}assets/cloud.png">
 </head>`)+`<script>
 const base=${json(base)}
+${request}
 async function table(file){
- const res=await fetch(base+file)
+ const res=await fetchAtlasFile(base+file)
  if(!res.ok)throw Error('Unable to load '+file)
  return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json()
 }
@@ -210,7 +212,7 @@ start().catch(failed)
 </body></html>`
 write('offline.html',html)
 fs.writeFileSync(root+'index.html',html)
-fs.writeFileSync(root+'sw.js','const base='+json(base)+',core='+json(core)+'\n'+read('tools/pages-sw.js'))
+fs.writeFileSync(root+'sw.js','const base='+json(base)+',core='+json(core)+'\n'+request+read('tools/pages-sw.js'))
 const size=core.reduce((sum,name)=>sum+fs.statSync(out+name).size,Buffer.byteLength(html))
 console.log('Cold load before HTTP compression:',size,'bytes at',out)
 assert.ok(size<5000000,'Check the initial download budget')

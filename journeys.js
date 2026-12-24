@@ -150,7 +150,7 @@ function bucket(index,id){
   const read=async()=>{
    let body
    if(window.eonWeb){
-    const response=await fetch(eonWeb.base+'records/'+key+'.bin')
+    const response=await eonWeb.read(eonWeb.base+'records/'+key+'.bin')
     if(!response.ok)throw Error('Record download failed')
     body=response.body
    }else{

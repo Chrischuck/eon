@@ -36,7 +36,9 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(name)
    const hit=await cache.match(req)
    if(hit)return hit
-   const res=await fetch(req)
+   // The app and its search worker handle binary requests, including
+   // first visits without a controller. Avoid retrying them twice.
+   const res=await (req.destination?fetchAtlasFile(req):fetch(req))
    if(res.ok&&res.status===200)await cache.put(req,res.clone()).catch(()=>{})
    return res
   })())

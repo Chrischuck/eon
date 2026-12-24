@@ -4,17 +4,17 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 17785,
-    "ncbi": 17784,
+    "plates": 17821,
+    "ncbi": 17820,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 17784,
+    "species": 17820,
     "synonym": 22,
-    "genus": 541123,
-    "family": 1051092,
-    "order": 680593,
-    "group": 424633,
+    "genus": 541631,
+    "family": 1051596,
+    "order": 679686,
+    "group": 424492,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -24,11 +24,11 @@
     "class": 119718,
     "domain": 71721,
     "phylum": 52093,
-    "clade": 35441,
-    "group": 106538
+    "clade": 35320,
+    "group": 106518
   },
   "collections": {
-    "eon": 1462,
+    "eon": 1498,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -38,7 +38,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 975645,
+    "binomials": 975609,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -107,9 +107,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1692,
+      "species": 1728,
       "synonyms": 12,
-      "binomialsWaiting": 36293,
+      "binomialsWaiting": 36257,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {

@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import {chromium} from 'playwright'
 
-const worker=await readFile('tools/pages-sw.js','utf8')
+const worker=(await readFile('tools/pages-request.js','utf8'))+await readFile('tools/pages-sw.js','utf8')
 const versions=['v0000000000000001/','v0000000000000002/','v0000000000000003/']
 const scope='/eon/'
 let current=versions[0]
