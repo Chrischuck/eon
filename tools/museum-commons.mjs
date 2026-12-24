@@ -95,7 +95,7 @@ function reviewFigures(file,collection){
   assert.ok(!sheets.has(label)||shell&&sheets.get(label)===sheet)
   assert.ok(!regions.has(crop)&&box.length===4&&box.every(s=>/^[1-9]\d{0,3}$/.test(s)))
   const [left,top,width,height]=box.map(Number)
-  assert.ok(Math.min(width,height)>=50&&Math.max(width,height)<=1280)
+  assert.ok(Math.min(width,height)>=50&&Math.max(width,height)<=(shell?1280:2000))
   assert.ok(left+width<=(shell?1600:2400)&&top+height<=(shell?2600:4000))
   sheets.set(label,sheet)
   regions.add(crop)

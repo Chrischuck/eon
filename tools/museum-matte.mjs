@@ -102,11 +102,12 @@ function pencilEdges(px,score,w,h){
 
 // Close short breaks in outlines before filling enclosed highlights.
 // Restrict this to profiles without openings between limbs or coils.
-function mendOutline(matte,w,h,gap=7){
+function mendOutline(matte,w,h,gap=7,bounds){
  const n=w*h
  for(const step of [1,w]){
   for(let j=gap*step;j<n;j++){
    if(!matte[j]||matte[j-step])continue
+   if(bounds&&(j%w<bounds[0]*w||j%w>bounds[2]*w||j<n*bounds[1]||j>n*bounds[3]))continue
    for(let i=2;i<=gap&&(step!==1||i<=j%w);i++)if(matte[j-i*step]){
     for(let k=1;k<i;k++)matte[j-k*step]=192
     break
@@ -259,6 +260,10 @@ function selectSubject(score,w,h,fish,slug,single=false){
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
  if(/-(kawahara|clarke)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
+ // Some pale moths have very faint pigment between their wing veins.
+ // Close only reviewed outlines, away from open antennae and legs.
+ const gap=insectInk.get(slug)?.[2]
+ if(gap)mendOutline(matte,w,h,gap,insectInk.get(slug)[3])
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
  const seen=new Uint8Array(n)
@@ -285,8 +290,9 @@ function selectSubject(score,w,h,fish,slug,single=false){
 // Retain the enclosed white petals and bulbs in very light engravings.
 function fillDetail(slug,queue,end,w,h){
  const orchid=slug.includes('-lindenia-')
- const region=pale.get(slug)??(orchid?fine.get(slug):null)
- const maxArea=largeWhite.get(slug)??(orchid ? .0028 : .026)
+ const wing=insectInk.get(slug)?.[3]
+ const region=wing??pale.get(slug)??(orchid?fine.get(slug):null)
+ const maxArea=wing ? .28 : largeWhite.get(slug)??(orchid ? .0028 : .026)
  if(!region||end>w*h*maxArea)return false
  let x=0,y=0
  for(let i=0;i<end;i++){
@@ -641,6 +647,8 @@ function featherInk(paper,matte,score,w,h,l,r,t,b){
 }
 
 // Adjust the ink threshold on discolored sheets before tracing the wings.
+// Each entry specifies gain and fade, then optionally the widest gap
+// in an outline to bridge and the bounds for restoring pale interiors.
 const insectInk=new Map([
  ['10736000-insects-1-32',[1.3,0]],
  ['10727157-insects-1-6',[1.25,0]],
@@ -654,7 +662,24 @@ const insectInk=new Map([
  ['10851276-insects-3-257',[1.2,0]],
  ['10850253-insects-3-385',[1.85,0]],
  ['10851408-insects-3-411',[1.28,1]],
- ['10851106-insects-3-73',[1.4,2]]
+ ['10851106-insects-3-73',[1.4,2]],
+ ['10853009-insects-4-137',[1.2,0]],
+ ['10854324-insects-4-190',[1.46,0]],
+ ['10853038-insects-4-265',[1.4,0,3,[0.62,0.598,0.85,0.78]]],
+ ['10853108-insects-4-516',[1.47,0]],
+ ['10854304-insects-4-57',[1.3,0]],
+ ['10854361-insects-4-484',[1.35,0]],
+ ['10854383-insects-4-528',[1.72,0]],
+ ['11379769-insects-5-24',[1.04,8]],
+ ['11379879-insects-5-140',[1.11,0,4,[0.23,0.39,0.86,0.86]]],
+ ['11379906-insects-5-157',[1.28,0,5,[0.055,0.496,0.735,0.905]]],
+ ['11379914-insects-5-169',[1.22,0,5,[0.11,0.32,0.72,0.93]]],
+ ['11379920-insects-5-177',[1.14,0,3,[0.21,0.07,0.89,0.67]]],
+ ['11379944-insects-5-193',[1.45,0,4,[0.06,0.08,0.89,0.89]]],
+ ['11375305-insects-5-40',[1.13,0,2,[0.23,0.05,0.73,0.95]]],
+ ['11382842-insects-5-336',[1.61,1,5,[0.08,0.2,0.86,0.95]]],
+ ['11382894-insects-5-400',[1.28,0,4,[0.14,0.31,0.84,0.81]]],
+ ['11382902-insects-5-404',[1.24,0,3,[0.26,0.16,0.85,0.8]]]
 ])
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const insect=row.slug.includes('-insects-')
