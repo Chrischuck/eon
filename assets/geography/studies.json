@@ -469,6 +469,19 @@
     ]
   },
   {
+    "id": 161960, "latin": "Chioninia coctei",
+    "status": "EX",
+    "place": "Cabo Verde",
+    "description": "The extinct Cabo Verde giant skink lived on Branco and Raso. Museum specimens provide evidence of its diet. The two markers show islands with confirmed historical records.",
+    "sources": [
+      ["Museum research · Cabo Verde giant skink","https://pmc.ncbi.nlm.nih.gov/articles/PMC9258829/"]
+    ],
+    "sites": [
+      [-24.68,16.65,"Branco, Cabo Verde",0],
+      [-24.6,16.62,"Raso, Cabo Verde",0]
+    ]
+  },
+  {
     "id": 167112, "latin": "Ctenoblepharys adspersa",
     "status": "region",
     "place": "Coastal desert of Peru",
@@ -1343,6 +1356,18 @@
     ]
   },
   {
+    "id": 1542753, "latin": "Bolyeria multocarinata",
+    "status": "EX",
+    "place": "Round Island, Mauritius",
+    "description": "The last confirmed sighting of the Round Island burrowing boa was in August 1975. Subsequent searches failed to find it. The island is also home to a different snake, the surviving Round Island keel-scaled boa.",
+    "sources": [
+      ["Cole · IUCN Red List assessment (2021)","https://www.researchgate.net/publication/354380724_Bolyeria_multocarinata_The_IUCN_Red_List_of_Threatened_Species_2021_eT2864A13483086"]
+    ],
+    "sites": [
+      [57.78,-19.85,"Round Island, north of Mauritius",0]
+    ]
+  },
+  {
     "id": 1543223, "latin": "Nestor chathamensis",
     "status": "EX",
     "place": "Chatham Islands, New Zealand",
@@ -1352,6 +1377,20 @@
     ],
     "sites": [
       [-176.55,-43.92,"Chatham Island",0]
+    ]
+  },
+  {
+    "id": 1545933, "latin": "Tachygyia microlepis",
+    "status": "historical",
+    "place": "Tongatapu, Tonga",
+    "description": "Two nineteenth-century specimens document the Tongan ground skink. In 2026 the IUCN changed its assessment from Extinct to Critically Endangered. The status change does not establish a recent sighting. This marker represents the historical island record.",
+    "sources": [
+      ["IUCN Red List · Category changes, 2026-2","https://red-list-assets.ams3.cdn.digitaloceanspaces.com/assets/0b8b865574845383/2026-2_rl_table_7.pdf#page=3"],
+      ["Historical records · Tongatapu","https://www.artensterben.de/en/tongan-ground-skink/"],
+      ["National Museum of Natural History, Paris · Specimen","https://science.mnhn.fr/institution/mnhn/collection/ra/item/0.5493"]
+    ],
+    "sites": [
+      [-175.2,-21.18,"Tongatapu, Tonga",1]
     ]
   },
   {
@@ -1750,6 +1789,32 @@
     ],
     "sites": [
       [109.18,11.73,"Núi Chúa National Park, southern Vietnam",0]
+    ]
+  },
+  {
+    "id": 3148246, "latin": "Leiocephalus eremitus",
+    "status": "EX",
+    "place": "Navassa Island",
+    "description": "The Navassa curly-tailed lizard is known from this small Caribbean island. Published comparisons of surviving and extinct curlytails record its loss. The marker places the island as a whole.",
+    "sources": [
+      ["Köhler and colleagues · West Indian curlytails","https://www.hedgeslab.org/pubs/273.pdf#page=1"],
+      ["Thomas · Specimen description","https://library.iucn-isg.org/documents/1966/Thomas_1966_Journal_of_the_Ohio_Herpetological_Society.pdf#page=8"]
+    ],
+    "sites": [
+      [-75.01,18.41,"Navassa Island",0]
+    ]
+  },
+  {
+    "id": 3148247, "latin": "Leiocephalus herminieri",
+    "status": "EX",
+    "place": "Martinique",
+    "description": "Nineteenth-century specimens of this extinct curly-tailed lizard are attributed to Martinique. A museum specimen once assigned to this species from Guadeloupe represents a different species. The island marker gives only a general locality.",
+    "sources": [
+      ["Historical and fossil evidence · Lesser Antilles","https://www.pacea.u-bordeaux.fr/wp-content/uploads/2021/02/Extinct-Leiocephale-Museum-Bordeaux-2.pdf#page=2"],
+      ["West Indian curlytails · Extinctions","https://www.hedgeslab.org/pubs/273.pdf#page=1"]
+    ],
+    "sites": [
+      [-61.02,14.66,"Martinique, Lesser Antilles",0]
     ]
   },
   {

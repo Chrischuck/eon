@@ -11,8 +11,8 @@ const read=path=>readFileSync(path,'utf8')
 const metadata=JSON.parse(read('map-coverage.json'))
 if(!process.argv.includes('--preview'))assert.equal(metadata.cubeBatches,1737,'Incomplete global sample stream')
 const {ranks,n,label,path}=taxonomy()
-const {mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing}=runInNewContext(
- read('regions.js')+'\n'+read('geography.js')+'\n;({mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing})',
+const {mapKey,mapCell,readLocations,interpretLocations,alternateLayers,outlineRing}=runInNewContext(
+ read('regions.js')+'\n'+read('geography.js')+'\n;({mapKey,mapCell,readLocations,interpretLocations,alternateLayers,outlineRing})',
  {refs:{kew:['Kew','https://www.kew.org/'],mdd:['MDD','https://www.mammaldiversity.org/'],vert:['Reference','https://www.iucnredlist.org/']}})
 const mapIndex=readMapPacks()
 const rangeIndex=JSON.parse(read('range-index.js').slice('const rangeIndex='.length).trim().slice(0,-1))
@@ -97,7 +97,7 @@ for(const s of supplements){
 }
 assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
  Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
-const sampled={},nativeWaters={},comparisons={},waterIDs=new Set()
+const sampled={},nativeWaters={},comparisons={},threeViews={},waterIDs=new Set()
 const majorAreas=new Set([18,21,27,31,34,37,41,47,48,51,57,58,61,67,71,77,81,87,88])
 for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')){
  assert(majorAreas.has(code)&&key.split('/')[0]==='@'+code)
@@ -116,7 +116,7 @@ function checkRow(id,row,depth=0,secondary=false){
    assert.equal(label(donor),name)
    assert(path(donor).includes(id),'Unrelated map example for '+id)
    assert.equal(ranks[donor],1)
-   assert(!['link','context'].includes(point[0])&&!['EX','EW','CR(PE)','recovery'].includes(point[5]))
+   assert(!['link','context'].includes(point[0])&&!['EX','EW','CR(PE)','historical','recovery'].includes(point[5]))
    checkRow(donor,point,depth+1)
   }
  }else if(type==='link'){
@@ -224,29 +224,41 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(Number.isSafeInteger(key)&&key>0&&/^[a-f0-9-]{36}$/.test(dataset))
   }
  }
- const alternate=alternateLayer(row)
- if(alternate){
-  assert.equal(depth,0)
-  if(type==='study'){
-   assert([null,'region'].includes(row[5]),'Historical study has a modern layer')
+ const options=alternateLayers(row)
+ if(options.length){
+  assert(!secondary&&!depth,'Nested or inherited comparison for '+id)
+  const names=[type,...options.map(a=>a[0])]
+  assert(options.length<=2&&new Set(names).size===names.length,'Repeated view for '+id)
+  if(type==='study')assert([null,'region'].includes(row[5]),'Historical study has a modern layer')
+  for(const [index,alternate] of options.entries()){
    const other=alternate[0]
-   assert(['gard','basin','aquatic','grid','archive','catalogue','ocean'].includes(other))
-   if(!['gard','basin','aquatic'].includes(other))inc(comparisons,'study/'+other)
-  }else if(['grid','archive','ocean','catalogue'].includes(type)){
    const allowed={
+    study:['gard','basin','aquatic','grid','archive','catalogue','ocean'],
+    voucher:['gard','basin'],
     grid:['aquatic','catalogue','inventory'], archive:['aquatic','catalogue','inventory'],
-    ocean:['aquatic','inventory'], catalogue:['aquatic','archive','ocean','material','inventory']
+    ocean:['aquatic','inventory'], catalogue:['aquatic','archive','ocean','material','inventory'],
+    gard:['grid','catalogue','archive','ocean','material'],basin:['grid','catalogue','archive','ocean','material']
    }
-   assert(allowed[type].includes(alternate[0]))
-   if(alternate[0]!=='aquatic')inc(comparisons,type+'/'+alternate[0])
+   assert(allowed[type]?.includes(other),'Unsupported comparison '+type+'/'+other)
+   if(index||(!['gard','basin','aquatic'].includes(other)&&!['gard','basin'].includes(type))){
+    inc(comparisons,type+'/'+other)
+   }
+   checkRow(id,alternate,0,true)
   }
-  else assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
-   ['gard','basin'].includes(alternate[0])&&!['EX','EW','CR(PE)','recovery'].includes(row[5]))
-  assert(!secondary)
-  checkRow(id,alternate,0,true)
+  if(options.length===2){
+   inc(threeViews,names.join('/'))
+   const primary=readLocations(row,areas,checklists)
+   const all=[primary,...primary.alternatives]
+   for(const view of all){
+    assert.equal(view.alternatives.length,2)
+    assert.equal(view.other,view.alternatives[0])
+    assert.deepEqual([...view.alternatives],all.filter(v=>v!==view))
+    assert(view.key&&view.place&&view.points.length)
+   }
+  }
  }
  if(!depth&&['voucher','study','past','checklist'].includes(type)){
-  assert.deepEqual(alternate?row.slice(0,-1):row,byId.get(id),'Map differs from vetted data for '+id)
+  assert.deepEqual(row.slice(0,row.length-options.length),byId.get(id),'Map differs from vetted data for '+id)
   checked.add(id)
  }
  if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist','aquatic','inventory'].includes(type))){
@@ -269,7 +281,7 @@ for(const [part,code] of mapIndex.entries()){
   checkRow(id,row)
   if(row[0]==='context')assert([2,3,4,5,6,7,8,10].includes(ranks[id]))
   else assert.equal(ranks[id],1)
-  const source=row[0]==='past'||row[0]==='study'&&['EX','EW','CR(PE)'].includes(row[5])?'historical':row[0]
+  const source=row[0]==='past'||row[0]==='study'&&['EX','EW','CR(PE)','historical'].includes(row[5])?'historical':row[0]
   if(row[0]==='study'&&row[5]==='recovery')protectedHistory.add(id)
   assert(sources.includes(source))
   types[id]=sources.indexOf(source)+1
@@ -318,6 +330,7 @@ assert.equal(Object.values(illustrated).reduce((a,b)=>a+b,0),Object.keys(registr
 if(plateGaps.length)console.warn('Plates with only a relative’s location',plateGaps.length,plateGaps.slice(0,20))
 if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated plates still rely on a relative’s map')
 assert.deepEqual(comparisons,metadata.comparisons)
+assert.deepEqual(threeViews,metadata.threeViews)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)
 assert.deepEqual(totals,metadata.counts)
 assert.deepEqual(found,metadata.directSources)

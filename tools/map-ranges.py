@@ -176,6 +176,40 @@ def outlines(parts):
     return rings
 
 
+# The two named lineages have no family rank in this NCBI snapshot.
+# Only these precise nodes can stand for an unranked family in GARD.
+UNRANKED = {223784: 'Liolaemidae', 43602: 'Opluridae'}
+
+# Older family names on the 2022 maps. Keep the replacement narrow.
+# Other families with similar spellings and newly split groups need
+# independent evidence. Sources and examples are in docs/geography.md.
+FAMILY_NAMES = {
+    'Dactyloidae': (3843548, 'Anolidae'),
+    'Xenodermatidae': (186592, 'Xenodermidae'),
+    'Pareatidae': (173536, 'Pareidae'),
+    'Trogonophiidae': (94418, 'Trogonophidae'),
+    'Bolyeridae': (1542756, 'Bolyeriidae'),
+}
+
+
+def reptile_identity(tid, latin, family):
+    """Check the full name, genus, family and non-avian branch together."""
+    if c.ranks[tid] != 1 or c.name(tid) != latin:
+        return False
+    line = c.ancestors(tid)
+    if 8457 not in line or 8782 in line:
+        return False
+    if [c.name(j) for j in line if c.ranks[j] == 2] != [latin.split(' ')[0]]:
+        return False
+    ranked = [(j, c.name(j)) for j in line if c.ranks[j] == 3]
+    if len(ranked) == 1:
+        node, name = ranked[0]
+        return name == family or FAMILY_NAMES.get(family) == (node, name)
+    if ranked:
+        return False
+    return any(c.ranks[j] == 0 and UNRANKED.get(j) == family == c.name(j) for j in line)
+
+
 def reptiles(folder):
     root = folder / 'Gard_1_7_ranges'
     for ext, digest in GARD.items():
@@ -191,12 +225,8 @@ def reptiles(folder):
                 print('GARD', i, len(matches), flush=True)
             if not LATIN.fullmatch(item.binomial):
                 continue
-            found = []
-            for tid in names[1, item.binomial]:
-                line = c.ancestors(tid)
-                if 8457 in line and 8782 not in line and any(
-                        c.ranks[j] == 3 and c.name(j) == item.family for j in line):
-                    found.append(tid)
+            found = [tid for tid in names[1, item.binomial]
+                     if reptile_identity(tid, item.binomial, item.family)]
             if len(found) != 1:
                 continue
             assert re.fullmatch(r'R[0-9]{5}', item.TaxonID)

@@ -59,13 +59,29 @@ The last category answers **where have members of this group been recorded?** It
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-There are 76,497 comparisons in `comparisons`. The first source in each pair opens by default. The other can be selected under **Records** or **Map layers**. Each side retains its own labels, camera target, description and attribution. A second view for the same species adds no new species to the coverage count.
+The coverage report lists 83,942 entries in `comparisons`. Of these, 7,688 have three sources. Their full source order appears under `threeViews`. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
-For 29 living species, the primary view is a published regional study and a second view preserves the observation grid, specimen records, checklist or marine records. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
+For 54 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
 The [checklist importer](../tools/map-checklist.py) recognizes the four levels of [WGSRPD edition 2](https://github.com/tdwg/wgsrpd/tree/52da7828aba9d461dd133c27b3bd7a4407161f54/109-488-1-ED/2nd%20Edition). The [local code table](../assets/geography/tdwg.tsv) lists larger regions, level-four subdivisions and selected finer matches. Where an exact subdivision has no marker, Eon uses the enclosing botanical territory. The table accepts both Slovakia codes in the print and electronic editions. Compact codes in free text are restricted to the psyllid, whitefly and lace bug checklists (1054, 1142 and 1144). Malformed codes and ambiguous place names are skipped.
 
 The [regional importer](../tools/map_inventories.py) verifies the original table and accepts only unique species concepts with matching binomial, genus, family and kingdom. Eon retains the TaiCOL identifier with the citation. Subspecies and homonyms cannot supply a regional record. The figures separate species with only a checklist from alternate views.
+
+### Reptile outlines
+
+[The GARD 1.7 dataset](https://zenodo.org/records/6499637) provides the first view for 10,024 species. On the [painted tree iguana](https://chrischuck.github.io/eon/?q=Liolaemus%20pictus&taxon=82663), compare the outline with park reports and specimen records. The outline estimates a range, the park reports cover regions, and individual specimens document collections.
+
+[The importer](../tools/map-ranges.py) checks the whole species name, genus, family and reptile lineage. In the bundled tree, Liolaemidae and Opluridae have names without family ranks. Eon accepts those two specific nodes by both identifier and name. The family lookup also recognises five documented alternatives.
+
+| Family on map | Family in local tree |
+| --- | --- |
+| Dactyloidae | [Anolidae](https://repository.si.edu/server/api/core/bitstreams/034769c0-9912-4e95-99b0-21ccd6a5397b/content#page=1) |
+| Xenodermatidae | [Xenodermidae](https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=1081285) |
+| Pareatidae | [Pareidae](https://www.itis.gov/servlet/SingleRpt/SingleRpt?print_version=PRT&search_topic=TSN&search_value=1081286&source=to_print) |
+| Trogonophiidae | [Trogonophidae](https://www.uniprot.org/taxonomy/94418) |
+| Bolyeridae | [Bolyeriidae](https://www.gbif.org/taxon/87BZ8) |
+
+The [Round Island burrowing boa](https://chrischuck.github.io/eon/?q=Bolyeria%20multocarinata&taxon=1542753) went extinct. Eon keeps only its historical island record. The [Tongan ground skink](https://chrischuck.github.io/eon/?q=Tachygyia%20microlepis&taxon=1545933) also has only historical locations here. For that species the label describes the dates of the evidence and leaves its survival open.
 
 ### Native waters
 
@@ -154,6 +170,7 @@ python3 tools/map-samples.py "$geo" --fetch-areas archaea invertebrates vertebra
 python3 tools/map-checklist-test.py
 python3 tools/map-checklist.py "$geo"
 python3 tools/map-ants.py "$geo"
+python3 tools/map-ranges-test.py
 python3 tools/map-ranges.py "$geo"
 python3 tools/map-waters.py "$geo"
 python3 tools/map-aquatic.py sources/studio "$geo" --fetch

@@ -67,7 +67,7 @@ def curated(records, bird_file):
         tid = item['id']
         identity(tid, item['latin'])
         assert tid not in records and item['place'] and item['description'] and item['sites']
-        assert item.get('status') in (None, 'EW', 'EX', 'CR(PE)', 'recovery', 'region')
+        assert item.get('status') in (None, 'EW', 'EX', 'CR(PE)', 'historical', 'recovery', 'region')
         for title, url in item['sources']:
             assert title and url.startswith('https://') and not re.search(r'[\s<>"\\]', url)
         for x, y, label, ref in item['sites']:
@@ -123,8 +123,8 @@ def modern_studies(records):
 
 
 def restore_studies(records, studies, additional):
-    # The independent map is a single alternative, without a nested
-    # switch. Later outlines, drainage maps and native waters take priority.
+    # Keep this evidence separate until outlines and waters are resolved.
+    # Comparisons are flat, so the visitor can switch directly to any view.
     for tid, study in studies.items():
         earlier = records.get(tid)
         additional.pop(tid, None)
@@ -309,21 +309,30 @@ def aquatic_maps(folder, records, areas, preview):
 
 
 def comparison_layers(records, additional):
-    """Keep at most two independent sources. Existing outlines, river basins
-    and native-water views take precedence over checklist comparisons.
-    """
-    counts = Counter()
+    """Keep up to three views on an entry, with one owner per source."""
+    widths = {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3,
+              'study': 6, 'gard': 4, 'basin': 4}
+    counts, triple = Counter(), Counter()
     for tid, other in additional.items():
         row = json.loads(records[tid])
         kind = row[0]
-        if len(row) != {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3, 'study': 6}.get(kind):
+        width = widths.get(kind)
+        if not width:
             continue
         second = other.split(b'"', 2)[1].decode()
         assert second != kind
+        if len(row) > width:
+            assert len(row) == width + 1
+            middle = row[width][0]
+            assert middle not in (kind, second)
+            triple[f'{kind}/{middle}/{second}'] += 1
+        else:
+            assert len(row) == width
         records[tid] = records[tid][:-1] + b',' + other + b']'
         counts[f'{kind}/{second}'] += 1
     print('Comparison layers', dict(counts), flush=True)
-    return dict(counts)
+    print('Three views', dict(triple), flush=True)
+    return dict(counts), dict(triple)
 
 
 def reference_links(records, areas):
@@ -382,7 +391,7 @@ def match_groups(records, areas):
             excluded_status.add(tid)
         if data.startswith(b'["study"'):
             kind = json.loads(data)[5]
-            if kind in ('EW', 'EX', 'CR(PE)'):
+            if kind in ('EW', 'EX', 'CR(PE)', 'historical'):
                 excluded_status.add(tid)
             if kind == 'recovery':
                 exclude.add(tid)
@@ -521,13 +530,14 @@ def main():
             additional[tid] = record
         else:
             records[tid] = record
-    comparisons = comparison_layers(records, additional)
+    comparisons, triple = comparison_layers(records, additional)
     reference_links(records, areas)
     print('Computing shared branches', flush=True)
     stats = match_groups(records, areas)
     stats['cubeBatches'] = progress
     stats['nativeWaters'] = native
     stats['comparisons'] = comparisons
+    stats['threeViews'] = triple
     pack(records, stats, credits, offshore)
 
 

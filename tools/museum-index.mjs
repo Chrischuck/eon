@@ -29,8 +29,8 @@ for(const group of ['birds','mammals']){
  }
 }
 for(const {id,status} of JSON.parse(read('assets/geography/studies.json'))){
- if(status==='EX'||status==='CR(PE)')ownOnly.add(id)
- const label={EX:'Extinct',EW:'Extinct in the wild','CR(PE)':'Possibly extinct'}[status]
+ if(status==='EX'||status==='CR(PE)'||status==='historical')ownOnly.add(id)
+ const label={EX:'Extinct',EW:'Extinct in the wild','CR(PE)':'Possibly extinct',historical:'Historical records'}[status]
  if(label)historyLabels.set(id,label)
 }
 

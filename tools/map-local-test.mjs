@@ -81,6 +81,11 @@ try{
    ['Megatherium americanum',2546660,[-59.1,-34.56],'Extinct','Extinct',/Luján/],
    ['Mammut pacificus',3383205,[-117.04,33.68],'Extinct','Extinct',/Diamond Valley Lake/],
    ['Mammut americanum',39053,[-73.93,41.79],'Extinct','Extinct',/Hyde Park/],
+   ['Bolyeria multocarinata',1542753,[57.78,-19.85],'Extinct','Extinct',/1975/],
+   ['Chioninia coctei',161960,[-24.68,16.65],'Extinct','Extinct',/Raso/],
+   ['Leiocephalus eremitus',3148246,[-75.01,18.41],'Extinct','Extinct',/Navassa/],
+   ['Leiocephalus herminieri',3148247,[-61.02,14.66],'Extinct','Extinct',/Martinique/],
+   ['Tachygyia microlepis',1545933,[-175.2,-21.18],'Historical records','Historical records',/Critically Endangered/],
    ['Liolaemus pictus',82663,[-72.1,-39.25],'Published regions','',/Chiloé/],
    ['Phymaturus palluma',109441,[-69.764,-32.847],'Published regions','',/Punta de Vacas/],
    ['Ctenoblepharys adspersa',167112,[-76.26,-13.86],'Published regions','',/Paracas/],
@@ -127,8 +132,21 @@ try{
     assert.match(details,/survival remains unconfirmed/)
     assert.equal(await page.evaluate(()=>regional),null)
    }
-   if([82663,109441,167112,44151,44147,3146346].includes(id)){
-    assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'archive')
+   if(status&&status!=='Conservation history')assert.equal(await page.locator('.switchMap').count(),0)
+   if(id===3146346)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'archive')
+   if([82663,109441,167112,44151,44147].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['gard','archive'])
+    assert.equal(await page.locator('.switchMap').count(),2)
+   }
+   if(id===82663){
+    for(const [index,type] of [[0,'gard'],[1,'archive'],[0,'study']]){
+     await page.locator('.switchMap').nth(index).click()
+     await page.waitForFunction(t=>!panel.open&&mapAt(current).type===t,type)
+     assert.ok(await page.evaluate(()=>following&&current.aim[0]===mapAt(current).points[0].x))
+     if(type==='gard')assert.ok(await page.evaluate(()=>mapAt(current).outlines.length))
+     await page.click('#records')
+     await page.waitForSelector('.locationRecords')
+    }
    }
    if(id===184234)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'aquatic')
    if(id===184245)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'catalogue')

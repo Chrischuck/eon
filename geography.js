@@ -73,22 +73,21 @@ function outlineRing(text){
  }
  return result
 }
-function alternateLayer(data){
- switch(data[0]){
-  case 'study':return data[6]
-  case 'archive':case 'voucher':return data[2]
-  case 'grid':case 'ocean':case 'catalogue':return data[3]
-  case 'gard':case 'basin':return data[4]
-  default:return null
- }
+// Comparison records follow the fixed fields of the primary source.
+// Keep the same order when switching, so the first view is always easy to find.
+const mapWidths={study:6,archive:2,voucher:2,grid:3,ocean:3,catalogue:3,gard:4,basin:4}
+function alternateLayers(data){
+ const width=mapWidths[data[0]]
+ return data.length>width?data.slice(width):[]
 }
 function readLocations(data,areas,checklists){
  const primary=readLayer(data,areas,checklists)
- const extra=alternateLayer(data)
- if(extra){
-  const other=readLayer(extra,areas,checklists)
-  primary.other=other
-  other.other=primary
+ if(data.length>mapWidths[data[0]]){
+  const views=[primary,...alternateLayers(data).map(extra=>readLayer(extra,areas,checklists))]
+  for(const view of views){
+   view.alternatives=views.filter(other=>other!==view)
+   view.other=view.alternatives[0]
+  }
  }
  return primary
 }
@@ -253,10 +252,10 @@ function readLayer(data,areas,checklists){
  if(type==='study'){
   const overview=status==='region',recovery=status==='recovery'
   const points=sites.map(([x,y,name,credit])=>({x,y,name,cite:sources[credit],region:overview||recovery}))
-  const historical=status==='EW'?'Extinct in the wild':status==='EX'?'Extinct':status==='CR(PE)'?'Possibly extinct':''
+  const historical=status==='EW'?'Extinct in the wild':status==='EX'?'Extinct':status==='CR(PE)'?'Possibly extinct':status==='historical'?'Historical records':''
   return {type,points,place:a,desc:b,credits:sources,historical,
    key:historical||(recovery?'Conservation history':overview?'Published regions':'Published localities'),
-   area:status==='CR(PE)'?'Hollow squares mark past records. They do not establish whether the species survives today.':
+   area:status==='CR(PE)'||status==='historical'?'Hollow squares mark past records. They do not establish whether the species survives today.':
     historical?'Hollow squares mark historical localities or regions. Where the origin is uncertain, the record explains why. Living collections are excluded.':
     recovery?'These areas document the history of a conservation program. A release does not establish a self-sustaining wild population.':
     overview?'Diamonds identify regions covered by the source. Individual sightings and precise range boundaries are not shown.':
@@ -363,7 +362,7 @@ function mapCaption(s,region){
  const data=mapAt(s)
  if(s.extinct)return 'Extinct · historical range'
  if(data?.related)return data.type==='link'?'Name reference · '+data.related:'Related species · '+data.points.length+(data.points.length===1?' record':' records')
- if(data?.type==='past'&&data.historical==='Historical records')return data.key
+ if(data?.historical==='Historical records')return data.key
  if(data?.type==='gard'||data?.type==='basin')return data.key
  if(data)return data.key+(data.historical?' · historical range':data.points.length>1?' · '+data.points.length+(data.type==='grid'||data.type==='ocean'||data.type==='voucher'?' records':' areas'):'')
  if(region){
@@ -382,9 +381,8 @@ function visitLocation(p){
  $('key').textContent=(p.donor?p.donor+' · ':'')+p.name+(p.year?' · '+p.year:'')
 }
 function layerSwitch(container,record){
- if(!record?.other||record!==mapAt(current))return
- const next=record.other
- row(container,'Show '+next.key.toLowerCase(),next.place,()=>{
+ if(!record?.alternatives||record!==mapAt(current))return
+ for(const next of record.alternatives)row(container,'Show '+next.key.toLowerCase(),next.place,()=>{
   panel.close();ranges=true
   applyMap(current,next)
   if(stages.at(-1)?.[0]===0)stages.at(-1)[3]=current.desc
