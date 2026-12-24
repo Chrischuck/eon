@@ -65,7 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott'}
 const printSources={
- amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
+ bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
@@ -74,6 +74,7 @@ const printSources={
 // Checklist credits for public-domain prints identified through CoL Base.
 const printChecklists={
  1005:['Catalogue of Craneflies of the World','10.48580/d37p.v15','CC0'],
+ 1010:['FishBase','10.48580/d37v.v36','CC BY'],
  1021:['Orthoptera Species File','10.48580/d388.v60','CC BY'],
  1031:['Tineidae NHM','10.48580/d38l.v6','CC BY'],
  1032:['Cerambycidae database','10.48580/d38m','CC BY'],
@@ -147,7 +148,7 @@ function engravingInfo(credit){
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -181,8 +182,13 @@ function museumCredit(credit,summary=false){
   if(summary||!slug)return '<small class="plateCredit">Public-domain illustrations · Wikimedia Commons</small>'
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
-  const linkText={insects:'Original sheet',shells:'Original sheet',amsterdam:'University of Amsterdam collection',kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const university='University of Amsterdam collection'
+  const linkText={insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
+  if(collection==='bleeker'){
+   sources.push(link('https://www.biodiversitylibrary.org/item/201809','Bleeker’s atlas'))
+   if(credit[5])sources.push(link('https://www.catalogueoflife.org/data/taxon/'+credit[5],'Illustrated name'))
+  }
   if(collection==='insects')sources.push(link('https://www.biodiversitylibrary.org/bibliography/8148',printSources.insects))
   if(collection==='insects'&&credit[5])sources.push(link('https://www.ukmoths.org.uk/species/'+credit[5]+'/','UKMoths'))
   if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))

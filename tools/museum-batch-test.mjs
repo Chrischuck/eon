@@ -17,7 +17,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {checkCommonsProof,reviewedFigure,commonsURL,printLineage} from './museum-commons.mjs'
+import {checkCommonsProof,reviewedFigure,reviewedBleeker,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -442,6 +442,23 @@ for(const [i,value] of [[1,crab.proof[1].replace('pholadis','pisum')],[1,'Pinnot
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...crab,proof}))
 }
+// A historical synonym is valid only on its own reviewed figure.
+const moray={id:1405569,latin:'Gymnothorax tile',slug:'54964065-bleeker',
+ proof:['Gymnothorax tile','Muraena tile - 1864 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ15300084.tif',
+ 'Muraenidae','synonym','col-3HVH6','1010','PD-Art (PD-old-70-expired)','838c7b49e119add7de16b22c3339dccfef6dce6c']}
+checkCommonsProof(moray)
+assert.ok(printLineage(moray,[33208,7898,46660]))
+assert.ok(!printLineage(moray,[33208,6752]))
+assert.deepEqual(reviewedFigure(moray),{left:56,top:191,width:1091,height:392})
+assert.deepEqual(reviewedBleeker(moray),{printed:'Muraena tile',earlier:'44L75',
+ hash:'41b80d7252f39b1859dcfc9c3e78601d2f2914b1169a8605940fcbc3fa323b39'})
+for(const [i,value] of [[1,moray.proof[1].replace('tile','fimbriata')],[3,'both'],[4,'col-3HVC2'],[5,'1108'],[6,'PD-author'],[7,'a'.repeat(40)]]){
+ const proof=moray.proof.slice()
+ proof[i]=value
+ assert.throws(()=>checkCommonsProof({...moray,proof}))
+}
+assert.throws(()=>checkCommonsProof({...moray,id:473455}))
+assert.throws(()=>checkCommonsProof({...moray,slug:'54964040-bleeker'}))
 // The archival file is a TIFF. Only the reviewed first-page JPEG
 // from that exact mount may be used for the cutout.
 const mounted={latin:'Acanthonyx lunulatus',slug:'55444798-amsterdam',

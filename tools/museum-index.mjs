@@ -8,7 +8,7 @@ import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
 import {reviewedWalcott,walcottAccount} from './museum-walcott.mjs'
-import {printLineage} from './museum-commons.mjs'
+import {printLineage,reviewedBleeker} from './museum-commons.mjs'
 import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
 
@@ -208,9 +208,20 @@ export function compileMuseum({ranks,record,label,path}){
    const [,,family,,key,code]=row.proof
    assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong print family for '+latin)
    assert.ok(printLineage(row,ids),'Wrong biological group for '+latin)
-   const original={1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
+   const scan=slug.endsWith('-bleeker')?reviewedBleeker(row):null
+   const original=scan&&scan.earlier!=='-'?scan.printed:
+    {1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)
+   if(scan){
+    assert.ok(ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong fish genus for '+latin)
+    if(original){
+     credit.push(scan.earlier)
+     // The historical snake eel spelling is also the current name of a
+     // swamp eel (3000920). Keep it in the credit only for that figure.
+     if(original!=='Ophichthys polyophthalmus')otherNames.set(id,[...otherNames.get(id)||[],original])
+    }
+   }
   }
   if(album==='walcott'){
    assert.ok(reviewedWalcott(row),'Unreviewed Smithsonian plate '+row.slug)

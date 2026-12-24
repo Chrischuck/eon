@@ -259,7 +259,7 @@ function selectSubject(score,w,h,fish,slug,single=false){
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
- if(/-(kawahara|clarke)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
+ if(/-(kawahara|clarke|bleeker)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
  // Some pale moths have very faint pigment between their wing veins.
  // Close only reviewed outlines, away from open antennae and legs.
  const gap=insectInk.get(slug)?.[2]
@@ -411,8 +411,8 @@ function shellMask(paper,w,h,slug){
 
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
- const watercolour=/-(kawahara|clarke)$/.test(row.slug)
- const fish=row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
+ const watercolour=/-(kawahara|clarke|bleeker)$/.test(row.slug)
+ const fish=row.slug.endsWith('-bleeker')||row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
  const paper=Buffer.from(px)
  for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
   const f=px[k+3]/255
@@ -434,7 +434,8 @@ export function cutPrint(px,w,h,album,row){
   finishMargins(matte,paper,w,h,row.slug)
  }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- return finishPrint(paper,w,h,watercolour||shell||row.slug.includes('-insects-')||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam'),fish,matte,l,r,t,b)
+ const fitted=watercolour||shell||row.slug.includes('-insects-')||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
+ return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
 }
 
 // Keep the colored sprig without its overlapping pencil study.
@@ -703,6 +704,17 @@ const insectInk=new Map([
  ['14782641-insects-8-9',[1.18,0,2,[0.07,0.13,0.9,0.79]]],
  ['14785905-insects-8-765',[1.17,0,3,[0.6,0.45,0.92,0.75]]]
 ])
+// Mounted Bleeker illustrations can have both cream paper and dark board
+// in one crop. Screen uncolored margins before finding a connected fish.
+function bleekerInk(paper,score){
+ for(let i=0;i<score.length;i++){
+  const k=i*4,r=paper[k],g=paper[k+1],b=paper[k+2]
+  const lo=Math.min(r,g,b),hi=Math.max(r,g,b),spread=hi-lo
+  const ink=clamp((188-lo)/35)*Math.max(clamp((spread-15-.26*Math.max(0,lo-90))/24),clamp((161-lo)/68))
+  score[i]=Math.floor(148*ink)
+ }
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const insect=row.slug.includes('-insects-')
  const score=paperField(paper,w,h,insect||watercolour||album==='walcott')
@@ -711,8 +723,10 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
   for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))
  }
  if(album==='walcott')watercolorSheet(score,w,h,row.slug,paper)
+ const mounted=row.slug.endsWith('-bleeker')
+ if(mounted)bleekerInk(paper,score)
  const colour=watercolour&&fish&&!inkProfiles.has(row.slug)?score.slice():null
- if(colour)pencilEdges(paper,score,w,h)
+ if(colour&&!mounted)pencilEdges(paper,score,w,h)
  if(!fish||watercolour)clearBinding(score,w,h)
  // These engraved flowers and grasses are particularly light in the scan.
  const detail=fine.get(row.slug)||(!row.slug.startsWith('8706630-')&&pale.get(row.slug))
@@ -778,13 +792,16 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
   if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
- const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect)
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted)
  if(insect){
   softenWatercolor(matte,w,h,l,r,t,b)
   featherInk(paper,matte,score,w,h,l,r,t,b)
   applyDetails(omitMasks.get(row.slug),matte,w,h,false)
  }
- if(colour)trimContour(matte,colour,w,h)
+ if(mounted){
+  softenWatercolor(matte,w,h,l,r,t,b)
+  featherInk(paper,matte,score,w,h,l,r,t,b)
+ }else if(colour)trimContour(matte,colour,w,h)
  return {matte,l,r,t,b}
 }
 
@@ -819,7 +836,14 @@ export function releasePaper(px,matte,w,h,l,r,t,b){
  }
 }
 
-function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b){
+// Some figures were printed lengthwise to fit a portrait sheet. Restore
+// the swimming orientation without mirroring the asymmetry of flatfish.
+const printTurns=new Map([
+ ['54964125-bleeker',90],['56684444-bleeker',90],['56684480-bleeker',90],
+ ['56684557-bleeker',90],['54961422-bleeker',90],['54961426-bleeker',90],
+ ['54961545-bleeker',270]
+])
+function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b,turn){
  const width=r-l+1,height=b-t+1
  const rgba=Buffer.alloc(width*height*4)
  let visible=0,light=0
@@ -846,7 +870,8 @@ function finishPrint(paper,w,h,limitSize,fish,matte,l,r,t,b){
  const xpad=Math.max(pad,Math.ceil((144-width*scale)/2)),ypad=Math.max(pad,Math.ceil((144-height*scale)/2))
  const image=sharp(rgba,{raw:{width,height,channels:4}})
  if(scale<1)image.resize(504,504,{fit:'inside'})
- image.extend({left:xpad,right:xpad,top:ypad,bottom:ypad,background})
+ if(turn)image.rotate(turn).extend({left:ypad,right:ypad,top:xpad,bottom:xpad,background})
+ else image.extend({left:xpad,right:xpad,top:ypad,bottom:ypad,background})
  return {image,stats:{l,r,t,b,area,span,visible,light:light/visible,width,height}}
 }
 

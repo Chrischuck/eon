@@ -29,6 +29,14 @@ for(const [id,[tile,latin]] of Object.entries(museumPortraits)){
 assert.equal(museumPortraits.wsc13872[1],'Meta dolloff')
 // Two different Kauaʻi honeycreepers share an epithet under modern names.
 assert.equal(catalog.record(3036909)[1],'Kauai akialoa')
+// The genus of these morays belongs under Muraeninae in this snapshot.
+assert.deepEqual(catalog.record(189497),['Echidna'])
+assert.equal(catalog.path(189497)[1],182222)
+for(const id of [3354557,876624,876625]){
+ assert.equal(catalog.path(id)[1],189497)
+ assert.match(museumPortraits[id][1],/^Echidna /)
+}
+assert.ok(!museumPortraits[1156122][4].includes('Ophichthys polyophthalmus'))
 // A historical homonym can put a completely different animal in search.
 for(const [id,expected] of [
  [40316,['Ctenodrilus serratus']],

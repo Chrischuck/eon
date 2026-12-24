@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 19193,
-    "ncbi": 19192,
+    "plates": 19228,
+    "ncbi": 19227,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 19192,
+    "species": 19227,
     "synonym": 24,
-    "genus": 591427,
-    "family": 1160718,
+    "genus": 591568,
+    "family": 1160542,
     "order": 532619,
     "group": 411267,
     "gap": 0,
@@ -34,12 +34,12 @@
     "arcadia": 41,
     "flora": 1346,
     "walcott": 287,
-    "commons": 1886,
+    "commons": 1921,
     "batava": 123,
     "bird": 10587
   },
   "backlog": {
-    "binomials": 974235,
+    "binomials": 974200,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -108,9 +108,9 @@
     },
     "Fishes": {
       "records": 74008,
-      "species": 1921,
+      "species": 1956,
       "synonyms": 12,
-      "binomialsWaiting": 36064,
+      "binomialsWaiting": 36029,
       "otherNamesWaiting": 36011
     },
     "Amphibians": {
@@ -437,21 +437,21 @@
       "id": 7898,
       "records": 70617,
       "binomials": 36483,
-      "species": 1751,
+      "species": 1786,
       "synonyms": 12,
-      "genus": 10061,
-      "family": 24659,
-      "commonNamesWaiting": 8042
+      "genus": 10153,
+      "family": 24532,
+      "commonNamesWaiting": 8022
     },
     "Vertebrata": {
       "id": 7742,
       "records": 134248,
       "binomials": 77783,
-      "species": 13399,
+      "species": 13434,
       "synonyms": 22,
-      "genus": 19009,
-      "family": 45353,
-      "commonNamesWaiting": 18877
+      "genus": 19101,
+      "family": 45226,
+      "commonNamesWaiting": 18857
     },
     "Ixodida": {
       "id": 6935,

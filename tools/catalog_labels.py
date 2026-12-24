@@ -21,3 +21,13 @@ def common_names(tid, scientific, names):
     if len(remaining) == len(names):
         return names
     return list(dict.fromkeys([s.encode() for s in preferred] + remaining))
+
+
+def name_record(tid, parent, rank, scientific, names):
+    names = common_names(tid, scientific, names)
+    record = b'|'.join([scientific, *dict.fromkeys(names)])
+    # Preserve the existing offsets in this snapshot. The correction belongs
+    # only to the moray genus under Muraeninae. See docs/sources.md.
+    if (tid, parent, rank, record) == (189497, 182222, 2, b'Echidnella'):
+        record = b'Echidna'.ljust(len(record), b'\0')
+    return record + b'\0'

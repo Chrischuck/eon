@@ -262,6 +262,8 @@ python3 tools/museum-shells.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-insects.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
@@ -280,6 +282,10 @@ python3 tools/museum-moth-names.py sources/studio/uk-guide.html > assets/museum/
 ```
 
 For pale moth wings, compare the cutout with the original at full size. If veins enclose areas that match the paper, `insectInk` can restore the light wash in a reviewed rectangle. The first two values control ink gain and fade. The optional third is the maximum break in pixels to bridge and the fourth sets the wing area as `[left, top, right, bottom]` fractions of the crop. Keep the rectangle clear of gaps between antennae or legs.
+
+The [Bleeker reader](../tools/museum-bleeker.py) checks the University of Amsterdam’s [fish prints on Commons](https://commons.wikimedia.org/wiki/Category:Atlas_ichthyologique_des_Indes_orientales_n%C3%A9erlandaises) against the [FishBase checklist](https://doi.org/10.48580/d37v.v36) in Catalogue of Life. Each [reviewed row](../tools/bleeker-reviewed.tsv) records the taxon ID, page slug, accepted name, catalogue key, TIFF SHA-1, printed name, earlier name key (or `-`), preview SHA-256 and the rectangle on the 1,280-pixel JPEG. Measure left, top, width and height in pixels before any rotation.
+
+Compare the crop with the full mount to check the tip of the tail, fin rays, eyes and outlines against the navy background. Exclude tape and handwritten notes. Record any quarter-turns in `printTurns` to keep the fish level. Preserve the side shown by the illustrator, especially for flatfish. Check each older name for collisions before enabling it in search.
 
 For [*Lindenia*](https://www.biodiversitylibrary.org/bibliography/52302), the reader checks the five year categories from 1892 through 1896. It requires a dated Biodiversity Heritage Library file, the matching editorial credit, public domain mark, numbered plate and full scientific name in the caption. Only accepted orchids whose name and family agree with Kew and the local taxonomy qualify. When preparing additional plates, inspect the pale lips of the flowers, gaps between leaves and any separate pot or pencil study. A gray wash was printed around some flowers, so check those plates on the dark viewer background before adding their identifiers to `orchidWash`.
 

@@ -1,5 +1,5 @@
 from array import array
-from catalog_labels import common_names
+from catalog_labels import name_record
 import base64,gzip
 N=5000000
 parents=array('I',[0])*N
@@ -16,9 +16,8 @@ count=0
 # Prefer the GenBank common name for display, retaining the others for search.
 def append_taxon(key,scientific,common):
     if not scientific:return 0
-    common=common_names(key,scientific,common)
     offset[key]=len(buf)
-    buf.extend(b'|'.join([scientific,*dict.fromkeys(common)])+b'\0')
+    buf.extend(name_record(key,parents[key],ranks[key],scientific,common))
     return int(ranks[key]==1)
 k=0
 scientific=None

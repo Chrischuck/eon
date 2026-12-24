@@ -427,12 +427,12 @@ def checklist(directory, needed):
     return fish
 
 
-def prepare_figures(rows, directory, archive, collection, clade, publishers):
+def prepare_figures(rows, directory, archive, collection, clade, publishers, synonyms=None, reviewed=None):
     """Join reviewed collections to a unique accepted species in the expected lineage."""
     wanted = {r['latin'] for r in rows}
     if not wanted:
         raise ValueError('No eligible labels for ' + collection)
-    taxa = catalogue_names(archive, wanted, publishers)
+    taxa = catalogue_names(archive, wanted, publishers, synonyms)
     c.load()
     index = c.index(wanted, {1})
     report = Counter()
@@ -454,6 +454,10 @@ def prepare_figures(rows, directory, archive, collection, clade, publishers):
             report['classification mismatch'] += 1
             continue
         result.append(dict(**row, id=tid, key='col-' + key, family=family, code=str(source)))
+    if reviewed is not None:
+        confirmed = {row['page']: (row['id'], row['key']) for row in result}
+        if confirmed != reviewed or len(result) != len(reviewed):
+            raise ValueError('Recheck reviewed taxon IDs and catalogue keys for ' + collection)
     if not result:
         raise ValueError('No figures passed the species checks')
     result.sort(key=lambda x: tuple(int(i) for i in re.findall(r'\d+', x['book'])))
@@ -464,7 +468,7 @@ def prepare_figures(rows, directory, archive, collection, clade, publishers):
     print(len(result), 'verified figures for', len({r['id'] for r in result}), 'species', dict(report))
 
 
-def catalogue_names(archive, wanted, publishers=CHECKLISTS):
+def catalogue_names(archive, wanted, publishers=CHECKLISTS, synonyms=None):
     """Check binomial, status, family, kingdom and publisher in the pinned CoL release."""
     from zipfile import ZipFile
     rules = runpy.run_path(str(HERE / 'map-checklist.py'))
@@ -476,15 +480,26 @@ def catalogue_names(archive, wanted, publishers=CHECKLISTS):
         raise ValueError('Unknown Catalogue of Life edition')
     found = defaultdict(list)
     epithets = {name.split()[1].encode() for name in wanted}
+    # Some editions print an older combination. Check both name usages
+    # against the same frozen checklist while the table is open.
+    required = {key.encode(): value for key, value in (synonyms or {}).items()}
     with ZipFile(archive) as z:
         sources = rules['metadata'](z)
         with z.open('NameUsage.tsv') as stream:
-            size = rules['columns'](stream, {0: 'ID', 3: 'sourceID', 6: 'status', 7: 'scientificName',
+            size = rules['columns'](stream, {0: 'ID', 3: 'sourceID', 4: 'parentID', 6: 'status',
+                                            7: 'scientificName',
                                             9: 'rank', 10: 'notho', 13: 'genericName', 14: 'infragenericEpithet',
                                             15: 'specificEpithet', 16: 'infraspecificEpithet', 46: 'extinct',
                                             57: 'family', 65: 'kingdom'})
             for line in stream:
                 row = line.rstrip(b'\r\n').split(b'\t')
+                if required and len(row) == size and row[0] in required:
+                    source, printed, accepted = required.pop(row[0])
+                    if (source not in publishers or source not in sources
+                            or row[3] != str(source).encode() or row[6] != b'synonym'
+                            or row[4] != accepted.encode() or row[7] != printed.encode()
+                            or row[9] != b'species' or row[10] or row[16] or row[65] != b'Animalia'):
+                        raise ValueError('Invalid illustrated synonym ' + printed)
                 if len(row) != size or row[15] not in epithets or row[6] != b'accepted' or row[9] != b'species':
                     continue
                 if row[10] or row[16] or row[46] not in (b'', b'false'):
@@ -497,6 +512,8 @@ def catalogue_names(archive, wanted, publishers=CHECKLISTS):
                     continue
                 publisher = int(row[3] or 0)
                 found[latin, row[65]].append((publisher, row[57].decode(), row[0].decode()))
+    if required:
+        raise ValueError('Missing illustrated synonyms: ' + str(list(required)))
     return {pair: hits[0] for pair, hits in found.items() if len(hits) == 1
             and hits[0][0] in sources and hits[0][0] in publishers}
 
