@@ -49,6 +49,11 @@ export function findFold(px,w,h){
 }
 
 const folds=new Map([
+ ['27327089-curtis-84',[1100,1280,151,183,4]], // Nepenthes veitchii
+ ['9607652-curtis-95',[1020,1280,477,479,4]], // Cereus jamacaru
+ ['8997498-curtis-99',[1043,1280,947,943,4]], // Passiflora insignis
+ ['8942776-curtis-104',[956,1280,885,887,4]], // Lycoris squamigera
+ ['9463358-curtis-105',[956,1280,469,465,4]], // Pescatoria coelestis
  ['17241671-curtis-56',[500,604,405,413,2]], // Hibiscus liliiflorus
  ['8655797-curtis-60',[1097,1280,505,498,4]], // Gongora atropurpurea
  ['3093048-curtis-63',[1044,1280,462,453,4]], // Brassia caudata
