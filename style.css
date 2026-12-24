@@ -74,6 +74,9 @@ footer{position:absolute;bottom:0;width:100%;height:var(--foot);padding:0 var(--
 #time:focus-visible~#pointer{outline:2px solid white}
 #hits,dialog{background:#0e1824fa;border:1px solid #34404e;border-radius:20px;box-shadow:0 20px 100px #000a;color:white;padding:12px;max-height:72dvh;overflow:auto}
 #hits{position:absolute;width:100%;top:54px}
+.searchLinks{display:flex;gap:8px}
+.searchLinks button{flex:auto;min-height:38px;padding:4px 6px;border:1px solid var(--line);border-radius:20px;font-size:12px}
+#hits .row:last-child{border:0}
 dialog{width:min(510px,94vw);max-height:86dvh;padding:0 25px 24px;scrollbar-width:thin}
 dialog::backdrop{background:#020711aa;backdrop-filter:blur(6px)}
 .panelhead{justify-content:space-between;position:sticky;top:0;padding:22px 0 14px;background:#0e1824;z-index:2}
@@ -254,6 +257,8 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
  #home{font-size:24px;gap:5px}#logo{width:26px}
  #field{height:33px}#query{font-size:13px}
  #hits{top:43px}
+ .searchLinks~.row{padding-block:9px}
+ .searchLinks~.row small,.searchLinks+.subhead{display:none}
  #globe{top:45%;left:55%;width:min(38vw,calc(100dvh - 142px));transform:translate(-50%,-50%)}
  article{inset:0 auto 3px var(--edge);transform:none;width:33vw;padding:4px 0 8px;overflow:auto}
  #specimen{display:none}
@@ -447,4 +452,163 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
  #plateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .plateFilters{flex-direction:column;align-items:stretch}
  .plateFilters select,.plateFilters input{width:100%;max-width:none;font-size:16px}
+}
+
+/* Full-page historical engravings keep the aspect ratio of the original. */
+.studioStill.historicPrint{inset:5%}
+.historicPrint{background-repeat:no-repeat}
+.inspectPrint{margin-top:12px;color:var(--accent);min-height:40px}
+.printViewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;width:min(680px,95vw);height:92dvh;max-height:96dvh;padding:18px;overflow:hidden}
+.printHeading,.printTools{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.printHeading h2{font-size:clamp(21px,5vw,29px);max-width:none;overflow-wrap:anywhere}
+.printHeading small{color:var(--accent);font-size:12px}
+.printViewer .pillBtn{min-height:42px}
+.printTools a{font-size:13px;text-decoration:none}
+.printMedia{display:flex;overflow:auto;overscroll-behavior:contain;background:#070f17;border-radius:10px;scrollbar-width:thin}
+.printMedia img{max-width:100%;max-height:100%;width:auto;height:auto;margin:auto;cursor:zoom-in;box-shadow:0 8px 16px #0006}
+.printMedia.expanded img{max-width:none;max-height:none;height:200%;flex-shrink:0;cursor:zoom-out}
+@media(max-height:530px){.printViewer[open]{padding:8px 12px;gap:6px}.printHeading h2{font-size:18px}}
+
+/* Match the map key to the evidence markers, including the hollow glyphs. */
+#key[data-location="related"]:before,#key[data-location="past"]:before,#key[data-location="area"]:before{background:none;border:1.5px solid var(--accent);box-shadow:none;box-sizing:border-box;flex:none;width:10px;height:10px}
+#key[data-location="related"]:before{border-color:#d7b9ff}
+#key[data-location="past"]:before,#key[data-location="area"]:before{border-radius:1px}
+#key[data-location="area"]:before{transform:rotate(45deg);width:8px;height:8px}
+.locationRecords>small{display:block;margin:3px 0 15px;overflow-wrap:anywhere;font-size:12px}
+.locationRecords>.row{margin-top:9px}
+.locationRecords>.row span:first-child{min-width:0;overflow-wrap:anywhere}
+
+/* Related species at the present endpoint */
+#pairGuide{color:var(--accent);text-transform:uppercase;font-size:11px;letter-spacing:1.6px;gap:8px;font-weight:800;min-height:26px}
+#pairGuide:before{content:'';width:22px;height:1px;background:currentColor}
+#pairGuide svg,#visitRelative svg{width:16px;height:16px}
+#pairGuide:hover,#whyApart:hover,.textLink:hover{color:white}
+.hasPair #description{margin-bottom:12px}
+#relative{max-width:390px;margin:0 0 18px}
+#visitRelative{width:100%;text-align:left;justify-content:flex-start;gap:12px;padding:8px 12px 8px 4px;border-block:1px solid var(--line);font-size:14px}
+#visitRelative strong{font-weight:700}
+#visitRelative i{color:#84edff;margin-left:auto}
+#relativePlace{color:#a2d9e4;font-size:12px;margin-top:2px}
+#relativeArt,.pairArt{width:58px;aspect-ratio:1;display:block;flex:none;background-repeat:no-repeat;filter:drop-shadow(0 3px 4px #0005)}
+#whyApart,.textLink{color:var(--accent);font-size:13px;font-weight:700;min-height:32px}
+#whyApart{margin:4px 0 -4px}
+#whyApart:after{content:'→';font-size:18px}
+#key.pairMapped:before{background:var(--accent);box-shadow:12px 0 0 #84edff;margin-right:12px}
+.gapLead strong{color:#fff}
+.gapLessons,.pairStudy{background:linear-gradient(135deg,#1c3042aa,#091625);border:1px solid var(--line);border-radius:15px;margin:16px 0;padding:14px}
+.gapChoices{display:flex;gap:6px}
+.gapChoices button{flex:1;font-size:13px;min-height:38px;border-radius:9px;padding:6px;color:#c4d2da}
+.gapChoices [aria-pressed="true"]{background:#ffca7220;color:var(--accent);box-shadow:inset 0 0 0 1px #ffca7250}
+.gapDiagram{width:100%;margin-top:14px;color:#cfdae6}
+.gapDiagram text{fill:currentColor;font:700 13px Manrope,sans-serif}
+.gapExample>small{text-align:center;font-size:12px;margin:1px 0 10px}
+.lessonLinks{display:flex;gap:0 10px;justify-content:space-around;flex-wrap:wrap}
+@media(max-width:470px){
+ #panel:has(.gapLead) h2{font-size:clamp(19px,6.2vw,27px)}
+ #panel:has(.gapLead) .panelhead{padding:12px 0 8px}
+ .gapDiagram text{font-size:16px}
+}
+.gapExample p{margin:5px 0 10px}
+.gapExample p+p{color:#a7cdda;font-size:13px}
+.pairMembers{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.pairMembers button{flex-direction:column;gap:3px;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.pairMembers button:first-child strong{color:var(--accent)}
+.pairMembers button:last-child strong{color:#84edff}
+.pairMembers button:hover em{color:white}
+.pairMembers em{color:#bdcad5;font:italic 14px Georgia,serif}
+.pairMembers .pairArt{width:min(92px,100%);margin-bottom:5px}
+.pairStudy .subhead{justify-content:center;text-align:center;font-size:10px;padding:2px 0 12px}
+.pairDistance{color:#e9eef2;font-size:12px;font-weight:650;white-space:nowrap;text-align:center}
+.pairDistance:after{content:'';display:block;border-top:2px dotted #ffffff88;margin:6px 0}
+.pairNote{line-height:1.6}
+.gapSources p{font-size:13px}
+.gapSources summary{font-size:14px;padding-block:10px}
+.gapRow{padding-inline:0;gap:12px;line-height:1.4}
+.gapRow>span:nth-child(2){flex:1;font-size:14px;color:inherit}
+.gapRow>span:last-child{white-space:nowrap}
+.pairThumbs{display:flex;align-items:center}
+.pairThumbs .pairArt{width:42px}
+@media(max-width:1100px),(max-height:770px){
+ #pairGuide{font-size:10px;letter-spacing:1.2px;min-height:18px}
+ #visitRelative{font-size:13px;gap:7px;padding:6px 4px 6px 0}
+ #relativeArt{width:46px}
+ #relative{margin-bottom:9px}
+ #relativePlace{font-size:11px}
+ #whyApart{margin-top:1px}
+}
+@media(max-width:760px){
+ #pairGuide{font-size:9px;gap:5px;letter-spacing:1px;margin-right:28px;text-align:left}
+ #pairGuide:before{display:none}
+ .hasPair #description{margin-bottom:6px}
+ #relative{margin-bottom:5px}
+ #relativeArt{width:37px}
+ #visitRelative{font-size:12px;gap:5px;padding-block:4px}
+ #relativePlace{font-size:10px}
+ #whyApart{font-size:12px;min-height:29px}
+ .hasPair article{display:block;overflow:auto;scrollbar-width:thin}
+ .hasPair #label{margin-top:6px!important}
+ .hasPair #description{line-height:1.4;font-size:12px}
+ .hasPair h1{margin:6px 0 4px;font-size:clamp(21px,6.2vw,32px)}
+ .hasPair #latin{font-size:14px}
+ .pairThumbs .pairArt{width:34px}
+}
+@media(max-width:450px){
+ .gapRow{gap:8px}
+ .gapRow>span:nth-child(2){font-size:13px}
+ .gapRow>span:last-child{font-size:11px}
+ .gapRow small{font-size:11px}
+ .pairThumbs .pairArt{width:30px}
+ .pairDistance{font-size:10px}
+ .pairMembers em{font-size:12px}
+ .pairMembers button{font-size:12px}
+ .gapLessons,.pairStudy{padding:10px}
+ .gapChoices button{font-size:12px}
+}
+/* Small displays keep the comparison and the evidence controls together.
+   The complete species text is also in View evidence. */
+@media(max-width:760px),(orientation:landscape) and (max-height:560px){
+ .hasPair article{container:comparison / size;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+ .hasPair article>*{flex-shrink:0}
+ .hasPair #description{overflow:visible;margin:1px 0 7px}
+ .hasPair #pairGuide{align-self:flex-start;min-height:20px}
+ .hasPair #label{margin:5px 0 6px!important}
+ .hasPair h1{font-size:clamp(19px,5.9vw,27px);margin:4px 0 3px}
+ #relative{margin-bottom:3px}
+ #visitRelative{font-size:12px;gap:5px;padding:4px 0}
+ #relativeArt{width:36px}
+ #relativePlace{font-size:10px}
+ #whyApart{min-height:29px;margin-bottom:0;font-size:12px}
+}
+@media(max-width:760px) and (min-height:561px),(orientation:portrait) and (max-width:760px){
+ .hasPair{--pair-side:min(92vw,45dvh,max(36dvh,100dvh - var(--foot) - 390px))}
+ .hasPair #globe{width:var(--pair-side)}
+ .hasPair #key{top:calc(var(--pair-side) - 28px)}
+ .hasPair #controls{top:calc(var(--pair-side) * .47)}
+ .hasPair article{top:var(--pair-side)}
+}
+@container comparison (height < 300px){
+ .hasPair #description{display:none}
+ .hasPair #latin{font-size:13px}
+ .hasPair h1{font-size:clamp(18px,9cqw,24px)}
+ .hasPair #label{margin-bottom:10px!important}
+}
+@container comparison (height < 235px){
+ .hasPair #label,.hasPair #relativePlace{display:none}
+ .hasPair #relative{margin-top:6px}
+ .hasPair #relativeArt{width:30px}
+ .hasPair #visitRelative{min-height:39px}
+ .hasPair #whyApart{min-height:27px}
+}
+@container comparison (height < 186px){
+ .hasPair #latin{display:none}
+ .hasPair #visitRelative{padding-block:2px;min-height:34px}
+ .hasPair #relative{margin:2px 0 0}
+}
+@container comparison (width < 230px){
+ .hasPair .actions:has(#records:not([hidden])) #more,.hasPair #records{padding-inline:8px;font-size:11px;height:30px}
+ .hasPair #more i{display:none}
+}
+@media(orientation:landscape) and (max-height:450px){
+ .hasPair h1{font-size:clamp(18px,2.7vw,24px)}
+ .hasPair #pairGuide{font-size:9px;letter-spacing:1px}
 }

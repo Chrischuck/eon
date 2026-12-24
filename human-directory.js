@@ -15,6 +15,13 @@ const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 const humanNames={tracks:'Australopithecus afarensis',lucy:'Australopithecus afarensis',georgia:'Early Homo',boy:'Homo erectus',france:'Homo neanderthalensis',irhoud:'Homo sapiens',qafzeh:'Homo sapiens',sahul:'Homo sapiens',gene:'Homo sapiens',sands:'Homo sapiens',farm:'Homo sapiens'}
 const humanPortrait={...humanNames,primate:'Early primate',afrasia:'Early anthropoid',fayum:'Aegyptopithecus',ape:'Miocene ape',tools:'Early hominin',denisova:'Archaic human'}
 const humanRecords=humanFossils.map(f=>({f,match:fold([f.name,f.alias,f.site,f.taxon].join(' '))}))
+// A fossil nickname can occur inside a different species name, as in
+// “Ardi” and Meta menardi. Keep whole names ahead of those substrings.
+const exactHumanNames=new Set([
+ ...humanStops.map(e=>fold(e[1])),
+ ...humanFossils.flatMap(f=>[f.name,f.alias].filter(Boolean).map(fold)),
+ 'ardi','neandertal','neanderthal','denisovan','turkanaboy'
+].filter(s=>s.length>=3))
 const sapiensStops=humanStops.filter(e=>humanNames[e[4]]==='Homo sapiens')
 function visitHuman(item){
  if(!isHuman())choose(human)
@@ -31,8 +38,7 @@ function humanSearch(term){
  named.sort((a,b)=>Number(b[0]===4.4&&q==='ardi')-Number(a[0]===4.4&&q==='ardi'))
  const catalog=humanRecords.filter(r=>r.match.includes(q))
  if(!named.length&&!catalog.length)return
- if(hits.children.length===1)hits.firstElementChild.textContent='Human origins'
- else hits.insertAdjacentHTML('beforeend','<div class="subhead">Human origins</div>')
+ hits.insertAdjacentHTML('beforeend','<div class="subhead">Human origins</div>')
  for(const e of named.slice(0,6))row(hits,e[1],e[2],()=>visitHuman(e),short(e[0]))
  for(const {f} of catalog.slice(0,4))row(hits,f.name+(f.alias?' · '+f.alias:''),f.taxon+' · '+f.site,()=>{
    query.blur();hits.hidden=true;query.value='';specimenPanel(f)

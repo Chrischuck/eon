@@ -68,6 +68,7 @@ function shadedRelief(key,maskUrl){
 function sprite(el,id){
  if(el.dataset.tile===String(id))return
  el.dataset.tile=String(id)
+ el.classList.toggle('historicPrint',isMuseumSheet(id))
  el.style.maskImage='none';el.style.backgroundColor='transparent';el.style.backgroundImage='none'
  el.dataset.wide='no'
  el.classList.toggle('gap',id==null)
@@ -105,7 +106,7 @@ function sprite(el,id){
   }
   if(typeof url==='string')apply(url)
   else url.then(apply)
-  el.style.backgroundSize='100% 100%'
+  el.style.backgroundSize=isMuseumSheet(id)?'contain':'100% 100%'
   el.style.backgroundPosition='center'
   return
  }
@@ -121,7 +122,7 @@ const featuredTaxon={gecko:481883,tick:44386,people:9606,pop:9771,sea:8688,redfo
 function buildStages(s){
  groups=new Set([...(s.tags||'').split(' '),...(s.line||[]).map(d=>d.latin)])
  if(isVirus(s))return [[0,null,'Viral classification','No dated viral reconstruction is available.','Taxonomy only']]
- const id=s.id||featuredTaxon[s.ref]
+ const id=s.id||s.plateKey||featuredTaxon[s.ref]
  const ids=new Set([id,...(featuredAncestors[id]||s.line?.map(t=>t.id)||[])])
  const timeline=historyFor(ids).filter(e=>s!==human||e[0]>55).map(describeHistorical)
  if(s===human)for(const [a,name,place,desc,ref,tile,,site] of humanStops)timeline.push([a,tile,name,desc,site.kind,9606])
@@ -164,7 +165,7 @@ function setMorphBar(w,active){
 }
 
 function lineageIdsFor(s=current){
- const id=s.id||featuredTaxon[s.ref]
+ const id=s.id||s.plateKey||featuredTaxon[s.ref]
  if(id==null)return []
  return [id,...(featuredAncestors[id]||s.line?.map(t=>t.id)||[])]
 }
@@ -173,7 +174,8 @@ function activeStageAt(atAge=age){
  const effAge=current.extinct?Math.max(atAge,current.extinct.ageMa):atAge
  // Automatic comparisons belong at the present endpoint only. Preserve the
  // existing viewing windows on curated journeys.
- const isFinalEmergence=!!current.ref&&stages.at(-1)?.[6]?.kind==='species'&&!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
+ // Range comparisons are modern observations. They do not date speciation.
+ const isFinalEmergence=!!current.ref&&!relativesByRef.has(current.ref)&&stages.at(-1)?.[6]?.kind==='species'&&!current.extinct&&current!==redfoot&&!isHuman()&&stages.length>=2&&stages.at(-1)[0]===0&&stages.at(-2)[0]>2.5
  const emergeAge=isFinalEmergence?Math.min(2.5,stages.at(-2)[0]*0.25):0
  let idx=isHuman()&&effAge>0&&effAge<=55
   ?stages.findIndex(e=>e[0]===humanAt(effAge)[0])
@@ -195,7 +197,7 @@ function isCurrentLineage(taxonId,atAge=age){
 // Synthesize PBDB-calibrated order/family/genus stages when a catalog species
 // lacks curated rules for those narrower ranks, keeping strict monotonicity.
 function enrichStagesFromEvidence(species){
- if(!species||!species.id||isVirus(species)||species.extinct||species===redfoot||isHuman()||!evidence.length)return
+ if(!species||!hasRecords(species)||isVirus(species)||species.extinct||species===redfoot||isHuman()||!evidence.length)return
  const nextStages=buildStages(species)
  const chain=lineageIdsFor(species)
  if(!chain.length)return

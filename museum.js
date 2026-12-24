@@ -6,8 +6,8 @@ const museumPending=new Map()
 const museumOffset=10000000
 const museumSources=new Map()
 for(const [id,[tile]] of Object.entries(museumPortraits)){
- namedArt.set(+id,tile)
- museumSources.set(tile,+id)
+ if(!id.startsWith('wsc'))namedArt.set(+id,tile)
+ museumSources.set(tile,id.startsWith('wsc')?id:+id)
 }
 // An interval may use a present-day comparison only if the named species
 // belongs to that branch. The audit checks the resolved tile, including
@@ -29,7 +29,7 @@ function describeHistorical(stage){
  return stage
 }
 function museumURL(tile){
- const id=tile-museumOffset
+ const id=museumSources.get(tile)
  const plate=museumPortraits[id]
  if(!plate)return ''
  if(window.eonWeb)return eonWeb.base+'assets/museum/'+id+'.webp'
@@ -63,12 +63,25 @@ function museumURL(tile){
  return museumPending.get(src).then(local)
 }
 
-const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science'}
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica'}
+function isMuseumSheet(tile){
+ return typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]==='flora'
+}
+function engravingInfo(credit){
+ const [plate,year]=credit[1].split('-')
+ const n=Number(plate.slice(-4)),sup=plate.startsWith('s')
+ const issue=(sup?'suppl':'h')+String(Math.ceil(n/60)).padStart(2,'0')
+ const url='https://kb-images.kb.dk/DAMJP2/online_master_arkiv/non-archival/DUP/floradanica/'+issue+
+  '/floradanica_'+plate.toUpperCase()+'/full/!1600,1600/0/native.jpg'
+ return {name:(sup?'Supplement, plate ':'Plate ')+n+' · '+year,url}
+}
 function museumMedium(id){
+ if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
 }
 function museumAttribution(album){
  if(!album)return ''
+ if(album==='flora')return 'Flora Danica · Royal Danish Library · Public domain'
  const name=museumAlbums[album]+(album==='bird'?' by Huashu':'')
  return name+' · '+(album==='arcadia'?'CC0':'CC BY 4.0')
 }
@@ -77,6 +90,18 @@ function museumCredit(credit,summary=false){
  const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='flora'){
+  const library=link('https://loar.kb.dk/handle/1902/49102','Royal Danish Library')
+  const origin='Flora Danica · '+library+' · Public domain'
+  if(!slug||summary)return '<small class="plateCredit">'+origin+'</small>'
+  const scan=engravingInfo(credit)
+  const caption=credit[5]?'Lange’s identification · <i>'+esc(credit[5])+'</i><br>':
+   alternate?'Library identification · <i>'+esc(alternate)+'</i><br>':''
+  const sources=[link(scan.url,scan.name)]
+  if(record)sources.push(link('https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+record,'Kew'))
+  if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
+  return '<small class="plateCredit">'+caption+origin+'<br>'+sources.join(' · ')+'</small>'
+ }
  if(album==='arcadia'){
   const from=link('https://arcadia-science.github.io/organism-illustration-library/','Arcadia Science')
   const license=link('https://creativecommons.org/publicdomain/zero/1.0/','CC0')
@@ -119,7 +144,9 @@ function presentMatch(id,ids){
 }
 
 function museumStage(s,id,ids){
- const [kind,tile,shared,source]=presentMatch(id,ids)
+ const [kind,tile,shared,source]=s.plateKey
+  ?['species',museumPortraits[s.plateKey][0],s.plateKey,s.plateKey]
+  :presentMatch(id,ids)
  if(tile==null)return null
  const exact=kind==='species'
  const painted=museumPortraits[source]
@@ -145,6 +172,11 @@ function museumStage(s,id,ids){
  return [0,tile,label,desc,role,shared,plate]
 }
 
+function taxonURL(id){
+ return String(id).startsWith('wsc')
+  ?'https://wsc.nmbe.ch/lsid/urn:lsid:nmbe.ch:spidersp:'+id.slice(3).padStart(6,'0')
+  :'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id
+}
 function museumNote(stage){
  const plate=stage?.[6]
  if(!plate)return ''
@@ -152,11 +184,13 @@ function museumNote(stage){
  const name=plate.latin
  const role=plate.kind==='species'?'Species plate':stage[4]
  const color=plate.microbe?' Cell colors are illustrative.':''
+ const print=isMuseumSheet(stage[1])
  const field=plate.kind==='species'&&museumPortraits[id]?.[6]
  const reference=field?' <a class="synonymLink" target="_blank" rel="noopener noreferrer" href="'+esc(field[1])+'">Species reference ↗</a>':plate.reference?' <a class="synonymLink" target="_blank" rel="noopener" href="'+esc(plate.reference)+'">Name history ↗</a>':''
  const text=plate.kind==='species'
-  ?(field?.[0]||'An artist’s interpretation of the selected species. Colors and proportions are illustrative.')
+  ?(field?.[0]||(print?'The sheet keeps its original layout. The date marks publication.':'An artist’s interpretation of the selected species. Colors and proportions are illustrative.'))
   :plate.note+color
  return '<aside class="museumNote"><div>'+esc(role)+' · '+museumMedium(id)+'</div>'+
-  '<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id+'">'+esc(name)+' ↗</a><p>'+esc(text)+reference+'</p>'+museumCredit(museumPortraits[id]?.[5])+'</aside>'
+  '<a target="_blank" rel="noopener" href="'+taxonURL(id)+'">'+esc(name)+' ↗</a><p>'+esc(text)+reference+'</p>'+museumCredit(museumPortraits[id]?.[5])+
+  (print?'<button type="button" class="pillBtn inspectPrint" data-print="'+stage[1]+'">Inspect engraving</button>':'')+'</aside>'
 }

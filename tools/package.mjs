@@ -34,8 +34,9 @@ try{
  throw error
 }
 fs.mkdirSync('previews',{recursive:true})
-const preview='previews/Red-footed tortoise.html'
-if(!fs.existsSync(preview)||fs.statSync(preview).ino!==fs.statSync('Eon.html').ino){
+for(const name of ['Red-footed tortoise','Dolloff cave spider','Disjunct distribution']){
+ const preview='previews/'+name+'.html'
+ if(fs.existsSync(preview)&&fs.statSync(preview).ino===fs.statSync('Eon.html').ino)continue
  const tmp=preview+'.'+process.pid+'.tmp'
  fs.linkSync('Eon.html',tmp)
  fs.renameSync(tmp,preview)

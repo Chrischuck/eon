@@ -544,12 +544,12 @@ try{
   choose(sm)
   return {count,disp,smAge:age,smExtinct:document.body.classList.contains('afterExtinct')}
  })
- assert.equal(featCheck.count,41,'Expected 41 featured species, got '+JSON.stringify(featCheck))
+ assert.equal(featCheck.count,55,'Expected 55 featured species, got '+JSON.stringify(featCheck))
  assert.equal(featCheck.disp['Aedes albopictus'],true)
  assert.equal(featCheck.disp['Rattus rattus'],true)
  assert.equal(featCheck.disp['Apis mellifera'],true)
  assert.equal(featCheck.smAge,0.01)
- console.log('PASS: 41 featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
+ console.log('PASS: Featured species including Smilodon & animated dispersals (Mosquito, Black rat, Honey bee)',featCheck)
 
  // 22. Blue whale at 56 Ma shows hornless Diacodexis plate 104 + PhyloPic sculpted bas-relief on Danio rerio
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='pop'));jump(56);snapView()})
@@ -576,7 +576,12 @@ try{
  assert.equal(await p.evaluate(()=>regional?.[0]),'ioc','Expected IOC bird range for golden eagle')
  await p.goto(base+'?q=Danio%20rerio&taxon=7955&age=0')
  await p.waitForFunction(()=>ready&&current.id===7955&&!loadingJourney)
- assert.equal(await p.evaluate(()=>regional?.[0]),'vert','Expected curated vertebrate range for zebrafish')
+ assert.equal(await p.evaluate(()=>mapAt(current)?.type),'basin','Expected published drainage records for zebrafish')
+ assert.ok(await p.evaluate(()=>mapAt(current).points.some(site=>/Ganges/i.test(site.name)&&!site.introduced)))
+ assert.equal(await p.evaluate(()=>regional),null,'Avoid overlapping basin labels and coarse regional markers')
+ await p.goto(base+'?q=Mola%20mola&taxon=94237&age=0')
+ await p.waitForFunction(()=>ready&&current.id===94237&&!loadingJourney)
+ assert.equal(await p.evaluate(()=>regional?.[0]),'vert','Expected the vertebrate reference for ocean sunfish')
 
  // Deep-time island endemics: Oʻahu tree snail raft, Happy-face spider silk ballooning, Seychelles caecilian ark
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='achatinella'));jump(4.4);snapView()})
@@ -732,7 +737,7 @@ try{
  assert.ok(hivHits2.every(h=>!/hiv-\d|\bvector\b|virus/i.test(h.name)),'Unexpected HIV/vector hit: '+JSON.stringify(hivHits2))
  console.log('PASS: Typo-tolerant & diacritic-insensitive fuzzy search (galapagos, galapgos, galapogos, hawaiin, penquin, chimpanze, platipus, pupfsh, oahu, iiwi; zero viruses)')
 
- // 27. Full-color species-accurate museum plates across ALL 41 featured species (unique tile each!), Rock pigeon & catalog animals
+ // 27. Distinct museum plates across all featured species, Rock pigeon & catalog animals
  const featColor=await p.evaluate(()=>{
   const bad=[],tiles=[],dups=[]
   const seen=new Map()
@@ -750,7 +755,7 @@ try{
  })
  assert.deepEqual(featColor.bad,[],'Featured species still using silhouettes: '+JSON.stringify(featColor.bad))
  assert.deepEqual(featColor.dups,[],'Featured species sharing placeholder tiles: '+JSON.stringify(featColor.dups))
- assert.equal(featColor.unique,41)
+ assert.equal(featColor.unique,featCheck.count)
 
  // Galápagos marine iguana renders dedicated charcoal-black blunt-snouted plate 184 (NOT green iguana 63!)
  await p.evaluate(()=>{choose(featured.find(f=>f.ref==='mariguana'));jump(0);snapView()})
@@ -776,7 +781,7 @@ try{
   assert.ok(!got.mask||got.mask==='none',latin+' expected no silhouette mask, got '+got.mask)
   if(id===9785){await p.waitForTimeout(350);await p.screenshot({path:'sources/enh-african-elephant.png'})}
  }
- console.log('PASS: 100% painted museum plates (41/41 unique featured + 30 key catalog plates, zero silhouettes, zero live photos)')
+ console.log('PASS: Distinct painted plates across all featured species and 30 key catalog plates')
 
  assert.deepEqual(errors,[])
  console.log('ALL ENHANCEMENT TESTS PASSED!')

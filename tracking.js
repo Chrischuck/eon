@@ -110,11 +110,11 @@ function routeForSpecies(){
  }
  for(const event of steps)if(event[7]?.auto)path.push(event[7])
  if(isHuman())path.push(...humanStops.map(e=>e[7]))
- if(current.aim)path.push({a:0,lo:0,hi:0,name:current.place,group:title(current),point:current.aim,source:current.ref})
+ if(current.aim)path.push({a:0,lo:0,hi:0,name:current.place,group:title(current),point:current.aim,source:current.ref,map:mapAt(current)})
  // Space out PBDB reference sites, preferring time precision + geographic coherence.
  const homeAim=current.aim||[25,15]
  const distDeg=(a,b)=>typeof greatCircleDeg==='function'?greatCircleDeg(a,b):Math.hypot(deltaAngle(a[0],b[0]),a[1]-b[1])
- if(!current.id)for(const g of evidence){
+ if(!hasRecords(current))for(const g of evidence){
   const rows=[...g.sites].sort((a,b)=>((a[3]-a[2])+0.16*distDeg(a,homeAim))-((b[3]-b[2])+0.16*distDeg(b,homeAim)))
   for(const [x,y,lo,hi,id] of rows){
    const a=(lo+hi)/2
@@ -233,7 +233,20 @@ function setFollowing(enabled){
 $('tracking').onclick=()=>setFollowing(!following)
 function track(){
  focusSite=null
+ const map=!age&&!observing&&mapAt(current)
+ const mark=map?.historical?'past':map?.related?'related':map?.points?.every(p=>p.region)||!map&&!age&&!observing&&regional?'area':''
+ if($('key').dataset.location!==mark)$('key').dataset.location=mark
+ const pair=mappedPair()
+ $('key').classList.toggle('pairMapped',!!pair)
+ if(!pair&&overlay.hasAttribute('aria-description'))overlay.removeAttribute('aria-description')
  if(isVirus(current)){$('key').textContent='Classification only';targetZoom=1;return}
+ if(pair){
+  const other=otherMember(pair)
+  overlay.setAttribute('aria-description','Gold circle for '+current.latin+' in '+current.region+'. Blue diamond for '+other.latin+' in '+other.region+'. The two regional markers are about '+pair.distance+' apart. Use the species switch below to select the other relative.')
+  if(following){[targetLon,targetLat]=pair.center;targetZoom=pair.zoom}
+  $('key').textContent='≈ '+pair.distance+' between markers'
+  return
+ }
  const dCam=typeof dispersalCamera==='function'?dispersalCamera(age):null
  if(dCam){
   focusSite={a:age,lo:age,hi:age,point:dCam.aim,name:dCam.leg?dCam.leg.label:dCam.win.d.native[2],group:title(current),source:dCam.win.d.source,dispersal:true}
@@ -249,7 +262,7 @@ function track(){
    if(isHuman()&&age<=55)focusSite=humanAt(age)[7]
    if(focusSite.a>0&&distance(focusSite)>Math.max(240,focusSite.a*.81))focusSite=null
  }
- if(following){
+ if(following&&!(age===0&&current.id&&!current.aim&&!current.mapError)){
   const aim=populationMode()?current.aim:observing?historyAim():cameraAt(cursor)
   ;[targetLon,targetLat]=aim||[25,15]
   targetZoom=isHuman()&&!observing&&age>0&&age<=0.3?1.52+0.34*smooth(0.3,0.022,age):1
@@ -258,11 +271,12 @@ function track(){
  let label
  if(age>=1800)label='Early seas · illustrative habitat'
  else if(s){
-  const when=s.a===0?'Modern reference':age<s.lo-1e-9||age>s.hi+1e-9?'Nearest record':s.kind||'Fossil evidence'
+  if(s.map?.related)$('key').dataset.location='related'
+  const when=s.a===0?(s.map?.related?'Related species':s.map?.key||'Modern reference'):age<s.lo-1e-9||age>s.hi+1e-9?'Nearest record':s.kind||'Fossil evidence'
   label=when+' · '+(s.a?(s.auto?interval(s):short(s.a))+' · ':'')+s.name
   if(visibleSites.length&&siteGroup&&siteGroup!==s.group&&siteGroup!==current.latin)label+=' · '+siteGroup+' dots'
  }else if(age>0)label=visibleSites.length?siteGroup+' · fossil sites':'Habitat context · location uncertain'
- else label=regional?'Reporting areas · '+current.place:current.zones?'Approximate range':'No local range'
+ else label=relativesByRef.has(current.ref)&&!regional?'Representative region':mapCaption(current,regional)
  if(!observing)$('key').textContent=ranges?label:'Map layers'
 }
 function locationDetails(){
@@ -273,7 +287,7 @@ function locationDetails(){
  if(s){
   text='<b>'+esc(s.group)+'</b> · '+esc(s.name)+' · '+(s.auto?interval(s):short(s.a))+'. '
   if(s.human)text+='The marker shows a study region in modern coordinates. Consecutive stops can represent different human branches. The changing view follows evidence, not a single migration route.'
-  else if(s.a===0)text+='The location is a modern reference only.'
+  else if(s.a===0)text+=esc(s.map?.area||'The location is a modern reference only.')
   else text+=(age<s.lo||age>s.hi?'The dashed ring marks a record from a different time. ':'The solid ring marks a reference within its age interval. ')+(s.loc?'The marker follows the fossil-bearing rock as the plate moves. ':'The point is plotted at the recorded interval’s midpoint. ')+'This shows where related evidence was found. It cannot establish a direct ancestor or a migration route.'
   text+='<br>'+link(s.source)+(s.auto?' · '+pbdbLink(s.id):'')
  }else if(age<1800)text='No close match is available for this date. The map provides context for the nearest known group.'
@@ -309,17 +323,20 @@ function drawFocus(ctx,size,px){
  ctx.save();ctx.translate(sx,sy);ctx.scale(px,px)
  ctx.shadowBlur=0
  const halo=ctx.createRadialGradient(0,0,0,0,0,37)
- halo.addColorStop(0,'#ffb33999');halo.addColorStop(1,'#ffa01c00')
+ const related=s.map?.related
+ halo.addColorStop(0,related?'#b793fc30':'#ffb33999');halo.addColorStop(1,related?'#b793fc00':'#ffa01c00')
  ctx.fillStyle=halo;ctx.fillRect(-37,-37,74,74)
- ctx.strokeStyle='#ffdf91';ctx.lineWidth=1.8;ctx.fillStyle='#fff0c1'
+ ctx.strokeStyle=related?'#d7b9ff':'#ffdf91';ctx.lineWidth=1.8;ctx.fillStyle=related?'#d7b9ff':'#fff0c1'
  if(hidden){
   ctx.rotate(angle);ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill()
  }else{
   ctx.setLineDash(gap?[4,3]:[]);ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke()
-  ctx.setLineDash([]);ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.strokeStyle='#a46222';ctx.stroke()
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(0,0,5,0,7)
+  if(!related){ctx.fill();ctx.strokeStyle='#a46222'}
+  ctx.stroke()
  }
  ctx.restore()
  if(typeof registerHit==='function'){
-  registerHit({x:sx,y:sy,r:18*px,kind:hidden?'arrow':'focus',title:hidden?'Fly to '+s.name:s.name,sub:(s.group?s.group+' · ':'')+(s.a?(s.auto?interval(s):short(s.a)):'Modern reference'),action:()=>center()})
+  registerHit({x:sx,y:sy,r:18*px,kind:hidden?'arrow':'focus',title:hidden?'Fly to '+s.name:s.name,sub:(s.group?s.group+' · ':'')+(s.a?(s.auto?interval(s):short(s.a)):s.map?.key||'Modern reference'),action:()=>center()})
  }
 }

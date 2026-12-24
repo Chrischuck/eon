@@ -34,6 +34,14 @@ float terrain(vec2 p){
 vec3 camera(vec3 h){
  return vec3(h.x,h.y*cos(aim.y)-h.z*sin(aim.y),h.y*sin(aim.y)+h.z*cos(aim.y));
 }
+// At polar viewing angles adjacent pixels can straddle the longitude wrap.
+// Keep mipmap selection local so that no stripe cuts across the polar cap.
+vec4 sampleGlobe(highp sampler2D tex,vec2 p){
+ vec2 dx=dFdx(p),dy=dFdy(p);
+ dx.x-=round(dx.x);
+ dy.x-=round(dy.x);
+ return textureGrad(tex,p,dx,dy);
+}
 vec3 glow(vec2 d, vec2 center,float size){
  float r=length(d-center)/size;
  return vec3(1.,.34,.045)*exp(-r*1.6)+vec3(1.,.87,.6)*exp(-r*r*9.);
@@ -81,7 +89,7 @@ void main(){
  float y=v.y*cos(aim.y)+v.z*sin(aim.y),zz=v.z*cos(aim.y)-v.y*sin(aim.y);
  vec2 ll=vec2(atan(v.x,zz)+aim.x,asin(clamp(y,-1.,1.)));
  vec2 p=vec2(fract(.5+ll.x/6.283185),.5-ll.y/3.141593);
- vec3 c=texture(earth,vec2(.5+ll.x/6.283185,p.y)).rgb;
+ vec3 c=sampleGlobe(earth,vec2(.5+ll.x/6.283185,p.y)).rgb;
  if(z>=1.5&&t<8.){
   vec2 gridPos=vec2(p.x,min(p.y,.999999))*vec2(32.,16.);
   ivec2 cell=ivec2(gridPos);
@@ -149,7 +157,7 @@ void main(){
   c=mix(c,iceCol,iceMask*iceStrength);
   waterMask*=1.-iceMask*iceStrength;
  }
- vec4 cl=texture(cloud,vec2(fract(p.x+cloudShift),p.y));
+ vec4 cl=sampleGlobe(cloud,vec2(fract(p.x+cloudShift),p.y));
  float cloudAmt=showCloud*cl.a*mix(.52,.065,smoothstep(1.05,3.6,z));
  c=mix(c,vec3(.91,.96,1.),cloudAmt);
  vec2 g=abs(fract(ll*1.909859+.5)-.5);
@@ -324,6 +332,11 @@ function drawRange(){
  }
  // Hide living range zones after an extinct species' extinction date
  if(current.extinct&&age<current.extinct.ageMa-1e-7)return
+ const pair=mappedPair()
+ if(pair){
+  drawPair(ctx,px,dot,pair)
+  return
+ }
  if(regional){
   drawRegions(ctx,px,dot)
   if(typeof regions!=='undefined')for(const j of [2,3]){
@@ -335,7 +348,10 @@ function drawRange(){
     }})
    }
   }
- }else{
+ }
+ if(mapAt(current))drawLocationRecords(ctx,px,dot,mapAt(current))
+ else if(!regional){
+  if(relativesByRef.has(current.ref))drawRelativePin(ctx,px,dot,current,true)
   for(let [x,y,w,h] of current.zones||[]){
    const [cx,cy,vis]=dot(x,y);if(vis<.05)continue
    ctx.save();ctx.strokeStyle='#ffce70';ctx.lineWidth=px*1.3;ctx.fillStyle='#ffb63860';ctx.shadowColor='#ffac27';ctx.shadowBlur=px*9;ctx.beginPath()
@@ -371,6 +387,7 @@ function findHit(clientX,clientY){
  const mx=(clientX-rect.left)*px,my=(clientY-rect.top)*px
  let best=null,bestD=Infinity
  for(const t of hitTargets){
+  if(t.box&&mx>=t.box[0]&&mx<=t.box[2]&&my>=t.box[1]&&my<=t.box[3])return t
   const d=Math.hypot(mx-t.x,my-t.y)
   if(d<=Math.max(12*px,t.r)&&d<bestD){bestD=d;best=t}
  }
@@ -380,7 +397,7 @@ function findHit(clientX,clientY){
 function updateGlobeTip(hit,clientX,clientY){
  const tip=$('globeTip')
  if(!tip)return
- if(!hit){tip.hidden=true;overlay.style.cursor='';return}
+ if(!hit||hit.box){tip.hidden=true;overlay.style.cursor=hit?'pointer':'';return}
  const rect=overlay.getBoundingClientRect()
  tip.innerHTML='<strong>'+esc(hit.title)+'</strong>'+(hit.sub?'<small>'+esc(hit.sub)+'</small>':'')
  tip.style.left=Math.max(16,Math.min(rect.width-16,clientX-rect.left))+'px'

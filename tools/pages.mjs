@@ -67,16 +67,33 @@ for(const [i,sheet] of sheets.entries()){
  }
 }
 assert.equal(tile,areas.length)
-const silhouettes=unpack(['silhouettes.js'],'silhouettes')
-for(const [id,entry] of Object.entries(silhouettes)){
- assert.match(id,/^\d+$/)
+// The full offline archive retains PhyloPic and its legacy comparison
+// table. The current gallery resolves living species to paintings. Only
+// include masks actually referenced by a historical rule on Pages.
+const archive=unpack(['silhouettes.js'],'silhouettes')
+const featuredAncestors=unpack(['form-index.js'],'featuredAncestors')
+const silhouettes={}
+const historical=unpack(['form-rules.js'],'formRules.map(rule=>rule[3])')
+for(const tile of new Set(historical)){
+ if(typeof tile!=='string'||tile==='member')continue
+ assert.match(tile,/^p\d+$/)
+ const id=tile.slice(1),entry=archive[id]
+ assert.ok(entry,'Missing dated silhouette '+tile)
  write('masks/'+id+'.png',bytes(entry[3]))
  entry[3]=null
+ silhouettes[id]=entry
 }
 const indexes={}
-for(const [file,index,key] of [['range-index.js','rangeIndex','r'],['fossil-index.js','fossilIndex','f']]){
+for(const [file,index,key] of [['map-index.js','mapIndex','m'],['range-index.js','rangeIndex','r'],['fossil-index.js','fossilIndex','f']]){
  const parts=unpack([file],index)
  indexes[index]={length:parts.length}
+ if(index==='mapIndex'){
+  // Include just the opening gecko outline, without loading a records
+  // shard or a second request on the home screen.
+  const id=481883,gecko=JSON.parse(gunzipSync(bytes(parts[id%parts.length])))[id]
+  assert.equal(gecko[0],'gard')
+  indexes[index].gecko=gecko.slice(0,4)
+ }
  parts.forEach((part,i)=>write('records/'+key+i+'.bin',part?bytes(part):gzipSync('{}')))
 }
 // Only featured journeys use the legacy name-based fossil table. Everything
@@ -119,10 +136,11 @@ const runtime=[
  'const detailTiles=Array.from({length:512},(_,id)=>eonWeb.base+"tiles/"+id+".jpg")',
  'const fossils='+json(selected),
  'const silhouettes='+json(silhouettes),
+ 'const featuredAncestors='+json(featuredAncestors),
  ...Object.entries(indexes).map(([name,meta])=>'const '+name+'='+json(meta))
 ]
-const replaced=new Set(['museum-index.js','bundle.js','terrain-tiles.js','terrain-south.js','motion.js','sites.js','silhouettes.js',
- 'portrait-geometry.js','fossil-index.js','range-index.js','catalog.js','catalog-names-0.js','catalog-names-1.js'])
+const replaced=new Set(['museum-index.js','form-index.js','bundle.js','terrain-tiles.js','terrain-south.js','motion.js','sites.js','silhouettes.js',
+ 'portrait-geometry.js','map-index.js','fossil-index.js','range-index.js','catalog.js','catalog-names-0.js','catalog-names-1.js'])
 for(const name of scripts)if(!replaced.has(name))runtime.push(read(name))
 runtime.push('indexSpecies('+catalog.count+',0,0,null,'+json({worker:base+'worker.js',prefixes:catalog.prefixes})+')')
 const app=runtime.join('\n;\n')

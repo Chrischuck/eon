@@ -109,6 +109,33 @@ git diff --no-index assets/museum/album-names.tsv sources/studio/name-review.tsv
 
 This NCBI join checks for a single documented synonym, compatible epithets and the correct branch. The few reviewed exceptions to the epithet check require an exact match on both names and the NCBI ID. Bird name changes in this step must retain their family and taxon concept. Inspect changes before updating the table and re-running the fetch and import. The curation record for alternate names is distinct from [reviewed synonyms within Eon](../assets/museum/synonyms.tsv).
 
+## Check Flora Danica
+
+The [Royal Danish Library](https://loar.kb.dk/handle/1902/49102) supplies an index and scans of 3,240 engraved plates. Start with the original [WCVP 16 archive](https://doi.org/10.34885/egs6-cp24) in `sources/wcvp.zip` and the matching NCBI `names.dmp` from the taxonomy build. These commands download public data at build time.
+
+```sh
+dir=sources/studio/flora
+mkdir -p "$dir"
+curl --fail --location https://hosted-datasets.gbif.org/datasets/usda.zip --output "$dir/usda.zip"
+python3 tools/museum-flora.py "$dir" --kew sources/wcvp.zip --usda "$dir/usda.zip" --ncbi sources/studio/ncbi/names.dmp --fetch
+node tools/museum-import.mjs flora "$dir" --preview
+node tools/museum-fetch.mjs flora "$dir"
+node tools/museum-import.mjs flora "$dir" --check
+```
+
+The [metadata reader](../tools/museum-flora.py) validates the catalog and extracts the relevant Kew names, NCBI authorities and USDA common names. Omit `--fetch` when repeating the preparation offline with a cached index. The [matcher](../tools/museum-flora.mjs) keeps one identified subject per sheet. It rejects ambiguous names, hybrids, unresolved conflicts and plates that would replace an existing illustration.
+
+| Method in [records.tsv](../assets/museum/albums/flora/records.tsv) | Evidence required |
+| --- | --- |
+| `family` | A unique plant binomial in the same family, with checks for conflicting authorities |
+| `classification` | The printed family differs. The author matches an accepted Kew name in the catalog family. |
+| `homotypic` | Kew links the cited binomial to the accepted name through the same nomenclatural type. |
+| `subspecies` | Kew lists the subspecies under the accepted parent. |
+| `autonym` or `variety` | A repeated epithet with no second author, an accepted parent with matching author and no conflicting treatment |
+| `nomenclator` | The library quotes Lange’s name. Its authors match the unique NCBI authority within the corresponding biological group. |
+
+For a new release, review the plates, source identifications and any differences against the [manifest](../assets/museum/albums/flora/manifest.tsv). Run `node tools/museum-import.mjs flora "$dir" --extend` to add eligible sheets. Run `--check` again and rebuild below. The gallery preserves the whole page and offers a link to the original. Each variety or subspecies illustrates its parent species and retains the finer identification in the credit.
+
 ## Check older bird names
 
 Bird Album follows AviList. Eon keeps the scientific names in its NCBI snapshot. To connect two names, the [bird matcher](../tools/museum-bird-names.mjs) checks the name under which a species was first described, called the *protonym*. It uses the original name, author and year together. A matching English name or a similar spelling never establishes identity.
@@ -151,8 +178,9 @@ node tools/museum-batch-test.mjs
 node tools/package.mjs
 node tools/pages.mjs
 node tools/pages-audit.mjs
+node tools/map-audit.mjs --pages --plates
 ```
 
-Inspect `portrait-coverage.json` and run the [browser checks](portraits.md#verify-offline-and-on-pages) with Playwright Chromium. The static build serves individual images on demand. The split offline version reads local packs. The standalone HTML embeds the collection for use without the other files.
+Check [map evidence](geography.md#improve-one-species) for new plates. Inspect `portrait-coverage.json` and run the [browser checks](portraits.md#verify-offline-and-on-pages) with Playwright Chromium. The static build serves individual images on demand. The split offline version reads local packs. The standalone HTML embeds the collection for use without the other files.
 
 Commit approved images, the associated manifests, any source credits, `museum-index.js` and `portrait-coverage.json` together. Keep raw sources, review files, renderer binaries and generated site builds out of Git. The existing Pages workflow checks releases pushed to `main`. The batch tools only run when invoked and never publish on their own.

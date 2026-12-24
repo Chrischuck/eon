@@ -21,7 +21,7 @@ const speedCycle=[0.5,1,2,4]
 function updateSpeedUI(){const b=$('speed');if(b)b.textContent=playSpeed+'×'}
 function copyShareLink(compareTarget,btn){
  const u=new URL(location.href);u.search=''
- if(current.ref&&featured.some(f=>f.ref===current.ref&&!f.id))u.searchParams.set('species',current.ref)
+ if(current.ref&&(relativesByRef.has(current.ref)||featured.some(f=>f.ref===current.ref&&!f.id)))u.searchParams.set('species',current.ref)
  else if(current.id){u.searchParams.set('q',current.latin);u.searchParams.set('taxon',String(current.id))}
  else if(current.ref)u.searchParams.set('species',current.ref)
  if(age>0)u.searchParams.set('age',String(+age.toFixed(6)))
@@ -34,6 +34,7 @@ function copyShareLink(compareTarget,btn){
 try{saved=JSON.parse(localStorage.eon||'[]')}catch{}
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const title=s=>s.common?s.common[0].toUpperCase()+s.common.slice(1):s.latin
+const speciesSubtitle=s=>title(s)===s.latin&&s.place?s.place:s.latin
 const short=a=>a>0&&a<1?+(a*1000).toFixed(1)+' ka':a>=1000?+(a/1000).toFixed(2)+' Ga':a?+a.toFixed(2)+' Ma':'Now'
 function fillSteps(s){
  if(isVirus(s))return [[0,title(s),s.common?s.latin:'Virus · NCBI Taxonomy','This is a virus record. A host in its name is a separate organism. This atlas has no dated reconstruction for this viral lineage.','ictv']]
@@ -41,10 +42,11 @@ function fillSteps(s){
  const selected=events.filter(e=>!e[6]||e[6].split('|').some(x=>groups.has(x)))
  if(s===human)selected.push(...humanStops)
  if(s===current)selected.push(...extraSteps)
- return [...selected.sort((a,b)=>b[0]-a[0]),[0,title(s),s.latin,s.desc||'This species is indexed in NCBI Taxonomy. Explore its classification and shared milestones. A local range and population series are unavailable.',s.ref||'tree',s.art]]
+ return [...selected.sort((a,b)=>b[0]-a[0]),[0,title(s),s.latin,s.desc||(s.mapError?'Reconnect and open Records to retry the map.':'Explore this lineage and its geographic evidence in Records.'),s.ref||'tree',s.art]]
 }
 function center(){
- ranges=true;setFollowing(true)
+ ranges=true;pairMode=true;setFollowing(true)
+ showRelative()
  // When paused between stops, the crosshair settles on the reference itself.
  if(!playing&&!observing&&sequence<0&&focusSite)[targetLon,targetLat]=coord(focusSite)
 }
@@ -52,8 +54,14 @@ function choose(s){
  if(isVirus(s))return
  if(observing)setHistory(false)
  playing=false;query.value='';hits.hidden=true;query.blur();panel.close()
+ pairMode=true;hoveredHit=null;updateGlobeTip(null,0,0)
+ document.querySelector('article').scrollTop=0
  pendingSearch='';extraSteps=[];regional=null;inspected=null;loadingJourney=false
  current=featured.find(f=>f.latin===s.latin&&(!s.id||s.id===f.id||s.id===featuredTaxon[f.ref]))||{...s}
+ if(!featured.includes(current)&&current.id){
+  // Re-resolve maps for bookmarks and for the other side of a comparison.
+  for(const k of ['place','area','aim','mapError','ref','desc'])delete current[k]
+ }
  if(!isVirus(current)&&current.id){
   delete current.art
   const art=namedArt.get(current.id)
@@ -63,8 +71,8 @@ function choose(s){
  document.body.classList.toggle('viral',viral)
  $('compare').disabled=viral
  $('compare').title=viral?'Viral records have no dated comparison':'Compare lineages'
- $('records').hidden=!current.id||viral
- $('records').disabled=!!current.id&&!viral
+ $('records').hidden=!(hasRecords(current)||mapAt(current))||viral
+ $('records').disabled=hasRecords(current)&&!viral
  for(const key of ['tracking','reset','life','rail','transport','timelineTools'])$(key).hidden=viral
  for(const key of ['play','prev','next','time'])$(key).disabled=viral
  steps=fillSteps(current)
@@ -74,6 +82,7 @@ function choose(s){
  $('save').classList.toggle('human',isHuman())
  document.body.classList.toggle('human',isHuman())
  if(typeof partner!=='undefined'&&partner&&partner.latin===current.latin)clearPartner(false)
+ if(partner)renderCompareBar()
  renderMarkers()
  if(typeof renderPartnerMarkers==='function')renderPartnerMarkers()
  setFollowing(!viral)
@@ -188,7 +197,7 @@ function update(a,p=phaseAtAge(a)){
  $('name').textContent=active[1]
  const repeated=!age&&active[1]===active[2]&&active[1]===current.latin
  const family=repeated&&current.line?.find(t=>t.rank==='family')
- $('latin').textContent=repeated?(family?'Family · '+family.latin:'NCBI Taxonomy'):active[2]
+ $('latin').textContent=repeated?(family?'Family · '+(current.family||family.latin):'NCBI Taxonomy'):active[2]
  $('specimen').hidden=active[5]==null||form[1]===active[5]
  $('art').className=active[5]===0?'gecko':active[5]===6?'rock':active[5]===7?'whale':''
  sprite($('art'),active[5])
@@ -197,7 +206,7 @@ function update(a,p=phaseAtAge(a)){
  else if(current.extinct&&age<current.extinct.ageMa-1e-7)$('label').textContent='EXTINCT · Last recorded '+current.extinct.yearLabel
  else if(active[7]?.auto)$('label').textContent=active[7].kind+' · '+interval(active[7])
  else if(active[7])$('label').textContent=(here?active[7].kind:'Nearby record')+' · '+short(active[0])
- else if(!age)$('label').innerHTML=icon('pin')+esc(current.place||'Range unavailable')
+ else if(!age)$('label').innerHTML=icon('pin')+esc(mapAt(current)?.related?mapAt(current).key+' · '+current.place:mapAt(current)?.historical?'Historical · '+current.place:current.place||mapCaption(current,regional))
  else if(p>=0)$('label').textContent=phaseTitle(p)+' · 66 Ma'
  else if(active===background&&current===redfoot&&age<3.7)$('label').textContent='Modern comparison · South America'
  else if(active===background&&!milestoneAtSite)$('label').textContent=localEvent?'Related record · '+short(site.a):'Lineage view · '+short(age)
@@ -219,6 +228,7 @@ function update(a,p=phaseAtAge(a)){
  }
  $('save').classList.toggle('on',saved.some(s=>s.latin===current.latin))
  $('save').ariaLabel=$('save').title=$('save').classList.contains('on')?'Remove bookmark':'Save species'
+ showRelative()
  paint()
 }
 function playback(now){
@@ -345,6 +355,7 @@ function row(parent,name,desc,click,right=''){
  let b=document.createElement('button');b.className='row';b.innerHTML='<span>'+esc(name)+(desc?'<small>'+esc(desc)+'</small>':'')+'</span><span>'+esc(right)+'</span>';b.onclick=click;parent.append(b);return b
 }
 function featuredSynonyms(s){
+ if(s.aliases)return s.aliases
  if(s===human)return ['humans','humanity','hominins']
  if(s===redfoot)return ['redfoot tortoise','Geochelone carbonaria','Chelonoidis carbonaria','Testudo carbonaria']
  if(s.ref==='trex')return ['t-rex','trex','tyrannosaur']
@@ -355,49 +366,63 @@ function featuredSynonyms(s){
  if(s.ref==='happyface')return ['hawaiian spider','happy face spider']
  return []
 }
+function showSuggestions(){
+ hits.innerHTML='<div class="searchLinks"><button id="browsePlates">Museum plates</button><button id="browsePairs">Disjunct distribution</button></div>'+
+  '<div class="subhead">Featured journeys</div>'
+ $('browsePlates').title=museumList.length.toLocaleString('en-US')+' illustrated species'
+ $('browsePlates').onclick=()=>openMuseum()
+ $('browsePairs').title='Close relatives far apart · '+relativePairs.length+' pairs'
+ $('browsePairs').onclick=()=>openDisjunction()
+ const choices=featured.filter(s=>s.latin!==current.latin)
+ for(const s of choices.slice(0,3))row(hits,title(s),speciesSubtitle(s),()=>choose(s),'↗')
+ row(hits,'Surprise me','Jump to a curated species or lineage',()=>{
+  choose(choices[Math.floor(Math.random()*choices.length)])
+ },'🎲')
+}
 function showHits(results=[]){
  const term=query.value.trim().toLowerCase()
+ if(!term)return showSuggestions()
  const exactCurated=[],fuzzyCurated=[]
- if(!term){
-  for(const s of featured)exactCurated.push({s,score:1000})
- }else{
-  for(const s of featured){
-   const direct=fuzzyScore(term,[s.common,s.latin,...featuredSynonyms(s)])
-   const place=foldName(term).length>=5?fuzzyScore(term,[s.place||'']):{score:0,exact:false}
-   const pScore=place.score?Math.max(1,place.score-120):0
-   const bestScore=Math.max(direct.score,pScore)
-   const isExact=direct.score>=pScore?direct.exact:place.exact
-   if(bestScore>0){
-    if(isExact)exactCurated.push({s,score:bestScore})
-    else fuzzyCurated.push({s,score:bestScore})
-   }
+ for(const s of featured){
+  const direct=fuzzyScore(term,[s.common,s.latin,...featuredSynonyms(s)])
+  const place=foldName(term).length>=5?fuzzyScore(term,[s.place||'']):{score:0,exact:false}
+  const pScore=place.score?Math.max(1,place.score-120):0
+  const bestScore=Math.max(direct.score,pScore)
+  const isExact=direct.score>=pScore?direct.exact:place.exact
+  if(bestScore>0){
+   if(isExact)exactCurated.push({s,score:bestScore})
+   else fuzzyCurated.push({s,score:bestScore})
   }
-  exactCurated.sort((a,b)=>b.score-a.score)
-  fuzzyCurated.sort((a,b)=>b.score-a.score)
  }
+ exactCurated.sort((a,b)=>b.score-a.score)
+ fuzzyCurated.sort((a,b)=>b.score-a.score)
  const curatedExact=exactCurated.map(x=>x.s)
  const taxa=results.filter(r=>!isVirus(r)&&!curatedExact.some(f=>f.latin===r.latin))
  const exactTaxa=taxa.filter(r=>!r.fuzzy)
  const fuzzyTaxa=taxa.filter(r=>r.fuzzy)
  const hasStrongExact=(curatedExact.length+exactTaxa.length)>=3
- const showFuzzyFeatured=term&&fuzzyCurated.length
+ const showFuzzyFeatured=fuzzyCurated.length
   ?(hasStrongExact?[]:(curatedExact.length?fuzzyCurated.filter(x=>x.score>=460).slice(0,3):fuzzyCurated.slice(0,6)))
   :[]
  const shownSet=new Set([...curatedExact,...showFuzzyFeatured.map(x=>x.s)].map(x=>x.latin))
  hits.innerHTML=''
- if(!term)row(hits,'Museum plates',museumList.length.toLocaleString('en-US')+' illustrated species',openMuseum,'↗').id='browsePlates'
+ const keyword=foldName(term)
+ if(keyword.length>=4&&['disjunctdistribution','disjunctdistributions','disjunction','distantrelatives','closerelatives','biogeography'].some(k=>k.startsWith(keyword)))
+  row(hits,'Disjunct distribution','Close relatives far apart · '+relativePairs.length+' pairs',()=>openDisjunction(),'↗').id='browsePairs'
+ const humanFirst=exactHumanNames.has(keyword)&&(!exactCurated.length||exactCurated[0].score<1000)
+ if(humanFirst)humanSearch(term)
  if(curatedExact.length){
-  hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(term?'Species':'Featured journeys')+'</div>')
-  for(const s of curatedExact)row(hits,title(s),s.latin,()=>choose(s),'↗')
+  hits.insertAdjacentHTML('beforeend','<div class="subhead">Species</div>')
+  for(const s of curatedExact)row(hits,title(s),speciesSubtitle(s),()=>choose(s),'↗')
  }
- if(term.length>=3)humanSearch(term)
+ if(!humanFirst&&term.length>=3)humanSearch(term)
  if(exactTaxa.length){
   if(hits.children.length>0)hits.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')
   for(const s of exactTaxa)row(hits,title(s),s.common?s.latin:s.line?.find(l=>l.rank==='family')?.latin,()=>choose(s),museumPortraits[s.id]?'Plate':'')
  }
  // Preserve keyboard ordering for all featured results. A group such as
  // pufferfish can have more illustrations than fit into 20 suggestions.
- if(results.length&&term.length>=3&&hits.querySelector('button.row')){
+ if(results.length&&!humanFirst&&term.length>=3&&hits.querySelector('button.row')){
   const word=foldName(term)
   const matches=word?paintedCatalog().filter(p=>matchesPlate(p,word)).length:0
   if(matches>=4){
@@ -408,7 +433,7 @@ function showHits(results=[]){
  }
  if(showFuzzyFeatured.length){
   hits.insertAdjacentHTML('beforeend','<div class="subhead">'+(curatedExact.length||exactTaxa.length?'Suggested':'Did you mean')+'</div>')
-  for(const {s} of showFuzzyFeatured)row(hits,title(s),s.latin,()=>choose(s),'↗')
+  for(const {s} of showFuzzyFeatured)row(hits,title(s),speciesSubtitle(s),()=>choose(s),'↗')
  }
  const shownFuzzyTaxa=fuzzyTaxa.filter(r=>!shownSet.has(r.latin))
  if(shownFuzzyTaxa.length){
@@ -426,17 +451,7 @@ function showHits(results=[]){
    for(const {item} of discMatches)row(hits,item.common,item.latin,()=>{query.value=item.latin;lookup();pendingSearch=item.latin},'→')
   }
  }
- if(!term&&typeof catalogDiscover!=='undefined'){
-  hits.insertAdjacentHTML('beforeend','<div class="subhead">Explore the catalog</div>')
-  for(const item of catalogDiscover){
-   row(hits,item.common,item.latin,()=>{query.value=item.latin;lookup();pendingSearch=item.latin},'→')
-  }
-  row(hits,'Surprise me','Jump to a curated species or lineage',()=>{
-   const pick=featured[Math.floor(Math.random()*featured.length)]
-   choose(pick)
-  },'🎲')
- }
- statusText.textContent=ready?(term&&!hits.querySelector('button')?'No results. Try another spelling or scientific name.':total.toLocaleString('en-US')+' species records · NCBI'):'Loading local index…'
+ statusText.textContent=ready?(!hits.querySelector('button')?'No results. Try another spelling or scientific name.':total.toLocaleString('en-US')+' species records · NCBI'):'Loading local index…'
  statusText.style.padding='8px';hits.append(statusText)
 }
 function lookup(keep=false){
@@ -488,12 +503,14 @@ $('save').onclick=()=>{
 }
 $('book').onclick=()=>{
  openPanel('Saved species',saved.length?'':'<p>Use the bookmark beside View evidence to save a species on this device.</p>')
- saved.forEach(s=>row(inside,title(s),s.latin,()=>choose(s)))
+ saved.forEach(s=>row(inside,title(s),speciesSubtitle(s),()=>choose(s)))
 }
 $('milestones').onclick=()=>{
  if(observing){setHistory(false);return}
  openPanel('Milestones','<p>'+esc(title(current))+' · Select a stop to move the globe.</p>')
- if(current.id)row(inside,'Species records','Browse distribution and fossil intervals',recordsPanel,'→')
+ if(hasRecords(current))row(inside,'Species records','Browse distribution and fossil intervals',recordsPanel,'→')
+ else if(mapAt(current))row(inside,'Map records',mapAt(current).key,recordsPanel,'→')
+ pairGuideRow()
  if(isHuman()){
   row(inside,'Human family','Compare overlapping branches',familyPanel,'→')
   fossilDirectoryButton(inside)
@@ -515,12 +532,28 @@ $('milestones').onclick=()=>{
  list()
 }
 $('layers').onclick=$('key').onclick=function layers(){
- openPanel('Map layers','<p>'+(age>1800?'Ancient land, volcanoes and atmosphere are illustrative.':age?'Continental fragments use the Müller et al. rotation model. Coastlines are modern outlines rotated to past positions. Terrain and colors are illustrative.':current.area||'No range mapped for this species.')+'</p>')
+ const pair=activePair()
+ const area=relativesByRef.has(current.ref)&&(!pair||!pairMode)
+  ?regional?'Hollow diamonds mark checklist regions for the selected species. A region can contain many individual sites.':'The gold circle marks an example region for the selected species.'
+  :mapAt(current)?.area||current.area
+ openPanel('Map layers','<p>'+(age>1800?'Ancient land, volcanoes and atmosphere are illustrative.':age?'Continental fragments use the Müller et al. rotation model. Coastlines are modern outlines rotated to past positions. Terrain and colors are illustrative.':esc(area||mapCaption(current,regional)))+'</p>')
+ if(pair&&!partner){
+  row(inside,'Show both relatives',pair.genus+' · '+pair.distance+' between markers',()=>{
+   pairMode=!mappedPair()
+   setFollowing(true)
+   update(age,sequence)
+   layers()
+  },mappedPair()?'On':'Off').id='togglePair'
+ }
  for(let [name,on,fn] of [['Ranges & fossil sites',ranges,()=>ranges=!ranges],['Cloud cover',clouds,()=>clouds=!clouds],['Latitude & longitude',grid,()=>grid=!grid],['Ancient landmass labels',typeof landLabels==='undefined'?true:landLabels,()=>{if(typeof landLabels!=='undefined')landLabels=!landLabels}]]){
   row(inside,name,'',()=>{fn();observing?showYear(year):update(age,sequence);layers()},on?'On':'Off')
  }
  if(typeof climateCardHTML==='function')inside.insertAdjacentHTML('beforeend',climateCardHTML(age))
- if(regional)row(inside,'Reporting areas',current.place,recordsPanel,'→')
+ pairGuideRow()
+ layerSwitch(inside,mapAt(current))
+ if(mapAt(current))row(inside,mapAt(current).key,current.place,recordsPanel,'→')
+ else if(current.mapError)row(inside,'Retry map records','Reconnect and load the atlas data',()=>choose(current),'→')
+ else if(regional)row(inside,'Reporting areas',current.place,recordsPanel,'→')
  locationDetails();populationControl(inside);if(age&&!isHuman())fossilPanel();else observationControl(inside)
 }
 const link=k=>'<a href="'+refs[k][1]+'" target="_blank" rel="noopener">'+refs[k][0]+' ↗</a>'
@@ -529,13 +562,15 @@ $('more').onclick=()=>{
  if(isVirus(current)){openPanel('Virus classification','<p>'+esc(desc)+'</p>'+link('ictv'));taxonomy();return}
  openPanel('Evidence','<div class="subhead">'+esc(stopDate(active)+' · '+name)+'</div>'+(id!=null?'<div class="art"></div><small>'+museumMedium(museumSources.get(id))+' · representative only</small>':'')+'<p>'+esc(desc)+'</p><p>'+link(source)+'</p>')
  if(id!=null)sprite(inside.querySelector('.art'),id)
+ if(!age)pairGuideRow()
  if(form[6])inside.insertAdjacentHTML('beforeend',museumNote(form))
+ if(!age&&mapAt(current))row(inside,'Explore map records',mapAt(current).key,recordsPanel,'→')
  if(typeof form[1]==='string')inside.insertAdjacentHTML('beforeend','<h3>'+esc(form[4])+'</h3><p>'+esc(form[3])+'</p>'+portraitCredit(form[1]))
  if(active[7]?.auto)inside.insertAdjacentHTML('beforeend','<p>'+pbdbLink(active[7].id)+' · '+esc(active[7].group)+' · '+esc(active[7].rank)+'</p>')
  if(current===redfoot&&a===19.1)inside.insertAdjacentHTML('beforeend','<p>'+link('tortoiseDNA')+'</p>')
  impactInfo();locationDetails()
  if(a&&steps.includes(active))row(inside,'Go to this milestone',active[7]?.auto?interval(active[7]):formatAge(a),()=>{panel.close();jump(a)},'→')
- inside.insertAdjacentHTML('beforeend','<h3>Geographic evidence</h3><p>'+esc(a?'A dated fossil or event does not establish a complete ancestral range. No ancestral boundary is drawn here.':current.area||'No range layer is available.')+'</p><h3>Population history</h3>')
+ inside.insertAdjacentHTML('beforeend','<h3>Geographic evidence</h3><p>'+esc(a?'A dated fossil or event does not establish a complete ancestral range. No ancestral boundary is drawn here.':current.area||mapCaption(current,regional))+'</p><h3>Population history</h3>')
  if(isHuman()){
  inside.lastElementChild.remove()
  humanDetails()
@@ -545,7 +580,9 @@ $('more').onclick=()=>{
  if(typeof climateCardHTML==='function')inside.insertAdjacentHTML('beforeend',climateCardHTML(age))
  row(inside,'Copy shareable link','Open this exact species and date anywhere',()=>copyShareLink(typeof partner!=='undefined'?partner:null,inside.lastElementChild.querySelector('span:last-child')),'Copy')
  populationControl(inside);observationControl(inside);if(!isHuman())fossilPanel()
- if(typeof clickableTaxonomyHTML==='function'){
+ if(current.plateKey||relativesByRef.has(current.ref)){
+  taxonomy()
+ }else if(typeof clickableTaxonomyHTML==='function'){
   inside.insertAdjacentHTML('beforeend','<h3>Classification</h3>'+clickableTaxonomyHTML(current)+'<small>Click any clade to search related species. Classification describes related groups, not individual ancestors.</small>')
   bindTaxonomyChips(inside)
  }else{
@@ -553,7 +590,11 @@ $('more').onclick=()=>{
  }
 }
 $('compare').onclick=()=>typeof openComparePicker==='function'?openComparePicker():null
-$('info').onclick=()=>openPanel('About Eon','<p>Flick the globe to spin it. Touch it again to stop. Scroll or pinch to zoom. Play a journey or select a milestone. The timeline expands recent time. Ga means billions of years ago and Ma means millions. Ka means thousands. The human timeline gives each recent record equal space. Search for Lucy, a species such as Homo erectus or a specimen number such as AL 288-1. Open Human family to compare fossil intervals, search the Smithsonian collection and visit dispersal sites.</p><h3>Reading the atlas</h3><p>Gold marks approximate regions. Ancient maps follow reconstructed continental fragments. The organism in the lower right follows the selected lineage. Select it to compare stages. A solid gold ring marks local evidence. A dashed ring follows the rock containing a record from a different time. A gold arrow points toward a site beyond the horizon. Automatic following pauses when you rotate the globe. The copper interval expands the Chicxulub impact and atmospheric recovery. Hollow diamonds identify reporting areas in plant and mammal checklists. Open Records to inspect catalog matches. Fossil age intervals are displayed at their midpoints. Shared ranks do not prove direct ancestry.</p><p>Generated illustrations show representative organisms and fossils. They are not specimen photographs.</p><h3>Local data · external references</h3>'+Object.keys(refs).map(k=>'<p>'+link(k)+'</p>').join(''))
+$('info').onclick=()=>{
+ openPanel('About Eon','<p>Flick the globe to spin it. Touch it again to stop. Scroll or pinch to zoom. Play a journey or select a milestone. The timeline expands recent time. Ga means billions of years ago and Ma means millions. Ka means thousands. The human timeline gives each recent record equal space. Search for Lucy, a species such as Homo erectus or a specimen number such as AL 288-1. Open Human family to compare fossil intervals, search the Smithsonian collection and visit dispersal sites.</p><h3>Reading the atlas</h3><p>Gold marks approximate regions. Ancient maps follow reconstructed continental fragments. The organism in the lower right follows the selected lineage. Select it to compare stages. A solid gold ring marks local evidence. A dashed ring follows the rock containing a record from a different time. A gold arrow points toward a site beyond the horizon. Automatic following pauses when you rotate the globe. The copper interval expands the Chicxulub impact and atmospheric recovery. Hollow diamonds identify reporting areas in plant and mammal checklists. Open Records to inspect catalog matches. Fossil age intervals are displayed at their midpoints. Shared ranks do not prove direct ancestry.</p><p>Generated illustrations show representative organisms and fossils. They are not specimen photographs.</p><h3>Local data · external references</h3>'+Object.keys(refs).map(k=>'<p>'+link(k)+'</p>').join(''))
+ const guide=row(inside,'Disjunct distribution','Compare close relatives across distant parts of the world',()=>openDisjunction(),'→')
+ inside.querySelector('h3').after(guide)
+}
 function resizeTicks(){
  const dWin=typeof dispersalWindow==='function'?dispersalWindow():null
  const tScale=dWin?dWin.deepScale:isHuman()?humanScale:1
@@ -610,9 +651,15 @@ function resizeTicks(){
 }
 window.addEventListener('resize',resizeTicks)
 resizeTicks();fit()
-const preview=location.pathname.endsWith('/Red-footed%20tortoise.html')
-const entry=new URLSearchParams(location.search||(preview?'species=redfoot&age=0.381492':''))
-choose(featured.find(s=>s.ref===entry.get('species')||(s===human&&entry.get('species')==='human'))||featured[0])
+const previewEntries=new Map([
+ ['Red-footed%20tortoise.html','species=redfoot&age=0.381492'],
+ ['Dolloff%20cave%20spider.html','species=dolloff'],
+ ['Disjunct%20distribution.html','view=disjunction']
+])
+const entry=new URLSearchParams(location.search||previewEntries.get(location.pathname.split('/').at(-1)))
+const requested=foldName(entry.get('species')||(!entry.has('taxon')?entry.get('q'):''))
+const initialSpecies=requested&&featured.find(s=>[s.ref,s.common,s.latin,...featuredSynonyms(s)].some(n=>n&&foldName(n)===requested))
+choose(initialSpecies||(entry.get('view')==='disjunction'?relativesByRef.get('dolloff').members[0]:featured[0]))
 if(+entry.get('age')>0)jump(+entry.get('age'))
 if(entry.has('phase')&&Number.isFinite(+entry.get('phase'))){
  const phase=Math.max(0,Math.min(phaseEnd,+entry.get('phase')))
@@ -620,6 +667,7 @@ if(entry.has('phase')&&Number.isFinite(+entry.get('phase'))){
 }
 if(isHuman()&&entry.get('view')==='family')familyPanel()
 if(isHuman()&&entry.get('view')==='fossils')fossilDirectory((entry.get('filter')||'').slice(0,120))
+if(entry.get('view')==='disjunction')openDisjunction(initialSpecies&&relativesByRef.get(current.ref))
 snapView()
 if(entry.get('view')==='population'&&populationData()){
  setHistory('population')
@@ -632,7 +680,7 @@ function onDeepLinkReady(){
  if(entry.get('view')==='museum'){
   openMuseum((entry.get('filter')||'').slice(0,120))
  }else if(q&&taxId){
-  db.postMessage({q,channel:'deeplink'})
+  db.postMessage({q,channel:'deeplink',taxon:Number(taxId)})
  }else if(entry.get('compare')){
   const cmp=entry.get('compare')
   const f=featured.find(x=>x.ref===cmp||String(x.id)===cmp||x.latin.toLowerCase()===cmp.toLowerCase())

@@ -4,9 +4,12 @@
 import {readFileSync,writeFileSync,readdirSync,unlinkSync,renameSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const directory='assets/museum/paintings/'
-const serialize=(id,encoded)=>'museumLocal['+id+']="'+encoded+'";\n'
+// Numeric NCBI IDs and the six-digit WSC species LSIDs are separate namespaces.
+export const paintingKey=/^(?:[1-9]\d{0,6}|wsc[1-9]\d{0,5})$/
+export const paintingTile=key=>key.startsWith('wsc')?20000000+Number(key.slice(3)):10000000+Number(key)
+const serialize=(id,encoded)=>'museumLocal['+(id.startsWith('wsc')?JSON.stringify(id):id)+']="'+encoded+'";\n'
 function validate(id,bytes){
- assert.ok(/^[1-9]\d{0,6}$/.test(id)&&bytes.toString('ascii',0,4)==='RIFF'&&
+ assert.ok(paintingKey.test(id)&&bytes.toString('ascii',0,4)==='RIFF'&&
   bytes.readUInt32LE(4)+8===bytes.length&&bytes.toString('ascii',8,12)==='WEBP','Bad WebP '+id)
 }
 export function readPaintings(){
@@ -15,7 +18,7 @@ export function readPaintings(){
   if(file.startsWith('.'))continue
   const key=file.split('.')[0]
   const text=readFileSync(directory+file,'utf8')
-  const bytes=Buffer.from(text.split('"')[1]||'','base64')
+  const bytes=Buffer.from(text.split('"').at(-2)||'','base64')
   const encoded=bytes.toString('base64')
   validate(key,bytes)
   assert.ok(file===key+'.js'&&text===serialize(key,encoded),'Malformed painting '+file)

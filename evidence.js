@@ -9,7 +9,16 @@ async function loadSites(species){
  const id=++loadNumber
  evidence=[]
  if(isVirus(species))return
- if(species.id)return loadJourney(species,id)
+ $('records').title=''
+ if(hasRecords(species))return loadJourney(species,id)
+ if(species.ref==='gecko'&&!mapAt(species)){
+  // Fetch just this shard. The authored route, camera and observations
+  // stay usable even when the optional range layer is still downloading.
+  speciesMap(species).then(record=>{
+   if(id!==loadNumber||current!==species||!record)return
+   applyMap(species,record);$('records').hidden=false;routeForSpecies();track();paint()
+  }).catch(()=>{})
+ }
  const entries=siteGroups[species.ref]||species.line?.filter(t=>['genus','family','order'].includes(t.rank)).map(t=>[t.latin,t.rank,t.id])||[]
  const loaded=await Promise.all(entries.map(async ([name,rank,taxId])=>{
     let chunk=fossils[name.slice(0,2)]
@@ -34,10 +43,10 @@ function refreshSites(){
  }
  track()
  if(inspected)visibleSites=[]
- if(current.id&&focusSite?.auto&&covers(focusSite,age)&&siteGroup!==focusSite.group)visibleSites=[]
+ if(hasRecords(current)&&focusSite?.auto&&covers(focusSite,age)&&siteGroup!==focusSite.group)visibleSites=[]
 }
 function fossilPanel(){
- if(current.id){
+ if(hasRecords(current)){
   if(!isVirus(current))row(inside,'Species records','Browse fossils, distribution and classification',recordsPanel,'→')
   return
  }

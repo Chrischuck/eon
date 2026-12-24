@@ -181,12 +181,12 @@ function database(){
     }
     // Gallery cards supply a full scientific name and a numeric taxon.
     // Read that exact row in the loaded shard, bypassing ranked suggestions.
-    if(channel==='museum'){
+    if(channel==='museum'||channel==='deeplink'){
       const id=Number.isInteger(msg.taxon)&&localId(msg.taxon)
       const r=id&&rank[id]===1&&readSpecies(id)
       const hits=[]
       if(r&&r.cellular&&!r.viral&&!r.synthetic&&r.latin===q){delete r.rawParts;hits.push(r)}
-      postMessage({q,channel,hits});return
+      if(channel==='museum'||hits.length){postMessage({q,channel,hits});return}
     }
     const query=new TextEncoder().encode(key.slice(0,100))
     buf.set(query,2048)
@@ -342,6 +342,7 @@ function database(){
 function museumSearchNames(portraits){
  const names={}
  for(const [id,[tile,latin,display,,aliases=[]]] of Object.entries(portraits)){
+  if(id.startsWith('wsc'))continue
   const label=display!==latin?display:''
   if(label||aliases.length)names[id]=[label,...aliases]
  }

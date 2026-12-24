@@ -3,13 +3,15 @@
   "noFossils": 841206,
   "family": 983280,
   "either": 1896235,
-  "closeOrMapped": 1347366,
+  "closeOrMapped": 1351010,
   "kew": 316143,
-  "both": 322120,
+  "both": 332544,
   "class": 240327,
   "order": 393541,
   "genus": 273945,
   "species": 5096,
-  "mdd": 6023,
+  "vert": 34,
+  "ioc": 10341,
+  "mdd": 6072,
   "viral": 103421
 }

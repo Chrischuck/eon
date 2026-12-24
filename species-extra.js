@@ -473,7 +473,7 @@ events.push(
  [8,'Desert pupfish basins','Neogene Southwest rivers','As arid basins expanded across the American Southwest, Cyprinodon pupfishes radiated among connected rivers and intermittent Ice Age lakes.','pupfish',192,'Cyprinodon']
 )
 
-// Add curated local species for empty-search catalog discovery.
+// Additional catalog names for spelling suggestions.
 const catalogDiscover=[
  {latin:'Latimeria chalumnae',common:'Coelacanth',id:7897},
  {latin:'Limulus polyphemus',common:'Horseshoe crab',id:6850},

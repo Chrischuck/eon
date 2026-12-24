@@ -1,9 +1,9 @@
 // One transparent, square illustration (or an evenly spaced square atlas).
-// Write each painting under its stable NCBI ID. No changes to older tile numbers.
+// Write each painting under its stable ID. No changes to older tile numbers.
 import {readFileSync} from 'node:fs'
 import {taxonomy} from './taxonomy.mjs'
 import {runInNewContext} from 'node:vm'
-import {appendPaintings,readPaintings} from './museum-art.mjs'
+import {appendPaintings,paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
 
@@ -68,7 +68,7 @@ export async function encodeSheet(file,ids,onIssue){
  const output=[]
  for(const [i,id] of ids.entries()){
   if(id==='-')continue
-  assert.match(id,/^[1-9]\d{0,6}$/)
+  assert.match(id,paintingKey)
   const x=i%n,y=Math.floor(i/n),pad=Math.round(unit*.12)
   if(!cellBackground(pixels,width,Math.round(unit*x),Math.round(unit*y),Math.round(unit*(x+1)),Math.round(unit*(y+1)))){
    if(onIssue){onIssue(id,'Background extends into the margin');continue}
@@ -133,12 +133,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   for(const row of rows){
    if(row==='-')continue
    const [key,latin,name,...rest]=row.split('\t')
-   const id=Number(key)
-   assert.ok(/^[1-9]\d{0,6}$/.test(key)&&ranks[id]===1&&path(id).includes(131567)&&label(id)===latin,
+   assert.match(key,paintingKey)
+   const id=Number(key),registered=paintings[key]
+   // For supplemental plates the reviewed registry supplies the identity.
+   // New bulk imports still require a matching NCBI species.
+   assert.ok(check&&key.startsWith('wsc')||ranks[id]===1&&path(id).includes(131567)&&label(id)===latin,
     'Invalid species ID or scientific name: '+row)
    assert.ok(!rest.length&&name&&name.length<=80&&!/[<>]/.test(name),'Invalid display name: '+row)
-   const registered=paintings[id]
-   if(check)assert.ok(registered&&registered[0]===10000000+id&&registered[1]===latin&&registered[2]===name,
+   if(check)assert.ok(registered&&registered[0]===paintingTile(key)&&registered[1]===latin&&registered[2]===name,
     'Painting metadata differs from museum index: '+row)
    else assert.ok(!registered,'Already illustrated: '+row)
   }

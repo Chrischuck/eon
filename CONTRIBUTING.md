@@ -11,6 +11,8 @@ A useful contribution can be as small as a corrected date or a clearer label. Re
 
 Search existing issues by scientific name first. If someone has already raised your point, add evidence to that discussion.
 
+To improve a location, [check the map guide](docs/geography.md#improve-one-species). A published site can replace a much broader example. Include the scientific name and the source’s geographic precision, and keep sensitive localities coarse.
+
 ## What helps a reviewer
 
 1. **Identify the organism.** Give its scientific name, common name if available, and a stable identifier such as an NCBI taxon ID or GBIF key. Mention synonyms if they matter.

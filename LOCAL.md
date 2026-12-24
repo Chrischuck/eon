@@ -2,7 +2,11 @@
 
 Open **index.html** or build **Eon.html** with `node tools/package.mjs` and open it in a modern browser with WebGL 2, WebAssembly, workers and gzip decompression. The single file contains the map, search engine, local data and illustrations. Open **walkthrough.html** beside the project files for guided leopard gecko, Asian longhorned tick and human journeys. Generate **previews/Chicxulub.mp4** with the movie tool below.
 
-After packaging, open **previews/Red-footed tortoise.html** for a second entry into the same atlas at 381,492 years ago. The two HTML files share disk space in this workspace. Each can also be copied on its own. The standalone file grows with the painting collection. All source links are optional and require a connection.
+After packaging, the files in **previews** open the same portable atlas at different starting points. **Dolloff cave spider.html** compares California and the Italian Alps. **Disjunct distribution.html** opens the illustrated guide. **Red-footed tortoise.html** starts at 381,492 years ago. These files share disk space in this workspace. Each can also be copied on its own. All source links are optional and require a connection.
+
+Open **Disjunct distribution** from the search menu or **Compare**. At the present day, choose a species name on the globe to switch relatives or open its case study. **Map layers → Show both relatives** switches between the comparison and the selected species alone. For plants, **Records** also offers individual checklist regions. The crosshair restores the comparison. Moving back in time removes the modern pair.
+
+For direct links, use `?view=disjunction` for the guide, `?species=dolloff` for the globe, or `?species=dolloff&view=disjunction` for its case study. [relatives.js](relatives.js) holds the regions, sources and catalog paths. [disjunction.js](disjunction.js) draws the comparison and illustrated lessons. [Source notes](docs/sources.md#disjunct-distributions) explain which records come from outside the NCBI snapshot.
 
 **Start** sets the playback point and jumps there immediately. The automatic option starts animal journeys at the [Cambrian boundary](https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf), 538.8 Ma. This highlights the [diversification of animal body plans](https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins). Other cellular lineages start at the full viewing boundary. Choose Full history, Ediacaran, Cambrian radiation or Chicxulub and recovery to override it. Scrubbing always reaches the full history. The app stores the preference locally when the browser permits it.
 
@@ -40,9 +44,11 @@ The figures in `coverage.json` measure candidate links available in the compiled
 | No fossil match | 841,206 |
 | Viral taxonomy only | 103,421 |
 
-The regional index covers 316,143 vascular plants from [Kew WCVP 16](https://doi.org/10.34885/egs6-cp24) and 6,023 mammals from [MDD 2.5](https://doi.org/10.5281/zenodo.21654811). Rows match a unique scientific name and family within the appropriate lineage. Hollow diamonds use points within [TDWG botanical regions](https://github.com/tdwg/wgsrpd) or [Natural Earth countries](https://www.naturalearthdata.com/). Blue marks introduced plant records. Regional reporting establishes neither precise occupancy nor historical movement.
+The regional index covers 316,143 vascular plants from [Kew WCVP 16](https://doi.org/10.34885/egs6-cp24) and 6,072 mammals from [MDD 2.5](https://doi.org/10.5281/zenodo.21654811). The same index holds 10,341 IOC bird records and 34 additional vertebrates. Scientific names are matched within their lineage. Selected mammal genera with different family assignments in MDD and NCBI require agreement at order and a unique matching mammal species. Hollow diamonds use points within [TDWG botanical regions](https://github.com/tdwg/wgsrpd) or [Natural Earth countries](https://www.naturalearthdata.com/). Blue marks introduced plant records. Regional reporting establishes neither precise occupancy nor historical movement.
 
-In total 1,896,235 entries have a regional link or a fossil match through class. Of those, 1,347,366 have regional information or a family-level or closer fossil match. Most matches describe relatives. The atlas does not generate population estimates from these data.
+In total 1,896,235 entries have a regional link or a fossil match through class. Of those, 1,351,010 have regional information or a family-level or closer fossil match. Most matches describe relatives. The atlas does not generate population estimates from these data.
+
+The separate [geography report](map-coverage.json) covers every searchable cellular entry, including the species in the regional index above. It separates species-level evidence, barcode clusters, provisional specimen labels, historical ranges, name links and records from relatives. Open **Records** for the evidence behind a marker. The [map guide](docs/geography.md) explains how to verify a location and rebuild these indexes.
 
 ## Reading the data
 
@@ -71,6 +77,9 @@ python3 tools/fossil_records.py
 python3 tools/compile_fossils.py
 python3 tools/compile_ranges.py
 python3 tools/coverage.py
+# With the local map inputs described in docs/geography.md
+python3 tools/map-index.py sources/studio/geo --birds sources/studio/huashu/data/species.json
+node tools/map-audit.mjs --plates
 python3 tools/observations.py
 node tools/geometry.mjs
 node tools/earth-tiles.mjs
@@ -78,13 +87,14 @@ node tools/build.mjs
 node tools/package.mjs
 ```
 
-Inputs include `pbdb.zip`, `stages.csv`, plate rotations, static polygons, `wcvp.zip`, `MDD.zip`, `level3.geojson`, `countries50.geojson`, GBIF tiles and NASA’s `bmng.jpg`. The earth tile builder includes the original raster URL. The index uses 512 compressed buckets per dataset. Choosing a species inflates only the buckets needed for that selection. The app discards results from superseded selections and limits the decoded bucket cache to 24 entries.
+Inputs include `pbdb.zip`, `stages.csv`, plate rotations, static polygons, `wcvp.zip`, `MDD.zip`, `level3.geojson`, `countries50.geojson`, GBIF tiles and NASA’s `bmng.jpg`. The earth tile builder includes the original raster URL. Fossil and regional indexes use 512 compressed buckets each. The geography index uses 1,024, including a small directory in bucket zero. Choosing a species inflates only the buckets needed for that selection. The app discards results from superseded selections and limits the decoded bucket cache to 24 entries.
 
 Run the following tests offline with the installed Playwright Chromium browser.
 
 ```sh
 node tools/portrait-audit.mjs
 node tools/museum-test.mjs
+node tools/disjunction-test.mjs
 node tools/spin-test.mjs
 node tools/catalog-test.mjs 'previews/Red-footed tortoise.html'
 node tools/morph-test.mjs Eon.html

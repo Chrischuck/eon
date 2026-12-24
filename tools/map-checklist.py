@@ -1,0 +1,260 @@
+"""Match accepted species to the 2026 Catalogue of Life Base release.
+
+Uses Distribution.tsv and the published country of a name-bearing type.
+The country of a type is deliberately weaker evidence than a distribution.
+No specimen coordinates, collector names or specimen notes are exported.
+"""
+import argparse
+from collections import Counter
+from functools import lru_cache
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile
+
+import journey_catalog as c
+
+CHECKSUM = '78f7894175652561d36b72a56a0bbeeda3c85d78309f9db5f2f39eb136a8dc82'
+KINGDOMS = {33208: b'Animalia', 33090: b'Plantae', 4751: b'Fungi',
+            2: b'Bacteria', 2157: b'Archaea'}
+REJECT = re.compile(r'\b(?:except|extinct|introduced|uncertain|possibly|cultivated|'
+                    r'escaped|probably|formerly|doubtful|fossil|captivity)\b|[?]', re.I)
+
+
+def metadata(z):
+    """Credit the underlying checklist where specified. Skip unspecified rights."""
+    sources = {}
+    for name in z.namelist():
+        if not re.fullmatch(r'source/\d+.yaml', name):
+            continue
+        fields = dict(re.findall('^(key|title|versionDoi|doi|license): (.+)$',
+                                 z.read(name).decode(), re.M))
+        if fields.get('license') not in ('cc by', 'cc0'):
+            continue
+        doi = fields.get('versionDoi', fields.get('doi'))
+        key = int(fields['key'])
+        assert name == f'source/{key}.yaml'
+        label = fields['title'].strip('"\' ')
+        assert len(label) > 1 and not re.search(r'[\t<>]', label), (key, label)
+        url = 'https://doi.org/' + doi if doi else 'https://www.checklistbank.org/dataset/' + str(key)
+        assert not re.search(r'["<>\s]', url)
+        sources[key] = [label, url, fields['license'].upper()]
+    return sources
+
+
+def columns(stream, expected):
+    header = next(stream).decode('utf-8-sig').rstrip('\n\r').split('\t')
+    assert [header[i] for i in expected] == ['col:' + name for name in expected.values()]
+    return len(header)
+
+
+def match(z):
+    """Unique binomial, family and kingdom on both sides. Exclude extinct taxa."""
+    c.load()
+    names = {}
+    latin = re.compile('[A-Z][a-z-]+ [a-z][a-z-]+')
+    for tid, rank in enumerate(c.ranks):
+        if rank != 1:
+            continue
+        label = c.name(tid)
+        if not latin.fullmatch(label):
+            continue
+        lineage = c.ancestors(tid)
+        kingdom = next((KINGDOMS[k] for k in lineage if k in KINGDOMS), None)
+        family = next((i for i in lineage if c.ranks[i] == 3), None)
+        if not family or not kingdom:
+            continue
+        key = (label.encode(), c.name(family).encode(), kingdom)
+        names[key] = tid if key not in names else None
+    print('Eligible names', len(names), flush=True)
+    c.ancestors.cache_clear()
+    wanted = {}
+    with z.open('NameUsage.tsv') as stream:
+        size = columns(stream, {0: 'ID', 6: 'status', 7: 'scientificName', 9: 'rank', 10: 'notho',
+                                13: 'genericName', 14: 'infragenericEpithet', 15: 'specificEpithet',
+                                16: 'infraspecificEpithet', 46: 'extinct', 57: 'family', 65: 'kingdom'})
+        for line in stream:
+            row = line.rstrip(b'\r\n').split(b'\t')
+            if len(row) != size or row[6] != b'accepted' or row[9] != b'species':
+                continue
+            if row[10] or row[16] or row[46] not in (b'', b'false'):
+                continue
+            name = row[13] + b' ' + row[15]
+            if row[7] != name and row[7] != row[13] + b' (' + row[14] + b') ' + row[15]:
+                continue
+            tid = names.get((name, row[57], row[65]))
+            if not tid or not re.fullmatch(b'[A-Z0-9]{2,12}', row[0]):
+                continue
+            wanted[tid] = row[0] if tid not in wanted else None
+    result = {value: key for key, value in wanted.items() if value}
+    print('Unambiguous matches', len(result), flush=True)
+    return result
+
+
+def area_lookup():
+    regions = json.loads(Path('regions.js').read_text().split('=', 1)[1].strip()[:-1])
+    places = {r[0].casefold(): i for i, r in enumerate(regions)}
+    level3 = {row[3]: i for i, row in enumerate(regions[:369])}
+    world = json.loads(Path('sources/countries50.geojson').read_text())['features']
+    iso = {}
+    for i, country in enumerate(world, 369):
+        p = country['properties']
+        assert p['NAME_EN'] == regions[i][0]
+        code = p['ISO_A2']
+        if code == '-99' and p['NAME_EN'] in ('France', 'Norway', 'Kosovo'):
+            code = p['ISO_A2_EH']
+        if re.fullmatch('[A-Z]{2}', code):
+            assert code not in iso
+            iso[code] = i
+    for key, name in {'GF': 'French Guiana', 'RE': 'Réunion', 'CX': 'Christmas I.'}.items():
+        if name.casefold() in places:
+            iso.setdefault(key, places[name.casefold()])
+    iso.update({'SJ': 'Svalbard and Jan Mayen', 'BQ': 'Bonaire, Sint Eustatius, and Saba'})
+    for key in ('Georgia', 'Congo', 'Victoria', 'New York', 'Washington'):
+        places.pop(key.casefold(), None)
+    for key in json.loads(Path('assets/geography/areas.json').read_text()):
+        places.setdefault(key.casefold(), key)
+    for name, code in {'United States': 'US', 'USA': 'US', 'China': 'CN', 'UK': 'GB',
+                       'Vietnam': 'VN', 'Czechia': 'CZ', 'Russian Federation': 'RU',
+                       'Democratic Republic of Congo': 'CD', 'Bahamas': 'BS', 'Cape Verde': 'CV'}.items():
+        places[name.casefold()] = iso[code]
+
+    aliases = {
+        'Europe & Northern Asia (excluding China)': 'Europe and northern Asia outside China',
+        'Westpalaearctic': 'Western Palearctic', 'Eastpalaearctic': 'Eastern Palearctic',
+        'West Palearctic': 'Western Palearctic', 'East Palearctic': 'Eastern Palearctic',
+        'Palaearctic': 'Palearctic', 'Neotropic': 'Neotropics', 'Oriental': 'Indomalaya',
+        'Neotropical': 'Neotropics', 'East Pacific': 'Eastern Pacific Ocean',
+        'West Pacific': 'Western Pacific Ocean', 'TWN': 'Taiwan', 'Sicily': 'Sicilia',
+        'D. R. Congo [Zaire]': 'Democratic Republic of the Congo', "Primor'ye": 'Primorye',
+        'Bosnia-Herzegovina': 'Bosnia and Herzegovina', 'ESP-00 (Canary Is. aggregation)': 'Canary Is.',
+        'Afrotropic': 'Afrotropics', 'Rep. South Africa': 'South Africa',
+        'W-Cape Prov.': 'Western Cape', 'E-Cape Prov.': 'Eastern Cape',
+        'South-East Asia': 'Southeast Asia', 'South East Asia': 'Southeast Asia',
+        'DR Congo': 'Democratic Republic of the Congo', 'Zaire': 'Democratic Republic of the Congo',
+        'NE-Brazil': 'Brazil Northeast', 'SE-Brazil': 'Brazil Southeast', 'N-Brazil': 'Brazil North',
+        'S-Brazil': 'Brazil South', 'WC-Brazil': 'Brazil West-Central',
+        'Irian Jaya': 'Papua, western New Guinea', 'West Indian Ocean': 'Indian Ocean, western basin',
+        'Western Indian Ocean': 'Indian Ocean, western basin', 'W. Indian Ocean': 'Indian Ocean, western basin',
+        'Java': 'Jawa', 'Sumatra': 'Sumatera', 'South Asia': 'Southern Asia', 'West Africa': 'Western Africa'
+    }
+    for name, target in aliases.items():
+        places[name.casefold()] = places[target.casefold()]
+
+    @lru_cache(maxsize=75000)
+    def get(kind, key, area):
+        if kind == b'iso':
+            region = iso.get(key.decode())
+            return () if region is None else (region,)
+        if kind == b'tdwg':
+            # Use the parent TDWG botanical territory for level 4 codes.
+            region = level3.get(key.decode().split('-')[0])
+            return () if region is None else (region,)
+        if kind not in (b'text', b'mrgid'):
+            return ()
+        text = area.decode().strip()
+        if text.casefold() in places:
+            return (places[text.casefold()],)
+        if REJECT.search(text):
+            return ()
+        # Only whole geographic names. An expression such as "Australia
+        # (Queensland)" can specify a smaller area within a known parent.
+        # Keep commas within parentheses out of the top-level split.
+        result = []
+        for part in re.split(r'[,;|](?![^()]*\))', text):
+            label = part.strip().casefold()
+            if label in places:
+                result.append(places[label])
+                continue
+            match = re.fullmatch(r'([^()]+?)\s*\(([^()]+)\)', label)
+            if match and match[1] in places:
+                # Parentheses also contain historic names and ambiguous
+                # subunits. Keep only the unambiguous parent geography.
+                result.append(places[match[1]])
+        return tuple(dict.fromkeys(result))
+
+    return get
+
+
+def records(z, matched, sources):
+    lookup = area_lookup()
+    result, skipped, uses = {}, Counter(), Counter()
+    for types in [False, True]:
+        fn = 'TypeMaterial.tsv' if types else 'Distribution.tsv'
+        with z.open(fn) as stream:
+            size = columns(stream, {1: 'nameID', 2: 'sourceID', 4: 'status', 7: 'country'} if types else
+                           {0: 'taxonID', 1: 'sourceID', 2: 'areaID', 3: 'area', 4: 'gazetteer',
+                            5: 'establishmentMeans', 6: 'degreeOfEstablishment', 8: 'threatStatus'})
+            for line in stream:
+                row = line.rstrip(b'\r\n').split(b'\t')
+                if len(row) != size:
+                    continue
+                key = row[1 if types else 0]
+                tid = matched.get(key)
+                if not tid:
+                    continue
+                source = int(row[2 if types else 1] or 0)
+                if source and source not in sources:
+                    continue
+                if types:
+                    if tid in result or not row[7] or row[4] not in (b'holotype', b'lectotype', b'neotype', b'type'):
+                        continue
+                    areas = lookup(b'iso', row[7], b'')
+                    flag = 3
+                else:
+                    if row[5] == b'uncertain' or row[6] == b'cultivated' or row[8]:
+                        continue
+                    flag = 2 if row[5] == b'introduced' else 1 if row[5] == b'native' else 0
+                    areas = lookup(row[4], row[2], row[3])
+                    if not areas:
+                        skipped[row[3][:120]] += 1
+                if not areas:
+                    continue
+                group = result.setdefault(tid, (key.decode(), {}))[1]
+                for area in areas:
+                    existing = group.get(area)
+                    if not existing or existing[0] == 0 and flag:
+                        group[area] = (flag, source)
+                        uses[source] += 1
+        print(fn, len(result), 'species', flush=True)
+    print('Most frequent unmatched terms', skipped.most_common(25), flush=True)
+    return result, {k: sources[k] for k in sorted(uses) if k}
+
+
+def write(directory, rows, sources):
+    output = directory / 'col.tsv.gz'
+    temp = output.with_suffix('.part')
+    with temp.open('wb') as out, gzip.GzipFile(filename='', fileobj=out, mode='wb', compresslevel=6, mtime=0) as f:
+        for tid, (code, records) in sorted(rows.items()):
+            regions = [[i, *v] for i, v in records.items()]
+            regions.sort(key=lambda p: ([1, 0, 2, 3][p[1]], str(p[0])))
+            record = json.dumps(['catalogue', code, regions[:12]], separators=(',', ':'))
+            f.write(f'{tid}\t{record}\n'.encode())
+    temp.replace(output)
+    (directory / 'col-sources.json').write_text(json.dumps(sources, ensure_ascii=False))
+    print(output, 'from', len(sources), 'contributing datasets', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('--archive', type=Path)
+    args = parser.parse_args()
+    path = args.archive or args.directory / 'col-2026.zip'
+    digest = hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(1024*1024), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != CHECKSUM:
+        raise ValueError('Expected Catalogue of Life 2026 Base, ChecklistBank 317052')
+    with ZipFile(path) as z:
+        sources = metadata(z)
+        matched = match(z)
+        rows, used = records(z, matched, sources)
+        write(args.directory, rows, used)
+
+
+if __name__ == '__main__':
+    main()

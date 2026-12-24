@@ -1,19 +1,21 @@
-// Optional build-time download from public CC BY 4.0 and CC0 collections.
+// Optional build-time download from open illustration collections.
 // Run explicitly. One connection, bounded responses, paced requests. Cache
 // complete files across runs and stop on a rate limit or denied access.
 import fs from 'node:fs'
 import path from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {floraImage} from './museum-flora.mjs'
 import {matches} from './museum-match.mjs'
 import assert from 'node:assert/strict'
 
 const [, ,album,dir,limitArg]=process.argv
 const locations={
+ flora:['','','metadata.json',''],
  sea:['https://seaalbum.com/','search.json','catalog.json','img/s/'],
  arcadia:['https://arcadia-science.github.io/organism-illustration-library/','','index.html','previews/']
 }
 const limit=Number(limitArg??Infinity)
-assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia cache-folder [limit]')
+assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora cache-folder [limit]')
 fs.mkdirSync(dir,{recursive:true})
 const [site,index,metadata,images]=locations[album]
 let next=0
@@ -42,6 +44,7 @@ async function get(url,file){
    }
    const bytes=Buffer.concat(chunks)
    if(catalog)assert.ok(album==='arcadia'?bytes.includes('application/ld+json'):Array.isArray(JSON.parse(bytes)))
+   else if(album==='flora')assert.ok(bytes.readUInt16BE(0)===0xffd8&&bytes.readUInt16BE(size-2)===0xffd9,'Invalid scan '+file)
    else assert.ok(bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)+8===size)
    const tmp=target+'.'+process.pid+'.tmp'
    fs.writeFileSync(tmp,bytes,{flag:'wx'})
@@ -54,12 +57,14 @@ async function get(url,file){
   }
  }
 }
-await get(index,metadata)
+if(album==='flora')assert.ok(fs.existsSync(path.join(dir,metadata)),'Prepare the index with python3 tools/museum-flora.py first')
+else await get(index,metadata)
 const {rows,reasons}=matches(album,dir)
 console.log(rows.length,'eligible',reasons)
 let count=0
-for(const {file} of rows){
- if(await get(images+file,file)){
+for(const {file,slug} of rows){
+ const url=album==='flora'?floraImage(slug.split('-')[0]):images+file
+ if(await get(url,file)){
   count++
   if(count%50===0||count===1)console.log('Cached',count,file)
   if(count>=limit)break

@@ -4,9 +4,16 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {checkPlantProof} from './museum-flora.mjs'
 
-export const albums=['bird','arcadia','sea']
+export const albums=['bird','arcadia','sea','flora']
 export function checkSlug(album,slug){
+ if(album==='flora'){
+  assert.match(slug,/^s?\d{4}-(?:17[6-9]\d|18[0-8]\d)$/)
+  const [plate,year]=slug.split('-'),n=Number(plate.slice(-4))
+  assert.ok(n&&n<=(plate.startsWith('s')?180:3060)&&+year>=1761&&+year<=1883)
+  return
+ }
  // Sea Album preserves an optional parenthesized subgenus in its URLs.
  if(album==='sea'&&/^[a-z]+-\([a-z]+\)-[a-z][a-z-]*$/.test(slug))return
  assert.match(slug,/^(?:[a-z0-9]+(?:-[a-z0-9]+)*|-)$/)
@@ -69,6 +76,18 @@ export function albumIndex(album){
   assert.match(hash,/^[a-f0-9]{64}$/)
   rows.set(+id,{album,id:+id,latin,display,slug,hash})
  }
+ if(album==='flora'){
+  const checked=new Set(),plates=new Set()
+  for(const line of fs.readFileSync(root+'/flora/records.tsv','utf8').trimEnd().split(/\r?\n/)){
+   const [id,slug,...proof]=line.split('\t')
+   const row=rows.get(+id),plate=slug.split('-')[0]
+   assert.ok(row&&row.slug===slug&&String(row.id)===id&&!checked.has(row.id)&&!plates.has(plate),'Mismatched plant sheet '+id)
+   row.proof=proof
+   checkPlantProof(row)
+   checked.add(row.id);plates.add(plate)
+  }
+  assert.equal(checked.size,rows.size,'Missing plant identifications')
+ }
  return rows
 }
 export function *readPacks(){
@@ -77,7 +96,7 @@ export function *readPacks(){
   const dir=root+'/'+album
   if(!fs.existsSync(dir))continue
   const pending=albumIndex(album)
-  const files=fs.readdirSync(dir).filter(f=>!f.startsWith('.')&&f!=='manifest.tsv').sort()
+  const files=fs.readdirSync(dir).filter(f=>!f.startsWith('.')&&f!=='manifest.tsv'&&!(album==='flora'&&f==='records.tsv')).sort()
   for(const file of files){
    const bucket=parseInt(file,10)
    assert.ok(bucket>=0&&bucket<128&&file===bucket+'.js','Unexpected pack '+file)

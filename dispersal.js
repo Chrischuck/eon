@@ -800,6 +800,8 @@ function buildIslandDispersal(species,record){
 const dispersalById={34854:'polrat',176946:'python',8386:'canetoad',44386:'tick',187135:'dodo',13037:'monarch',50047:'redfoot',7160:'mosquito',10117:'blackrat',7460:'honeybee',115943:'achatinella',8450:'seycaecilian',356330:'seyfrog',233488:'happyface',51208:'mariguana',9447:'lemur',61221:'komodo',9516:'capuchin',48883:'darwinsfinch',3149790:'iiwi',9837:'camel',9321:'kangaroo',8822:'kiwi',66189:'galapagostortoise',8508:'tuatara',69109:'baobab',156760:'galpeng',69136:'pupfish'}
 function activeDispersal(s=current){
  if(!s||isVirus(s)||isHuman())return null
+ // A native-range disjunction cannot be dated from introduced checklist rows.
+ if(relativesByRef.has(s.ref))return null
  const key=dispersals[s.ref]?s.ref:dispersalById[s.id]
  if(key&&dispersals[key])return dispersals[key]
  if(s===current&&regional&&regional[2]?.length&&regional[3]?.length)return buildRegionalDispersal(s,regional)
@@ -860,6 +862,9 @@ function dispersalZoomFor(leg){
 
 // Compute continuous camera aim + automatic zoom-in along the dispersal path
 function dispersalCamera(a=age){
+ // A historic introduction can end far from the native distribution.
+ // Return Follow to the species map when playback reaches the present.
+ if(a===0&&!current.extinct&&current.aim)return null
  const win=inDispersalWindow(a)
  if(!win)return null
  const d=win.d,yr=dispersalYearAt(a,win)
@@ -976,7 +981,7 @@ function drawTransportIcon(ctx,mode,x,y,angle,px){
 }
 
 function drawDispersalRoutes(ctx,size,px,dot){
- if(observing)return
+ if(observing||age===0&&!current.extinct&&current.aim)return
  const win=dispersalWindow()
  if(!win||age>win.startAge+1e-9)return
  const d=win.d

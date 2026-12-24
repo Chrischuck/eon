@@ -4,16 +4,23 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
-import {readPaintings} from './museum-art.mjs'
+import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
+import {historicGroups} from './museum-flora.mjs'
 
 const read=file=>readFileSync(file,'utf8')
 const upper=s=>s.charAt(0).toUpperCase()+s.slice(1)
 
 // A reconstruction must never be the default for a living relative.
 // Keep the human journey separate from automatic primate comparisons.
-export const ownOnly=new Set([9606,436495,37349,9275,187135,13266])
+export const ownOnly=new Set([9606])
+for(const group of ['birds','mammals']){
+ for(const line of read('assets/geography/former-'+group+'.tsv').trim().split('\n'))ownOnly.add(+line.split('\t')[0])
+}
+for(const {id,status} of JSON.parse(read('assets/geography/studies.json'))){
+ if(status==='EX')ownOnly.add(id)
+}
 
 // Explicit ties and broader examples. Each pair is checked against NCBI.
 // Names, habitats, and perceived visual similarity never determine kinship.
@@ -56,11 +63,16 @@ export const museumCategory=ids=>groups.find(([key])=>ids.includes(key))?.[1]
 export function compileMuseum({ranks,record,label,path}){
  const atlas=runInNewContext(read('form-rules.js')+'\n;namedArt')
  const portraits={},branches={},synonyms={},seen=new Set()
+ // The World Spider Catalog's species LSIDs are separate from NCBI IDs.
+ // These plates can be selected directly but never donated to an NCBI branch.
+ const supplemental={}
  const otherNames=new Map()
  for(const line of read('assets/museum/aliases.tsv').trim().split(/\r?\n/)){
   const [key,...names]=line.split('\t')
-  assert.ok(!otherNames.has(+key)&&names.length&&names.every(n=>n&&n.length<=80&&!/[<>]/.test(n)),'Malformed name list '+key)
-  otherNames.set(+key,names)
+  assert.match(key,paintingKey)
+  const id=key.startsWith('wsc')?key:+key
+  assert.ok(!otherNames.has(id)&&names.length&&names.every(n=>n&&n.length<=80&&!/[<>]/.test(n)),'Malformed name list '+key)
+  otherNames.set(id,names)
  }
  for(const line of read('assets/museum/synonyms.tsv').trim().split(/\r?\n/)){
   const [old,former,key,accepted,source,context,...extra]=line.split('\t')
@@ -104,8 +116,16 @@ export function compileMuseum({ranks,record,label,path}){
  const localHashes=new Set(Object.values(paintings).map(b=>sha(Buffer.from(b,'base64'))))
  for(const row of read('assets/museum/plates.tsv').trim().split(/\r?\n/)){
   const [key,latin,display,...rest]=row.split('\t')
-  assert.ok(/^\d+$/.test(key)&&!rest.length&&files.delete(key),'Missing image or malformed plate row: '+row)
-  add(+key,10000000+Number(key),latin,display)
+  assert.ok(!rest.length&&files.delete(key),'Missing image or malformed plate row: '+row)
+  assert.match(key,paintingKey)
+  if(key.startsWith('wsc')){
+   const tile=paintingTile(key)
+   assert.ok(!seen.has(tile)&&/^[A-Z][a-z]+ [a-z-]+$/.test(latin)&&display&&display.length<=80&&!/[<>]/.test(display),'Invalid WSC plate '+key)
+   seen.add(tile)
+   supplemental[key]=[tile,latin,display,'Arachnids',otherNames.get(key)||[]]
+   continue
+  }
+  add(+key,paintingTile(key),latin,display)
  }
  assert.equal(files.size,0,'Unregistered plates: '+[...files].join(', '))
  let expected=0,found=0
@@ -114,8 +134,27 @@ export function compileMuseum({ranks,record,label,path}){
   const {id,latin,display,slug,hash}=row
   assert.ok(!localHashes.has(hash),'Duplicate Eon artwork at '+id)
   const ids=path(id)
-  assert.ok(album==='bird'?ids.includes(8782):album==='arcadia'?ids.includes(2759):!ids.includes(8782)&&[33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
+  const oldName=album==='flora'&&row.proof[3]==='nomenclator'
+  const required={bird:8782,arcadia:2759,flora:oldName?2759:58023}[album]
+  assert.ok(required?ids.includes(required):album==='sea'&&!ids.includes(8782)&&
+   [33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
   const credit=[album,slug],link=linked.get(id)
+  if(album==='bird'){
+   assert.ok(!ownOnly.has(id),'A living bird plate conflicts with a former distribution for '+latin)
+   if(slug==='kauai-amakihi')assert.ok(id===570635&&link?.alternate==='Chlorodrepanis stejnegeri')
+  }
+  if(album==='flora'){
+   const [catalogName,,family,method,key,code]=row.proof
+   assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong plant family for '+latin)
+   if(method==='homotypic')otherNames.set(id,[...otherNames.get(id)||[],catalogName])
+   if(oldName){
+    assert.ok(historicGroups[row.proof[1]].some(k=>ids.includes(k)),'Wrong historical branch for '+latin)
+    credit.push(null,null,null,row.proof[6])
+   }else if(key!=='-'||code!=='-'){
+    credit.push(catalogName===latin?null:catalogName,key==='-'?null:key)
+    if(code!=='-')credit.push(code)
+   }
+  }
   if(link){
    assert.ok(link.album===album&&link.latin===latin,'Invalid collection name for '+id)
    if(latin!==link.alternate){
@@ -134,12 +173,12 @@ export function compileMuseum({ranks,record,label,path}){
  assert.equal(linked.size,0,'Unlinked album names '+[...linked.keys()].join(', '))
  for(const {images} of readPacks())found+=Object.keys(images).length
  assert.equal(found,expected)
- for(const key of otherNames.keys())assert.ok(portraits[key],'Aliases for unregistered plate '+key)
+ for(const key of otherNames.keys())assert.ok(portraits[key]||supplemental[key],'Aliases for unregistered plate '+key)
  for(const [key,[target]] of Object.entries(synonyms))assert.ok(!portraits[key]&&portraits[target],'Synonym must resolve to one painted species '+key)
  for(const row of read('assets/museum/field-notes.tsv').trim().split(/\r?\n/)){
   const [id,note,source,...extra]=row.split('\t')
-  assert.match(id,/^[1-9]\d{0,6}$/)
-  const plate=portraits[id]
+  assert.match(id,paintingKey)
+  const plate=portraits[id]||supplemental[id]
   assert.ok(plate&&!plate[6]&&!extra.length&&note&&note.length<=300&&!/[<>]/.test(note),'Invalid field note '+id)
   const url=new URL(source)
   assert.ok(url.protocol==='https:'&&!url.username&&!url.password&&!/[<>"\s]/.test(source),'Invalid source for '+id)
@@ -183,7 +222,8 @@ export function compileMuseum({ranks,record,label,path}){
   }
  }
  clades.octopus=clades.octopuses
- return '// Generated by node tools/museum-index.mjs from the packaged NCBI taxonomy.\n'+
+ Object.assign(portraits,supplemental)
+ return '// Generated by node tools/museum-index.mjs from the packaged NCBI taxonomy and plate registry.\n'+
   'const museumClades='+JSON.stringify(clades)+'\nconst museumPortraits='+JSON.stringify(portraits)+'\nconst museumBranches='+JSON.stringify(branches)+'\nconst museumSynonyms='+JSON.stringify(synonyms)+'\n'
 }
 

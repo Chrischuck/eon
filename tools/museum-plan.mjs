@@ -12,13 +12,13 @@ export function registry(){
  return runInNewContext(text('museum-index.js')+';({museumPortraits,museumBranches,museumSynonyms})')
 }
 function coveredIds({museumPortraits,museumSynonyms}){
- const plates=new Set(Object.keys(museumPortraits).map(Number))
+ const plates=new Set(Object.keys(museumPortraits).map(Number).filter(Number.isInteger))
  const synonyms=new Set(Object.keys(museumSynonyms).map(Number))
  // An apply --defer can leave the compiled registry a batch behind.
  for(const [file,ids] of [['plates',plates],['synonyms',synonyms]]){
   const src='assets/museum/'+file+'.tsv'
   if(!fs.existsSync(src))continue
-  for(const row of text(src).split(/\r?\n/))if(row)ids.add(parseInt(row,10))
+  for(const row of text(src).split(/\r?\n/))if(/^\d+\t/.test(row))ids.add(parseInt(row,10))
  }
  return {plates,synonyms}
 }

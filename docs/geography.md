@@ -1,0 +1,144 @@
+# Where on Earth?
+
+[Explore the globe](https://chrischuck.github.io/eon/) · [Coverage by source and rank](../map-coverage.json) · [Correct a location](https://github.com/Chrischuck/eon/issues/new?template=correction.md)
+
+At the present day, open **Records** to see what each marker means. Select **Locate** to move the globe there. Use the crosshair to resume following the lineage. Overlapping markers group together as you zoom out. Zoom in or open a group to inspect each one.
+
+Try the [deathstalker](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestriatus&taxon=6883), whose localities come from two studies. Compare the [pea puffer](https://chrischuck.github.io/eon/?q=Carinotetraodon%20travancoricus&taxon=1220767), with a switch between field evidence and river basins. Zoom in on the [red-footed tortoise](https://chrischuck.github.io/eon/?species=redfoot) to see a published range. The [Socorro dove](https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&taxon=115709) has a historical wild range. Captive birds elsewhere cannot establish a wild range.
+
+<p>
+  <img src="images/map-redfoot.png" width="23%" alt="The shaded range of the red-footed tortoise in South America">
+  <img src="images/map-nile.png" width="23%" alt="Deathstalker localities along the Nile">
+  <img src="images/map-related.png" width="23%" alt="A provisional Microbacterium entry identifies three other species as the source of its violet marker">
+  <img src="images/map-socorro.png" width="23%" alt="A hollow square marks the former wild range of the Socorro dove">
+</p>
+
+| Mark | How to read it |
+| --- | --- |
+| Gold shading | A simplified published range. Actual occupancy can be patchy. |
+| Gold dot | A study site, museum specimen or a one-degree cell around a record. The source explains the precision. |
+| Diamond | A representative point within a reported area, country or river basin. A blue marker indicates a reported introduction. |
+| Hollow square | Historical distribution. Extinction status is shown when supported. |
+| Hollow violet ring | A location recorded under a linked name or for a named relative on a shared branch. The selected organism’s presence there is unknown. |
+| Dated reference ring | A timeline site. Dashes mean the evidence comes from another time. |
+
+A collection date records a collection. It cannot tell us when the species arrived, whether it still lives there, how many individuals there were or which route they took. Geographical gaps can reflect sampling effort. Eon does not derive population time series from record counts.
+
+## How the map is chosen
+
+[The compiler](../tools/map-index.py) joins the [local taxonomy](../tools/journey_catalog.py) to curated records, range maps, checklists, museum specimens, occurrences and sample origins. It preserves separate references when a mapped range and point evidence are both available. A range layer can be switched from **Records** or **Map layers**. The [browser reader](../geography.js) supplies the source, description, precision and camera target together. The camera follows dated evidence during playback. Today's distribution is never projected backward as evidence for an ancient ancestor.
+
+The [coverage report](../map-coverage.json) counts one primary result per searchable cellular entry. It includes unnamed and provisional entries. The smaller [regional and fossil report](../coverage.json) answers a separate question and overlaps this one.
+
+| Field | Interpretation |
+| --- | --- |
+| `direct` | A geographic reference associated with this catalog entry. Country reports, gridded records and archived sample origins have different evidential value from an expert range polygon. |
+| `historical` | Former records, including extinct species and those extinct in the wild. A reintroduction is marked separately where documented. |
+| `clusters` | Material assigned to a matching BOLD barcode cluster. One cluster can include several species. |
+| `sampleLabels` | An exact provisional label, genus and family for collected material. The code may refer to an undescribed form. Eon never uses this as a reference for another entry. |
+| `nameLink` | A location under another published name, with the name history attached. |
+| `relatives` | Up to three examples from the closest supported branch. Check `sharedRank` to see how often the match is as broad as a domain. |
+
+The last category answers **where have members of this group been recorded?** It leaves the selected species’ own range unresolved. Eon uses the lineage in the local index to find the closest ranked branch with references. It favors named examples. A historical range, a record already borrowed from another taxon or a published reintroduction cannot seed a range for a relative. The [illustration](portraits.md) and the geography are resolved independently.
+
+## Improve one species
+
+1. Find the scientific name and numeric NCBI ID in the species link. Check the accepted name, authorship and possible splits. A common name or the host named in another organism’s label is insufficient.
+2. Find a paper, specimen, range map or checklist. Keep its date, level of precision and permanent link. Avoid publishing exact sensitive localities. A regional reference is often appropriate.
+3. Add an entry to [studies.json](../assets/geography/studies.json) or [file an issue](https://github.com/Chrischuck/eon/issues/new?template=correction.md). For each site give longitude first, latitude second, a readable place label and the zero-based index of the source. Coordinates must be in degrees. Include the collection year in the label if available.
+4. Omit `status` for documented localities. Use `region` for broad areas, `EX` for documented extinction, `EW` for extinction in the wild and `recovery` for a documented conservation history. A last sighting by itself is insufficient to assign status.
+5. Rebuild with the prepared inputs below. Verify the species, source link, labels, historical or living status and follow target on both narrow and wide screens. Inspect the coverage diff. Commit the source changes and both generated map files together.
+
+## Data credits
+
+Eon simplifies, selects, aggregates and re-encodes the following evidence. Keep these credits and the [other project credits](sources.md) with derivatives. The sources have different terms. **The OBIS component is licensed for noncommercial use.** Each layer keeps a link to its source in the app.
+
+- **Regions.** [Kew WCVP v16](https://doi.org/10.34885/egs6-cp24), CC BY 3.0, with [TDWG WGSRPD](https://github.com/tdwg/wgsrpd) botanical countries. [Mammal Diversity Database v2.5](https://doi.org/10.5281/zenodo.21654811), CC BY 4.0. [Natural Earth](https://www.naturalearthdata.com/) public domain boundaries supply representative points. For selected mammal genera with differing family assignments, the [crosswalk](../tools/compile_ranges.py) checks both families, agreement at order and a unique mammalian binomial.
+- **Birds.** F. Gill, D. Donsker and P. Rasmussen, editors (2026), [IOC World Bird List v15.2](https://www.worldbirdnames.org/new/), [range terminology](https://www.worldbirdnames.org/new/ioc-lists/range-terminology/) and [historical birds](https://www.worldbirdnames.org/classification/extinct-birds/). The AviList Core Team’s [Global Avian Checklist v2026](https://doi.org/10.2173/avilist.v2026), CC BY 4.0, via [Huashu](https://github.com/alchaincyf/huashu-bird-sticker/tree/a425bee367d725fca97bf81b0dd25856dc1774cb) with [MIT notice](../assets/museum/albums/bird-data.LICENSE). Eon maps selected breeding regions and keeps former ranges separate.
+- **Reptiles.** Roll and Meiri (2022), [Global Assessment of Reptile Distributions 1.7](https://doi.org/10.5061/dryad.9cnp5hqmb), CC0. See [Roll et al. (2017)](https://doi.org/10.1038/s41559-017-0332-2) and [Caetano et al. (2022)](https://doi.org/10.1371/journal.pbio.3001544). The simplified outlines preserve major parts at globe scale. Very small ranges retain references only.
+- **Freshwater fishes.** [Tedesco et al. (2017)](https://doi.org/10.1038/sdata.2017.141), [global freshwater fish data](https://doi.org/10.6084/m9.figshare.c.3739145), CC0. Valid records with matching original and accepted names contribute up to twelve representative drainages, with introductions distinguished.
+- **Ants.** Guénard et al. (2017), [Global Ant Biodiversity Informatics](https://antmaps.org/about.html), release 1.0, 18 January 2020. The table and reporting polygons match the files in [Nathan (2023), Dryad v5](https://doi.org/10.5061/dryad.jm63xsjh6), CC0. Eon excludes dubious records and keeps representative regions and GABI identifiers.
+- **Checklists.** [Catalogue of Life 2026 Base](https://doi.org/10.48580/dgzzv), ChecklistBank 317052. Accepted unique species, family and kingdom are checked together. Eon retains reporting areas, checklist identifiers and contributor attribution for the selected CC BY 4.0 and CC0 records. A type specimen’s country is labeled separately.
+- **Occurrence cells.** M. Trekels (2026), [Global Biodiversity Data Cube](https://doi.org/10.5281/zenodo.18474988), CC BY 4.0. Eon selects up to twelve one-degree cells from geographically spread reports for a unique GBIF key with matching name, family and kingdom. These summaries favor recent records. They do not represent sampling density.
+- **Archived sample geography.** European Nucleotide Archive and INSDC, [GBIF collection metadata v1.196](https://www.gbif.org/dataset/d8cd16ba-bb74-4420-821e-083f2bac17c2) and [environmental collection metadata v1.203](https://www.gbif.org/dataset/583d91fe-bbc0-4b4a-afe1-801f88263016), CC BY 4.0, plus [ENA sample reports](https://www.ebi.ac.uk/ena/browser/home) under the [INSDC terms](https://www.insdc.org/nucleotide-sequence-database-policies-2002/). The app keeps coarse sample geography and citation identifiers only. A collection country can differ from a natural habitat.
+- **Barcode references.** iBOL Consortium (2026), [International Barcode of Life occurrence records](https://doi.org/10.15468/inygc6), CC BY 4.0. The animal cluster layer checks the exact BIN and compatible taxonomic ranks. For material without a BIN, Eon checks the complete name against a unique animal record, requires the same genus and family, and rejects conflicts at higher ranks. Provisional labels need a distinguishing letter and number code. Both layers preserve BOLD record IDs and coarse geography without sequence data.
+- **Museum specimens.** Selected [GBIF preserved specimens](https://www.gbif.org/occurrence/search?basis_of_record=PRESERVED_SPECIMEN) with CC0 terms. [The specimen table](../assets/geography/specimens.tsv) keeps record and dataset keys. Published sites in [studies.json](../assets/geography/studies.json) cite their own references.
+
+### Marine grid acknowledgments
+
+[OBIS (2025), speciesgrids, H3 resolution 7](https://products.obis.org/dataset/10-5281-zenodo-19392660), Ocean Biodiversity Information System, Intergovernmental Oceanographic Commission of UNESCO, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Eon uses the 14 October 2026 snapshot excluding eDNA, checks identifiers and names, and converts selected hexagon centers to coarse one-degree cells. [P. Provoost (2026)](https://doi.org/10.5281/zenodo.19392660) published the build pipeline and documentation.
+
+Underlying sources credited by the publisher are [GBIF occurrence data, 1 May 2024](https://doi.org/10.15468/dl.ubwn8z), the [OBIS occurrence snapshot, 25 October 2023](https://obis.org/) from IOC of UNESCO, the [World Register of Marine Species at VLIZ, 1 May 2024](https://doi.org/10.14284/170), [IUCN Red List 2023-1, accessed 13 May 2024](https://www.iucnredlist.org/) and [Gearty and Chamberlain (2022), rredlist 0.7.1](https://CRAN.R-project.org/package=rredlist).
+
+## Rebuild the maps
+
+The shipped indexes work offline. A fresh checkout can run the audits without downloading the original datasets. Source preparation is a separate, multi-gigabyte task. Keep source archives and intermediate results outside Git in `sources/`. The release used Python 3.12 for the shape files, NumPy, PyArrow 17, Shapely 2, pyshp 2.3.1, curl and Node.js. Use the matching NCBI snapshot throughout.
+
+### Prepare the regional index
+
+Follow [the local build guide](../LOCAL.md#rebuilding-the-extended-atlas) for `wcvp.zip`, `MDD.zip`, `countries50.geojson`, `level3.geojson` and the fossil keys. Save the [IOC 15.2 master list](https://www.worldbirdnames.org/new/ioc-lists/master-list-2/) as `sources/ioc_15_2.xlsx`. Use the [pinned Bird Album checkout](museum-batches.md#extend-an-open-collection) for AviList IDs. The history check verifies published tables and the data’s extinction flags. Use `--write` with the history script to regenerate the mammal table after reviewing changes in MDD.
+
+```sh
+geo=sources/studio/geo
+birds=sources/studio/huashu/data/species.json
+mkdir -p "$geo"
+python3 tools/compile_ranges.py
+python3 tools/coverage.py
+python3 tools/map-history.py --birds "$birds"
+```
+
+### Prepare the local source cache
+
+Save these inputs under `$geo`. The importers check pinned releases, checksums or table layouts. Review any upstream revision before updating a digest.
+
+| File | Source |
+| --- | --- |
+| `insdc-sequences.zip` | [GBIF v1.196](https://cloud.gbif.org/eca/archive.do?r=insdc-sequences&v=1.196) |
+| `insdc-environment-sample-sequences.zip` | [GBIF v1.203](https://cloud.gbif.org/eca/archive.do?r=insdc-environment-sample-sequences&v=1.203) |
+| `col-2026.zip` | [Catalogue of Life ColDP, extended](https://api.checklistbank.org/dataset/317052/export.zip?extended=true&format=ColDP) |
+| `ant.zip` | [GABI release 1.0](https://antmaps.org/data/GABI_Data_Release1.0_18012020.zip) |
+| `Gard_1_7_ranges` with `.shp`, `.shx`, `.dbf`, `.prj` | [GARD 1.7 files](https://zenodo.org/records/6499637) |
+| `freshwater.zip` | [Fish and drainage tables](https://ndownloader.figshare.com/files/8964583) |
+| `marine.parquet` | [OBIS marine grid snapshot](https://obis-products.s3.amazonaws.com/speciesgrids/edna_exluded/20261014/h3_7/data.parquet) |
+
+For the [iBOL July 2026 release](https://hosted-datasets.gbif.org/ibol/ibol_2026_07_24.zip), only the compressed occurrence table is needed. The byte interval and integrity checks refer to that exact snapshot. The cube importer streams bounded ranges of the public Parquet file, checks its footer and checkpoints every 25 row groups. Repeat the same command to resume. A finished checkpoint can be reused offline. Pass `--file PATH` instead of `--fetch` to read a local Parquet file.
+
+```sh
+curl --fail --location --range 3090-794769546 --max-filesize 794766457 \
+  https://hosted-datasets.gbif.org/ibol/ibol_2026_07_24.zip \
+  --output "$geo/ibol-occurrences.deflate"
+python3 tools/map-samples.py "$geo"
+python3 tools/map-samples.py "$geo" --fetch-areas archaea invertebrates vertebrates botany bacteria
+python3 tools/map-checklist.py "$geo"
+python3 tools/map-ants.py "$geo"
+python3 tools/map-ranges.py "$geo"
+python3 tools/map-clusters.py "$geo"
+python3 tools/map-clusters.py "$geo" --specimens
+python3 tools/map-oceans.py "$geo"
+python3 tools/map-cube.py "$geo/cube" --fetch
+```
+
+The ENA area lookup and the museum specimen service are live sources. Retain the cached summaries for the build you want to reproduce. For a new voucher review, fetch the scorpion and pufferfish records into a cache, then run the assembler separately. Compare the candidate table with the published specimen file before adopting changes. The shipped table is sufficient for the release build.
+
+```sh
+node tools/museum-records.mjs sources/studio/places --fetch
+node tools/museum-records.mjs sources/studio/places > "$geo/specimens-review.tsv"
+git diff --no-index assets/geography/specimens.tsv "$geo/specimens-review.tsv"
+```
+
+### Pack and test
+
+```sh
+python3 tools/map-index.py "$geo" --birds "$birds"
+node tools/map-audit.mjs --plates
+node tools/package.mjs
+node tools/pages.mjs
+node tools/pages-audit.mjs
+node tools/map-audit.mjs --pages --plates
+node tools/geography-test.mjs
+node tools/geography-test.mjs Eon.html
+```
+
+The first step emits `map-index.js` and `map-coverage.json`. The [audit](../tools/map-audit.mjs) recomputes the nearest supported branch for every entry, checks coordinates, citations, source types and totals, and verifies the compressed Pages files. `--plates` also flags dedicated NCBI plates still relying on a relative. The interaction tests need Playwright Chromium. They cover touch and desktop layouts, camera follow, layer changes, grouped markers, name matching, historical ranges, citations and fast species switches.
+
+The web build requests only the directory and relevant chunks. A small opening range is bundled for the leopard gecko. The offline package includes every chunk. External sources open only when the reader follows a citation.

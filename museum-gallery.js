@@ -1,7 +1,7 @@
 // Browse only species with a dedicated painting. Fetch visible thumbnails
 // on demand, then use the normal search worker for the full lineage.
 const museumList=Object.entries(museumPortraits).map(([key,[tile,latin,display,category,aliases=[],credit]])=>
- ({id:+key,tile,latin,display,category,aliases,credit}))
+ ({id:key.startsWith('wsc')?key:+key,tile,latin,display,category,aliases,credit}))
 // A cross-section for the unfiltered shelf. Exact matches come first in searches.
 const museumHighlights=[481883,6883,1220767,50047,44386,8832,13037,4232,9773,61452,6645,103715]
 let museumSorted
@@ -9,7 +9,7 @@ let requestedPlate=null
 
 function paintedCatalog(){
  if(museumSorted)return museumSorted
- const favorites=new Map(featured.map(f=>[f.id||featuredTaxon[f.ref],f]))
+ const favorites=new Map(featured.map(f=>[f.plateKey||f.id||featuredTaxon[f.ref],f]))
  return museumSorted=museumList.map(p=>{
   const display=favorites.get(p.id)?.common||p.display
   const names=[display,p.latin,p.display,...p.aliases].map(foldName)
@@ -17,6 +17,7 @@ function paintedCatalog(){
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
 function matchesPlate(p,term){
+ if(term==='floradanica')return p.credit?.[0]==='flora'
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])
  if(Object.hasOwn(museumSynonyms,term))return museumSynonyms[term][0]===p.id
  return !term||p.names.some(n=>n.includes(term))||String(p.id)===term
@@ -50,7 +51,7 @@ function openMuseum(initial=''){
  const prev=$('platePrev'),next=$('plateNext'),status=$('plateStatus')
  const source=form?.[6]?.source
  const priority=new Map([source,...museumHighlights.filter(id=>id!==source)].map((id,i)=>[id,i]))
- const favorites=new Map(featured.map(f=>[f.id||featuredTaxon[f.ref],f]))
+ const favorites=new Map(featured.map(f=>[f.plateKey||f.id||featuredTaxon[f.ref],f]))
  const list=paintedCatalog()
  // An exact alternate name or ID should keep the requested catalog record,
  // even when it shares its illustration with another name.
@@ -116,7 +117,8 @@ function openMuseum(initial=''){
    if(p.credit){
     const source=document.createElement('span')
     source.className='plateOrigin'
-    source.textContent=museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
+    source.textContent=p.credit[0]==='flora'?'Flora Danica · '+p.credit[1].split('-')[1]:
+     museumAlbums[p.credit[0]]+(p.credit[0]==='arcadia'?' · CC0':' · CC BY')
     button.append(source)
    }
    button.onclick=()=>select(alias||p)
@@ -138,3 +140,54 @@ function openMuseum(initial=''){
  panel.addEventListener('close',()=>{observer.disconnect();requestedPlate=null},{once:true})
  render()
 }
+// Keep an intact scan available at reading size, even in airplane mode.
+// The full-resolution library link is the only way to leave the local copy.
+document.getElementById('inside').addEventListener('click',async event=>{
+ const trigger=event.target.closest('button.inspectPrint')
+ if(!trigger)return
+ const tile=Number(trigger.dataset.print)
+ if(!isMuseumSheet(tile))return
+ const [,latin,display,,,credit]=museumPortraits[museumSources.get(tile)]
+ const {name,url}=engravingInfo(credit)
+ const dialog=document.createElement('dialog')
+ dialog.className='printViewer'
+ dialog.setAttribute('aria-labelledby','printHeading')
+ dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
+  '<small>'+esc(latin===display?'Flora Danica':latin)+' · '+esc(name)+'</small></div>'+
+  '<button class="pillBtn" autofocus>Close</button></div>'+
+  '<div class="printMedia" tabindex="0" aria-label="Plate image"><img draggable="false" alt=""></div>'+
+  '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+
+  '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Library scan ↗</a></div>'
+ document.body.append(dialog)
+ const close=dialog.querySelector('.printHeading button'),zoom=dialog.querySelector('.printTools button')
+ const media=dialog.querySelector('.printMedia'),img=media.firstChild
+ zoom.disabled=true
+ img.alt=latin+', Flora Danica, '+name
+ dialog.onclose=()=>dialog.remove()
+ close.onclick=()=>dialog.close()
+ dialog.showModal()
+ try{
+  img.src=await museumURL(tile)
+  await img.decode()
+ }catch{
+  media.textContent='The scan is unavailable on this device. Reconnect to load it.'
+  return
+ }
+ if(!dialog.open)return
+ zoom.disabled=false
+ function expand(x=.5,y=.5){
+  const on=!media.classList.contains('expanded')
+  media.classList.toggle('expanded',on)
+  zoom.textContent=on?'Fit page':'Zoom in'
+  zoom.setAttribute('aria-pressed',String(on))
+  if(on){
+   media.scrollLeft=media.scrollWidth*x-media.clientWidth/2
+   media.scrollTop=media.scrollHeight*y-media.clientHeight/2
+  }
+ }
+ zoom.onclick=()=>expand()
+ img.onclick=e=>{
+  const r=img.getBoundingClientRect()
+  expand((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+ }
+})

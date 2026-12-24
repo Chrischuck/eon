@@ -121,7 +121,7 @@ events.push(
 let extraSteps=[],regional=null,inspected=null,loadingJourney=false
 const bucketCache=new Map()
 function bucket(index,id){
- const part=id%index.length,key=(index===rangeIndex?'r':'f')+part
+ const part=id%index.length,key=(index===rangeIndex?'r':index===mapIndex?'m':'f')+part
  if(!window.eonWeb&&!index[part])return Promise.resolve()
  if(!bucketCache.has(key)){
   if(bucketCache.size>=24)bucketCache.delete(bucketCache.keys().next().value)
@@ -180,32 +180,59 @@ function sampleStops(){
 function regionalInfo(s,record){
  const [source,,home,away,type,climate]=record
  const ids=home.concat(away),first=regions[ids[0]]
- const plant=source==='kew'
- const place=ids.length===1?first[0]:ids.length+(plant?' botanical regions':' countries')
+ const plant=source==='kew',bird=source==='ioc'
+ const place=ids.length===1?first[0]:ids.length+(plant?' botanical regions':bird?' breeding regions':' reporting areas')
  const lead=plant?[type,climate].filter(Boolean).join(' · '):type
  Object.assign(s,{place,ref:source,aim:first.slice(1,3),
    desc:[lead,ids.slice(0,3).map(i=>regions[i][0]).join(', ')+(ids.length>3?' and '+(ids.length-3)+' more':'')].filter(Boolean).join(' · ')+'. Open Records for the regional list.',
-   area:'Hollow diamonds mark reporting areas. Each point sits inside a '+(plant?'botanical region':'country')+' and does not identify a sighting or the extent of the species’ range.'})
+   area:regionNote(record)})
+}
+function regionNote([source,,,,,detail]){
+ if(source==='ioc')return 'IOC breeding range · '+detail+'. Diamonds represent selected geographic areas. A regional marker can be far from any sighting.'
+ return 'Hollow diamonds mark '+(source==='kew'?'botanical regions':'reporting areas')+'. Their positions do not identify sightings or the extent of the species’ range.'
+}
+function activeRegion(species,record,locations){
+ if(relativesByRef.has(species.ref))return record
+ if(hasJourneyMap(species))return null
+ if(!locations||record?.[0]==='ioc'&&locations.type==='grid')return record
+ return null
+}
+const hasRecords=s=>!!(s.id||s.plateKey)
+async function journeyRecords(species,version){
+ const ranks=['species','genus','family','order','class']
+ const lineage=[{id:species.id,rank:'species',latin:species.latin},...species.line||[]].filter(t=>t.id&&ranks.includes(t.rank))
+ const available=async request=>{
+  try{return await request}catch(error){
+   if(version===loadNumber)$('records').title='Some records could not load. Reconnect and retry.'
+   return null
+  }
+ }
+ const existing=available(species.id?bucket(rangeIndex,species.id):null)
+ const [region,locations,...matches]=await Promise.all([existing,
+  available(existing.then(r=>speciesMap(species,r))),...lineage.map(t=>available(bucket(fossilIndex,t.id)))])
+ const groups=matches.flatMap((hit,i)=>hit?[{id:lineage[i].id,rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
+ return [region,groups,locations]
 }
 async function loadJourney(species,version){
  loadingJourney=true
  $('records').title=''
- const ranks=['species','genus','family','order','class']
- const lineage=[{id:species.id,rank:'species',latin:species.latin},...species.line||[]].filter(t=>ranks.includes(t.rank))
  try{
-  const [region,...matches]=await Promise.all([bucket(rangeIndex,species.id),...lineage.map(t=>bucket(fossilIndex,t.id))])
+  const [region,groups,locations]=await journeyRecords(species,version)
   if(version!==loadNumber||current!==species)return
-  regional=region
-  if(region)regionalInfo(species,region)
+  regional=activeRegion(species,region,locations)
+  if(locations)applyMap(species,locations)
+  else if(regional&&!hasJourneyMap(species))regionalInfo(species,regional)
+  else if(!species.aim)species.mapError=true
   if(species.art!=null&&species!==redfoot)stages.at(-1)[3]=species.desc||'A modern comparison.'
-  evidence=matches.flatMap((hit,i)=>hit?[{id:lineage[i].id,rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
+  evidence=groups
   if(typeof enrichStagesFromEvidence==='function')enrichStagesFromEvidence(species)
   extraSteps=sampleStops()
-  if(!region&&species!==redfoot&&evidence.length){
+  if(!region&&!locations&&!hasJourneyMap(species)&&evidence.length){
    const group=evidence[0]
    species.desc='Closest fossil match · '+group.name+' ('+group.rank+'). Explore '+extraSteps.length+' sampled records on the timeline. Broader relatives can represent other branches.'
   }
   steps=fillSteps(species);routeForSpecies();resizeTicks();renderMarkers()
+  if(partner)renderPartnerMarkers()
   if(!observing)update(age,sequence)
  }catch(error){
   if(version===loadNumber)$('records').title='Some records could not load. Reconnect and retry.'
@@ -246,26 +273,34 @@ function bindTaxonomyChips(root){
  })
 }
 function taxonomy(){
- inside.insertAdjacentHTML('beforeend','<h3>Classification</h3>'+clickableTaxonomyHTML(current)+'<p><a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+Number(current.id)+'">NCBI Taxonomy · '+Number(current.id)+' ↗</a></p>')
+ const key=current.plateKey||current.id
+ const source=current.plateKey?'World Spider Catalog · '+current.latin:'NCBI Taxonomy · '+key
+ inside.insertAdjacentHTML('beforeend','<h3>Classification</h3>'+clickableTaxonomyHTML(current)+'<p><a target="_blank" rel="noopener" href="'+taxonURL(key)+'">'+esc(source)+' ↗</a></p>')
+ if(current.plateKey)inside.insertAdjacentHTML('beforeend','<small>Species from the World Spider Catalog. The NCBI lineage and fossil search start at the genus.</small>')
+ if(current.line?.[0]?.latin==='Microhexura')inside.insertAdjacentHTML('beforeend','<small>The NCBI snapshot retains Dipluridae. The '+link('mossList')+' places these spiders in Microhexuridae.</small>')
  bindTaxonomyChips(inside)
 }
 function recordsPanel(){
  openPanel('Species records','<p>'+esc(title(current))+' · '+esc(current.latin)+'</p>')
+ pairGuideRow()
  if($('records').title){
   row(inside,'Retry loading records',$('records').title,()=>{panel.close();choose(current)})
  }
  if(current===redfoot)inside.insertAdjacentHTML('beforeend','<h3>Separated by the Andes</h3><p>In Colombia, populations on opposite sides of the Andes live in different environments. Researchers found evidence of genetic isolation and local adaptation. The timing of that separation remains uncertain.</p>'+link('andes'))
  observationControl(inside)
+ if(mapAt(current))mapRecords(inside,mapAt(current))
+ if(!hasRecords(current))return
  if(regional){
   const [source,,home,away]=regional
-  inside.insertAdjacentHTML('beforeend','<h3>Modern distribution</h3><p>'+esc(current.area)+'</p><p>'+link(source)+' · '+link(source==='kew'?'tdwg':'earthAreas')+'</p>')
+  const bird=source==='ioc'
+  inside.insertAdjacentHTML('beforeend','<h3>'+(bird?'Breeding distribution':'Modern distribution')+'</h3><p>'+esc(regionNote(regional))+'</p><p>'+link(source)+' · '+link(source==='kew'?'tdwg':'earthAreas')+'</p>')
   for(const list of [home,away]){
    if(!list.length)continue
    const pane=document.createElement('details')
-   pane.innerHTML='<summary>'+(list===away?'Introduced · blue':source==='kew'?'Native · gold':'Countries · gold')+' · '+list.length+'</summary>'
+   pane.innerHTML='<summary>'+(list===away?'Introduced · blue':source==='kew'?'Native · gold':bird?'Breeding regions · gold':'Reporting areas · gold')+' · '+list.length+'</summary>'
    for(const i of list){
     const [name,x,y]=regions[i]
-    row(pane,name,'',()=>{panel.close();setFollowing(false);ranges=true;lon=x;lat=y;zoom=1;jump(0)},'↗')
+    row(pane,name,'',()=>{panel.close();setFollowing(false);ranges=true;pairMode=false;jump(0);panTo(x,y);$('key').textContent=name+' · reporting area'},'↗')
    }
    inside.append(pane)
   }

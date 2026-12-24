@@ -2,7 +2,7 @@
 // younger limit, even on a branch where no more recent portrait is available.
 // Ages describe the illustration's use in this atlas, not a divergence estimate.
 const namedArt=new Map([
- [481883,0],[44386,1],[9606,55],[9771,7],[8688,31],
+ [481883,0],[44386,1],[9606,55],[1425170,49],[9771,7],[8688,31],
  [50047,59],[9694,66],[9689,67],[9612,68],[3311,70],
  [436495,88],[37349,89],[9275,91],[187135,92],[34854,93],
  [176946,94],[8386,95],[13397,96],[13037,97],[9233,98],

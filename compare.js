@@ -88,21 +88,30 @@ function renderPartnerMarkers(){
 async function activatePartner(s){
  if(!s||isVirus(s))return
  const id=++partnerLoadId
- partner=featured.find(f=>f.latin===s.latin&&(!s.id||s.id===featuredTaxon[f.ref]))||{...s}
+ partner=featured.find(f=>f.latin===s.latin&&(!s.id||s.id===f.id||s.id===featuredTaxon[f.ref]))||{...s}
+ if(!age&&relativesByRef.get(current.ref)?.members.includes(partner)){
+  pairMode=true
+  setFollowing(true)
+ }
  partnerEvidence=[];partnerRegional=null
  const groupsP=new Set([...(partner.tags||'').split(' '),...(partner.line||[]).map(d=>d.latin)])
  partnerSteps=[...events.filter(e=>!e[6]||e[6].split('|').some(x=>groupsP.has(x))),...(partner===human?humanStops:[])].sort((a,b)=>b[0]-a[0])
- renderCompareBar();renderPartnerMarkers();paint()
- if(partner.id){
+ renderCompareBar();renderPartnerMarkers();track();showRelative();paint()
+ if(hasRecords(partner)){
   try{
-   const ranks=['species','genus','family','order','class']
-   const lineage=[{id:partner.id,rank:'species',latin:partner.latin},...partner.line||[]].filter(t=>ranks.includes(t.rank))
-   const [region,...matches]=await Promise.all([bucket(rangeIndex,partner.id),...lineage.map(t=>bucket(fossilIndex,t.id))])
+   const selected=partner
+   const [region,matches,locations]=await journeyRecords(selected)
    if(id!==partnerLoadId)return
-   partnerRegional=region
-   partnerEvidence=matches.flatMap((hit,i)=>hit?[{rank:lineage[i].rank,name:lineage[i].latin,total:hit[0],sites:hit[1]}]:[])
+   if(locations)localMaps.set(selected,locations)
+   partnerRegional=activeRegion(selected,region,locations)
+   partnerEvidence=matches
   }catch{}
  }else{
+  if(partner.ref==='gecko'&&!mapAt(partner)){
+   const shape=await speciesMap(partner).catch(()=>null)
+   if(id!==partnerLoadId)return
+   if(shape)localMaps.set(partner,shape)
+  }
   const names=siteGroups[partner.ref]||[]
   const loaded=await Promise.all(names.map(async name=>{
    const chunk=fossils[name.slice(0,2)]
@@ -121,13 +130,15 @@ function clearPartner(redraw=true){
  partnerLoadId++;partner=null;partnerEvidence=[];partnerRegional=null;partnerSteps=[]
  $('markers').querySelectorAll('.partnerMark').forEach(el=>el.remove())
  renderCompareBar()
- if(redraw)paint()
+ if(redraw){track();showRelative();paint()}
 }
 
 function drawPartnerLayer(ctx,size,px,dot){
  if(!partner||observing)return
  ctx.save()
  if(age===0){
+  if(mapAt(partner))drawLocationRecords(ctx,px,dot,mapAt(partner),true)
+  else if(!partnerRegional&&relativesByRef.has(partner.ref))drawRelativePin(ctx,px,dot,partner,false)
   if(partnerRegional){
    ctx.lineWidth=1.8*px;ctx.strokeStyle='#6ee7ff'
    for(const j of [2,3]){
@@ -139,7 +150,7 @@ function drawPartnerLayer(ctx,size,px,dot){
     }
    }
   }
-  for(const [x,y,w,h] of partner.zones||[]){
+  if(!mapAt(partner))for(const [x,y,w,h] of partner.zones||[]){
    const [cx,cy,vis]=dot(x,y);if(vis<.05)continue
    ctx.strokeStyle='#6ee7ff';ctx.lineWidth=px*1.3;ctx.fillStyle='#24b8d644';ctx.shadowColor='#38d0f0';ctx.shadowBlur=px*8
    ctx.beginPath()
@@ -178,11 +189,12 @@ function showComparison(s){
  openPanel('Shared lineage')
  const other=fillSteps(s),common=steps.filter(e=>other.some(o=>o[0]===e[0]&&o[1]===e[1]))
  inside.innerHTML=cladogramSVG(current,s,lca)+
-  '<p><small>Shared NCBI taxonomic rank only — does not establish a dated molecular divergence or direct ancestry.</small></p>'+
+  '<p><small>This diagram shows the closest shared taxonomic rank in the atlas. It cannot establish the date of a split or direct ancestry.</small></p>'+
   '<div class="compareActions"><button class="pillBtn primary" id="compareOnGlobe">Compare on globe</button><button class="pillBtn" id="copyCompareLink">Copy share link</button></div>'+
   '<h3>Shared milestones</h3><p>'+esc(common.map(e=>e[1]).join(' · ')||'Deep cellular origins')+'</p>'
  $('compareOnGlobe').onclick=()=>{panel.close();activatePartner(s)}
  $('copyCompareLink').onclick=()=>copyShareLink(s,$('copyCompareLink'))
+ if(relativesByRef.get(current.ref)?.members.some(m=>m.latin===s.latin))pairGuideRow()
  for(const [animal,ev] of [[current,steps],[s,other]]){
   inside.insertAdjacentHTML('beforeend','<h3>'+esc(title(animal))+'</h3>')
   const unique=ev.filter(e=>!common.some(c=>c[0]===e[0]&&c[1]===e[1]))
@@ -193,16 +205,20 @@ function showComparison(s){
 function openComparePicker(){
  openPanel('Compare lineages','<p>Compare '+esc(title(current))+' with any species in the catalog or featured journeys.</p><input id="compareSearch" type="search" class="recordQuery" placeholder="Search any of 2.84M species to compare" aria-label="Search species to compare"><div id="compareList"></div>')
  const input=$('compareSearch'),list=$('compareList')
+ const guide=row(inside,'Disjunct distribution','Explore close relatives far apart',()=>openDisjunction(relativesByRef.get(current.ref)),'→')
+ list.before(guide)
  function render(catalogHits=[]){
   list.replaceChildren()
   const rawQ=input.value.trim()
+  guide.hidden=!!rawQ
+  const suggested=relativesByRef.get(current.ref)?.members.find(s=>s!==current)
   const local=[...new Map([...featured,...saved].map(f=>[f.latin,f])).values()]
    .filter(f=>f.latin!==current.latin&&!isVirus(f))
-   .map(f=>({f,...(rawQ?fuzzyScore(rawQ,[title(f),f.latin,f.place||'']):{score:1000,exact:true})}))
+   .map(f=>({f,...(rawQ?fuzzyScore(rawQ,[title(f),f.latin,f.place||'',...featuredSynonyms(f)]):{score:f.latin===suggested?.latin?1100:1000,exact:true})}))
    .filter(x=>x.score>0)
    .sort((a,b)=>b.score-a.score)
    .map(x=>x.f)
-  for(const s of local)row(list,title(s),s.latin,()=>showComparison(s),'→')
+  for(const s of local)row(list,title(s),speciesSubtitle(s),()=>showComparison(s),'→')
   const extra=catalogHits.filter(r=>!isVirus(r)&&r.latin!==current.latin&&!local.some(f=>f.latin===r.latin))
   if(extra.length){
    list.insertAdjacentHTML('beforeend','<div class="subhead">Catalog</div>')

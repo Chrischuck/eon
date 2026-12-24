@@ -11,6 +11,81 @@ import {readPaintings} from './museum-art.mjs'
 import {birdEvidence} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import {checkTransparency,cellBackground} from './pack-museum.mjs'
+import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
+import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
+
+// A historical caption can refer to a different name. Test the modern
+// figure and family, as well as the checks that can veto an assignment.
+const sourceSheet={A:'floradanica_0061.tif',F:'1763',H:'Botanik:Karplanter',J:'Materialet er fri af ophavsret',
+ G:'Flora Danica Hft. 2, Tab. 61\n\nFigur 1\nLatinsk navn: Rubus chamaemorus L.\nLatinsk familienavn: Rosaceae'}
+const plant=floraEntry(sourceSheet)
+assert.equal(plant.latin,'Rubus chamaemorus')
+assert.match(floraImage(plant.slug.slice(0,4)),/\/h02\/floradanica_0061\//)
+assert.match(floraImage('s0121',1600),/\/suppl03\/floradanica_S0121\/full\/!1600,1600/)
+assert.throws(()=>floraImage('s0181'))
+assert.throws(()=>floraEntry({...sourceSheet,J:''}))
+assert.throws(()=>floraEntry({...sourceSheet,A:'floradanica_0060.tif'}))
+for(const G of [sourceSheet.G+'\nFigur 2\n',sourceSheet.G+'\nLatinsk navn: Rubus idaeus L.',
+ sourceSheet.G.replace('chamaemorus','chamaemorus × arcticus'),sourceSheet.G.replace('L.','L. sensu lato')]){
+ assert(floraEntry({...sourceSheet,G}).why)
+}
+const byName=new Map([[plant.latin,{latin:plant.latin,family:plant.family,id:57936}]])
+const botany={taxa:{},accepted:{},usda:{}}
+assert.equal(verifyPlant(plant,botany,byName).id,57936)
+assert(verifyPlant({...plant,family:'Poaceae'},botany,byName).why)
+assert(verifyPlant({...plant,sub:'alpinus'},botany,byName).why)
+assert(verifyPlant(plant,botany,new Map([[plant.latin,null]])).why)
+const citation={rank:'Species',authority:'L.',status:'Accepted',key:'1234-1',id:'1',accepted:'1',family:plant.family}
+assert(verifyPlant(plant,{...botany,taxa:{[plant.latin]:[citation,citation]}},byName).why)
+assert(verifyPlant(plant,{...botany,taxa:{[plant.latin]:[{...citation,status:'Synonym',homotypic:false}]}},new Map()).why)
+
+const parent={...botany,taxa:{[plant.latin]:[citation]}}
+const autonym=floraEntry({...sourceSheet,G:sourceSheet.G.replace('L.','L. ssp. chamaemorus')})
+assert.equal(verifyPlant(autonym,parent,byName).method,'autonym')
+assert(verifyPlant({...autonym,subAuthor:'Smith'},parent,byName).why)
+assert(verifyPlant({...autonym,sub:'borealis'},parent,byName).why)
+const variety=floraEntry({...sourceSheet,G:sourceSheet.G.replace('L.','L. var. chamaemorus')})
+const varietyProof=verifyPlant(variety,parent,byName)
+assert.equal(varietyProof.method,'variety')
+checkPlantProof(varietyProof)
+for(const v of ['var. arcticus','var. chamaemorus Smith','ssp. chamaemorus var. chamaemorus']){
+ assert(floraEntry({...sourceSheet,G:sourceSheet.G.replace('L.','L. '+v)}).why)
+}
+assert(verifyPlant(variety,{...parent,taxa:{...parent.taxa,[variety.source]:[
+ {rank:'Variety',family:plant.family,status:'Accepted',parent:'3'}]}},byName).why)
+const older=floraEntry({...sourceSheet,H:'Botanik:Svampe',
+ G:'Flora Danica Hft. 2, Tab. 61\n\nFigur 1\nLatinsk navn: -\nLange nomenklator: Spathularia flavida Pers.'})
+const fungus=new Map([[older.latin,{id:33158,latin:older.latin,branch:[4751],family:'Cudoniaceae'}]])
+const history={authorities:{33158:['Spathularia flavida Pers., 1797']}}
+const linked=verifyPlant(older,history,fungus)
+assert.equal(linked.method,'nomenclator')
+checkPlantProof(linked)
+assert(verifyPlant({...older,identity:'Spathularia flavida Fr.'},history,fungus).why)
+assert(verifyPlant({...older,authorityGroup:'Mosser'},history,fungus).why)
+assert(verifyPlant(older,botany,fungus).why)
+assert(verifyPlant(older,{authorities:{33158:[...history.authorities[33158],'Spathularia flavida Fr.']}},fungus).why)
+
+// Synthetic specimen metadata exercises rejection of fossil, captive,
+// incorrectly named, and imprecise records without accessing any service.
+const fish={id:1220767,latin:'Carinotetraodon travancoricus',order:'Tetraodontiformes',family:'Tetraodontidae'}
+const match={usage:{type:'SCIENTIFIC',canonicalName:fish.latin,rank:'SPECIES',status:'ACCEPTED',key:'1245'},
+ diagnostics:{matchType:'EXACT',confidence:100},synonym:false,
+ classification:[['KINGDOM','Animalia'],['ORDER',fish.order],['FAMILY',fish.family],['SPECIES',fish.latin]].map(([rank,name])=>({rank,name}))}
+assert.equal(specimenKey(fish,match),1245)
+assert.equal(specimenKey(fish,{...match,synonym:true}),null)
+assert.equal(specimenKey(fish,{...match,classification:match.classification.slice(0,2)}),null)
+const voucher={kingdom:'Animalia',speciesKey:1245,taxonKey:1245,species:fish.latin,family:fish.family,order:fish.order,
+ basisOfRecord:'PRESERVED_SPECIMEN',taxonRank:'SPECIES',taxonomicStatus:'ACCEPTED',occurrenceStatus:'PRESENT',
+ license:'https://creativecommons.org/publicdomain/zero/1.0/',year:1982,countryCode:'IN',institutionCode:'TEST',
+ key:123,datasetKey:'00000000-0000-0000-0000-000000000000',decimalLongitude:76.51,decimalLatitude:10.42,issues:[]}
+assert(usableSpecimen(fish,1245,voucher))
+for(const sample of [{locality:'Fish market'},{habitat:'aquarium'},{taxonKey:1246},{species:'Other name'},
+ {basisOfRecord:'FOSSIL_SPECIMEN'},{license:'unknown'},{countryCode:''},{year:0},{informationWithheld:'protected'},
+ {coordinateUncertaintyInMeters:100000},{issues:['COUNTRY_COORDINATE_MISMATCH']},{decimalLatitude:100}]){
+ assert(!usableSpecimen(fish,1245,{...voucher,...sample}),JSON.stringify(sample))
+}
+assert.deepEqual(samples(fish,1245,[voucher,{...voucher,year:1998,key:456}]).map(r=>[r[2],r[3],r[5]]),[[76.5,10.5,1998]])
+
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)

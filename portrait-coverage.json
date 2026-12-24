@@ -3,34 +3,40 @@
   "uniqueHistories": 296,
   "cc0Silhouettes": 3182,
   "painted": 2715247,
+  "gallery": {
+    "plates": 15715,
+    "ncbi": 15714,
+    "worldSpiderCatalog": 1
+  },
   "modernPortraits": {
-    "species": 14329,
+    "species": 15714,
     "synonym": 12,
-    "genus": 398723,
-    "family": 1055895,
-    "order": 802847,
-    "group": 443441,
+    "genus": 462068,
+    "family": 1013147,
+    "order": 789223,
+    "group": 435083,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
   },
   "broaderExamples": {
     "kingdom": 39122,
-    "class": 124149,
+    "class": 122606,
     "domain": 71721,
-    "phylum": 57310,
-    "clade": 41635,
-    "group": 109504
+    "phylum": 52093,
+    "clade": 39360,
+    "group": 110181
   },
   "collections": {
-    "eon": 889,
-    "atlas": 145,
+    "eon": 925,
+    "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
+    "flora": 1348,
     "bird": 10587
   },
   "backlog": {
-    "binomials": 979110,
+    "binomials": 977725,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -50,9 +56,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 146,
+      "species": 1490,
       "synonyms": 0,
-      "binomialsWaiting": 360520,
+      "binomialsWaiting": 359176,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {
@@ -71,9 +77,9 @@
     },
     "Fungi": {
       "records": 215609,
-      "species": 57,
+      "species": 65,
       "synonyms": 0,
-      "binomialsWaiting": 74366,
+      "binomialsWaiting": 74358,
       "otherNamesWaiting": 141186
     },
     "Mollusks": {
@@ -92,9 +98,9 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 72,
+      "species": 77,
       "synonyms": 0,
-      "binomialsWaiting": 19368,
+      "binomialsWaiting": 19363,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -113,23 +119,23 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 136,
+      "species": 137,
       "synonyms": 0,
-      "binomialsWaiting": 12397,
+      "binomialsWaiting": 12396,
       "otherNamesWaiting": 3667
     },
     "Birds": {
       "records": 14617,
-      "species": 10620,
+      "species": 10637,
       "synonyms": 0,
-      "binomialsWaiting": 779,
+      "binomialsWaiting": 762,
       "otherNamesWaiting": 3218
     },
     "Mammals": {
       "records": 12569,
-      "species": 227,
+      "species": 237,
       "synonyms": 0,
-      "binomialsWaiting": 6743,
+      "binomialsWaiting": 6733,
       "otherNamesWaiting": 5599
     }
   },

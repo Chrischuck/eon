@@ -15,6 +15,11 @@ count=0
 # Prefer the GenBank common name for display, retaining the others for search.
 def append_taxon(key,scientific,common):
     if not scientific:return 0
+    # The two Wilson names refer to different Hawaiian honeycreepers.
+    # Use IOC's label here. The living amakihi has its own record 570635
+    # under Hemignathus kauaiensis. See docs/sources.md.
+    if key==3036909 and scientific==b'Akialoa stejnegeri':
+        common=[b'Kauai akialoa' if s.lower()==b'kauai amakihi' else s for s in common]
     offset[key]=len(buf)
     buf.extend(b'|'.join([scientific,*dict.fromkeys(common)])+b'\0')
     return int(ranks[key]==1)

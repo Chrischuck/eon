@@ -1,0 +1,280 @@
+// Resolve the actual offline map lookup for every searchable catalog row.
+// The checked-in release is self-contained. No network or Python needed.
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {gunzipSync} from 'node:zlib'
+import {runInNewContext} from 'node:vm'
+import {taxonomy} from './taxonomy.mjs'
+
+const read=path=>readFileSync(path,'utf8')
+const metadata=JSON.parse(read('map-coverage.json'))
+if(!process.argv.includes('--preview'))assert.equal(metadata.cubeBatches,1737,'Incomplete global sample stream')
+const {ranks,n,label,path}=taxonomy()
+const {mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing}=runInNewContext(
+ read('regions.js')+'\n'+read('geography.js')+'\n;({mapKey,mapCell,readLocations,interpretLocations,alternateLayer,outlineRing})',
+ {refs:{kew:['Kew','https://www.kew.org/'],mdd:['MDD','https://www.mammaldiversity.org/'],vert:['Reference','https://www.iucnredlist.org/']}})
+const mapIndex=JSON.parse(read('map-index.js').slice('const mapIndex='.length).trim().slice(0,-1))
+const rangeIndex=JSON.parse(read('range-index.js').slice('const rangeIndex='.length).trim().slice(0,-1))
+const regionCount=runInNewContext(read('regions.js')+';regions.length')
+const pageBase=process.argv.includes('--pages')?read('sources/pages/sw.js').match(/^const base="([^"]+)"/)[1]:null
+const table=code=>JSON.parse(gunzipSync(Buffer.from(code,'base64')))
+const [raw,areas,checklists]=table(mapIndex[0])[0]
+const bits=Buffer.from(raw,'base64'),present=id=>!!(bits[id>>>3]&(1<<(id&7)))
+assert.equal(bits.length,Math.ceil(n/8))
+const sources=['study','checklist','voucher','archive','grid','ants','catalogue','cluster','ocean','gard','basin','link','context','historical','kew','ioc','mdd','vert','material','tagged']
+const types=new Uint8Array(n),areaTypes=new Uint8Array(n)
+const supported=new Uint8Array(n)
+const byRank=['','species','genus','family','order','class','phylum','kingdom','domain','subspecies','clade']
+const binomial=/^[A-Z][a-z-]+ [a-z][a-z-]+$/
+const classes={},illustrated={},found={},totals={},closest={}
+const registry=runInNewContext(read('museum-index.js')+';museumPortraits')
+// Some illustrated species have an external authority and a curated region,
+// without a numeric catalog ID. Exercise those paths independently.
+const {members,refs:links}=runInNewContext(read('relatives.js')+';({members:featured,refs})',{
+ refs:{},featured:[],events:[],museumPortraits:registry,
+ datedRecord:()=>null,mkLine:line=>line,greatCircleDeg:()=>1,slerpGeo:a=>a.slice()
+})
+const supplements=members.filter(s=>s.plateKey),plateGaps=[]
+const inc=(o,k)=>{o[k]=(o[k]||0)+1}
+const reported=new Set()
+const byId=new Map()
+for(const obj of JSON.parse(read('assets/geography/studies.json'))){
+ assert.equal(label(obj.id),obj.latin)
+ assert(!byId.has(obj.id))
+ byId.set(obj.id,['study',obj.place,obj.description,obj.sources,obj.sites,obj.status||null])
+}
+for(const [group,branch] of [['birds',8782],['mammals',40674]]){
+ for(const row of read('assets/geography/former-'+group+'.tsv').trim().split('\n')){
+  const [key,name,source,sites]=row.split('\t')
+  assert.equal(label(+key),name)
+  assert(!byId.has(+key)&&path(+key).includes(branch))
+  assert(branch===8782?['ioc','avilist'].includes(source):/^1\d{6}$/.test(source))
+  byId.set(+key,['past',source,JSON.parse(sites)])
+ }
+}
+for(const row of read('assets/geography/bird-areas.tsv').trim().split('\n')){
+ const [key,name,accepted,avibase,place,points]=row.split('\t')
+ assert.equal(label(+key),name)
+ assert(!byId.has(+key)&&path(+key).includes(8782))
+ assert(/^avibase-[A-F0-9]{8}$/.test(avibase))
+ byId.set(+key,['checklist',place,accepted,avibase,JSON.parse(points)])
+}
+for(const row of read('assets/geography/specimens.tsv').trim().split('\n')){
+ const [key,name,x,y,code,year,museum,id,dataset]=row.split('\t')
+ assert.equal(label(+key),name)
+ assert(!reported.has(id))
+ reported.add(id)
+ if(!byId.has(+key))byId.set(+key,['voucher',[]])
+ byId.get(+key)[1].push([+x,+y,code,+year,museum,+id,dataset])
+}
+for(const [part,code] of rangeIndex.entries())for(const [key,v] of Object.entries(table(code))){
+ assert.equal(+key%rangeIndex.length,part)
+ assert(v[2].length+v[3].length>0)
+ areaTypes[key]=sources.indexOf(v[0])+1
+ assert(areaTypes[key])
+}
+const checkURL=url=>{assert(/^https:\/\/[^<>"\s]+$/.test(url),url)}
+const validXY=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90
+const validCell=c=>Number.isInteger(c)&&c>0&&c<=64800
+const regionKey=key=>(Number.isInteger(key)&&key>=0&&key<regionCount)||Object.hasOwn(areas,key)
+for(const [x,y] of Object.values(areas))assert(validXY(x,y))
+for(const [key,[name,url,license]] of Object.entries(checklists)){
+ assert(/^\d+$/.test(key)&&name&&['CC0','CC BY'].includes(license))
+ checkURL(url)
+}
+for(const s of supplements){
+ assert.equal(s.latin,registry[s.plateKey]?.[1])
+ assert(!s.id&&s.place&&validXY(...s.aim))
+ checkURL(links[s.ref][1])
+ inc(illustrated,'external')
+}
+assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
+ Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
+const sampled={}
+const checked=new Set(),protectedHistory=new Set()
+function checkRow(id,row,depth=0,secondary=false){
+ assert(depth<3)
+ const [type,x,y]=row
+ if(type==='context'){
+  assert.equal(depth,0)
+  assert(x.length>0&&x.length<=3)
+  for(const [donor,name,point] of x){
+   assert.equal(label(donor),name)
+   assert(path(donor).includes(id),'Unrelated map example for '+id)
+   assert.equal(ranks[donor],1)
+   assert(!['link','context'].includes(point[0])&&!['EX','EW','recovery'].includes(point[5]))
+   checkRow(donor,point,depth+1)
+  }
+ }else if(type==='link'){
+  assert.equal(depth,0);assert.equal(label(x),y)
+  checkURL(row[3]);checkRow(x,row[4],depth+1)
+ }else if(type==='past'){
+  assert.equal(depth,0,'Former distributions cannot serve as examples for other species')
+  assert(y.length)
+  for(const [lon,lat,name] of y)assert(validXY(lon,lat)&&name)
+ }else if(type==='grid'){
+  assert(Number.isInteger(x)&&x>0&&y.length>0&&y.length<=12)
+  for(const v of y){
+   assert(Number.isSafeInteger(v)&&validCell(v%65536))
+   const year=Math.floor(v/67108864)
+   assert(year>=1900&&year<=2026&&Math.floor(v/65536)%1024<=676)
+  }
+ }else if(type==='gard'){
+  assert(/^R[0-9]{5}$/.test(x)&&path(id).includes(8457)&&!path(id).includes(8782))
+  assert(y.length>0&&y.length<=5)
+  for(const [lon,lat,name] of y)assert(validXY(lon,lat)&&typeof name==='string')
+  assert(Array.isArray(row[3])&&(!depth||!row[3].length))
+  for(const ring of row[3]){
+   assert(/^[?-~]+$/.test(ring))
+   const pts=outlineRing(ring)
+   assert(pts.length>=3&&pts.every(([lon,lat])=>Number.isFinite(lon)&&Math.abs(lat)<=90))
+  }
+ }else if(type==='basin'){
+  assert(x.length>0&&x.length<=12&&x.length<=y+row[3])
+  assert([7898,7777,7878,7745].some(i=>path(id).includes(i)))
+  assert(y>=0&&row[3]>=0&&(!y||!x[0][3]))
+  for(const [lon,lat,name,status] of x)assert(validXY(lon,lat)&&name&&[0,1].includes(status))
+ }else if(type==='ocean'){
+  assert(Number.isInteger(x)&&x>0&&y.length>0&&y.length<=12)
+  for(const v of y){
+   assert(Number.isSafeInteger(v)&&validCell(v%65536)&&((v>>>16)&3))
+   const year=v>>>18
+   assert(!year||year>=1800&&year<=2026)
+  }
+ }else if(type==='ants'){
+  assert(x.length&&x.length<=12&&path(id).includes(36668))
+  assert.equal(new Set(x.map(p=>p[2])).size,x.length)
+  for(const [lon,lat,place,record] of x){
+   assert(validXY(lon,lat)&&place&&Number.isInteger(record)&&record>0&&record<1e8)
+  }
+ }else if(type==='catalogue'){
+  assert(/^[A-Z0-9]{2,12}$/.test(x)&&y.length>0&&y.length<=12)
+  assert.equal(new Set(y.map(p=>p[0])).size,y.length)
+  for(const [region,flag,source] of y){
+   assert(regionKey(region)&&[0,1,2,3].includes(flag))
+   assert(source===0||Object.hasOwn(checklists,source))
+   if(flag===3)assert.equal(y.length,1)
+  }
+ }else if(type==='cluster'||type==='material'||type==='tagged'){
+  if(type==='cluster')assert(/^BOLD:[A-Z]{3}\d{4}$/.test(x)&&label(id).endsWith(' '+x))
+  else{
+   assert.equal(label(id),x)
+   if(type==='material')assert(binomial.test(x))
+   else{
+    assert.match(x,/^[A-Z][a-z-]+ sp\. (?=[A-Za-z0-9._-]*[A-Za-z])(?=\D*\d{2})[A-Za-z0-9][A-Za-z0-9._-]{4,45}$/)
+    assert.equal(depth,0)
+   }
+  }
+  assert(y.length>0&&y.length<=12&&path(id).includes(33208))
+  for(const [region,cell,year,tag] of y){
+   assert(regionKey(region)&&(!cell||validCell(cell)))
+   assert(!year||year>=1800&&year<=2026)
+   assert(/^[A-Z0-9]{3,24}-\d{2}$/.test(tag))
+  }
+ }else if(type==='archive'){
+  assert(x.length>0&&x.length<=12)
+  for(const [r,cell,year,key,source] of x){
+   assert((r===-1&&cell)||(Number.isInteger(r)&&r>=0&&r<regionCount)||Object.hasOwn(areas,r))
+   assert(!cell||validCell(cell))
+   assert([0,1,2].includes(source)&&(!year||year>=1800&&year<=2026))
+   assert(/^[A-Z]{1,7}[0-9]{4,15}$/.test(key))
+  }
+ }else if(type==='area'){
+  assert(depth>0&&Number.isInteger(y)&&y>=0&&y<regionCount)
+ }else if(type==='checklist'){
+  assert(x&&y&&row[4].length)
+  for(const [lon,lat,name] of row[4])assert(validXY(lon,lat)&&name)
+ }else if(type==='study'){
+  for(const [text,url] of row[3]){assert(text);checkURL(url)}
+  for(const [lon,lat,name,ref] of row[4])assert(validXY(lon,lat)&&name&&row[3][ref])
+ }else{
+  assert(type==='voucher'&&x.length>0)
+  for(const [lon,lat,country,year,institution,key,dataset] of x){
+   assert(validXY(lon,lat)&&/^[A-Z]{2}$/.test(country)&&year>=1800&&year<=2026&&institution)
+   assert(Number.isSafeInteger(key)&&key>0&&/^[a-f0-9-]{36}$/.test(dataset))
+  }
+ }
+ const alternate=alternateLayer(row)
+ if(alternate){
+  assert.equal(depth,0)
+  assert(['gard','basin'].includes(type)?['grid','catalogue','archive','ocean','material'].includes(alternate[0]):
+   ['gard','basin'].includes(alternate[0])&&!['EX','EW','recovery'].includes(row[5]))
+  assert(!secondary)
+  checkRow(id,alternate,0,true)
+ }
+ if(!depth&&['voucher','study','past','checklist'].includes(type)){
+  assert.deepEqual(alternate?row.slice(0,-1):row,byId.get(id),'Map differs from vetted data for '+id)
+  checked.add(id)
+ }
+ if(!['link','context'].includes(type)&&((sampled[type]||0)<250||['study','voucher','checklist'].includes(type))){
+  inc(sampled,type)
+  for(const p of readLocations(row,areas,checklists).points){
+   assert(p.name&&validXY(p.x,p.y))
+   checkURL(p.cite[1])
+  }
+ }
+}
+for(const [part,code] of mapIndex.entries()){
+ if(pageBase){
+  assert(readFileSync('sources/pages/'+pageBase+'records/m'+part+'.bin').equals(Buffer.from(code,'base64')))
+ }
+ for(const [key,row] of Object.entries(table(code))){
+  const id=+key
+  if(!id)continue
+  assert.equal(id%mapIndex.length,part)
+  assert(present(id)&&!types[id])
+  checkRow(id,row)
+  if(row[0]==='context')assert([2,3,4,5,6,7,8,10].includes(ranks[id]))
+  else assert.equal(ranks[id],1)
+  const source=row[0]==='past'||row[0]==='study'&&['EX','EW'].includes(row[5])?'historical':row[0]
+  if(row[0]==='study'&&row[5]==='recovery')protectedHistory.add(id)
+  assert(sources.includes(source))
+  types[id]=sources.indexOf(source)+1
+  if((source==='study'||source==='voucher'||source==='link')&&[6883,1220767,115709].includes(id)){
+   const data=interpretLocations({id},id,row,areas,checklists)
+   assert(data.place&&data.desc&&data.area&&data.points.length)
+  }
+ }
+}
+assert.equal(checked.size,byId.size)
+assert.deepEqual(Array.from(mapCell(1)),[-179.5,-89.5])
+assert.deepEqual(Array.from(mapCell(64800)),[179.5,89.5])
+// Recompute the nearest evidenced branch independently of the bitset.
+for(let id=2;id<n;id++){
+ assert.equal(present(id),!!types[id])
+ if(ranks[id]!==1)continue
+ const src=sources[(types[id]||areaTypes[id])-1]
+ if(!src||protectedHistory.has(id)||src==='link'||src==='historical'||src==='tagged'||src==='ioc'||[9606,436495,37349,9275,187135,13266].includes(id))continue
+ for(const node of path(id).slice(1))if(node!==131567&&[2,3,4,5,6,7,8,10].includes(ranks[node]))supported[node]=1
+}
+for(let id=2;id<n;id++){
+ if(ranks[id]!==1)continue
+ const ids=path(id)
+ if(!ids.includes(131567)){assert(!types[id]);continue}
+ inc(totals,'searchable')
+ const source=sources[(types[id]||areaTypes[id])-1]
+ let kind
+ if(source){
+  kind=source==='historical'?'historical':source==='cluster'?'clusters':source==='tagged'?'sampleLabels':source==='link'?'nameLink':'direct'
+  if(kind==='direct')inc(found,source)
+ }else{
+  kind='relatives'
+  const line=ids.slice(1).map(id=>({id})),key=mapKey({id,line},bits)
+  assert(key&&ranks[key]!==1&&sources[types[key]-1]==='context','Missing context '+id)
+  assert.equal(key,ids.find(i=>supported[i]),'Skipped a closer branch for '+id)
+  inc(closest,byRank[ranks[key]])
+ }
+ inc(totals,kind)
+ if(registry[id]){
+  inc(illustrated,kind)
+  if(kind==='relatives'&&!members.some(s=>s.id===id&&validXY(...s.aim)))plateGaps.push(id+' '+label(id))
+ }
+ if(binomial.test(label(id)))inc(classes,kind)
+}
+assert.equal(Object.values(illustrated).reduce((a,b)=>a+b,0),Object.keys(registry).length)
+if(plateGaps.length)console.warn('Plates with only a relative’s location',plateGaps.length,plateGaps.slice(0,20))
+if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated plates still rely on a relative’s map')
+assert.deepEqual(totals,metadata.counts)
+assert.deepEqual(found,metadata.directSources)
+assert.deepEqual(closest,metadata.sharedRank)
+console.log('Verified all cellular map paths',totals,'Binomials',classes,'Dedicated plates',illustrated)

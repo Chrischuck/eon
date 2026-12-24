@@ -1,7 +1,5 @@
 """Build an offline regional index from WCVP 16 and MDD 2.5. Never infer absence or occupancy."""
-from collections import defaultdict
 import csv,io,json,re,zipfile
-import xml.etree.ElementTree as ET
 import shapely
 from shapely.geometry import shape
 import journey_catalog as c
@@ -41,6 +39,30 @@ index=c.index(set(mammals)|{p[0] for p in plants.values()},{1})
 def resolve(latin,family,group):
     candidates=[i for i in index.get((1,latin),[]) if group in c.ancestors(i) and any(c.ranks[a]==3 and c.name(a)==family for a in c.ancestors(i))]
     if len(candidates)==1:return candidates[0]
+# MDD groups several genera in different families than the pinned NCBI
+# tree. Restrict these reviewed combinations by genus and require a unique
+# mammal binomial plus agreement at order. No general family fallback.
+mdd_families = {
+    ('Peramelidae', 'Peroryctidae'): {'Rhynchomeles', 'Microperoryctes'},
+    ('Thylacomyidae', 'Peramelidae'): {'Macrotis'},
+    ('Hypsiprymnodontidae', 'Potoroidae'): {'Hypsiprymnodon'},
+    ('Potamogalidae', 'Tenrecidae'): {'Micropotamogale'},
+    ('Callitrichidae', 'Cebidae'): {'Saguinus', 'Callithrix', 'Mico'},
+}
+def reclassified_mammal(latin, record):
+    if len(latin.split()) != 2:
+        return None
+    candidates = [k for k in index.get((1, latin), []) if 40674 in c.ancestors(k)]
+    if len(candidates) != 1:
+        return None
+    tid, = candidates
+    families = [c.name(k) for k in c.ancestors(tid) if c.ranks[k] == 3]
+    orders = [c.name(k) for k in c.ancestors(tid) if c.ranks[k] == 4]
+    if len(families) != 1 or orders != [record['order']]:
+        return None
+    if latin.split()[0] in mdd_families.get((record['family'], families[0]), set()):
+        return tid
+
 data={}
 matches={}
 for k,(latin,family,identifier,form,climate) in plants.items():
@@ -57,7 +79,7 @@ for r in read_table('wcvp.zip','wcvp_distribution.csv','|'):
     if ix not in target:target.append(ix)
 print('Plant species',len(data),flush=True)
 for latin,r in mammals.items():
-    i=resolve(latin,r['family'],40674)
+    i=resolve(latin,r['family'],40674) or reclassified_mammal(latin,r)
     if not i or 'Marine' in r['biogeographicRealm']:continue
     places=[country[s] for s in r['countryDistribution'].split('|') if s in country and '?' not in s]
     if places:data[i]=['mdd',r['id'],places,[],r['biogeographicRealm'].replace('|',', '),r['authoritySpeciesYear']]
@@ -69,79 +91,12 @@ for ix,(rname,_,_,_) in enumerate(regions):
     region_by_name[rname.lower()]=ix
 for k,v in country.items():
     region_by_name.setdefault(k.lower(),v)
-for alias,target in {
-    'usa':'united states of america','u.s.a.':'united states of america','us':'united states of america',
-    'uk':'united kingdom','britain':'united kingdom','england':'united kingdom','scotland':'united kingdom',
-    'russia':'russian federation','siberia':'russian federation','russian far east':'russian federation',
-    'n america':'united states of america','c america':'costa rica','s america':'brazil',
-    'europe':'france','eurasia':'russian federation','africa':'kenya','asia':'china',
-    'hawaii':'hawaii','hawaiian islands':'hawaii','galapagos':'galápagos','new guinea':'papua new guinea',
-    'sumatra':'sumatera','borneo':'kalimantan','java':'jawa','sulawesi':'sulawesi',
-    'dr congo':'democratic republic of the congo','drc':'democratic republic of the congo',
-    'tanzania':'tanzania','iran':'iran','vietnam':'vietnam','laos':'lao pdr','burma':'myanmar',
-    'turkey':'türkiye','south korea':'republic of korea','north korea':"democratic people's republic of korea",
-    'australia':'australia','new zealand':'new zealand','tasmania':'tasmania',
-    'madagascar':'madagascar','seychelles':'seychelles','mauritius':'mauritius',
-    'japan':'japan','taiwan':'taiwan','philippines':'philippines','indonesia':'indonesia',
-    'india':'india','nepal':'nepal','bhutan':'bhutan','sri lanka':'sri lanka','pakistan':'pakistan',
-    'brazil':'brazil','argentina':'argentina','chile':'chile','peru':'peru','colombia':'colombia',
-    'ecuador':'ecuador','venezuela':'venezuela','bolivia':'bolivia','paraguay':'paraguay','uruguay':'uruguay',
-    'mexico':'mexico','canada':'canada','alaska':'alaska','greenland':'greenland','iceland':'iceland',
-    'antarctica':'antarctica','fiji':'fiji','samoa':'samoa','tonga':'tonga','tahiti':'society is.',
-    'south africa':'south africa','namibia':'namibia','botswana':'botswana','zimbabwe':'zimbabwe',
-    'kenya':'kenya','ethiopia':'ethiopia','nigeria':'nigeria','morocco':'morocco','egypt':'egypt',
-    'spain':'spain','portugal':'portugal','italy':'italy','greece':'greece','germany':'germany',
-    'poland':'poland','sweden':'sweden','norway':'norway','finland':'finland','ukraine':'ukraine',
-    'china':'china','mongolia':'mongolia','kazakhstan':'kazakhstan','thailand':'thailand','malaysia':'malaysia',
-    'cuba':'cuba','jamaica':'jamaica','hispaniola':'dominican republic','puerto rico':'puerto rico',
-    'panama':'panama','costa rica':'costa rica','guatemala':'guatemala','honduras':'honduras'
-}.items():
-    if target in region_by_name and alias not in region_by_name:
-        region_by_name[alias]=region_by_name[target]
-# Pre-compile exact country/region matcher for IOC breeding range strings
-sorted_region_keys=sorted((k for k in region_by_name if len(k)>=4),key=len,reverse=True)
-region_regex=re.compile(r'\b('+'|'.join(re.escape(k) for k in sorted_region_keys)+r')\b',re.I)
-def ioc_places(text):
-    if not text:return []
-    found=[]
-    seen=set()
-    # Expand IOC macro-region prefixes if no specific country hits
-    for m in region_regex.finditer(text):
-        ix=region_by_name.get(m.group(1).lower())
-        if ix is not None and ix not in seen:
-            seen.add(ix);found.append(ix)
-            if len(found)>=18:break
-    if not found:
-        for code,fallback in [('NA :','united states of america'),('MA :','mexico'),('SA :','brazil'),('EU :','germany'),('AF :','kenya'),('OR :','thailand'),('AU :','australia'),('PO :','fiji'),('IO :','madagascar'),('AO :','iceland'),('SO :','antarctica'),('PAL :','poland')]:
-            if code in text and fallback in region_by_name:
-                found.append(region_by_name[fallback])
-    return found
+from bird_areas import bird_areas, ioc_species
+ioc_places=bird_areas(regions,country)
+region_by_name['russian federation']=region_by_name['russia']
 
 if c.P('sources/ioc_15_2.xlsx').exists():
-    NS={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-    with zipfile.ZipFile('sources/ioc_15_2.xlsx') as z:
-        ss=[]
-        if 'xl/sharedStrings.xml' in z.namelist():
-            root=ET.fromstring(z.read('xl/sharedStrings.xml'))
-            for si in root.findall('m:si',NS):
-                ss.append(''.join(t.text or '' for t in si.iter('{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t')))
-        bird_rows=[]
-        cur_fam=''
-        for _,el in ET.iterparse(z.open('xl/worksheets/sheet1.xml'),events=('end',)):
-            if el.tag=='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}row':
-                vals=[]
-                for cell in el.findall('m:c',NS):
-                    t=cell.attrib.get('t');v=cell.find('m:v',NS)
-                    vals.append(ss[int(v.text)] if t=='s' and v is not None else (v.text if v is not None else ''))
-                el.clear()
-                if len(vals)<9:continue
-                rk=vals[3].strip()
-                if rk=='Family':cur_fam=vals[6].replace('Family ','').strip()
-                elif rk=='Species' and not vals[4].strip():
-                    sci=vals[6].strip()
-                    br=vals[8].strip()
-                    if len(sci.split())==2 and br:
-                        bird_rows.append((sci,cur_fam,br))
+    bird_rows=[row[:3] for row in ioc_species('sources/ioc_15_2.xlsx') if not row[3]]
     b_idx=c.index({r[0] for r in bird_rows},{1})
     birds_added=0
     for sci,fam,br in bird_rows:
@@ -151,7 +106,7 @@ if c.P('sources/ioc_15_2.xlsx').exists():
         if i in data:continue
         places=ioc_places(br)
         if places:
-            data[i]=['ioc','',places,[],'Bird · IOC 15.2',br[:96]]
+            data[i]=['ioc','',places,[],'Bird · IOC 15.2',br]
             birds_added+=1
     print('Added IOC birds:',birds_added,'total:',len(data),flush=True)
 

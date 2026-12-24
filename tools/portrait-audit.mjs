@@ -19,7 +19,22 @@ const tileCount=JSON.parse(read('portrait-geometry.js').slice('const bodySurface
 const validTile=tile=>Number.isInteger(tile)&&(
  tile>=0&&tile<tileCount||tile>=10000000&&museumPortraits[tile-10000000]?.[0]===tile)
 for(const [id,[tile,latin]] of Object.entries(museumPortraits)){
+ if(id.startsWith('wsc')){
+  assert.equal(tile,20000000+Number(id.slice(3)))
+  assert.ok(!namedArt.has(id))
+  continue
+ }
  assert.ok(validTile(tile)&&label(+id)===latin&&namedArt.get(+id)===tile,'Invalid species plate '+id)
+}
+assert.equal(museumPortraits.wsc13872[1],'Meta dolloff')
+// Two different Kauaʻi honeycreepers share an epithet under modern names.
+assert.equal(catalog.record(3036909)[1],'Kauai akialoa')
+assert.equal(museumPortraits[570635][1],'Hemignathus kauaiensis')
+assert.equal(museumPortraits[570635][5][2],'Chlorodrepanis stejnegeri')
+assert.equal(museumPortraits[3036909][1],'Akialoa stejnegeri')
+assert.ok(ownOnly.has(3036909)&&!ownOnly.has(570635))
+for(const id of ['wsc13872',407817,1506251,1661403,2016311,394811,34297,34296,3414,3415,8496,38654,7897,106881]){
+ assert.ok(museumPortraits[id],'Lost the plate for '+id)
 }
 // Build a separate index of all reachable comparison branches. This catches
 // a missing branch even if both compiler and UI make the same omission.
@@ -166,7 +181,9 @@ for(let k=1;k<n;k++){
 assert.equal(Object.values(counts).reduce((s,n)=>s+n),total)
 assert.equal(Object.values(collections).reduce((sum,n)=>sum+n,0),counts.species)
 assert.equal(counts.species+counts.synonym+backlog.binomials+backlog.otherNames,painted)
-const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,modernPortraits:counts,broaderExamples:broad,collections,backlog,coverageByGroup,coverageByBranch,
+const gallery={plates:Object.keys(museumPortraits).length,ncbi:counts.species,worldSpiderCatalog:Object.keys(museumPortraits).filter(k=>k.startsWith('wsc')).length}
+assert.equal(gallery.plates,gallery.ncbi+gallery.worldSpiderCatalog)
+const report={total,uniqueHistories:timelines.size,cc0Silhouettes:Object.keys(silhouettes).length,painted,gallery,modernPortraits:counts,broaderExamples:broad,collections,backlog,coverageByGroup,coverageByBranch,
  largestFamiliesWithoutClosePlates:[...missing].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,count])=>({id,family:label(id),count}))}
 const content=JSON.stringify(report,null,2)+'\n'
 if(process.argv.includes('--write'))fs.writeFileSync('portrait-coverage.json',content)

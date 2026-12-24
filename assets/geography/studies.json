@@ -1,0 +1,1507 @@
+[
+  {
+    "id": 3067, "latin": "Volvox carteri",
+    "place": "Kanagawa, Japan",
+    "description": "A 1990 collection in Kawasaki documents the freshwater form kawasakiensis of this colonial green alga. The date refers to the collection.",
+    "sources": [
+      ["National Institute for Environmental Studies · Collection locality","https://mcc.nbrp.jp/strainList.do?strainNumber=NIES-581"]
+    ],
+    "sites": [
+      [139.65,35.53,"Kawasaki, Japan · 1990",0]
+    ]
+  },
+  {
+    "id": 5775, "latin": "Amoeba proteus",
+    "status": "region",
+    "place": "Nilgiri Hills, India",
+    "description": "An environmental survey lists this freshwater amoeba in the Kundah project area in Tamil Nadu. This is a regional checklist report without an individual voucher on the map.",
+    "sources": [
+      ["Kundah conservation plan · Table 2.12","https://environmentclearance.nic.in/writereaddata/Online/EDS/0_0_11_Jan_2021_1739264931ReplytoEACobservations.pdf#page=49"]
+    ],
+    "sites": [
+      [76.6,11.3,"Kundah region, Tamil Nadu",0]
+    ]
+  },
+  {
+    "id": 5961, "latin": "Blepharisma japonicum",
+    "status": "region",
+    "place": "Japan",
+    "description": "A historical collection catalog reports freshwater material from Japan under this name. The published locality supports a country-level marker.",
+    "sources": [
+      ["Natural Environment Research Council · Historical catalog","https://nora.nerc.ac.uk/id/eprint/7882/1/CCAP_Strains_82.pdf#page=34"]
+    ],
+    "sites": [
+      [137.5,36.2,"Japan",0]
+    ]
+  },
+  {
+    "id": 6883, "latin": "Leiurus quinquestriatus",
+    "place": "Nile Valley, Egypt and Sudan",
+    "description": "Specimens from Qena and the Sudanese Nile Valley document this deathstalker. Taxonomists once grouped several other scorpions under the same name.",
+    "sources": [
+      ["Lowe, Yağmur & Kovařík · Review of Leiurus (2014)","https://doi.org/10.18590/euscorpius.2014.vol2014.iss191.1"],
+      ["Siyam and colleagues · Scorpions of Sudan (2023)","https://doi.org/10.3897/zse.99.90875"]
+    ],
+    "sites": [
+      [32.7,26.2,"Qena, Egypt",0],
+      [30.6,19.6,"Kerma, Sudan · 2016",1],
+      [31.8,18.5,"Merawi, Sudan · 2005",1],
+      [33.5,16.7,"Shendi, Sudan · 1927",1]
+    ]
+  },
+  {
+    "id": 6890, "latin": "Urodacus hoplurus",
+    "status": "region",
+    "place": "Arid Australia",
+    "description": "Survey reports place this scorpion across arid parts of Western Australia, South Australia, the Northern Territory and Queensland. Old records attributed to Perth were questioned in a museum review.",
+    "sources": [
+      ["Western Australian Museum · Australian scorpions","https://museum.wa.gov.au/sites/default/files/THE%20TAXONOMY%2C%20GEOGRAPHIC%20DISCTRIBUTION%20AND%20EVOLUTIONARY%20RADIATION%20OF%20AUSTALO-PAPAUAN%20SCORPIONS.pdf#page=186"],
+      ["Western Australia EPA · Terrestrial fauna assessment","https://consultation.epa.wa.gov.au/seven-day-comment-on-referrals/wingellina-nickel-project/supporting_documents/Borefield%20Terrestrial%20Fauna%20Assessment.pdf#page=118"]
+    ],
+    "sites": [
+      [122,-25,"Inland Western Australia",1],
+      [135,-30,"Inland South Australia",1],
+      [134,-23,"Southern Northern Territory",1]
+    ]
+  },
+  {
+    "id": 9275, "latin": "Thylacinus cynocephalus",
+    "status": "EX",
+    "place": "Tasmania, Australia",
+    "description": "Tasmania held the last surviving thylacines. The species had also lived on the Australian mainland and New Guinea.",
+    "sources": [
+      ["National Museum of Australia · Thylacine","https://www.nma.gov.au/explore/collection/highlights/thylacine"]
+    ],
+    "sites": [
+      [146.7,-42,"Tasmania",0]
+    ]
+  },
+  {
+    "id": 9909, "latin": "Bos primigenius",
+    "status": "EX",
+    "place": "Central Europe",
+    "description": "Aurochs formerly ranged much more widely. The last known wild animal died in what is now Poland in 1627.",
+    "sources": [
+      ["Harvard · Extinction of the aurochs","https://histecon.fas.harvard.edu/climate-loss/extinction/aurochs.html"]
+    ],
+    "sites": [
+      [19.4,52.1,"Poland, last known wild population",0]
+    ]
+  },
+  {
+    "id": 13266, "latin": "Smilodon fatalis",
+    "status": "EX",
+    "place": "Rancho La Brea, California, USA",
+    "description": "The tar pits in Los Angeles preserve abundant evidence of this saber-toothed cat. The site represents one fossil locality within its wider former range.",
+    "sources": [
+      ["La Brea Tar Pits · Ice Age fossils","https://tarpits.org/diy-paleoart"],
+      ["Rancho La Brea · fossil dental specimens","https://pmc.ncbi.nlm.nih.gov/articles/PMC6875571/"]
+    ],
+    "sites": [
+      [-118.36,34.06,"Rancho La Brea, Los Angeles",1]
+    ]
+  },
+  {
+    "id": 37349, "latin": "Mammuthus primigenius",
+    "status": "EX",
+    "place": "Wrangel Island, Arctic Siberia",
+    "description": "Wrangel Island was one of the last refuges of woolly mammoths. This late island population occupied a fraction of the earlier Ice Age range.",
+    "sources": [
+      ["Palkopoulou and colleagues · Wrangel Island mammoths (2015)","https://doi.org/10.1016/j.cub.2015.04.007"]
+    ],
+    "sites": [
+      [179.5,71.2,"Wrangel Island",0]
+    ]
+  },
+  {
+    "id": 43332, "latin": "Elaphurus davidianus",
+    "status": "recovery",
+    "place": "Dongting Lake, China",
+    "description": "After the original wild population disappeared, reintroduced milu dispersed between wetland reserves. Researchers tracked groups around Dongting Lake.",
+    "sources": [
+      ["Scientific Reports · Milu dispersal study","https://doi.org/10.1038/srep27297"]
+    ],
+    "sites": [
+      [112.8,29.1,"Dongting Lake wetlands, Hunan",0]
+    ]
+  },
+  {
+    "id": 51902, "latin": "Cyanopsitta spixii",
+    "status": "recovery",
+    "place": "Curaçá, Bahia, Brazil",
+    "description": "The 2022 release of captive-bred Spix’s macaws took place within the former range in Bahia. Follow-up monitoring documents the challenges of restoring the population.",
+    "sources": [
+      ["ICMBio · Spix’s macaw reintroduction","https://www.gov.br/icmbio/pt-br/assuntos/noticias/ultimas-noticias/ararinhas-azuis-sao-reintroduzidas-na-natureza-apos-mais-de-vinte-anos"],
+      ["ICMBio · Monitoring after release","https://www.gov.br/icmbio/pt-br/assuntos/noticias/ultimas-noticias/icmbio-toma-medida-emergenciais-para-conter-circovirus-em-ararinhas-azuis-reintroduzidas-na-natureza/"]
+    ],
+    "sites": [
+      [-39.9,-9.1,"Curaçá region · 2022 release",0]
+    ]
+  },
+  {
+    "id": 54366, "latin": "Aptornis defossor",
+    "status": "EX",
+    "place": "South Island, New Zealand",
+    "description": "Bones of the South Island adzebill record this heavy flightless bird in lowlands and uplands. A related species occupied the North Island.",
+    "sources": [
+      ["New Zealand Birds Online · South Island adzebill","https://www.nzbirdsonline.org.nz/species/south-island-adzebill"]
+    ],
+    "sites": [
+      [170.2,-44.6,"South Island",0]
+    ]
+  },
+  {
+    "id": 54497, "latin": "Cabalus modestus",
+    "status": "EX",
+    "place": "Chatham Islands, New Zealand",
+    "description": "The small flightless Chatham Island rail survived on Mangere Island into the nineteenth century. Dieffenbach’s rail was a different species in the same island group.",
+    "sources": [
+      ["New Zealand Birds Online · Chatham Island rail","https://www.nzbirdsonline.org.nz/species/chatham-island-rail"]
+    ],
+    "sites": [
+      [-176.6,-44.266,"Mangere Island",0]
+    ]
+  },
+  {
+    "id": 54500, "latin": "Hypotaenidia dieffenbachii",
+    "status": "EX",
+    "place": "Chatham Islands, New Zealand",
+    "description": "A specimen collected in 1840 documents Dieffenbach’s rail on the Chatham Islands. The species probably vanished soon afterward.",
+    "sources": [
+      ["New Zealand Birds Online · Dieffenbach’s rail","https://www.nzbirdsonline.org.nz/species/dieffenbachs-rail"]
+    ],
+    "sites": [
+      [-176.55,-43.92,"Chatham Island",0]
+    ]
+  },
+  {
+    "id": 54568, "latin": "Fulica chathamensis",
+    "status": "EX",
+    "place": "Chatham Islands, New Zealand",
+    "description": "This large coot is known from the Chatham Islands. The fossil material gives a regional record of its presence before extinction.",
+    "sources": [
+      ["New Zealand Birds Online · Chatham Island coot","https://www.nzbirdsonline.org.nz/species/chatham-island-coot"]
+    ],
+    "sites": [
+      [-176.55,-43.92,"Chatham Island",0]
+    ]
+  },
+  {
+    "id": 57620, "latin": "Sinistrofulgur sinistrum",
+    "status": "region",
+    "place": "Gulf Coast of the United States",
+    "description": "The lightning whelk is common along the Gulf Coast. Its name and the boundaries between Gulf species have varied, especially off Mexico.",
+    "sources": [
+      ["Florida Museum · The lightning whelk","https://www.floridamuseum.ufl.edu/rrc/blog/a-very-special-seashell/"],
+      ["National Shell Museum · Sinistrofulgur sinistrum","https://shells.shellmuseum.org/shell/sinistrofulgur-sinistrum/"]
+    ],
+    "sites": [
+      [-81.4,24.7,"Florida Keys",0],
+      [-82.1,26.5,"Southwestern Florida",0],
+      [-97,27.7,"Texas Gulf Coast",0]
+    ]
+  },
+  {
+    "id": 59534, "latin": "Oryx dammah",
+    "status": "recovery",
+    "place": "Central Chad",
+    "description": "Reintroductions returned the scimitar-horned oryx to Chad. The IUCN moved it from Extinct in the Wild to Endangered in 2023.",
+    "sources": [
+      ["Environment Agency Abu Dhabi · Reintroduction","https://www.ead.gov.ae/en/discover-our-biodiversity/mammals/scimitar-horned-oryx"],
+      ["IUCN · 2023 reassessment","https://iucn.org/press-release/202312/freshwater-fish-highlight-escalating-climate-impacts-species-iucn-red-list"]
+    ],
+    "sites": [
+      [19,15.4,"Ouadi Rimé–Ouadi Achim reserve",0]
+    ]
+  },
+  {
+    "id": 63631, "latin": "Hydrodamalis gigas",
+    "status": "EX",
+    "place": "Commander Islands, Bering Sea",
+    "description": "By the time naturalists described this sea cow, it survived around the Commander Islands. Hunting ended the last known population by 1768.",
+    "sources": [
+      ["Natural History Museum · Steller’s sea cow","https://www.nhm.ac.uk/discover/stellers-sea-cow-first-historical-extinction-of-marine-mammal-at-human-hands.html"]
+    ],
+    "sites": [
+      [166.1,55.1,"Commander Islands",0]
+    ]
+  },
+  {
+    "id": 69571, "latin": "Cabestana spengleri",
+    "status": "region",
+    "place": "Australia and New Zealand",
+    "description": "Australian records span several coasts, including New South Wales and Tasmania. New Zealand’s mollusc checklist also records this species.",
+    "sources": [
+      ["Australian Museum · Sydney rock whelk","https://australian.museum/learn/animals/molluscs/sydney-rock-whelk/"],
+      ["New Zealand Mollusca · Cabestana spengleri","https://www.mollusca.co.nz/speciesdetail.php?taxa=3116"]
+    ],
+    "sites": [
+      [151.5,-33.6,"New South Wales coast",0],
+      [147.8,-42.9,"Tasmanian coast",0],
+      [174.6,-36.4,"New Zealand",1]
+    ]
+  },
+  {
+    "id": 81824, "latin": "Monosiga brevicollis",
+    "status": "region",
+    "place": "Bermuda, North Atlantic",
+    "description": "A marine sample from Church Cave documents this choanoflagellate in Bermuda. The reference covers the island group.",
+    "sources": [
+      ["ATCC · Geographic origin","https://www.atcc.org/products/50154"],
+      ["Government of Bermuda · Cave geography","https://planning.gov.bm/wp-content/uploads/2018/11/State-of-the-Environment.pdf#page=77"]
+    ],
+    "sites": [
+      [-64.76,32.33,"Bermuda",0]
+    ]
+  },
+  {
+    "id": 94623, "latin": "Pinguinus impennis",
+    "status": "EX",
+    "place": "North Atlantic",
+    "description": "Great auks once bred on rocky islands across the North Atlantic. Collectors killed the last confirmed breeding pair off Iceland in 1844.",
+    "sources": [
+      ["Natural History Museum · Great auk","https://www.nhm.ac.uk/discover/worlds-collide-great-auk.html"],
+      ["Natural Science Institute of Iceland","https://www.natt.is/is/biota/animalia/chordata/aves/charadriiformes/geirfugl-pinguinus-impennis"]
+    ],
+    "sites": [
+      [-22.96,63.74,"Eldey, Iceland",1]
+    ]
+  },
+  {
+    "id": 115709, "latin": "Zenaida graysoni",
+    "status": "EW",
+    "place": "Socorro Island, Mexico",
+    "description": "The last confirmed wild sighting was on Socorro Island in 1972. Conservation breeding keeps this dove alive.",
+    "sources": [
+      ["BirdLife International · Socorro Dove","https://datazone.birdlife.org/species/factsheet/socorro-dove-zenaida-graysoni"]
+    ],
+    "sites": [
+      [-110.99,18.79,"Socorro Island, Mexico",0]
+    ]
+  },
+  {
+    "id": 128134, "latin": "Tima formosa",
+    "status": "region",
+    "place": "Northwestern Atlantic",
+    "description": "The World Register of Marine Species traces this jellyfish south to Cape Hatteras. The Gulf of Maine is among the regions listed.",
+    "sources": [
+      ["World Register of Marine Species · Tima formosa","https://www.marinespecies.org/aphia.php?id=158197&p=taxdetails"]
+    ],
+    "sites": [
+      [-68.6,43.3,"Gulf of Maine",0],
+      [-75.45,35.25,"Cape Hatteras, North Carolina",0]
+    ]
+  },
+  {
+    "id": 134902, "latin": "Corvus hawaiiensis",
+    "status": "recovery",
+    "place": "Hawaiʻi and Maui",
+    "description": "The ʻalalā lived on Hawaiʻi Island. In 2024 a conservation team released birds into forest on East Maui, outside their former island range.",
+    "sources": [
+      ["Hawaiʻi DLNR · ʻAlalā Project","https://dlnr.hawaii.gov/alalaproject/"],
+      ["Hawaiʻi DLNR · First East Maui release","https://dlnr.hawaii.gov/blog/2024/12/04/nr24-162/"]
+    ],
+    "sites": [
+      [-155.5,19.5,"Hawaiʻi Island · historical range",0],
+      [-156.2,20.75,"East Maui · 2024 release",1]
+    ]
+  },
+  {
+    "id": 179231, "latin": "Encephalartos woodii",
+    "status": "EW",
+    "place": "Ngoye Forest, South Africa",
+    "description": "The last recorded wild stem of this cycad was removed in 1916. Plants in cultivation descend from the original clump.",
+    "sources": [
+      ["Royal Botanic Gardens, Kew · Wood’s cycad","https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A297146-1/general-information"]
+    ],
+    "sites": [
+      [31.73,-28.84,"Ngoye Forest, South Africa",0]
+    ]
+  },
+  {
+    "id": 182302, "latin": "Franklinia alatamaha",
+    "status": "EW",
+    "place": "Altamaha River, Georgia, USA",
+    "description": "The Franklin tree was last seen growing wild along the Altamaha River in 1803. It survives in cultivation.",
+    "sources": [
+      ["Eastern Illinois University · Franklinia","https://thekeep.eiu.edu/whiteside_species/9/"]
+    ],
+    "sites": [
+      [-81.82,31.65,"Altamaha River, Georgia, USA",0]
+    ]
+  },
+  {
+    "id": 187118, "latin": "Ectopistes migratorius",
+    "status": "EX",
+    "place": "Forests of North America",
+    "description": "Passenger pigeons once moved through North American forests in vast flocks. The last known individual, Martha, died in captivity in 1914.",
+    "sources": [
+      ["Smithsonian Institution · The last passenger pigeon","https://www.si.edu/collections/snapshot/last-passenger-pigeon"]
+    ],
+    "sites": [
+      [-86,41,"North American deciduous forests",0]
+    ]
+  },
+  {
+    "id": 187135, "latin": "Raphus cucullatus",
+    "status": "EX",
+    "place": "Mauritius, Indian Ocean",
+    "description": "The dodo was endemic to Mauritius. Its bones survive in deposits at Mare aux Songes, in the southeast of the island.",
+    "sources": [
+      ["Natural History Museum · The dodo","https://www.nhm.ac.uk/discover/the-dodo-bird-the-real-facts-about-this-icon-of-extinction.html"]
+    ],
+    "sites": [
+      [57.67,-20.43,"Mare aux Songes, Mauritius",0]
+    ]
+  },
+  {
+    "id": 191447, "latin": "Aegotheles novaezealandiae",
+    "status": "EX",
+    "place": "New Zealand",
+    "description": "Remains of this owlet-nightjar are known from both main islands of New Zealand. It lived in wooded environments.",
+    "sources": [
+      ["New Zealand Birds Online · New Zealand owlet-nightjar","https://www.nzbirdsonline.org.nz/species/new-zealand-owlet-nightjar"]
+    ],
+    "sites": [
+      [175.6,-38.6,"North Island",0],
+      [170.2,-44.6,"South Island",0]
+    ]
+  },
+  {
+    "id": 194921, "latin": "Mitu mitu",
+    "status": "recovery",
+    "place": "Atlantic Forest, Alagoas, Brazil",
+    "description": "A conservation project released Alagoas curassows near Rio Largo in 2019. The Coruripe project began with an acclimatization period for the birds.",
+    "sources": [
+      ["Agência FAPESP · Atlantic Forest releases","https://agencia.fapesp.br/wild-parrot-species-returns-to-its-habitat-in-atlantic-rainforest-reserve/55124"],
+      ["Municipality of Coruripe · Curassow reintroduction","https://site.coruripe.al.gov.br/noticias/mutum-de-alagoas-retorna-a-coruripe-apos-anos-extinto-na-natureza"]
+    ],
+    "sites": [
+      [-35.85,-9.48,"Rio Largo region · 2019",0],
+      [-36.2,-10.1,"Coruripe conservation project",1]
+    ]
+  },
+  {
+    "id": 208353, "latin": "Skiffia francesae",
+    "status": "recovery",
+    "place": "Teuchitlán, Mexico",
+    "description": "A captive breeding program returned golden skiffia to the Teuchitlán River in 2022. This marker identifies the release area.",
+    "sources": [
+      ["University of Michoacán · Skiffia","https://sabermas.umich.mx/el-pez-que-regreso-de-la-extincion-en-el-dia-de-muertos/"],
+      ["ABQ BioPark · 2022 release","https://www.cabq.gov/artsculture/biopark/news/abq-biopark-aquarist-visits-mexico-to-support-in-fish-release"]
+    ],
+    "sites": [
+      [-103.85,20.68,"Teuchitlán, Jalisco",0]
+    ]
+  },
+  {
+    "id": 218075, "latin": "Cypraea pantherina",
+    "status": "region",
+    "place": "Red Sea and Gulf of Aden",
+    "description": "The Taiwan shell database lists the panther cowrie in both the Red Sea and the Gulf of Aden. The diamonds represent these marine regions.",
+    "sources": [
+      ["Academia Sinica · Taiwan shell database","https://shell.sinica.edu.tw/english/4200detail.php?id=929&science=Cypraea+pantherina"]
+    ],
+    "sites": [
+      [38,21,"Red Sea",0],
+      [47.7,12.6,"Gulf of Aden",0]
+    ]
+  },
+  {
+    "id": 224582, "latin": "Pseudochactas ovchinnikovi",
+    "place": "Uzbekistan and Tajikistan",
+    "description": "Published sites include the Babatag Mountains near Okmachit in Uzbekistan and Ganjina in Tajikistan. The map highlights the Babatag type area.",
+    "sources": [
+      ["Soleglad, Kovařík & Fet · Pseudochactas (2012)","https://www.scorpio.cz/pdf/2012c-Soleglad-Kovarik-Fet_Pseudochactas.pdf#page=7"]
+    ],
+    "sites": [
+      [68.24,38.04,"Eastern Babatag Mountains, Uzbekistan",0]
+    ]
+  },
+  {
+    "id": 255309, "latin": "Hadruroides charcasus",
+    "status": "region",
+    "place": "Northwestern Peru",
+    "description": "A review of Peruvian Hadruroides records this scorpion in Tumbes, Piura and Lambayeque. The markers refer to departments.",
+    "sources": [
+      ["American Museum Novitates · Hadruroides of Peru (2010)","https://doi.org/10.1206/684.1"]
+    ],
+    "sites": [
+      [-80.3,-5.2,"Piura",0],
+      [-80.45,-3.7,"Tumbes",0],
+      [-79.8,-6.4,"Lambayeque",0]
+    ]
+  },
+  {
+    "id": 258951, "latin": "Scotophilus borbonicus",
+    "status": "region",
+    "place": "Réunion, Indian Ocean",
+    "description": "The Mammal Diversity Database lists Réunion under this name. Researchers disagree about its relationship to the African bat Scotophilus trujilloi. The island marker gives geographic context for the name. Survival there is uncertain.",
+    "sources": [
+      ["Mammal Diversity Database · Réunion yellow bat","https://www.mammaldiversity.org/taxon/1006739/"]
+    ],
+    "sites": [
+      [55.53,-21.12,"Réunion · regional reference",0]
+    ]
+  },
+  {
+    "id": 284147, "latin": "Cyanoramphus erythrotis",
+    "status": "EX",
+    "place": "Macquarie Island, Australia",
+    "description": "This parakeet disappeared from Macquarie Island in the nineteenth century. Some checklists treat the island population as a subspecies.",
+    "sources": [
+      ["Australian Antarctic Program · Macquarie Island","https://www.antarctica.gov.au/news/stations/macquarie-island/2016/this-week-at-macquarie-island-16-december-2016/"],
+      ["Watola · Macquarie Island parakeet","https://www.nzbirdsonline.org.nz/assets/95597/1691914842-cyanov_watola.pdf#page=1"]
+    ],
+    "sites": [
+      [158.94,-54.62,"Macquarie Island",0]
+    ]
+  },
+  {
+    "id": 302537, "latin": "Anaxyrus baxteri",
+    "status": "recovery",
+    "place": "Laramie Basin, Wyoming",
+    "description": "The last known wild population of Wyoming toads lived near Mortenson Lake. A breeding program now supplies toads for release across Albany County.",
+    "sources": [
+      ["US Fish and Wildlife Service · Mortenson Lake","https://www.fws.gov/refuge/mortenson-lake/about-us"],
+      ["Wyoming Toad Conservation Area","https://www.fws.gov/locations/wyoming-toad-conservation-area/about-us"]
+    ],
+    "sites": [
+      [-105.8,41.2,"Mortenson Lake area",0]
+    ]
+  },
+  {
+    "id": 307641, "latin": "Harpagornis moorei",
+    "status": "EX",
+    "place": "South Island, New Zealand",
+    "description": "Haast’s eagle preyed on moa. Its remains come from the South Island. Many classifications place the giant eagle in the genus Hieraaetus.",
+    "sources": [
+      ["New Zealand Birds Online · Haast’s eagle","https://www.nzbirdsonline.org.nz/species/haasts-eagle"]
+    ],
+    "sites": [
+      [170.2,-44.6,"South Island",0]
+    ]
+  },
+  {
+    "id": 323268, "latin": "Cyprinodon alvarezi",
+    "status": "EW",
+    "place": "El Potosí, Nuevo León, Mexico",
+    "description": "The Potosí pupfish came from a spring in northeastern Mexico. Its conservation assessment lists it as extinct in the wild.",
+    "sources": [
+      ["FishBase · Potosí pupfish, assessment and distribution","https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=484&genusname=Cyprinodon&speciesname=alvarezi"]
+    ],
+    "sites": [
+      [-100.5,24.9,"El Potosí, Nuevo León, Mexico",0]
+    ]
+  },
+  {
+    "id": 381146, "latin": "Draba bellii",
+    "status": "region",
+    "place": "Eastern Svalbard",
+    "description": "Norwegian polar surveyors reported this name in eastern Svalbard. Kew treats it under Draba corymbosa, a broader circumpolar species.",
+    "sources": [
+      ["Norwegian Polar Institute · Eastern Svalbard flora","https://brage.npolar.no/npolar-xmlui/bitstream/handle/11250/173816/Skrifter075.pdf?isAllowed=y&sequence=1#page=21"],
+      ["Kew · Draba corymbosa and synonyms","https://powo.science.kew.org/taxon/83512-2"]
+    ],
+    "sites": [
+      [22,78.2,"Eastern Svalbard",0]
+    ]
+  },
+  {
+    "id": 385245, "latin": "Melamprosops phaeosoma",
+    "status": "EX",
+    "place": "Maui, Hawaiʻi",
+    "description": "This Hawaiian honeycreeper lived only on Maui. The US Fish and Wildlife Service removed it from the endangered species list in 2023 after concluding it was extinct.",
+    "sources": [
+      ["US Fish and Wildlife Service · Poʻouli","https://www.fws.gov/sites/default/files/documents/2024-07/sotm-po-ouli.pdf#page=1"]
+    ],
+    "sites": [
+      [-156.2,20.8,"Maui, Hawaiian Islands",0]
+    ]
+  },
+  {
+    "id": 399386, "latin": "Camptorhynchus labradorius",
+    "status": "EX",
+    "place": "Northeastern North America",
+    "description": "Records place the Labrador duck along the Atlantic coast of North America. The location of its breeding grounds remains uncertain.",
+    "sources": [
+      ["BirdLife International · Labrador duck","https://datazone.birdlife.org/species/factsheet/labrador-duck-camptorhynchus-labradorius"],
+      ["Sea Duck Joint Venture · Labrador duck","https://seaduckjv.org/meet-the-sea-ducks/meet-the-extinct-labrador-duck/"]
+    ],
+    "sites": [
+      [-72.5,40.8,"Northeastern coast of North America",1]
+    ]
+  },
+  {
+    "id": 433687, "latin": "Takifugu variomaculatus",
+    "place": "Pearl River Delta, China",
+    "description": "The specimen used for the original description came from the Modaomen channel at Zhuhai, Guangdong.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Takifugu variomaculatus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=69332"]
+    ],
+    "sites": [
+      [113.45,22.2,"Modaomen, Zhuhai",0]
+    ]
+  },
+  {
+    "id": 433689, "latin": "Takifugu orbimaculatus",
+    "place": "Pearl River Delta, China",
+    "description": "The catalog records the original collection at Lianhuashan in Guangdong. The map locates the Humen channel area.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Takifugu orbimaculatus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=65379"]
+    ],
+    "sites": [
+      [113.55,22.85,"Lianhuashan and Humen, Guangdong",0]
+    ]
+  },
+  {
+    "id": 433690, "latin": "Takifugu coronoidus",
+    "place": "Yangtze estuary, China",
+    "description": "The type locality of this puffer lies in the estuary of the Yangtze near Shanghai.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Takifugu coronoidus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=61654"]
+    ],
+    "sites": [
+      [121.9,31.4,"Yangtze estuary, Shanghai",0]
+    ]
+  },
+  {
+    "id": 436495, "latin": "Tyrannosaurus rex",
+    "status": "EX",
+    "place": "Hell Creek, Montana, USA",
+    "description": "A skeleton discovered at Hell Creek in 1902 anchors this Late Cretaceous record. The site is one part of the former North American distribution.",
+    "sources": [
+      ["American Museum of Natural History · Tyrannosaurus rex","https://www.amnh.org/exhibitions/permanent/saurischian-dinosaurs/tyrannosaurus-rex"]
+    ],
+    "sites": [
+      [-106.5,47.5,"Hell Creek Formation, Montana",0]
+    ]
+  },
+  {
+    "id": 439821, "latin": "Nephtheis fascicularis",
+    "place": "Indo-West Pacific",
+    "description": "The Australian tunicate catalog links the original name to a collection off the Philippines. Other records include Indonesian reefs and tropical Australia.",
+    "sources": [
+      ["Catalogue of Tunicata in Australian Waters","https://www.dcceew.gov.au/sites/default/files/env/pages/81f491f3-4fc8-42d0-a92e-5dce256fd340/files/catalogue-tunicata-australian-waters.pdf#page=31"],
+      ["Reef Guide · Lembeh Strait record","https://reefguide.org/nephtheisfascicularis.html"]
+    ],
+    "sites": [
+      [122.3,6.9,"Off Mindanao, Philippines",0],
+      [125.2,1.46,"Lembeh Strait, Indonesia",1],
+      [120.5,-6.15,"Selayar Islands, Indonesia",0]
+    ]
+  },
+  {
+    "id": 442586, "latin": "Melomys rubicola",
+    "status": "EX",
+    "place": "Bramble Cay, Australia",
+    "description": "This small rodent was known only from a low coral cay in the northern Torres Strait.",
+    "sources": [
+      ["Australian Government · Bramble Cay melomys","https://www.dcceew.gov.au/sites/default/files/documents/bramble-cay-melomys.pdf#page=6"],
+      ["Mammal Diversity Database · Bramble Cay melomys","https://www.mammaldiversity.org/taxon/1003223/"]
+    ],
+    "sites": [
+      [143.88,-9.14,"Bramble Cay, Torres Strait",0]
+    ]
+  },
+  {
+    "id": 500395, "latin": "Carinotetraodon lorteti",
+    "place": "Mainland Southeast Asia",
+    "description": "Records of the redeye pufferfish span lowland waters in Vietnam, Cambodia and Thailand.",
+    "sources": [
+      ["Seriously Fish · Distribution of C. lorteti","https://www.seriouslyfish.com/species/carinotetraodon-lorteti/"]
+    ],
+    "sites": [
+      [106.7,11,"Thủ Dầu Một, Vietnam",0],
+      [104.2,12.8,"Tonlé Sap, Cambodia",0],
+      [100.4,14.6,"Chao Phraya basin, Thailand",0]
+    ]
+  },
+  {
+    "id": 543572, "latin": "Lappula deflexa",
+    "status": "region",
+    "place": "Northern Fennoscandia",
+    "description": "The Paris herbarium holds a specimen under Lappula deflexa from the old Kuolajärvi district. The region spans a border that has changed over time.",
+    "sources": [
+      ["Muséum national d’Histoire naturelle · Specimen P00597683","https://science.mnhn.fr/institution/mnhn/collection/p/item/p00597683?listIndex=452"]
+    ],
+    "sites": [
+      [29.2,66.9,"Historical Kuolajärvi district",0]
+    ]
+  },
+  {
+    "id": 570635, "latin": "Hemignathus kauaiensis",
+    "status": "region",
+    "place": "Kauaʻi, Hawaiian Islands",
+    "description": "The living Kauaʻi ʻamakihi inhabits forests on Kauaʻi. Modern checklists call this species Chlorodrepanis stejnegeri. It differs from the long-billed ʻakialoa.",
+    "sources": [
+      ["Hawaiʻi Division of Forestry and Wildlife · Kauaʻi ʻamakihi","https://dlnr.hawaii.gov/wildlife/birds/kauai-amakihi/"],
+      ["American Ornithologists’ Union · Names of the two birds","https://americanornithology.org/wp-content/uploads/2020/02/2015-C.pdf#page=7"]
+    ],
+    "sites": [
+      [-159.52,22.08,"Kauaʻi, Hawaiʻi",0]
+    ]
+  },
+  {
+    "id": 620300, "latin": "Cominella lineolata",
+    "place": "Southern Australia",
+    "description": "This whelk is native to southern Australia. Tasmanian records include the coast at Pirates Bay and Adventure Bay on Bruny Island.",
+    "sources": [
+      ["Museums Victoria · Lineated cominella","https://collections.museumsvictoria.com.au/species/8722"],
+      ["Molluscs of Tasmania · Cominella lineolata","https://molluscsoftasmania.org.au/project/cominella-lineolata/"]
+    ],
+    "sites": [
+      [147.95,-43.01,"Pirates Bay, Tasmania",1],
+      [147.36,-43.36,"Adventure Bay, Bruny Island",1]
+    ]
+  },
+  {
+    "id": 649051, "latin": "Cavolinia tridentata",
+    "status": "region",
+    "place": "Northeastern Atlantic and Mediterranean",
+    "description": "The Opistobranquis observation archive includes this open-water snail in the northeastern Atlantic and the western Mediterranean. Its records cover only part of the oceans.",
+    "sources": [
+      ["Opistobranquis · Cavolinia tridentata","https://opistobranquis.info/en/guia/pteropoda/euthecosomata/cavolinia-tridentata/"]
+    ],
+    "sites": [
+      [4,39,"Western Mediterranean",0],
+      [-20,37,"Northeastern Atlantic",0]
+    ]
+  },
+  {
+    "id": 654619, "latin": "Potentilla tabernaemontani",
+    "place": "Bristol, England",
+    "description": "A herbarium sheet under this name records spring cinquefoil from Durdham Down. This historical locality documents the specimen label.",
+    "sources": [
+      ["Herbaria United · Specimen 336159","https://herbariaunited.org/specimen/336159/"]
+    ],
+    "sites": [
+      [-2.62,51.48,"Durdham Down, Bristol",0]
+    ]
+  },
+  {
+    "id": 673762, "latin": "Dusicyon australis",
+    "status": "EX",
+    "place": "Falkland Islands",
+    "description": "The Falkland Islands wolf was the only native land mammal of these islands. This marker represents its island range.",
+    "sources": [
+      ["IUCN Canid Specialist Group · Falkland Islands wolf","https://canids.org/canids/falkland-islands-wolf/"],
+      ["Nature Communications · Island origins","https://www.nature.com/articles/ncomms2570"]
+    ],
+    "sites": [
+      [-59.2,-51.7,"Falkland Islands",0]
+    ]
+  },
+  {
+    "id": 686441, "latin": "Zalophus japonicus",
+    "status": "EX",
+    "place": "Seas off East Asia",
+    "description": "Historical accounts describe sea lions around Ulleungdo, off Korea. This was one part of a much wider coastal distribution.",
+    "sources": [
+      ["Wildlife Conservation Japan · Historical records","https://www.jstage.jst.go.jp/article/wildlifeconsjp/6/2/6_KJ00003136456/_article/-char/en"],
+      ["Mammal Diversity Database · Japanese sea lion","https://www.mammaldiversity.org/taxon/1005909/"]
+    ],
+    "sites": [
+      [130.9,37.5,"Ulleungdo, Korea",0]
+    ]
+  },
+  {
+    "id": 687985, "latin": "Senecio fluviatilis",
+    "status": "region",
+    "place": "Europe to Siberia",
+    "description": "Kew treats this name as a synonym of Senecio sarracenicus. Its distribution includes parts of Europe and extends into Siberia and Türkiye.",
+    "sources": [
+      ["Kew · Senecio fluviatilis","https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A245160-1"],
+      ["Kew · Senecio sarracenicus","https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A247457-1"]
+    ],
+    "sites": [
+      [5.5,52.2,"Netherlands",1],
+      [10.4,51.1,"Germany",1],
+      [25.1,46,"Romania",1]
+    ]
+  },
+  {
+    "id": 862789, "latin": "Carinotetraodon salivator",
+    "place": "Sarawak, Malaysia",
+    "description": "Records in Sarawak place this freshwater puffer in several river systems of northwestern Borneo.",
+    "sources": [
+      ["Seriously Fish · Distribution of C. salivator","https://www.seriouslyfish.com/species/carinotetraodon-salivator/"]
+    ],
+    "sites": [
+      [111.6,1.1,"Lupar basin, Sarawak",0],
+      [110.3,1.5,"Sarawak River basin",0],
+      [112,2.2,"Rajang basin, Sarawak",0]
+    ]
+  },
+  {
+    "id": 862792, "latin": "Chelonodontops pleurospilus",
+    "place": "South Africa to Mozambique",
+    "description": "Durban is the type locality of this southwestern Indian Ocean species. Its recorded coast also includes Mozambique.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Chelonodontops pleurospilus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=55728"]
+    ],
+    "sites": [
+      [31.05,-29.86,"Durban, KwaZulu-Natal",0]
+    ]
+  },
+  {
+    "id": 943952, "latin": "Puffinus olsoni",
+    "status": "EX",
+    "place": "Canary Islands, Spain",
+    "description": "Fossils from Fuerteventura document the extinct lava shearwater. The island marks a source of remains. The bird’s former range at sea is uncertain.",
+    "sources": [
+      ["Ancient DNA of the extinct lava shearwater","https://pmc.ncbi.nlm.nih.gov/articles/PMC3013140/"]
+    ],
+    "sites": [
+      [-14.02,28.44,"Fuerteventura",0]
+    ]
+  },
+  {
+    "id": 1001228, "latin": "Dromaius ater",
+    "status": "EX",
+    "place": "King Island, Australia",
+    "description": "A small island form of emu lived in Bass Strait on King Island. Its population disappeared after Europeans reached the island.",
+    "sources": [
+      ["Tasmanian Museum and Art Gallery · King Island emu","https://www.tmag.tas.gov.au/whats-on/exhibitions/past-exhibitions/shaping-tasmania/06-king-island-emu-bones-the-empress-and-extinction"]
+    ],
+    "sites": [
+      [143.97,-39.88,"King Island, Bass Strait",0]
+    ]
+  },
+  {
+    "id": 1006542, "latin": "Todiramphus cinnamominus",
+    "status": "recovery",
+    "place": "Guam and Palmyra Atoll",
+    "description": "The sihek disappeared from the wild on Guam. In 2024 conservationists released birds on Palmyra Atoll, outside their native range.",
+    "sources": [
+      ["Smithsonian · Guam sihek release (2024)","https://nationalzoo.si.edu/news/guam-sihek-released-wild"]
+    ],
+    "sites": [
+      [144.8,13.45,"Guam · historical range",0],
+      [-162.07,5.89,"Palmyra Atoll · 2024 release",0]
+    ]
+  },
+  {
+    "id": 1046752, "latin": "Androctonus hoggarensis",
+    "status": "region",
+    "place": "Hoggar Mountains, Algeria",
+    "description": "An Algerian faunal review lists this scorpion in the central Saharan highlands, including the Atakor massif.",
+    "sources": [
+      ["Arachnides 108 · Scorpions of Algeria (2023)","https://www.ntnu.no/ub/scorpion-files/Arachnides%20108.pdf#page=4"]
+    ],
+    "sites": [
+      [5.6,23.3,"Atakor, Hoggar Mountains",0]
+    ]
+  },
+  {
+    "id": 1124764, "latin": "Macrocheira kaempferi",
+    "place": "Pacific coast of Japan",
+    "description": "Japanese spider crabs inhabit deep water off Japan. Suruga Bay is one of the localities where adults are documented.",
+    "sources": [
+      ["University of Michigan · Japanese spider crab","https://animaldiversity.org/accounts/Macrocheira_kaempferi/"],
+      ["Monterey Bay Aquarium · Japanese spider crab","https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/japanese-spider-crab"]
+    ],
+    "sites": [
+      [138.6,34.86,"Suruga Bay, Honshu",0]
+    ]
+  },
+  {
+    "id": 1203428, "latin": "Rhombosolea plebeia",
+    "place": "Coastal New Zealand",
+    "description": "Research in the Avon–Heathcote estuary documents young sand flounder. The species also inhabits shallow waters in other parts of New Zealand.",
+    "sources": [
+      ["University of Canterbury · Juvenile sand flounder","https://ir.canterbury.ac.nz/items/68a83025-3d20-48e3-87fa-381b58290fb7"],
+      ["Seafood New Zealand · Sand flounder","https://www.seafood.co.nz/species/sand-flounder/"]
+    ],
+    "sites": [
+      [172.72,-43.55,"Avon–Heathcote estuary, Canterbury",0],
+      [175,-36.6,"Hauraki Gulf",1],
+      [173.2,-41.1,"Tasman Bay",1]
+    ]
+  },
+  {
+    "id": 1220765, "latin": "Carinotetraodon borneensis",
+    "place": "Sarawak, Malaysia",
+    "description": "The Bornean red-eye puffer lives in freshwater drainages in Sarawak, including the Sadong and Rajang systems.",
+    "sources": [
+      ["Seriously Fish · Distribution of C. borneensis","https://www.seriouslyfish.com/species/carinotetraodon-borneensis/"]
+    ],
+    "sites": [
+      [110.3,1.5,"Sarawak River basin",0],
+      [110.7,1.1,"Sadong basin, Sarawak",0],
+      [112,2.2,"Rajang basin, Sarawak",0]
+    ]
+  },
+  {
+    "id": 1220766, "latin": "Carinotetraodon irrubesco",
+    "place": "Sumatra and Borneo",
+    "description": "The red-tailed dwarf pufferfish has been recorded in river systems on two Indonesian islands.",
+    "sources": [
+      ["Seriously Fish · Distribution of C. irrubesco","https://www.seriouslyfish.com/species/carinotetraodon-irrubesco/"]
+    ],
+    "sites": [
+      [104.6,-2.5,"Banyuasin basin, Sumatra",0],
+      [109.3,1.3,"Sambas basin, West Kalimantan",0]
+    ]
+  },
+  {
+    "id": 1220767, "latin": "Carinotetraodon travancoricus",
+    "place": "Western Ghats, India",
+    "description": "Pea puffers live in rivers of the Western Ghats. Biologists found differences in body shape and mitochondrial DNA between wild populations in two Kerala river basins.",
+    "sources": [
+      ["Jose and colleagues · Pea puffer populations (2021)","https://doi.org/10.1111/jai.14162"]
+    ],
+    "sites": [
+      [76.6,9.4,"Pamba basin, Kerala",0],
+      [76.4,10.3,"Chalakkudy basin, Kerala",0]
+    ]
+  },
+  {
+    "id": 1295174, "latin": "Neomonachus tropicalis",
+    "status": "EX",
+    "place": "Caribbean Sea",
+    "description": "The last reliable sighting of the Caribbean monk seal was at Serranilla Bank in 1952. The species once occupied a much larger area.",
+    "sources": [
+      ["Adam · Mammalian Species, 2004","https://repository.library.noaa.gov/view/noaa/17045/noaa_17045_DS1.pdf#page=4"],
+      ["NOAA Fisheries · Monk seals","https://media.fisheries.noaa.gov/2022-02/hawaiian-monk-seal-history-conservation-brochure-PIRO.pdf#page=1"]
+    ],
+    "sites": [
+      [-79.8,15.85,"Serranilla Bank, Caribbean Sea",0]
+    ]
+  },
+  {
+    "id": 1328949, "latin": "Carinotetraodon imitator",
+    "place": "Karnataka, India",
+    "description": "Seven specimens from the Kumaradhara River helped establish a wild locality for a fish previously known from the aquarium trade.",
+    "sources": [
+      ["Ichthyological Exploration of Freshwaters · Wild records","https://pfeil-verlag.de/wp-content/uploads/2015/05/ief23_2_02.pdf"]
+    ],
+    "sites": [
+      [75.5,12.7,"Kumaradhara River, Karnataka",0]
+    ]
+  },
+  {
+    "id": 1415635, "latin": "Anas chathamica",
+    "status": "EX",
+    "place": "Chatham Islands, New Zealand",
+    "description": "The bones of a large duck survive on the Chatham Islands. Researchers have also classified this extinct duck in its own genus, Pachyanas.",
+    "sources": [
+      ["New Zealand Birds Online · Chatham Island duck","https://www.nzbirdsonline.org.nz/species/chatham-island-duck"]
+    ],
+    "sites": [
+      [-176.55,-43.92,"Chatham Island",0]
+    ]
+  },
+  {
+    "id": 1425170, "latin": "Homo heidelbergensis",
+    "status": "EX",
+    "place": "Mauer, Germany",
+    "description": "A lower jaw found near Mauer gave this fossil human its name. Researchers disagree about which other European and African fossils belong to the species.",
+    "sources": [
+      ["Smithsonian Human Origins Program · Homo heidelbergensis","https://humanorigins.si.edu/evidence/human-fossils/species/homo-heidelbergensis"]
+    ],
+    "sites": [
+      [8.8,49.34,"Mauer, Germany · type locality",0]
+    ]
+  },
+  {
+    "id": 1443203, "latin": "Glossobalanus polybranchioporus",
+    "place": "Jiaozhou Bay, China",
+    "description": "A 2024 taxonomic study compared acorn worm specimens collected from Jiaozhou Bay beside Qingdao on the coast of Shandong.",
+    "sources": [
+      ["Fu and colleagues · Glossobalanus in China (2024)","https://pmc.ncbi.nlm.nih.gov/articles/PMC11148506/"]
+    ],
+    "sites": [
+      [120.2,36.1,"Jiaozhou Bay, Qingdao",0]
+    ]
+  },
+  {
+    "id": 1444976, "latin": "Nectophrynoides asperginis",
+    "status": "recovery",
+    "place": "Kihansi Gorge, Tanzania",
+    "description": "The spray toad depended on mist from a waterfall. A conservation program returned captive-bred toads to the gorge after water diversion altered the wetlands.",
+    "sources": [
+      ["Tanzania Wildlife Research Institute","https://www.tawiri.or.tz/southern-highlands-wildlife-research-centre/"],
+      ["Wildlife Conservation Society · Toad release","https://programs.wcs.org/press/News-Releases/articleType/ArticleView/articleId/5571/Rare-Toad-Saved-By-Zoos-Restored-to-the-Wild.aspx"]
+    ],
+    "sites": [
+      [35.9,-8.6,"Kihansi spray wetlands",1]
+    ]
+  },
+  {
+    "id": 1543223, "latin": "Nestor chathamensis",
+    "status": "EX",
+    "place": "Chatham Islands, New Zealand",
+    "description": "Bone deposits document a kākā that lived on the Chatham Islands. The bones give little information about the color of its plumage.",
+    "sources": [
+      ["New Zealand Birds Online · Chatham Island kākā","https://www.nzbirdsonline.org.nz/species/chatham-island-kaka"]
+    ],
+    "sites": [
+      [-176.55,-43.92,"Chatham Island",0]
+    ]
+  },
+  {
+    "id": 1551412, "latin": "Porophryne erythrodactylus",
+    "status": "region",
+    "place": "New South Wales, Australia",
+    "description": "This small anglerfish lives along a stretch of the New South Wales coast. Sydney Harbour and Jervis Bay mark the ends of the published distribution.",
+    "sources": [
+      ["Fishes of Australia · Red-fingered anglerfish","https://fishesofaustralia.net.au/Home/species/5090"]
+    ],
+    "sites": [
+      [151.25,-33.85,"Sydney Harbour",0],
+      [150.75,-35.06,"Jervis Bay",0]
+    ]
+  },
+  {
+    "id": 1774217, "latin": "Leiurus abdullahbayrami",
+    "place": "Southern Türkiye and Syria",
+    "description": "The species description compares material from southern Türkiye and northern Syria.",
+    "sources": [
+      ["Leiurus abdullahbayrami · Taxonomic treatment","https://zenodo.org/records/6505317"]
+    ],
+    "sites": [
+      [37.3,37.1,"Gaziantep, Türkiye",0],
+      [37.2,36.1,"Aleppo, Syria",0],
+      [40.4,36.4,"Al-Hasakah, Syria",0]
+    ]
+  },
+  {
+    "id": 1927712, "latin": "Puffinus spelaeus",
+    "status": "EX",
+    "place": "South Island, New Zealand",
+    "description": "Bones in South Island caves document this extinct shearwater. The marker locates the region of the cave finds. Its full foraging area at sea remains uncertain.",
+    "sources": [
+      ["New Zealand Birds Online · Scarlett’s shearwater","https://www.nzbirdsonline.org.nz/species/scarletts-shearwater"]
+    ],
+    "sites": [
+      [171.4,-42.1,"West Coast, South Island",0]
+    ]
+  },
+  {
+    "id": 1940316, "latin": "Hyphessobrycon amandae",
+    "status": "region",
+    "place": "Araguaia basin, Brazil",
+    "description": "The type locality of the ember tetra lies along the Rio das Mortes in Mato Grosso, a tributary of the Araguaia.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Hyphessobrycon amandae","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=7876"]
+    ],
+    "sites": [
+      [-51.6,-12.6,"Lower Rio das Mortes, Mato Grosso",0]
+    ]
+  },
+  {
+    "id": 2057071, "latin": "Takifugu reticularis",
+    "place": "Shandong Peninsula, China",
+    "description": "The type locality lies on the coast near Shidao at the eastern end of the Shandong Peninsula.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Takifugu reticularis","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=23404"]
+    ],
+    "sites": [
+      [122.42,36.88,"Shidao, Shandong",0]
+    ]
+  },
+  {
+    "id": 2259025, "latin": "Mascarenotus sauzieri",
+    "status": "EX",
+    "place": "Mauritius",
+    "description": "One of the giant scops owls of the Mascarene Islands lived on Mauritius. It is also known as Otus sauzieri.",
+    "sources": [
+      ["Mascarene scops owls · Journal of Biogeography","https://onlinelibrary.wiley.com/doi/10.1111/jbi.13450"],
+      ["Clements Checklist · Taxonomic changes","https://www.birds.cornell.edu/clementschecklist/introduction/updateindex/overview-august-2019/updates-corrections-august-2019/"]
+    ],
+    "sites": [
+      [57.55,-20.29,"Mauritius",0]
+    ]
+  },
+  {
+    "id": 2259026, "latin": "Mascarenotus murivorus",
+    "status": "EX",
+    "place": "Rodrigues, Mauritius",
+    "description": "The Rodrigues owl lived on the island of Rodrigues, east of Mauritius. The two islands supported distinct species of extinct owls.",
+    "sources": [
+      ["BirdLife International · Rodrigues owl","https://datazone.birdlife.org/species/factsheet/rodrigues-owl-mascarenotus-murivorus"],
+      ["Mascarene scops owls · Journal of Biogeography","https://onlinelibrary.wiley.com/doi/10.1111/jbi.13450"]
+    ],
+    "sites": [
+      [63.42,-19.71,"Rodrigues",0]
+    ]
+  },
+  {
+    "id": 2527907, "latin": "Circus teauteensis",
+    "status": "EX",
+    "place": "New Zealand",
+    "description": "Eyles’ harrier was a large bird of prey. Finds of its bones include a site near Te Aute on the North Island.",
+    "sources": [
+      ["New Zealand Birds Online · Eyles’ harrier","https://www.nzbirdsonline.org.nz/species/eyles-harrier"],
+      ["Discovery of New Zealand’s birds · Te Aute","https://www.nzbirdsonline.org.nz/assets/95597/1691731152-cirtea_watola.pdf#page=1"]
+    ],
+    "sites": [
+      [176.73,-39.79,"Te Aute region, North Island",1]
+    ]
+  },
+  {
+    "id": 2558236, "latin": "Aptornis otidiformis",
+    "status": "EX",
+    "place": "North Island, New Zealand",
+    "description": "The North Island adzebill was a large flightless bird with a deep bill. Finds at scattered sites across the island document its former distribution.",
+    "sources": [
+      ["New Zealand Birds Online · North Island adzebill","https://www.nzbirdsonline.org.nz/species/north-island-adzebill"]
+    ],
+    "sites": [
+      [175.6,-38.6,"North Island",0]
+    ]
+  },
+  {
+    "id": 2676046, "latin": "Dromaius baudinianus",
+    "status": "EX",
+    "place": "Kangaroo Island, Australia",
+    "description": "Emus once lived on Kangaroo Island off South Australia. Historical records of the original island population end in the early nineteenth century.",
+    "sources": [
+      ["BirdLife International · Kangaroo Island emu","https://datazone.birdlife.org/species/factsheet/kangaroo-island-emu-dromaius-baudinianus"]
+    ],
+    "sites": [
+      [137.22,-35.8,"Kangaroo Island",0]
+    ]
+  },
+  {
+    "id": 2768288, "latin": "Torquigener albomaculosus",
+    "place": "Ryukyu Islands, Japan",
+    "description": "The type specimen was collected in Katetsu Cove on Amami Ōshima. This species also occurs around Okinawa.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Torquigener albomaculosus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=73440"]
+    ],
+    "sites": [
+      [129.35,28.12,"Katetsu Cove, Amami Ōshima",0],
+      [127.9,26.5,"Okinawa Island",0]
+    ]
+  },
+  {
+    "id": 2830821, "latin": "Rugodentus keralaensis",
+    "status": "region",
+    "place": "Kerala, India",
+    "description": "This burrowing scorpion inhabits humid lowland forest in Kerala. The marker represents the state.",
+    "sources": [
+      ["NTNU · The Scorpion Files, Rugodentidae","https://www.ntnu.no/ub/scorpion-files/rugodentidae.php"]
+    ],
+    "sites": [
+      [76.4,10.3,"Kerala, India",0]
+    ]
+  },
+  {
+    "id": 2899558, "latin": "Leiurus hebraeus",
+    "place": "Jordan Valley",
+    "description": "A museum specimen collected in 1927 records this species near Jericho in the Jordan Valley.",
+    "sources": [
+      ["Leiurus hebraeus · Examined material","https://zenodo.org/records/7117241"]
+    ],
+    "sites": [
+      [35.4,31.8,"Jordan Valley · 1927",0]
+    ]
+  },
+  {
+    "id": 2935641, "latin": "Ananteris ashaninka",
+    "place": "Huánuco, Peru",
+    "description": "The original description places this scorpion at Panguana by the Río Yuyapichis in lowland Peru.",
+    "sources": [
+      ["Panguana · Type locality","https://kovarex.com/scorpio/pdf/2017c-Ananteris_245.pdf#page=3"]
+    ],
+    "sites": [
+      [-74.93,-9.62,"Panguana, Río Yuyapichis",0]
+    ]
+  },
+  {
+    "id": 3000728, "latin": "Salarias zebra",
+    "place": "Hawaiian Islands",
+    "description": "FishBase lists the zebra blenny under Istiblennius zebra. Its Hawaiian records include Lisianski Island in the northwestern part of the chain.",
+    "sources": [
+      ["FishBase · Hawaiian zebra blenny","https://www.fishbase.se/FieldGuide/FieldGuideSummary.php?c_code=840B&genusname=Istiblennius&speciesname=zebra"]
+    ],
+    "sites": [
+      [-173.97,26.06,"Lisianski Island, Hawaiʻi",0]
+    ]
+  },
+  {
+    "id": 3036909, "latin": "Akialoa stejnegeri",
+    "status": "EX",
+    "place": "Kauaʻi, Hawaiian Islands",
+    "description": "This extinct Hawaiian honeycreeper probed crevices in bark with an exceptionally long, curved bill. The living Kauaʻi ʻamakihi has a much shorter bill.",
+    "sources": [
+      ["Hawaiʻi Division of Forestry and Wildlife · Kauaʻi ʻakialoa","https://dlnr.hawaii.gov/wildlife/birds/kauai-akialoa/"],
+      ["US Fish and Wildlife Service · Kauai akialoa","https://www.fws.gov/species/kauai-akialoa-akialoa-stejnegeri"]
+    ],
+    "sites": [
+      [-159.52,22.08,"Kauaʻi, Hawaiʻi",0]
+    ]
+  },
+  {
+    "id": 3052903, "latin": "Canthigaster flavoreticulata",
+    "place": "Tonga Ridge, Pacific Ocean",
+    "description": "The first described specimens came from deep water over the Tonga Ridge. The collecting station was roughly 100 metres below the surface.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Canthigaster flavoreticulata","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=7701"]
+    ],
+    "sites": [
+      [-175.82,-22.89,"Tonga Ridge collecting station",0]
+    ]
+  },
+  {
+    "id": 3082984, "latin": "Hydatina amplustre",
+    "place": "Australian shores",
+    "description": "The Australian Museum’s Sea Slug Forum documents the pink bubble snail on both sides of Australia, including Merimbula Lake and Rottnest Island.",
+    "sources": [
+      ["Sea Slug Forum · Hydatina amplustre","https://www.seaslugforum.net/showall/hydaampl"],
+      ["W. B. Rudman · Rottnest Island record","https://seaslugforum.net/find/hydaampl"]
+    ],
+    "sites": [
+      [149.89,-36.9,"Merimbula Lake, New South Wales",0],
+      [115.52,-32,"Rottnest Island, Western Australia",1]
+    ]
+  },
+  {
+    "id": 3201595, "latin": "Melibe colemani",
+    "place": "Maritime Southeast Asia",
+    "description": "A diver photographed this nearly transparent nudibranch off Mabul Island in 2004. Subsequent observations include islands in the Philippines.",
+    "sources": [
+      ["Nudibranch Domain · Melibe colemani","https://nudibranchdomain.org/species/melibe-colemani/"],
+      ["Sea Slug World · Field observations","https://en.seaslug.world/species/melibe_colemani"]
+    ],
+    "sites": [
+      [118.63,4.25,"Mabul Island, Malaysia",0],
+      [121.93,12.55,"Romblon Island, Philippines",1],
+      [120.9,13.76,"Anilao, Philippines",0]
+    ]
+  },
+  {
+    "id": 3244433, "latin": "Petricola carditoides",
+    "status": "region",
+    "place": "Pacific coast of North America",
+    "description": "The intertidal guide traces this rock-dwelling clam along the eastern Pacific from southeastern Alaska to Baja California.",
+    "sources": [
+      ["Walla Walla University · Petricola carditoides","https://inverts.wallawalla.edu/Mollusca/Bivalvia/Veneroida/Petricolidae/Petricola_carditoides.html"]
+    ],
+    "sites": [
+      [-135.34,57.05,"Sitka, Alaska",0],
+      [-115.6,28.1,"Baja California, Mexico",0]
+    ]
+  },
+  {
+    "id": 3249745, "latin": "Isocrassina castanea",
+    "status": "region",
+    "place": "Atlantic coast of Maryland, USA",
+    "description": "The Maryland Biodiversity Project documents this clam from Worcester County in 2022. The marker covers the county’s Atlantic shore.",
+    "sources": [
+      ["Maryland Biodiversity Project · Chestnut clam","https://www.marylandbiodiversity.com/species/22228"]
+    ],
+    "sites": [
+      [-75.2,38.22,"Worcester County, Maryland · 2022",0]
+    ]
+  },
+  {
+    "id": 3279551, "latin": "Acromitus hardenbergi",
+    "status": "region",
+    "place": "Perak River, Malaysia",
+    "description": "Researchers observed this jellyfish in the brackish lower reaches of Malaysia’s Perak River. A regional guide also lists Singapore.",
+    "sources": [
+      ["Life cycle of Acromitus hardenbergi · Field records","https://pmc.ncbi.nlm.nih.gov/articles/PMC8300628/"],
+      ["Universiti Sains Malaysia · Western Pacific jellyfish","https://cemacs.usm.my/images/Field_Guide_to_the_Jellyfish_of_Western_Pacific.pdf#page=85"]
+    ],
+    "sites": [
+      [100.95,4,"Lower Perak River, Malaysia",0],
+      [103.8,1.3,"Singapore",1]
+    ]
+  },
+  {
+    "id": 3283641, "latin": "Lobonemoides gracilis",
+    "status": "region",
+    "place": "Philippines and Sri Lanka",
+    "description": "The type specimen came from Taytay on Palawan. A later redescription documents this jellyfish in Sri Lankan waters.",
+    "sources": [
+      ["World Register of Marine Species · Type material","https://www.marinespecies.org/aphia.php?id=290313&p=taxdetails"],
+      ["Marine Biology Research · Jellyfishes of Sri Lanka (2024)","https://doi.org/10.1080/17451000.2024.2371322"]
+    ],
+    "sites": [
+      [119.5,10.82,"Taytay, Palawan",0],
+      [80.5,6,"Sri Lankan coast",1]
+    ]
+  },
+  {
+    "id": 3344685, "latin": "Leiurus hadb",
+    "place": "Central Saudi Arabia",
+    "description": "Researchers described this scorpion from specimens collected in a wadi in the Majami al-Hadb reserve.",
+    "sources": [
+      ["ZooKeys · Description of Leiurus hadb (2023)","https://doi.org/10.3897/zookeys.1178.109083"]
+    ],
+    "sites": [
+      [43.8,21.6,"Majami al-Hadb reserve, Saudi Arabia",0]
+    ]
+  },
+  {
+    "id": 3352488, "latin": "Auriglobus remotus",
+    "status": "region",
+    "place": "Kinabatangan basin, Borneo",
+    "description": "The specimen on which this name is based came from the mouth of the Deramakot River in Sabah. The marker represents its drainage.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Auriglobus remotus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=8509"]
+    ],
+    "sites": [
+      [117.5,5.3,"Kinabatangan drainage, Sabah",0]
+    ]
+  },
+  {
+    "id": 3353133, "latin": "Canthigaster caeruleolineata",
+    "place": "Réunion, Indian Ocean",
+    "description": "The type locality of this sharpnose puffer is off the east coast of Réunion, near Anse des Cascades.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Canthigaster caeruleolineata","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=76874"]
+    ],
+    "sites": [
+      [55.84,-21.19,"Anse des Cascades, Réunion",0]
+    ]
+  },
+  {
+    "id": 3353135, "latin": "Canthigaster cyanetron",
+    "place": "Rapa Nui, Pacific Ocean",
+    "description": "The original specimen came from a cave near Motu Tautara, off Rapa Nui. A single island record cannot establish the limits of its range.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Canthigaster cyanetron","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=57009"]
+    ],
+    "sites": [
+      [-109.43,-27.1,"Rapa Nui, Chile",0]
+    ]
+  },
+  {
+    "id": 3353136, "latin": "Canthigaster investigatoris",
+    "place": "Andaman Islands, India",
+    "description": "The survey vessel Investigator collected this fish off the Andaman Islands. The marker follows the coordinates for station 239.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Canthigaster investigatoris","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=48171"]
+    ],
+    "sites": [
+      [92.92,11.83,"Investigator station 239",0]
+    ]
+  },
+  {
+    "id": 3353472, "latin": "Chelonodontops alvheimi",
+    "place": "Northeastern Indian Ocean",
+    "description": "The original collection came from the Andaman Sea off Myanmar’s Ayeyarwady Delta. Reports extend west into the Bay of Bengal.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Chelonodontops alvheimi","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=75401"]
+    ],
+    "sites": [
+      [94.06,14.46,"Off the Ayeyarwady Delta, Myanmar",0]
+    ]
+  },
+  {
+    "id": 3353473, "latin": "Chelonodontops laticeps",
+    "place": "Western Indian Ocean",
+    "description": "Specimens from the Xora River mouth in South Africa document this puffer. Its reported distribution extends north along the East African coast.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Chelonodontops laticeps","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=39129"]
+    ],
+    "sites": [
+      [29.1,-32.1,"Xora River mouth, Eastern Cape",0]
+    ]
+  },
+  {
+    "id": 3354402, "latin": "Dichotomyctere kretamensis",
+    "place": "Eastern Sabah, Borneo",
+    "description": "The original collection came from the Pinang River, part of the Kretam Kechil system. The species is also reported from Indonesia.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Dichotomyctere kretamensis","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=58275"]
+    ],
+    "sites": [
+      [118.55,5.5,"Pinang River area, Kinabatangan district",0]
+    ]
+  },
+  {
+    "id": 3354403, "latin": "Dichotomyctere ocellatus",
+    "status": "region",
+    "place": "Mainland Southeast Asia and Borneo",
+    "description": "Johor is among the original localities reported for this fish. The catalog also lists Borneo and Vietnam within its distribution.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Dichotomyctere ocellatus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=49968"]
+    ],
+    "sites": [
+      [103.5,1.9,"Johor, Peninsular Malaysia",0],
+      [114.3,0.9,"Borneo",0],
+      [108,14.8,"Vietnam",0]
+    ]
+  },
+  {
+    "id": 3354404, "latin": "Dichotomyctere sabahensis",
+    "place": "Eastern Sabah, Borneo",
+    "description": "A specimen from the Pinang River in Kinabatangan district established the name. The original authors placed it under another puffer as a subspecies.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Dichotomyctere sabahensis","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=23905"]
+    ],
+    "sites": [
+      [118.55,5.5,"Pinang River, Sabah",0]
+    ]
+  },
+  {
+    "id": 3356820, "latin": "Lateolabrax spilonotus",
+    "status": "region",
+    "place": "Eastern Asia",
+    "description": "The first description refers to the Yangtze River. The catalog gives a wider distribution from Korea to the Gulf of Tonkin.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Lateolabrax spilonotus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=34553"]
+    ],
+    "sites": [
+      [119.5,32,"Lower Yangtze region, China",0],
+      [127,36,"Korea",0],
+      [107.4,20.3,"Gulf of Tonkin",0]
+    ]
+  },
+  {
+    "id": 3356846, "latin": "Leiodon dapsilis",
+    "place": "Fitzroy estuary, Australia",
+    "description": "The type specimen came from the Fitzroy River estuary near Mackenzie Island in Queensland.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Leiodon dapsilis","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=44043"]
+    ],
+    "sites": [
+      [150.8,-23.5,"Fitzroy River estuary, Queensland",0]
+    ]
+  },
+  {
+    "id": 3358781, "latin": "Pao bergii",
+    "status": "region",
+    "place": "Upper Kapuas, Borneo",
+    "description": "The name traces to a specimen from the Bongan River at Bulit. The marker identifies the upper Kapuas drainage in Indonesian Borneo.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Pao bergii","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=56683"]
+    ],
+    "sites": [
+      [112.7,0.7,"Upper Kapuas basin, West Kalimantan",0]
+    ]
+  },
+  {
+    "id": 3358782, "latin": "Pao hilgendorfii",
+    "status": "region",
+    "place": "Upper Mahakam, Borneo",
+    "description": "The original record comes from the Boh river system. It feeds the upper Mahakam in eastern Borneo.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Pao hilgendorfii","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=56682"]
+    ],
+    "sites": [
+      [115.3,0.7,"Upper Mahakam basin, Indonesia",0]
+    ]
+  },
+  {
+    "id": 3358783, "latin": "Pao ocellaris",
+    "place": "Malay Peninsula",
+    "description": "A specimen from near Phatthalung in peninsular Thailand is the basis for the name. The point identifies the surrounding area.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Pao ocellaris","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=61700"]
+    ],
+    "sites": [
+      [100.08,7.62,"Phatthalung, Thailand",0]
+    ]
+  },
+  {
+    "id": 3359199, "latin": "Pelagocephalus coheni",
+    "status": "region",
+    "place": "Norfolk Island, Tasman Sea",
+    "description": "The original specimen was recovered beneath a tern nest. The island is a locality reference for this marine fish. The exact site offshore is unknown.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Pelagocephalus coheni","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=9294"],
+      ["Fishes of Australia · Cohen’s puffer","https://fishesofaustralia.net.au/home/species/5367"]
+    ],
+    "sites": [
+      [167.95,-29.05,"Norfolk Island",0]
+    ]
+  },
+  {
+    "id": 3361111, "latin": "Sphoeroides tocantinensis",
+    "place": "Tocantins River, Brazil",
+    "description": "The original description, under Colomesus tocantinensis, documents this freshwater puffer near Porto Nacional in Brazil’s Tocantins basin.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Sphoeroides tocantinensis","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=73344"],
+      ["Original description (2013)","https://doi.org/10.1371/journal.pone.0074397"]
+    ],
+    "sites": [
+      [-48.42,-10.7,"Porto Nacional, Tocantins River",0]
+    ]
+  },
+  {
+    "id": 3361525, "latin": "Takifugu plagiocellatus",
+    "place": "Hainan, China",
+    "description": "The original specimens were collected along the coast at Xincun on Hainan, in the South China Sea.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Takifugu plagiocellatus","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=69331"]
+    ],
+    "sites": [
+      [110,18.4,"Xincun coast, Hainan",0]
+    ]
+  },
+  {
+    "id": 3361576, "latin": "Tetraodon schoutedeni",
+    "place": "Congo River, Central Africa",
+    "description": "The fish catalog places the original record at Kinshasa in the Democratic Republic of the Congo. The specimen label used the older city name Léopoldville.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Tetraodon schoutedeni","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=54584"]
+    ],
+    "sites": [
+      [15.33,-4.3,"Kinshasa, DR Congo",0]
+    ]
+  },
+  {
+    "id": 3361649, "latin": "Torquigener marleyi",
+    "place": "KwaZulu-Natal, South Africa",
+    "description": "This puffer was described from deep coastal water near the mouth of the Tugela River. The marker identifies the coastal area.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Torquigener marleyi","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=23769"]
+    ],
+    "sites": [
+      [31.55,-29.2,"Tugela River mouth, KwaZulu-Natal",0]
+    ]
+  },
+  {
+    "id": 3361650, "latin": "Torquigener paxtoni",
+    "place": "Western Australia",
+    "description": "The original description records Shark Bay. The catalog places the species on Australia’s western coast.",
+    "sources": [
+      ["Eschmeyer’s Catalog of Fishes · Torquigener paxtoni","https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=8328"]
+    ],
+    "sites": [
+      [113.6,-25.7,"Shark Bay, Western Australia",0]
+    ]
+  },
+  {
+    "id": 3370371, "latin": "Neogale macrodon",
+    "status": "EX",
+    "place": "Northeastern North America",
+    "description": "Remains preserved in shell middens along the Maine coast helped researchers identify this extinct relative of the American mink.",
+    "sources": [
+      ["Mammal Diversity Database · Sea mink","https://www.mammaldiversity.org/taxon/1005872/"]
+    ],
+    "sites": [
+      [-68.4,44.2,"Coast of Maine",0]
+    ]
+  },
+  {
+    "id": 3453854, "latin": "Leiurus haenggii",
+    "place": "Arabian Peninsula",
+    "description": "The 2014 review of Leiurus documents scorpions from western Saudi Arabia and the Dhofar region of Oman.",
+    "sources": [
+      ["Lowe, Yağmur & Kovařík · Review of Leiurus (2014)","https://doi.org/10.18590/euscorpius.2014.vol2014.iss191.1"]
+    ],
+    "sites": [
+      [40.4,21.3,"Ta’if, Saudi Arabia",0],
+      [54.4,17,"Taqah, Oman",0]
+    ]
+  },
+  {
+    "id": 3473691, "latin": "Leiurus nigellus",
+    "place": "Northwestern Saudi Arabia",
+    "description": "Surveys in northwestern Saudi Arabia recorded the black deathstalker around AlUla and Jabal Arnan.",
+    "sources": [
+      ["Diversity · Scorpions of Saudi Arabia (2026)","https://www.mdpi.com/1424-2818/18/3/149"]
+    ],
+    "sites": [
+      [37.9,26.6,"AlUla, Saudi Arabia",0],
+      [39.7,27.2,"Jabal Arnan, Saudi Arabia",0]
+    ]
+  }
+]

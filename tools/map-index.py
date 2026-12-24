@@ -1,0 +1,408 @@
+"""Build the offline map. Runtime lookups need only the public, packed result.
+
+One shard holds the ID membership bits. For a record with no direct evidence
+the browser can then find the nearest supported ancestor in its existing WASM
+lineage, without loading a table per ancestor or copying a locality to every
+relative. All context records identify the species that supplied each point.
+"""
+import argparse
+import base64
+import csv
+from collections import Counter, defaultdict
+import gzip
+import json
+from pathlib import Path
+import re
+
+import journey_catalog as c
+
+ASSETS = Path('assets/geography')
+BINS = 1024
+RANKS = {2: 'genus', 3: 'family', 4: 'order', 5: 'class', 6: 'phylum', 7: 'kingdom',
+         8: 'domain', 10: 'clade'}
+
+
+def dump(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
+
+
+def identity(tid, latin):
+    assert c.ranks[tid] == 1 and c.name(tid) == latin and 131567 in c.ancestors(tid), (tid, latin)
+
+
+def checklist(records, bird_file):
+    """Review areas by hand. Accept a changed name only with a validated crosswalk."""
+    names = {}
+    for row in csv.reader(Path('assets/museum/album-names.tsv').open(), delimiter='\t'):
+        if row[0] == 'bird':
+            names[(row[1], row[2])] = (row[3], None)
+    for row in csv.reader(Path('assets/museum/bird-names.tsv').open(), delimiter='\t'):
+        names[(row[0], row[1])] = (row[2], row[3])
+    birds = {}
+    if bird_file:
+        data = json.loads(bird_file.read_text())
+        assert data['taxonomy'] == 'AviList v2026'
+        birds = {item['scientificName']: item for item in data['species']}
+    for row in csv.reader((ASSETS / 'bird-areas.tsv').open(), delimiter='\t', quoting=csv.QUOTE_NONE):
+        key, name, accepted, avibase, place, anchors = row
+        tid = int(key)
+        identity(tid, name)
+        assert tid not in records and 8782 in c.ancestors(tid) and place
+        assert re.fullmatch('avibase-[0-9A-F]{8}', avibase)
+        if name != accepted:
+            target, source = names[key, name]
+            assert target == accepted and source in (None, avibase)
+        if bird_file:
+            assert birds[accepted]['ids']['avibase'] == avibase and birds[accepted]['range']['text']
+        sites = json.loads(anchors)
+        assert sites and all(-180 <= x <= 180 and -90 <= y <= 90 and label for x, y, label in sites)
+        records[tid] = dump(['checklist', place, accepted, avibase, sites])
+
+
+def curated(records, bird_file):
+    checklist(records, bird_file)
+    for item in json.loads((ASSETS / 'studies.json').read_text()):
+        tid = item['id']
+        identity(tid, item['latin'])
+        assert tid not in records and item['place'] and item['description'] and item['sites']
+        assert item.get('status') in (None, 'EW', 'EX', 'recovery', 'region')
+        for title, url in item['sources']:
+            assert title and url.startswith('https://') and not re.search(r'[\s<>"\\]', url)
+        for x, y, label, ref in item['sites']:
+            assert -180 <= x <= 180 and -90 <= y <= 90 and label and 0 <= ref < len(item['sources'])
+        records[tid] = dump(['study', item['place'], item['description'], item['sources'],
+                             item['sites'], item.get('status')])
+    for group, branch in (('birds', 8782), ('mammals', 40674)):
+        with (ASSETS / f'former-{group}.tsv').open() as stream:
+            for key, latin, ref, raw in csv.reader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):
+                tid, sites = int(key), json.loads(raw)
+                identity(tid, latin)
+                assert tid not in records and branch in c.ancestors(tid)
+                assert (ref in ('ioc', 'avilist') if branch == 8782 else re.fullmatch(r'1\d{6}', ref))
+                assert sites and all(-180 <= x <= 180 and -90 <= y <= 90 and label for x, y, label in sites)
+                records[tid] = dump(['past', ref, sites])
+    samples = defaultdict(list)
+    seen = set()
+    for row in csv.reader((ASSETS / 'specimens.tsv').open(), delimiter='\t'):
+        taxon, name, lon, lat, country, year, museum, key, dataset = row
+        tid, x, y = int(taxon), float(lon), float(lat)
+        identity(tid, name)
+        assert tid not in records and key not in seen and re.fullmatch(r'[1-9][0-9]+', key)
+        assert re.fullmatch(r'[0-9a-f-]{36}', dataset) and re.fullmatch('[A-Z]{2}', country)
+        assert -180 <= x <= 180 and -90 <= y <= 90 and not (x*2 % 1 or y*2 % 1)
+        assert 1800 <= int(year) <= 2026 and museum
+        seen.add(key)
+        samples[tid].append([x, y, country, int(year), museum, int(key), dataset])
+    for tid, points in samples.items():
+        assert 1 <= len(points) <= 6
+        records[tid] = dump(['voucher', points])
+    print('Published records', len(records), 'including', len(seen), 'museum vouchers', flush=True)
+
+
+def regional_records():
+    table = json.loads(Path('range-index.js').read_text().split('=', 1)[1].strip()[:-1])
+    result = {}
+    for part in table:
+        for key, rec in json.loads(gzip.decompress(base64.b64decode(part))).items():
+            source, _, home, away, *_ = rec
+            result[int(key)] = dump(['area', source, (home or away)[0]])
+    return result
+
+
+def gridded(folder, records, areas, preview):
+    import numpy as np
+    with np.load(folder/'cube/samples.npz', allow_pickle=False) as raw:
+        progress = int(raw['processed'])
+        if progress != 1737 and not preview:
+            raise ValueError(f'Incomplete data cube ({progress}/1737). Use --preview only for local testing.')
+        usable = (raw['lowest'] == raw['highest']) & (raw['ids'] > 0)
+        rows = zip(raw['ids'][usable].tolist(), raw['lowest'][usable].tolist(), raw['scores'][usable])
+        for tid, key, samples in rows:
+            # Supplement broad IOC breeding areas with reported occurrences.
+            # Preserve the checklist separately so both remain inspectable.
+            if tid in records or (tid in areas and not areas[tid].startswith(b'["area","ioc"')):
+                continue
+            points = sorted((v for v in samples.tolist() if v), reverse=True)
+            if points:
+                records[tid] = dump(['grid', key, points])
+        print('Unique species from cube', int(np.sum(usable)), 'batches', progress, flush=True)
+    return progress
+
+
+def archive_records(folder, records, areas, preview):
+    files = ['insdc'] + ['ena-' + name for name in (
+        'archaea', 'botany', 'invertebrates', 'vertebrates', 'bacteria')]
+    for name in files:
+        filename = folder / (name + '.tsv.gz')
+        if not filename.is_file() and preview:
+            continue
+        before = len(records)
+        with gzip.open(filename, 'rb') as f:
+            for line in f:
+                key, sample = line.rstrip().split(b'\t')
+                tid = int(key)
+                if tid not in records and tid not in areas:
+                    assert c.ranks[tid] == 1 and sample.startswith(b'[[')
+                    records[tid] = b'["archive",' + sample + b']'
+        print(name, len(records) - before, 'new matches', flush=True)
+
+
+def catalogues(folder, records, areas, preview):
+    """Use literature distributions ahead of sample localities.
+
+    Type localities and barcode clusters only fill gaps. For these sources
+    never displace an exact NCBI sample or an attributed distribution.
+    """
+    credits, used = {}, set()
+    for source in ('col', 'ants', 'clusters', 'ocean', 'materials'):
+        file = folder / (source + '.tsv.gz')
+        if not file.exists() and preview:
+            continue
+        if source == 'col':
+            credits = json.loads((folder / 'col-sources.json').read_text())
+        counts = Counter()
+        with gzip.open(file, 'rb') as f:
+            for line in f:
+                key, raw = line.rstrip().split(b'\t')
+                tid = int(key)
+                row = json.loads(raw)
+                assert c.ranks[tid] == 1
+                if tid in areas:
+                    continue
+                new = tid not in records
+                better = row[0] == 'ants' or row[0] == 'catalogue' and row[2][0][1] != 3
+                if not new and not (better and records[tid].startswith(b'["archive"')):
+                    continue
+                if row[0] == 'catalogue':
+                    used.update(str(ref) for _, _, ref in row[2] if ref)
+                elif row[0] == 'ocean':
+                    assert source == 'ocean' and row[1] and row[2] and new
+                elif row[0] == 'ants':
+                    assert 36668 in c.ancestors(tid)
+                elif source == 'materials':
+                    assert new and row[0] in ('material', 'tagged')
+                    assert c.name(tid) == row[1] and 33208 in c.ancestors(tid)
+                    assert (' sp. ' in row[1]) == (row[0] == 'tagged')
+                else:
+                    assert row[0] == 'cluster' and c.name(tid).endswith(' ' + row[1])
+                records[tid] = raw
+                counts['new' if new else 'upgraded'] += 1
+        print(source, dict(counts), flush=True)
+    return {key: credits[key] for key in sorted(used)}
+
+
+def distribution_maps(folder, records, areas, preview):
+    """Prefer mapped ranges to individual samples, preserving both layers.
+
+    For cited field studies and vouchers put the dataset second. Never
+    override a historic range or describe a reintroduction as native.
+    """
+    for source in ('gard', 'basin'):
+        file = folder / (source + '.tsv.gz')
+        if not file.exists() and preview:
+            continue
+        counts = Counter()
+        with gzip.open(file, 'rb') as f:
+            for line in f:
+                key, data = line.rstrip().split(b'\t')
+                tid, row = int(key), json.loads(data)
+                assert row[0] == source and c.ranks[tid] == 1
+                ancestors = c.ancestors(tid)
+                if source == 'gard':
+                    assert 8457 in ancestors and 8782 not in ancestors
+                else:
+                    assert set(ancestors).intersection({7898, 7777, 7878, 7745})
+                if tid in areas and not areas[tid].startswith(b'["area","vert"'):
+                    continue
+                if tid in records:
+                    previous = json.loads(records[tid])
+                    if previous[0] == 'voucher' or (
+                            previous[0] == 'study' and previous[5] in (None, 'region')):
+                        previous.append(row)
+                        row = previous
+                        counts['secondary'] += 1
+                    elif previous[0] in ('grid', 'archive', 'catalogue', 'ocean', 'material'):
+                        row.append(previous)
+                        counts['both'] += 1
+                    else:
+                        continue
+                else:
+                    counts['new'] += 1
+                records[tid] = dump(row)
+        print(source, dict(counts), flush=True)
+
+
+def reference_links(records, areas):
+    for row in csv.reader(Path('assets/museum/synonyms.tsv').open(), delimiter='\t'):
+        key, name, target, alternate, source, *disagreement = row
+        tid, related = int(key), int(target)
+        identity(tid, name)
+        identity(related, alternate)
+        if tid in records or tid in areas or related not in records:
+            continue
+        # A linked name may be disputed. Keep its provenance visible and
+        # do not offer an alternate layer under the selected name.
+        example = json.loads(records[related])
+        if example[0] == 'gard':
+            example = example[:3] + [[]]
+        else:
+            length = {'study': 6, 'voucher': 2, 'basin': 4}.get(example[0], len(example))
+            example = example[:length]
+        records[tid] = dump(['link', related, alternate, source, example,
+                             disagreement[0] if disagreement else None])
+
+
+def single_record(data):
+    """Keep the citation and one recognizable area for each example."""
+    row = json.loads(data)
+    if row[0] in ('study', 'checklist'):
+        row[4] = row[4][:1]
+        del row[6:]
+    elif row[0] in ('voucher', 'archive', 'ants'):
+        row[1] = row[1][:1]
+        del row[2:]
+    elif row[0] == 'gard':
+        # Never paint a relative's outline on the selected species.
+        row = ['gard', row[1], row[2][:1], []]
+    elif row[0] == 'basin':
+        row = ['basin', row[1][:1], row[2], row[3]]
+    elif row[0] in ('grid', 'cluster', 'catalogue', 'ocean', 'material'):
+        row[2] = row[2][:1]
+    return row
+
+
+def match_groups(records, areas):
+    # Select up to three named examples for each branch. Always use the
+    # closest supported branch even if a broader group has more records.
+    examples = {}
+    exclude = {9606, 436495, 37349, 9275, 187135, 13266}
+    excluded_status = set()
+    for tid, data in records.items():
+        if data.startswith(b'["tagged"'):
+            # A provisional code is meaningful only for that sample.
+            exclude.add(tid)
+        if data.startswith(b'["past"'):
+            excluded_status.add(tid)
+        if data.startswith(b'["study"'):
+            kind = json.loads(data)[5]
+            if kind in ('EW', 'EX'):
+                excluded_status.add(tid)
+            if kind == 'recovery':
+                exclude.add(tid)
+    exclude |= excluded_status
+    binomial = re.compile(r'[A-Z][a-z-]+ [a-z][a-z-]+')
+    def provenance(tid):
+        if tid in records:
+            return records[tid]
+        return areas[tid]
+
+    candidates = set(records) | areas.keys()
+    # Prefer regional studies and vouchers over raw sampling records.
+    def priority(tid):
+        row = provenance(tid)
+        if row.startswith((b'["study"', b'["checklist"', b'["voucher"')):
+            return (0, tid)
+        if row.startswith(b'["archive"'):
+            return (2, tid)
+        return (1, tid)
+    for tid in sorted(candidates, key=priority):
+        if tid in exclude or not binomial.fullmatch(c.name(tid)):
+            continue
+        data = provenance(tid)
+        if data.startswith((b'["link"', b'["area","ioc"')):
+            continue
+        for ancestor in c.ancestors(tid):
+            if c.ranks[ancestor] not in RANKS or ancestor == 131567:
+                continue
+            group = examples.setdefault(ancestor, [])
+            if len(group) < 3:
+                group.append(tid)
+    # Unnamed species can carry direct ID-matched evidence. They can also
+    # support a close group with no named species at all.
+    for tid in sorted(candidates):
+        if tid in exclude or provenance(tid).startswith((b'["link"', b'["area","ioc"')):
+            continue
+        for ancestor in c.ancestors(tid):
+            if c.ranks[ancestor] in RANKS and ancestor != 131567 and ancestor not in examples:
+                examples[ancestor] = [tid]
+
+    counts, context, direct_sources = Counter(), Counter(), Counter()
+    used = set()
+    for tid, rank in enumerate(c.ranks):
+        if rank != 1:
+            continue
+        lineage = c.ancestors(tid)
+        if 131567 not in lineage:
+            continue
+        counts['searchable'] += 1
+        if tid in candidates:
+            source = provenance(tid).split(b'"', 2)[1].decode()
+            if tid in excluded_status:
+                counts['historical'] += 1
+            elif source == 'cluster':
+                counts['clusters'] += 1
+            elif source == 'tagged':
+                counts['sampleLabels'] += 1
+            elif source == 'link':
+                counts['nameLink'] += 1
+            else:
+                counts['direct'] += 1
+                if source == 'area':
+                    source = json.loads(areas[tid])[1]
+                direct_sources[source] += 1
+            continue
+        node = next((i for i in lineage if i in examples), None)
+        if node is None:
+            raise ValueError(f'No map context for {tid} {c.name(tid)}')
+        used.add(node)
+        counts['relatives'] += 1
+        context[RANKS[c.ranks[node]]] += 1
+    for node in used:
+        donors = [[key, c.name(key), single_record(provenance(key))] for key in examples[node]]
+        records[node] = dump(['context', donors])
+    return dict(counts=counts, directSources=direct_sources, sharedRank=context,
+                supportedBranches=len(used))
+
+
+def pack(records, stats, credits):
+    bits = bytearray((len(c.ranks) + 7)//8)
+    blocks = [bytearray(b'{') for _ in range(BINS)]
+    for tid in sorted(records):
+        bits[tid//8] |= 1 << (tid % 8)
+        bucket = blocks[tid % BINS]
+        bucket.extend(b'"%d":' % tid + records[tid] + b',')
+    metadata = [base64.b64encode(bits).decode(), json.loads((ASSETS / 'areas.json').read_text()), credits]
+    blocks[0].extend(b'"0":' + dump(metadata) + b',')
+    parts = []
+    for bucket in blocks:
+        bucket[-1] = 125
+        parts.append(base64.b64encode(gzip.compress(bucket, 6, mtime=0)).decode())
+    packed = b'const mapIndex=' + dump(parts) + b';\n'
+    Path('map-index.js').write_bytes(packed)
+    Path('map-coverage.json').write_text(json.dumps(stats, indent=2, sort_keys=True) + '\n')
+    print(len(packed), 'bytes in', BINS, 'map shards', stats, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--birds', type=Path, help='Also verify Avibase IDs in the original metadata')
+    args = parser.parse_args()
+    c.load()
+    records = {}
+    curated(records, args.birds)
+    areas = regional_records()
+    progress = gridded(args.folder, records, areas, args.preview)
+    archive_records(args.folder, records, areas, args.preview)
+    credits = catalogues(args.folder, records, areas, args.preview)
+    distribution_maps(args.folder, records, areas, args.preview)
+    reference_links(records, areas)
+    print('Computing shared branches', flush=True)
+    stats = match_groups(records, areas)
+    stats['cubeBatches'] = progress
+    pack(records, stats, credits)
+
+
+if __name__ == '__main__':
+    main()

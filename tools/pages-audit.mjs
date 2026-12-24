@@ -43,7 +43,7 @@ for(const [prefix,part] of Object.entries(prefixes)){
 assert.equal(all.size,count)
 console.log('Verified',used.size,'search files and',all.size,'distinct species IDs')
 
-for(const [query,id] of [['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428],
+for(const [query,id] of [['cloudberry',57936],['deathstalker',6883],['death stalker scorpion',6883],['pea puffer',1220767],['Corydoras panda',927922],['Tetraodon nigroviridis',2608428],
  ['Kākāpō',2489341],['Tauraco rossae',119412],['Palawan frogmouth',3149464],['Pomatomus saltatrix',94948],['Giardia intestinalis',5741]]){
  await worker.onmessage({data:query})
  assert.equal(response.hits[0]?.id,id,'Unexpected result for '+query)
@@ -68,10 +68,14 @@ function shard(latin){
 }
 const cards=Object.entries(registry).map(([key,p])=>[key,p,shard(p[1])]).sort((a,b)=>a[2]-b[2])
 for(const [key,[tile,latin,,, ,source]] of cards){
- const id=+key
- await worker.onmessage({data:{q:latin,channel:'museum',taxon:id}})
- assert.equal(response.channel,'museum')
- assert.ok(response.hits?.length===1&&response.hits[0].id===id&&response.hits[0].latin===latin,'Wrong gallery result for '+latin)
+ const id=key.startsWith('wsc')?key:+key
+ if(typeof id==='number'){
+  await worker.onmessage({data:{q:latin,channel:'museum',taxon:id}})
+  assert.equal(response.channel,'museum')
+  assert.ok(response.hits?.length===1&&response.hits[0].id===id&&response.hits[0].latin===latin,'Wrong gallery result for '+latin)
+ }else{
+  assert.ok(!artNames[id]&&app.includes("plateKey:'"+id+"'")&&app.includes("latin:'"+latin+"'"),'Missing WSC journey '+latin)
+ }
  const extra=tile>=10000000
  const bytes=read(base+(extra?'assets/museum/'+id:'art/'+tile)+'.webp')
  if(source){

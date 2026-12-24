@@ -20,6 +20,18 @@ Search a species, press Play and drag the timeline in either direction. Animal j
 
 [Build and data notes](LOCAL.md) · [Portrait checks](docs/portraits.md) · [Sources and attribution](docs/sources.md)
 
+## Why do close relatives live so far apart?
+
+A **disjunct distribution** is a geographic range split into separate areas by a wide gap. Open [Disjunct distribution](https://chrischuck.github.io/eon/?view=disjunction) from the search menu to compare two ways this can happen. A once continuous range can break apart, or a small population can cross a barrier and establish itself far away.
+
+Try the [Dolloff cave spider](https://chrischuck.github.io/eon/?species=dolloff). The gold circle marks a region for *Meta dolloff* in California. Select the blue diamond in the Italian Alps to switch to *Meta menardi*. The dotted line measures the shortest surface distance between two regional examples. The movements of their ancestors remain unknown.
+
+![The Dolloff cave spider and European cave spider on a globe, with a dotted line measuring about 9,600 km between California and the Italian Alps](docs/images/dolloff.jpg)
+
+Select **Why so far apart?** for the evidence behind each pair. The [World Spider Catalog](https://wsc.nmbe.ch/genus-detail/3469/Meta) lists 33 species of *Meta*. Two distant points alone cannot establish which are closest relatives. Compare the [moss spiders](https://chrischuck.github.io/eon/?species=moss), the only two living species of *Microhexura*, or explore the [trapdoor spiders](https://chrischuck.github.io/eon/?species=rainbowi) to see how DNA can test an ocean-crossing hypothesis.
+
+To see how a range can shrink, open the [tulip trees](https://chrischuck.github.io/eon/?species=tulip&view=disjunction) and select **Visit the fossil record**. A Miocene fossil places the genus in Europe. Choose **Compare living species** to return to the trees in North America and East Asia.
+
 ## Follow the evidence
 
 Try the human journey. Start with Lucy at Hadar, then move to Dmanisi, Georgia, where a skull records an early movement of humans out of Africa. Compare those finds with the much later evidence for *Homo sapiens* at Jebel Irhoud in Morocco.
@@ -35,10 +47,17 @@ The **Human family** view puts 21 named species on one time scale. Gold bars hig
 | Crosshair | Center the view and follow the selected lineage. Drag the globe to explore freely. |
 | Solid gold ring | A reference site within its stated age interval. |
 | Dashed gold ring | Evidence from a different date. Check the label for the age of the record. |
+| Gold dot or diamond | A reference site or grid cell (dot), or a region such as a basin or country (diamond). Blue diamonds indicate reported introductions. |
+| Hollow square | A historical range. Check **Records** for the date and any extinction status. |
+| Hollow violet ring | A record under another name or for a relative. Select the ring to see whose location it is. |
 | Copper interval | The Chicxulub impact and atmospheric recovery, expanded so you can scrub through them. |
 | Organism portrait | An illustration of a species, relative or representative body plan. Select it to compare stages. |
 
-The camera moves between evidence sites. Fossils rarely tell us the path between them. A related animal at a site is evidence about its group, not proof that a specific ancestor passed through.
+Select **Records** to see the species name, place, date when available and the source behind a marker. Select a row to fly there. The camera moves between evidence sites. A fossil rarely tells us how a population traveled between them.
+
+Try the [deathstalker scorpion along the Nile](https://chrischuck.github.io/eon/?q=Leiurus%20quinquestriatus&taxon=6883). Open the [pea puffer](https://chrischuck.github.io/eon/?q=Carinotetraodon%20travancoricus&taxon=1220767) to switch between published sites and drainage basins. Zoom in on the [red-footed tortoise](https://chrischuck.github.io/eon/?species=redfoot) to inspect its range outline.
+
+Every searchable cellular record has a map. **1,575,665 entries** have geographic evidence linked to the entry itself. Another 198 have historical maps. When the evidence comes from a specimen code or barcode cluster, the label says so. For 1,069,206 entries, Eon identifies the closest group with mapped examples. **Those locations belong to the named relatives.** A sample country or a museum collection site also leaves the full wild range uncertain. [Read the map guide](docs/geography.md) or [see coverage by source and shared rank](map-coverage.json).
 
 <details>
 <summary><strong>What happens when the record has a gap?</strong></summary>
@@ -53,16 +72,21 @@ At 18.25 million years ago on the Asian longhorned tick journey, the nearest fea
 
 Search for **Red-footed tortoise** and move between 66 million years ago and the present. The card moves from a turtle body plan to land tortoises and a modern comparison. Select the card to inspect the available stages. A record of the same genus from the Bahamas stays in the library without relocating the living species there.
 
-<img src="previews/Tortoise.png" width="550" alt="The red-footed tortoise at 381,492 years ago with the portrait labeled as a modern comparison">
+<p>
+  <a href="https://chrischuck.github.io/eon/?species=redfoot"><img src="docs/images/map-redfoot.png" width="30%" alt="A red-footed tortoise beside its mapped range in South America"></a>
+  <a href="https://chrischuck.github.io/eon/?q=Leiurus%20quinquestriatus&amp;taxon=6883"><img src="docs/images/map-nile.png" width="30%" alt="The deathstalker and four documented localities along the Nile"></a>
+  <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
+</p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **14,329 species have their own plate.** Search by common name, scientific name or NCBI ID.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **15,715 species have their own plate.** Search by common name, scientific name or NCBI ID.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - Explore [191 pufferfish plates](https://chrischuck.github.io/eon/?view=museum&filter=pufferfish), from the [pea puffer](https://chrischuck.github.io/eon/?view=museum&filter=1220767) to the [darkspotted toby](https://chrischuck.github.io/eon/?view=museum&filter=3052905). Twelve additional names share plates. Try [*Takifugu chinensis*](https://chrischuck.github.io/eon/?view=museum&filter=176185) and open the illustration to see why.
 - Try the [kākāpō](https://chrischuck.github.io/eon/?view=museum&filter=2489341) or [Asian frogmouths](https://chrischuck.github.io/eon/?view=museum&filter=Batrachostomus). [Check how older scientific names connect to the same bird](docs/museum-batches.md#check-older-bird-names).
+- Explore [1,348 original engravings from *Flora Danica*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Danica). Enlarge a plate and follow its library credit to see the original scan.
 - Browse [butterflies](https://chrischuck.github.io/eon/?view=museum&filter=butterflies) or [find a species still waiting for its own artwork](docs/museum-batches.md#find-missing-plates).
 
-Every searchable record has a painted example. Over 1.4 million have one from the same family or closer. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) cover the three imported collections.
+Every searchable record has a painted example. Over 1.4 million have one from the same family or closer. The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) cover all four imported collections.
 
 Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20simulans&taxon=7240). Its card says **Genus example**. Open the card to see the name of the painted relative, *Drosophila melanogaster*, and the branch they share. Some comparisons are much broader, even at domain level. A shared branch alone cannot tell us what a species looked like.
 
@@ -76,7 +100,7 @@ Try [*Drosophila simulans*](https://chrischuck.github.io/eon/?q=Drosophila%20sim
 - **Fossils** draw on 920,180 usable records from the [Paleobiology Database via VertNet](https://ipt.vertnet.org/resource?r=pbdb_paleo). Nearby records are sampled to keep the map legible.
 - **Earth** uses the [Müller plate model](https://doi.org/10.5281/zenodo.17142287) for the past 1.8 billion years. Older geography is illustrative. The [impact winter](https://www.nature.com/articles/s41561-023-01290-4) view illustrates one published model of dust and light recovery.
 - **Human history** draws on the [Smithsonian Human Origins Program](https://humanorigins.si.edu/evidence/human-fossils/species) and individual studies. Relationships, dates and identifications can change with new evidence.
-- **Modern records** use [GBIF](https://www.gbif.org/) observations for five featured journeys. The first record in a region may reflect when someone looked there. Population estimates require separate evidence.
+- **Present-day maps** combine [regional checklists, range outlines, studies, specimens and coarse sample locations](docs/geography.md#data-credits). Five featured journeys also have a dated [GBIF](https://www.gbif.org/) observation layer. The first record in a region may reflect when someone looked there. Population estimates require separate evidence.
 
 ## Help fill a gap
 
