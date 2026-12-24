@@ -58,7 +58,10 @@ export function reviewedWalcott(row){
 }
 
 const held=new Map([
+ ['1970.355.9',"dark shading behind the orchid"],
  ['1970.355.109',"uneven wash obscures the bells"],
+ ['1970.355.211',"violets on the sheet with the Dutchman’s breeches"],
+ ['1970.355.321',"round leaflets inconsistent with herbarium species descriptions"],
  ['1970.355.601',"second plant and fold across the stems"]
 ])
 

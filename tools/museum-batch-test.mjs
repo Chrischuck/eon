@@ -364,6 +364,12 @@ for(const [k,value] of [[0,'Sanguinaria alba'],[1,'Hybrid (Sanguinaria canadensi
  proof[k]=value
  assert.throws(()=>checkWalcottProof({...bloodroot,proof}))
 }
+const waterlily={id:4419,latin:'Nymphaea odorata',slug:'1970.355.561-2-25840',
+ proof:['Castalia odorata','American Waterlily (Castalia odorata)','Nymphaeaceae','homotypic',
+ '171201-2','NYOD','CC0','SAAM-1970.355.561_2','49262-2']}
+assert.ok(reviewedWalcott(waterlily))
+checkWalcottProof(waterlily)
+assert.throws(()=>checkWalcottProof({...waterlily,latin:'Castalia odorata'}))
 const sunfish={latin:'Acantharchus pomotis',slug:'1161739-raver',
  proof:['Acantharchus pomotis','Acantharchus pomotis.jpg','Centrarchidae','both','3357','-','PD US FWS','9f91ae6c471d4e619277fcca01e31f136cd3be1a'],
  url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Acantharchus_pomotis.jpg/500px-Acantharchus_pomotis.jpg'}

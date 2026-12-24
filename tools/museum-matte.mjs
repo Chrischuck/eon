@@ -478,13 +478,36 @@ function watercolorSheet(score,w,h,slug,paper){
   return
  }
  const faint=slug==='1970.355.160-2-26064'
+ const cardinal=slug==='1970.355.338-2-25932'
+ const wintergreen=slug==='1970.355.204-2-25942'
+ const mallow=slug==='1970.355.336-2-26289'
  const backing=slug==='1970.355.559-2-26144'
- const tinted=slug==='1970.355.680-1-26021'
+ const tinted=slug==='1970.355.680-1-26021',queencup=slug==='1970.355.150-2-26250'
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const j=y*w+x,s=score[j]
   const inset=Math.min(x/w,(w-x-1)/w,y/h,(h-y-1)/h)
-  if(backing&&x>w*.759)score[j]=Math.max(0,s-60)
+  if(wintergreen){
+   // Keep the green runners from a brown wash beneath the berries.
+   const p=4*j,r=paper[p],g=paper[p+1],b=paper[p+2]
+   score[j]=y>=h*.49||x<w*.236||x>w*.793?0:
+    Math.round(s*clamp((2*g-r-b-2)/14)*clamp((25-r+g)/7))
+  }
+  else if(cardinal){
+   // Isolate the upper red raceme from the adjacent grass and dragonfly.
+   const p=j*4,r=paper[p],g=paper[p+1],b=paper[p+2],u=x/w,v=y/h
+   const stem=v<.171&&u>.357&&u<.488||Math.abs(u-.422-.12*v)<.018
+   const pigment=clamp((r-g-36)/18)*clamp((249-g-b)/60)
+   score[j]=v>.417||u<.28||u>.626?0:Math.round(Math.max(
+    Math.min(255,s*1.2)*pigment,stem?s*clamp((153-g)/25):0))
+  }
+  else if(mallow&&y<h*.29){
+   // The upper leaves cross a horizontal crease in the rose mallow sheet.
+   const p=j*4
+   score[j]=Math.round(s*clamp(Math.max((125-paper[p])/22,(paper[p+1]-paper[p]+34)/14)))
+  }
+  else if(backing&&x>w*.759)score[j]=Math.max(0,s-60)
   else if(faint&&x>w*.29&&x<w*.73&&y>h*.33&&y<h*.87)score[j]=Math.round(Math.min(255,s*1.66))
+  else if(queencup&&y<h*.773&&paper[j*4]>=paper[j*4+1]&&paper[j*4+1]-paper[j*4+2]<24)score[j]=0
   else if(tinted&&y<h*.59){
    // A warm wash beneath these stalks touches the stems. The stalks
    // are green or much darker than the wash.

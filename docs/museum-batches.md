@@ -181,7 +181,9 @@ node tools/museum-import.mjs walcott "$dir" --preview
 node tools/museum-import.mjs walcott "$dir" --check
 ```
 
-Match the printed name to a single accepted species in Kew and the same genus and family in the local taxonomy. A homotypic synonym shares its nomenclatural type with the accepted name. For those labels the plate retains both Kew identifiers. A unique USDA match can supply the display name.
+Match the printed name to a single accepted species in Kew and the same genus and family in the local taxonomy. A homotypic synonym shares its nomenclatural type with the accepted name. For those labels the plate retains both Kew identifiers. A unique USDA match can supply the display name. For example, search for [*Castalia odorata*](https://chrischuck.github.io/eon/?view=museum&filter=Castalia%20odorata) or [*Nymphaea odorata*](https://chrischuck.github.io/eon/?view=museum&filter=Nymphaea%20odorata) to find the same waterlily.
+
+A shared title and topic can still describe the wrong plant. The [puccoon catalog entry](https://americanart.si.edu/artwork/puccoon-lithospermum-ruderale-26234) has a painting with rounded leaflets. The [Burke Herbarium account](https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Lithospermum+ruderale) describes narrow leaves. The [review list](../tools/museum-walcott.mjs) keeps that sheet out of the collection pending stronger evidence.
 
 Compare the original sheet with its transparent cutout at both thumbnail and full size. Pay particular attention to faint petals, gold rules, handwritten signatures and pale washes. Add reviewed adjustments in [museum-regions.mjs](../tools/museum-regions.mjs) or [museum-outlines.mjs](../tools/museum-outlines.mjs). Keep the artist’s original colors and markings inside the plant. Where a painting runs to all four sides, select a complete visible detail such as the pollen cones of longleaf pine.
 
