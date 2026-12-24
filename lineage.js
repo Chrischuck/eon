@@ -333,7 +333,7 @@ $('life').onclick=()=>{
   controls.append(playBtn,slider)
   box.append(viewport,caption,controls,note)
   inside.append(box)
-  studioCtrl=createStudioMorph(c,illustrated)
+  const controller=studioCtrl=createStudioMorph(c,illustrated)
   let sPlaying=false,sPos=0,yaw=0,pitch=0,dragStart=null,lastTs=0
   // Start slider at current species position
   const curIdx=Math.max(0,illustrated.indexOf(form))
@@ -395,12 +395,16 @@ $('life').onclick=()=>{
   }
   viewport.onpointerup=viewport.onpointercancel=()=>{dragStart=null}
   showAt(sPos)
-  function leaveStudio(){
-   frameId++;sPlaying=false;cancelAnimationFrame(studioRaf);studioCtrl?.dispose();studioCtrl=null
+  function leaveStudio(event){
+   if(event&&panel.open&&box.isConnected)return
+   frameId++;sPlaying=false
+   if(studioCtrl===controller){
+    cancelAnimationFrame(studioRaf);controller?.dispose();studioCtrl=null
+   }
    panel.removeEventListener('close',leaveStudio)
   }
   browse.onclick=()=>{leaveStudio();openMuseum()}
-  panel.addEventListener('close',leaveStudio,{once:true})
+  panel.addEventListener('close',leaveStudio)
  }
 
  if(illustrated.length<2)inside.insertAdjacentHTML('beforeend',museumNote(form))

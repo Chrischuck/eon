@@ -475,6 +475,7 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 .printTools a{font-size:13px;text-decoration:none}
 .printMedia{display:flex;overflow:auto;overscroll-behavior:contain;background:var(--specimen);border-radius:16px;scrollbar-width:thin}
 .printMedia :is(img,canvas){flex:none;margin:auto;cursor:zoom-in}
+.printMedia.atlasFigure :is(img,canvas){filter:url(#cutout) drop-shadow(0 10px 14px #01060980)}
 .printMedia.expanded :is(img,canvas){cursor:zoom-out}
 @media(max-height:530px){.printViewer[open]{padding:8px 12px;gap:6px}.printHeading h2{font-size:18px}}
 

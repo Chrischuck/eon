@@ -145,7 +145,15 @@ function openMuseum(initial=''){
  }
  filter.oninput=group.onchange=()=>render()
  prev.onclick=()=>render(page-1);next.onclick=()=>render(page+1)
- panel.addEventListener('close',()=>{observer.disconnect();requestedPlate=null},{once:true})
+ // A dialog's close event is queued. It may arrive after another
+ // collection has already opened in this same dialog.
+ function leaveMuseum(){
+  if(panel.open&&grid.isConnected)return
+  observer.disconnect()
+  if(!panel.open)requestedPlate=null
+  panel.removeEventListener('close',leaveMuseum)
+ }
+ panel.addEventListener('close',leaveMuseum)
  render()
 }
 // Local legacy tiles are cells of a shared PNG. Draw only the requested
@@ -197,6 +205,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  document.body.append(dialog)
  const close=dialog.querySelector('.printHeading button'),zoom=dialog.querySelector('.printTools button')
  const media=dialog.querySelector('.printMedia')
+ media.classList.toggle('atlasFigure',tile<museumOffset)
  zoom.disabled=true
  let observer,img
  dialog.onclose=()=>{observer?.disconnect();dialog.remove()}

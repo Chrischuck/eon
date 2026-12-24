@@ -94,6 +94,7 @@ try{
    await page.waitForSelector('.printTools button:enabled')
    const art=page.locator('.printMedia '+kind)
    assert((await art.getAttribute(kind==='img'?'alt':'aria-label')).includes(latin))
+   if(kind==='canvas')assert(await art.evaluate(el=>getComputedStyle(el).filter.includes('cutout')))
    const fit=await art.boundingBox()
    await page.click('.printTools button')
    const large=await art.boundingBox()
@@ -201,8 +202,12 @@ try{
    assert.match(await page.innerText('.studioMuseum .plateCredit'),source)
   }
   await page.click('#close')
-  await page.evaluate(()=>openMuseum('Flora Danica'))
-  await page.waitForSelector('.plateChoice')
+  await page.evaluate(()=>{
+   openMuseum('Duane Raver')
+   panel.close()
+   openMuseum('Flora Danica')
+  })
+  await page.waitForFunction(()=>document.querySelector('.plateArt')?.style.backgroundImage?.includes('url('))
   await page.fill('#plateQuery','cloudberry')
   await page.click('.plateChoice[data-taxon="57936"]')
   await page.waitForFunction(()=>current.id===57936&&!loadingJourney&&form[6].source===57936)
