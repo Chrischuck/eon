@@ -169,11 +169,13 @@ Start with the local Kew and USDA inputs above and the FishBase tables from the 
 ```sh
 dir=sources/studio/commons
 python3 tools/museum-commons.py sources/studio/commons-meta "$dir" \
-  --fetch --curtis 92 --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
+  --fetch --curtis 146 --kew sources/wcvp.zip --usda sources/studio/flora/usda.zip --fish sources/studio/fish
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
+
+The [scan annotations](../tools/museum-regions.mjs) keep the original colors of pale flowers where the outline has faded and remove intrusive rulers and secondary figures. Coordinates are fractions of the original page from the top left. Inspect the extracted plate on navy next to the original before adding an entry. Run a full import after changing annotations for existing pages. The `--extend` option retains the older images.
 
 The `--curtis` argument specifies the final volume of *Curtis’s Botanical Magazine* to include. The reader supports volumes 1–146. Some volumes have no eligible files. The [duplicate check](../tools/museum-reuse.mjs) compares the shape and color of the visible subject after background removal. It flags different scans of the same illustration for review. For example, [one copy](https://commons.wikimedia.org/?curid=2957944) and [another copy](https://commons.wikimedia.org/?curid=8751840) of the same orchid illustration carry conflicting species names. Eon withholds both.
 

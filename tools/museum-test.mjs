@@ -301,7 +301,7 @@ try{
   assert(await page.locator('.studioMuseum .plateCredit a[href*="powo.science.kew.org"]').count())
   await page.click('#close')
   await page.evaluate(()=>openMuseum('Curtis'))
-  assert(await count()>=413)
+  assert(await count()>=671)
   await page.fill('#plateQuery','Persian iris')
   await page.selectOption('#plateGroup',{label:'Curtis’s Botanical Magazine'})
   await page.click('.plateChoice[data-taxon="292548"]')

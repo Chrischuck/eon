@@ -2,6 +2,7 @@
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines} from './museum-regions.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
@@ -176,7 +177,7 @@ function selectSubject(score,w,h,fish,slug){
  for(let j=0;j<n;j++)if(labels[j]===first.id){queue[last++]=j;nearby[j]=1}
  for(let next=0;next<last;next++){
   const j=queue[next]
-  if(nearby[j]>(fish?2:5))continue
+  if(nearby[j]>(fish?2:slug==='42739856-curtis-133'?22:5))continue
   for(let dy=-1;dy<=1;dy++)for(let k=j+dy*w-1;k<=j+dy*w+1;k++){
    if(k<0||k>=n||nearby[k]||Math.abs(k%w-j%w)>1)continue
    nearby[k]=nearby[j]+1;queue[last++]=k
@@ -215,7 +216,7 @@ function selectSubject(score,w,h,fish,slug){
 // Retain the enclosed white petals and bulbs in very light engravings.
 function fillDetail(slug,queue,end,w,h){
  const region=pale.get(slug)
- const maxArea=slug==='2523630-curtis-1'?.07:slug==='8944516-curtis-91'?.08:.026
+ const maxArea=largeWhite.get(slug)??.026
  if(!region||end>w*h*maxArea)return false
  let x=0,y=0
  for(let i=0;i<end;i++){
@@ -226,82 +227,24 @@ function fillDetail(slug,queue,end,w,h){
  return region[0]<x&&x<region[2]&&region[1]<y&&y<region[3]
 }
 
-// Reviewed regions for pages where a detail is larger than the plant,
-// or the binding shadow touches the illustration. Coordinates are fractions.
-const pale=new Map([
- ['3118413-curtis-92',[0.05,0.08,0.81,0.67]],
- ['8961870-curtis-92',[0.22,0.21,0.92,0.68]],
- ['8962209-curtis-92',[0.05,0.27,0.94,0.7]],
- ['8965733-curtis-92',[0.06,0.08,0.82,0.73]],
- ['11936036-curtis-75',[0.1,0.3,0.9,0.7]],
- ['3661588-curtis-77',[0.23,0.21,0.92,0.59]],
- ['3066627-curtis-78',[0.18,0.24,0.87,0.69]],
- ['8813741-curtis-78',[0.48,0.07,0.89,0.6]],
- ['8813815-curtis-78',[0.04,0.09,0.84,0.87]],
- ['8814172-curtis-78',[0.1,0.23,0.79,0.8]],
- ['8814401-curtis-78',[0.07,0.13,0.64,0.75]],
- ['8815003-curtis-78',[0.3,0.1,0.87,0.78]],
- ['8816142-curtis-78',[0.23,0.21,0.85,0.83]],
- ['8822353-curtis-79',[0.27,0.27,0.72,0.66]],
- ['3122250-curtis-80',[0.36,0.19,0.78,0.72]],
- ['8823265-curtis-80',[0.27,0.19,0.84,0.74]],
- ['8823954-curtis-80',[0.24,0.13,0.82,0.59]],
- ['3656413-curtis-81',[0.07,0.1,0.97,0.37]],
- ['3060036-curtis-82',[0.1,0.17,0.74,0.76]],
- ['8835915-curtis-82',[0.12,0.08,0.84,0.76]],
- ['8855043-curtis-82',[0.1,0.17,0.93,0.84]],
- ['8862576-curtis-83',[0.08,0.08,0.67,0.78]],
- ['9495216-curtis-83',[0.25,0.19,0.93,0.88]],
- ['11910901-curtis-84',[0.21,0.13,0.85,0.76]],
- ['3059788-curtis-85',[0.16,0.13,0.86,0.64]],
- ['8874945-curtis-85',[0.14,0.15,0.82,0.76]],
- ['8875333-curtis-85',[0.2,0.22,0.86,0.78]],
- ['2707955-curtis-86',[0.1,0.02,0.87,0.84]],
- ['8885634-curtis-86',[0.12,0.19,0.86,0.83]],
- ['8895969-curtis-88',[0.04,0.41,0.69,0.94]],
- ['3093256-curtis-90',[0.03,0.21,0.89,0.76]],
- ['8922890-curtis-90',[0.13,0.06,0.79,0.61]],
- ['8923631-curtis-90',[0.21,0.28,0.82,0.79]],
- ['8923959-curtis-90',[0.21,0.13,0.83,0.65]],
- ['8924346-curtis-90',[0.18,0.06,0.89,0.53]],
- ['3114083-curtis-91',[0.07,0.12,0.83,0.65]],
- ['3603451-curtis-91',[0.16,0.07,0.98,0.71]],
- ['8937214-curtis-91',[0.08,0.17,0.81,0.67]],
- ['8937543-curtis-91',[0.16,0.03,0.85,0.31]],
- ['8943979-curtis-91',[0.15,0.2,0.85,0.7]],
- ['8944516-curtis-91',[0.09,0.05,0.87,0.82]],
- ['8945065-curtis-91',[0.15,0.15,0.69,0.54]],
- ['0001-1761',[.42,.025,.64,.125]],
- ['2523630-curtis-1',[.30,.21,.64,.90]],
- ['8706630-curtis-65',[.22,.02,.965,.60]],
- ['8755931-curtis-69',[0,0,1,.70]],
- ['8776722-curtis-70',[0,0,.67,.50]],
- ['2904254-curtis-72',[.12,.21,.995,.82]],
- ['3093306-curtis-72',[.01,.158,.96,.413]],
- ['11935965-curtis-72',[.03,.29,.995,.59]],
- ['19259734-curtis-72',[.11,.24,.79,.60]],
- ['5061244-curtis-75',[.38,.245,.81,.611]],
- ['8791836-curtis-75',[.54,.35,.927,.79]]
-])
-const fine=new Map([
- ['8913840-curtis-89',[.43,.112,.69,.526]],
- ['2103615-curtis-82',[.016,.02,.83,.74]],
- ['2523630-curtis-1',[.31,.09,.63,.88]],
- ['8755931-curtis-69',[.046,.015,.98,.77]],
- ['0001-1761',[.45,.038,.618,.117]],
- ['s0003-1853',[.10,.034,.55,.81]],
- ['5968655-lindman',[.16,.008,.86,.26]]
-])
-const focus=new Map([
- ['8913840-curtis-89',[.43,.112,.69,.526]],
- ['12533066-curtis-66',[.59,.14,.945,.94]],
- ['3387730-curtis-12',[0,0,1,.928]],
- ['0165-1764',[.025,.127,.38,.992]],
- ['9194-thome',[.015,.011,1,.954]],
- ['2289-1840',[.28,.12,.82,.43]],
- ['2503-1849',[.015,.16,.35,.57]],
- ['5983603-lindman',[.43,0,1,1]]
-])
+function applyDetails(shapes,score,w,h,keep){
+ if(!shapes)return
+ for(const shape of shapes){
+  for(let y=0;y<h;y++){
+   const v=(y+.5)/h,crossings=[]
+   let [x0,y0]=shape.at(-1)
+   for(const [x1,y1] of shape){
+    if((v<y0)!==(v<y1))crossings.push(Math.round(w*(x0+(x1-x0)*(v-y0)/(y1-y0))))
+    x0=x1;y0=y1
+   }
+   crossings.sort((a,b)=>a-b)
+   for(let i=0;i<crossings.length;i+=2)for(let x=crossings[i];x<crossings[i+1];x++){
+    const j=y*w+x
+    score[j]=keep?Math.max(64,score[j]):0
+   }
+  }
+ }
+}
 
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
@@ -317,9 +260,10 @@ export function cutPrint(px,w,h,album,row){
  const detail=fine.get(row.slug)||(!row.slug.startsWith('8706630-')&&pale.get(row.slug))
  if(detail){
   const [x0,y0,x1,y1]=detail
+  const faint=faintLines.has(row.slug)
   for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
    const j=y*w+x
-   score[j]=Math.min(255,Math.round(Math.max(0,score[j]-4)*2.2))
+   score[j]=Math.min(255,Math.round(faint?Math.max(0,score[j]-3)*3.7:Math.max(0,score[j]-4)*2.2))
   }
  }
  if(row.slug==='8755931-curtis-69'){
@@ -348,6 +292,8 @@ export function cutPrint(px,w,h,album,row){
  if(row.slug==='8950-thome'){
   for(let y=Math.floor(.654*h);y<h;y++)for(let x=Math.ceil(.70*w);x<w;x++)score[y*w+x]=0
  }
+ applyDetails(detailMasks.get(row.slug),score,w,h,true)
+ applyDetails(omitMasks.get(row.slug),score,w,h,false)
  const crop=focus.get(row.slug)||[0,0,1,1]
  // Reserve a blank boundary so neighboring rows cannot wrap in the flood.
  const border=fish?1:Math.max(2,Math.round(w*.012))
