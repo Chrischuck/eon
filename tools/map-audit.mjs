@@ -134,6 +134,21 @@ for(const [key,[x,y,place,code]] of Object.entries(areas))if(key.startsWith('@')
  assert(typeof place==='string'&&place.length>0&&place.length<80&&!/[<>]/.test(place))
  assert(Math.max(Math.abs(x),Math.abs(y))>1)
 }
+// Screen the primary map, alternate layers, and the copies that can
+// appear as context for relatives. Every excluded fish still needs a
+// map of its own, even when it has no plate yet.
+const noInland=new Set()
+for(const line of read('assets/geography/basin-review.tsv').trimEnd().split('\n')){
+ const [raw,latin,original,reviewed,scope,via]=line.split('\t')
+ const id=Number(raw)
+ assert(!noInland.has(id)&&ranks[id]===1&&label(id)===latin)
+ assert(Number(original)>0&&Number(reviewed)>0&&['marine','brackish'].includes(scope))
+ assert(['name','code','review'].includes(via))
+ if(via!=='name')assert.equal(original,reviewed)
+ noInland.add(id)
+}
+assert(noInland.has(3352788)&&noInland.has(173244)&&noInland.has(445388))
+assert(!noInland.has(1747994))
 const checked=new Set(),protectedHistory=new Set()
 function checkRow(id,row,depth=0,secondary=false){
  assert(depth<3)
@@ -173,6 +188,7 @@ function checkRow(id,row,depth=0,secondary=false){
    assert(pts.length>=3&&pts.every(([lon,lat])=>Number.isFinite(lon)&&Math.abs(lat)<=90))
   }
  }else if(type==='basin'){
+  assert(!noInland.has(id),'Conflicting inland marker for '+label(id))
   assert(x.length>0&&x.length<=12&&x.length<=y+row[3])
   assert([7898,7777,7878,7745].some(i=>path(id).includes(i)))
   assert(y>=0&&row[3]>=0&&(!y||!x[0][3]))
@@ -372,6 +388,7 @@ for(let id=2;id<n;id++){
   assert.equal(key,ids.find(i=>supported[i]),'Skipped a closer branch for '+id)
   inc(closest,byRank[ranks[key]])
  }
+ if(noInland.has(id))assert.equal(kind,'direct','Missing replacement map for '+label(id))
  inc(totals,kind)
  if(registry[id]){
   inc(illustrated,kind)
@@ -390,6 +407,7 @@ assert.deepEqual(waterSynonyms,metadata.waterSynonyms)
 assert.deepEqual(checklistSynonyms,metadata.checklistSynonyms)
 assert.deepEqual(mapNames,JSON.parse(read('map-names.js').trim().slice('const mapNames='.length,-1)))
 assert.deepEqual(totals,metadata.counts)
+console.log('Checked',noInland.size,'replacements for inland fish markers')
 assert.deepEqual(found,metadata.directSources)
 assert.deepEqual(closest,metadata.sharedRank)
 console.log('Verified all cellular map paths',totals,'Binomials',classes,'Dedicated plates',illustrated)

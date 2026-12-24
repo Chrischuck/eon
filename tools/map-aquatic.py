@@ -217,6 +217,24 @@ def assemble(folder, waters, directory, matches, aliases):
             matches[tid].append(aliases[code])
 
 
+def habitat_table(folder, table):
+    """Let the basin importer check salinity without loading the geospatial and
+    parquet libraries in the same environment. Only export habitat flags.
+    """
+    species = table('species', 'SpecCode Genus Species Fresh Brack Saltwater')
+    output = folder / 'fish-habitats.tsv'
+    temp = output.with_suffix('.part')
+    with temp.open('w', encoding='utf-8') as fp:
+        for row in sorted(species, key=lambda x: x['SpecCode']):
+            name = f"{row['Genus']} {row['Species']}"
+            if not BINOMIAL.fullmatch(name):
+                continue
+            scope = ('fresh' if row['Fresh'] else 'brackish' if row['Brack'] else
+                     'marine' if row['Saltwater'] else 'unknown')
+            fp.write(f"{row['SpecCode']}\t{name}\t{scope}\n")
+    temp.replace(output)
+
+
 def build(cache, folder, fetch, names=None):
     verify(cache, fetch)
     waters = json.loads((folder / 'waters.json').read_text())
@@ -227,6 +245,7 @@ def build(cache, folder, fetch, names=None):
         print('Review the name matches in', folder / 'water-names.tsv')
         return
     aliases = load_names(sources)
+    habitat_table(folder, tables(cache / 'fish'))
     directory, matches = {}, {}
     for name in DATASETS:
         assemble(cache / name, waters, directory, matches, aliases)

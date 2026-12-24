@@ -45,3 +45,18 @@ assert not identity(51857, 'Bolyeria multocarinata', 'Bolyeridae')
 assert not identity(9606, 'Homo sapiens', 'Hominidae')
 assert not identity(9031, 'Gallus gallus', 'Phasianidae')
 print('Verified reptile family names, unranked groups, mismatches and branch boundaries')
+
+# Honor evidence of freshwater use even for a migratory fish. A
+# code-only conflict must never imply that two names are synonyms.
+check = source['habitat_conflict']
+codes = {106: ('Marine oldname', 'marine'), 107: ('Inland species', 'fresh')}
+fresh = {'Migrating species': [(10, 'fresh')]}
+for flags in ('marine', 'brackish'):
+    assert check('Coastal species', 97, {}, {'Coastal species': [(98, flags)]}) == (98, flags, 'name')
+assert check('Migrating species', 106, codes, fresh) is None
+assert check('Unnamed fish', 108, codes, {}) is None
+assert check('Old combination', 106, codes, {}) == (106, 'marine', 'code')
+assert check('Inland species', 107, codes, {}) is None
+assert check('Multiple fish', 109, codes, {'Multiple fish': [(98, 'marine'), (99, 'fresh')]}) is None
+assert check('Leiognathus brevirostris', 4810, {}, {}) == (4810, 'brackish', 'review')
+print('Verified coastal exclusions, freshwater exceptions and retired basin codes')

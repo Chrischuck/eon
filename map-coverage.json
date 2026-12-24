@@ -4,14 +4,14 @@
     "primary": 256
   },
   "comparisonEntries": {
-    "archive": 4257,
-    "basin": 10672,
+    "archive": 4303,
+    "basin": 9089,
     "catalogue": 9652,
     "gard": 9275,
-    "grid": 110593,
-    "ocean": 3312,
+    "grid": 111980,
+    "ocean": 3313,
     "study": 80,
-    "voucher": 40
+    "voucher": 10
   },
   "comparisons": {
     "archive/catalogue": 598,
@@ -33,36 +33,36 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1584036,
+    "direct": 1584040,
     "historical": 250,
     "nameLink": 1,
-    "relatives": 1060783,
+    "relatives": 1060779,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
   "cubeBatches": 1737,
   "directSources": {
     "ants": 3362,
-    "aquatic": 6677,
-    "archive": 847196,
-    "basin": 12056,
+    "aquatic": 6685,
+    "archive": 847259,
+    "basin": 10454,
     "catalogue": 28010,
     "checklist": 83,
     "gard": 10390,
-    "grid": 331226,
+    "grid": 332745,
     "inventory": 188,
     "ioc": 1889,
     "kew": 316143,
     "material": 2701,
     "mdd": 6069,
-    "ocean": 17783,
-    "study": 115,
+    "ocean": 17784,
+    "study": 130,
     "vert": 22,
     "voucher": 126
   },
   "nativeWaters": {
-    "fishbaseAlternate": 18258,
-    "fishbasePrimary": 3174,
+    "fishbaseAlternate": 19692,
+    "fishbasePrimary": 3182,
     "sealifebaseAlternate": 33141,
     "sealifebasePrimary": 3503
   },
@@ -71,7 +71,7 @@
     "class": 19517,
     "domain": 58423,
     "family": 100266,
-    "genus": 800922,
+    "genus": 800918,
     "kingdom": 11053,
     "order": 48794,
     "phylum": 15069
@@ -98,7 +98,7 @@
     "study/gard/archive": 5
   },
   "waterSynonyms": {
-    "fishbaseAlternate": 341,
+    "fishbaseAlternate": 344,
     "fishbasePrimary": 241,
     "sealifebaseAlternate": 1643,
     "sealifebasePrimary": 164

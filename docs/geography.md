@@ -59,7 +59,7 @@ The last category answers **where have members of this group been recorded?** It
 
 On the map for [*Amynthas lini*](https://chrischuck.github.io/eon/?q=Amynthas%20lini&taxon=351234), choose **Map layers → Show regional checklist** to compare reported occurrences with the TaiBIF inventory. For [*Videnoida pellucida*](https://chrischuck.github.io/eon/?q=Videnoida%20pellucida&taxon=3226893), the island group is the only reference. The diamond represents the checklist’s coverage. It gives no evidence of a collection at its center.
 
-The coverage report counts 147,881 entries with two or more views in `comparisonEntries`. It counts each entry once under its opening layer. Of these entries, 7,891 have three sources. Their full source order appears under `threeViews`. The older `comparisons` breakdown covers 83,951 entries with additional checklist, occurrence or collection records. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
+The coverage report counts 147,702 entries with two or more views in `comparisonEntries`. It counts each entry once under its opening layer. Of these entries, 7,891 have three sources. Their full source order appears under `threeViews`. The older `comparisons` breakdown covers 83,951 entries with additional checklist, occurrence or collection records. The first source opens by default. Switch between the others under **Records** or **Map layers**. Each view has its own labels, camera target, description and attribution. Each species counts once toward total coverage. Native-water views can overlap these comparisons.
 
 For 80 living species with a comparison, the first view is a published study. Other views include records from specimens, observation grids, checklists and marine surveys. Try the [false gharial](https://chrischuck.github.io/eon/?q=Tomistoma%20schlegelii&taxon=184245) to compare its reported wetland regions with the checklist. Historical and extinct maps keep their time labels and do not inherit modern layers.
 
@@ -100,11 +100,17 @@ The [cave angel fish](https://chrischuck.github.io/eon/?q=Cryptotora%20thamicola
 
 Try [*Girella mezina*](https://chrischuck.github.io/eon/?q=Girella%20mezina&taxon=163148) off Japan and South Korea, the brachiopod [*Terebratella sanguinea*](https://chrischuck.github.io/eon/?q=Terebratella%20sanguinea&taxon=13284) off New Zealand, or [striped gambusia](https://chrischuck.github.io/eon/?q=Gambusia%20melapleura&taxon=37279) in Jamaica. For the [darkspotted toby](https://chrischuck.github.io/eon/?q=Canthigaster%20punctata&taxon=3052905), **Records → Show native waters** switches from occurrence cells to a report for waters off Seychelles. A specimen can come from a different place than a native range report.
 
-The [aquatic matcher](../tools/map-aquatic.py) supplies the primary map for 6,677 entries and an alternate view for 51,399 occurrence, marine, sample, checklist and study maps. These alternate layers are counted separately in `nativeWaters`. The 58,076 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
+The freshwater inventory includes fish found in estuaries and on adjacent coasts. An inland marker for the entire drainage would misplace a marine fish such as [*Bembrops ocellatus*](https://chrischuck.github.io/eon/?q=Bembrops%20ocellatus&taxon=3352788). Its [depth and distribution](https://www.fishbase.se/summary/59417) place it offshore. The [Orinoco delta anchovy](https://chrischuck.github.io/eon/?q=Anchoviella%20perezi&taxon=3351935) illustrates a brackish-water record near a river mouth.
+
+The [basin importer](../tools/map-ranges.py) screens names using habitat flags from the pinned FishBase species table. It keeps fish reported from fresh water, including migratory species. It withholds a basin when a unique name indicates only marine or brackish habitat. When the name has changed, the historical FishBase code can flag a conflict. That check cannot establish a synonym or assign a new location. A [retired ponyfish record](https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=364&genusname=Leiognathus&speciesname=brevirostris) has a separate review.
+
+The [review list](../assets/geography/basin-review.tsv) covers 1,632 withheld basin layers. Its columns give the catalog ID and name, original FishBase code, screening code, habitat and match method. The audit requires independent species evidence for each replacement and checks every layer, including examples shown to relatives. Run the water matcher before building the basins to produce `fish-habitats.tsv`. Review changes to `basin-review.tsv` alongside the map shards.
+
+The [aquatic matcher](../tools/map-aquatic.py) supplies the primary map for 6,685 entries and an alternate view for 52,833 occurrence, marine, sample, checklist and study maps. These alternate layers are counted separately in `nativeWaters`. The 59,518 species are counted once each. Existing studies, basin maps, historical records and range outlines keep their own sources.
 
 Exact matches require a unique scientific name, genus and family in the correct animal branch. A second pass accepts an alternate name only if NCBI lists it as a synonym on the same taxon, the family agrees, the author and year agree, and the name identifies a unique database record. Multiple candidates, conflicting authorities, spelling corrections and broader “includes” relationships are excluded.
 
-This pass adds 405 primary maps and 1,984 alternate views, recorded under `waterSynonyms`. Look up [*Yssichromis fusiformis*](https://chrischuck.github.io/eon/?q=Yssichromis%20fusiformis&taxon=51182) or [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988) to see the name used by the reporting database. **Records** links to both that report and the NCBI taxon.
+This pass adds 405 primary maps and 1,987 alternate views, recorded under `waterSynonyms`. Look up [*Yssichromis fusiformis*](https://chrischuck.github.io/eon/?q=Yssichromis%20fusiformis&taxon=51182) or [*Cymbula adansonii*](https://chrischuck.github.io/eon/?q=Cymbula%20adansonii&taxon=87988) to see the name used by the reporting database. **Records** links to both that report and the NCBI taxon.
 
 Taxonomic issues and historical or captive-only status exclude a match. [Country reports](https://www.fishbase.org/manual/English/FishbaseThe_Countries_Table.htm) must be native or endemic and marked present. [Fishing area records](https://www.fishbase.se/manual/fishbasethe_faoareas_table.htm) must be native or endemic. Conflicting, doubtful and introduced reports are excluded for that unit.
 
@@ -187,10 +193,11 @@ python3 tools/map-samples.py "$geo" --fetch-areas archaea invertebrates vertebra
 python3 tools/map-checklist-test.py
 python3 tools/map-checklist.py "$geo"
 python3 tools/map-ants.py "$geo"
-python3 tools/map-ranges-test.py
-python3 tools/map-ranges.py "$geo"
 python3 tools/map-waters.py "$geo"
 python3 tools/map-aquatic.py sources/studio "$geo" --fetch
+python3 tools/map-ranges-test.py
+python3 tools/map-ranges.py "$geo"
+git diff --no-index assets/geography/basin-review.tsv "$geo/basin-review.tsv"
 python3 tools/map-clusters.py "$geo"
 python3 tools/map-clusters.py "$geo" --specimens
 python3 tools/map-oceans.py "$geo"
@@ -207,7 +214,7 @@ git diff --no-index assets/geography/specimens.tsv "$geo/specimens-review.tsv"
 
 The water references require Shapely 2.1 or later and pyshp 2.3. The aquatic matcher reads the pinned species, family, stock, country and fishing-area tables with PyArrow. Its `--fetch` option only downloads missing inputs. Omit it for offline builds. The intermediate files are `waters.json`, `offshore.json` and `aquatic.tsv.gz`.
 
-The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 3,048 alternate names are shared between the folder, single-file and Pages versions.
+The [checklist name table](../assets/geography/checklist-names.tsv) and the [aquatic name table](../assets/geography/water-names.tsv) link records only when NCBI explicitly lists the synonym and the family, name authority and date agree. The checklist importer also requires the same kingdom and rejects competing accepted names. Each row includes the NCBI taxon, local scientific name, source identifier, alternate name, family and authorship. Only names with a layer in the published map enter search. The 3,051 alternate names are shared between the folder, single-file and Pages versions.
 
 To reproduce the checklist matches, use the same pinned NCBI dump used for the water names. The regenerated list goes to the build directory for review.
 

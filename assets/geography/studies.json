@@ -1174,6 +1174,19 @@
     ]
   },
   {
+    "id": 390304, "latin": "Bembrops heterurus",
+    "status": "region",
+    "place": "Southwestern Atlantic, Brazil to Uruguay",
+    "description": "Reports from the western Atlantic extend from waters off Rio de Janeiro to Uruguay. FishBase flags uncertainty over whether fish across the Atlantic belong to the same species. Only the western records are represented here.",
+    "sources": [
+      ["FishBase · Bembrops heterurus","https://www.fishbase.org/summary/4934"]
+    ],
+    "sites": [
+      [-42.62,-23.52,"Off Rio de Janeiro, Brazil",0],
+      [-54.23,-35.35,"Off Uruguay",0]
+    ]
+  },
+  {
     "id": 399386, "latin": "Camptorhynchus labradorius",
     "status": "EX",
     "place": "Northeastern North America",
@@ -1467,6 +1480,18 @@
     ]
   },
   {
+    "id": 857642, "latin": "Paedocypris carbunculus",
+    "status": "region",
+    "place": "Central Kalimantan, Indonesian Borneo",
+    "description": "The specimens used to describe this tiny fish came from the Kotawaringin basin near Pangkalan Bun. The marker shows the general area in southern Borneo. A collection site alone cannot reveal the full range.",
+    "sources": [
+      ["Raffles Bulletin of Zoology · species description","https://lkcnhm.nus.edu.sg/wp-content/uploads/sites/11/app/uploads/2017/06/56rbz415-422.pdf#page=3"]
+    ],
+    "sites": [
+      [111.63,-2.66,"Pangkalan Bun region",0]
+    ]
+  },
+  {
     "id": 862789, "latin": "Carinotetraodon salivator",
     "place": "Sarawak, Malaysia",
     "description": "Records in Sarawak place this freshwater puffer in several river systems of northwestern Borneo.",
@@ -1503,6 +1528,19 @@
     ]
   },
   {
+    "id": 990228, "latin": "Microdesmus dipus",
+    "status": "region",
+    "place": "Eastern Pacific, Mexico to Panama",
+    "description": "FishBase describes a marine wormfish along the eastern Pacific coast. The two markers show the Gulf of California and the coast of Panama, near opposite ends of the reported range.",
+    "sources": [
+      ["FishBase · Microdesmus dipus","https://fishbase.org/FieldGuide/FieldGuideSummary.php?GenusName=Microdesmus&SpeciesName=dipus&pda=1&sps="]
+    ],
+    "sites": [
+      [-110.2,25.65,"Gulf of California, Mexico",0],
+      [-80.1,7.65,"Pacific coast of Panama",0]
+    ]
+  },
+  {
     "id": 1001228, "latin": "Dromaius ater",
     "status": "EX",
     "place": "King Island, Australia",
@@ -1512,6 +1550,18 @@
     ],
     "sites": [
       [143.97,-39.88,"King Island, Bass Strait",0]
+    ]
+  },
+  {
+    "id": 1003164, "latin": "Bembrops greyi",
+    "status": "region",
+    "place": "Eastern Atlantic off Gabon",
+    "description": "The specimen used to name this duckbill came from deep water north of Port-Gentil, at a reported depth of 290 to 390 metres. The offshore marker gives the general location of that record.",
+    "sources": [
+      ["Fermon and colleagues · records from Gabon","https://www.vliz.be/imisdocs/publications/387568.pdf#page=225"]
+    ],
+    "sites": [
+      [8.78,-0.25,"North of Port-Gentil",0]
     ]
   },
   {
@@ -1537,6 +1587,20 @@
     ],
     "sites": [
       [5.6,23.3,"Atakor, Hoggar Mountains",0]
+    ]
+  },
+  {
+    "id": 1093616, "latin": "Paedocypris micromegethes",
+    "status": "region",
+    "place": "Sarawak, Malaysian Borneo",
+    "description": "Researchers recorded this miniature fish in peat swamp habitats in Sarawak. The markers group specimen localities near Mukah and Kuching. They do not imply a continuous range between the two areas.",
+    "sources": [
+      ["Kottelat and colleagues · specimen records","https://pmc.ncbi.nlm.nih.gov/articles/PMC1560243/"],
+      ["Raffles Bulletin of Zoology · Southeast Asian fishes","https://lkcnhm.nus.edu.sg/wp-content/uploads/sites/11/2024/05/rbz_S27.pdf#page=139"]
+    ],
+    "sites": [
+      [112.26,2.91,"Mukah region",1],
+      [110.27,1.55,"Kuching region",0]
     ]
   },
   {
@@ -1624,6 +1688,18 @@
     ],
     "sites": [
       [75.5,12.7,"Kumaradhara River, Karnataka",0]
+    ]
+  },
+  {
+    "id": 1366230, "latin": "Microdesmus dorsipunctatus",
+    "status": "region",
+    "place": "Gulf of Panama",
+    "description": "Specimens came from a mangrove channel behind Fort Kobbe beach and from Naos Island. The marker groups these nearby records on the Pacific side of Panama.",
+    "sources": [
+      ["FishBase · museum specimens","https://fishbase.se/museum/Microdesmus_dorsipunctatus"]
+    ],
+    "sites": [
+      [-79.59,8.87,"Pacific coast near Panama City",0]
     ]
   },
   {
@@ -2126,6 +2202,19 @@
     ]
   },
   {
+    "id": 3001482, "latin": "Microdesmus retropinnis",
+    "status": "region",
+    "place": "Pacific coast of Panama",
+    "description": "FishBase places this wormfish on the Pacific coast of Panama. The Smithsonian describes its habitat as rocky shores and pools exposed by the retreating tide. The marker represents the coast.",
+    "sources": [
+      ["FishBase · Microdesmus retropinnis","https://www.fishbase.se/summary/60864"],
+      ["Smithsonian · Shorefishes of the Eastern Pacific","https://biogeodb.stri.si.edu/sftep/en/thefishes/species/2128"]
+    ],
+    "sites": [
+      [-80.34,7.52,"Pacific coast of Panama",0]
+    ]
+  },
+  {
     "id": 3036909, "latin": "Akialoa stejnegeri",
     "status": "EX",
     "place": "Kauaʻi, Hawaiian Islands",
@@ -2292,6 +2381,18 @@
     ]
   },
   {
+    "id": 3351935, "latin": "Anchoviella perezi",
+    "status": "region",
+    "place": "Orinoco Delta, Venezuela",
+    "description": "FishBase places this anchovy where the Orinoco divides into channels on its way to the Atlantic. The marker is in the delta, where river water mixes with seawater.",
+    "sources": [
+      ["FishBase · Anchoviella perezi","https://fishbase.org/FieldGuide/FieldGuideSummary.php?GenusName=Anchoviella&SpeciesName=perezi&pda=1&sps="]
+    ],
+    "sites": [
+      [-61.54,8.98,"Orinoco Delta",0]
+    ]
+  },
+  {
     "id": 3352488, "latin": "Auriglobus remotus",
     "status": "region",
     "place": "Kinabatangan basin, Borneo",
@@ -2301,6 +2402,19 @@
     ],
     "sites": [
       [117.5,5.3,"Kinabatangan drainage, Sabah",0]
+    ]
+  },
+  {
+    "id": 3352788, "latin": "Bembrops ocellatus",
+    "status": "region",
+    "place": "Caribbean Sea and northeastern South America",
+    "description": "Records include waters off eastern Venezuela and elsewhere in the Caribbean. This bottom-dwelling marine fish has been reported at depths of 394 to 579 metres. Both markers represent offshore regions.",
+    "sources": [
+      ["FishBase · Bembrops ocellatus","https://www.fishbase.se/summary/59417"]
+    ],
+    "sites": [
+      [-60.63,9.78,"Atlantic off eastern Venezuela",0],
+      [-69.8,15.4,"Caribbean Sea",0]
     ]
   },
   {
@@ -2334,6 +2448,19 @@
     ],
     "sites": [
       [92.92,11.83,"Investigator station 239",0]
+    ]
+  },
+  {
+    "id": 3353290, "latin": "Cerdale ionthas",
+    "status": "region",
+    "place": "Pacific coast of Central America and Colombia",
+    "description": "This small wormfish has records in very shallow marine water. FishBase describes its distribution from Costa Rica to Colombia. The markers indicate coastal regions at either end.",
+    "sources": [
+      ["FishBase · Cerdale ionthas","https://fishbase.org/FieldGuide/FieldGuideSummary.php?GenusName=Cerdale&SpeciesName=ionthas&print=&sps="]
+    ],
+    "sites": [
+      [-84.23,9.38,"Pacific coast of Costa Rica",0],
+      [-77.56,5.4,"Pacific coast of Colombia",0]
     ]
   },
   {
@@ -2420,6 +2547,46 @@
     ]
   },
   {
+    "id": 3357577, "latin": "Microdesmus aethiopicus",
+    "status": "region",
+    "place": "Gulf of Guinea and the coast near the Congo River",
+    "description": "Specimens have come from Cameroon, Bioko and Banana at the mouth of the Congo. A further report comes from the Chiloango in Cabinda. These coastal references reflect the limited records for this wormfish.",
+    "sources": [
+      ["FishBase · Microdesmus aethiopicus","https://fishbase.se/FieldGuide/FieldGuideSummary.php?GenusName=Microdesmus&SpeciesName=aethiopicus&print=&sps="]
+    ],
+    "sites": [
+      [9.5,3.7,"Cameroon coast",0],
+      [8.53,3.44,"Bioko, Equatorial Guinea",0],
+      [12.4,-6.04,"Congo estuary near Banana",0],
+      [12.15,-5.19,"Chiloango estuary, Cabinda",0]
+    ]
+  },
+  {
+    "id": 3357579, "latin": "Microdesmus africanus",
+    "status": "region",
+    "place": "Congo estuary, central Africa",
+    "description": "FishBase documents two specimens from the Congo estuary. The marker represents the tidal mouth of the river on the Atlantic coast. The full extent of the range is uncertain.",
+    "sources": [
+      ["FishBase · Microdesmus africanus","https://www.fishbase.se/summary/22815"]
+    ],
+    "sites": [
+      [12.46,-6.04,"Congo estuary",0]
+    ]
+  },
+  {
+    "id": 3357583, "latin": "Microdesmus suttkusi",
+    "status": "region",
+    "place": "Pacific coast of Costa Rica",
+    "description": "A museum record identifies Puntarenas. This wormfish has been reported from shallow marine and brackish water on the Pacific side of Costa Rica. The marker represents the coastal area.",
+    "sources": [
+      ["FishBase · Puntarenas specimen","https://fishbase.se/museum/SpecOccurrences.php?catnum2=672990"],
+      ["FishBase · Microdesmus suttkusi","https://fishbase.my/summary/SpeciesSummary.php?ID=60863&genusname=Microdesmus&speciesname=suttkusi"]
+    ],
+    "sites": [
+      [-84.86,9.95,"Puntarenas coast",0]
+    ]
+  },
+  {
     "id": 3358781, "latin": "Pao bergii",
     "status": "region",
     "place": "Upper Kapuas, Borneo",
@@ -2452,6 +2619,18 @@
     ],
     "sites": [
       [100.08,7.62,"Phatthalung, Thailand",0]
+    ]
+  },
+  {
+    "id": 3359132, "latin": "Parioglossus caeruleolineatus",
+    "status": "region",
+    "place": "Amami Ōshima, Ryukyu Islands, Japan",
+    "description": "The original description records this fish hiding among mangrove roots in river mouths. The island marker gives regional context for those small estuarine habitats.",
+    "sources": [
+      ["Suzuki and colleagues · species description","https://www.kahaku.go.jp/albums/abm.php?d=4690&f=abm00001630.pdf&n=4-04.pdf#page=6"]
+    ],
+    "sites": [
+      [129.45,28.29,"Amami Ōshima",0]
     ]
   },
   {
@@ -2521,6 +2700,19 @@
     ],
     "sites": [
       [113.6,-25.7,"Shark Bay, Western Australia",0]
+    ]
+  },
+  {
+    "id": 3363085, "latin": "Pogoneleotris heterolepis",
+    "status": "region",
+    "place": "Sarawak, Malaysian Borneo",
+    "description": "Museum researchers link this rarely collected goby to deep, murky estuaries in Sarawak. Some specimens were purchased at a market, so the marker represents the region and does not identify a capture site.",
+    "sources": [
+      ["Lee Kong Chian Natural History Museum · estuarine gobies","https://lkcnhm.nus.edu.sg/visiting-scientists-feature-ichthyologist-edition/"],
+      ["FishBase · Pogoneleotris heterolepis","https://www.fishbase.net.br/summary/Pogoneleotris-heterolepis.html"]
+    ],
+    "sites": [
+      [111.43,2.28,"Coastal Sarawak",0]
     ]
   },
   {

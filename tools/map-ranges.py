@@ -59,7 +59,54 @@ def spread(seq, n):
     return [seq[round(i * (len(seq)-1) / (n-1))] for i in range(n)]
 
 
+# An older record may use a retired FishBase identifier. Use a
+# documented exception only when the newer table has no matching entry.
+# https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=364&genusname=Leiognathus&speciesname=brevirostris
+RETIRED_COASTAL = {('Leiognathus brevirostris', 4810): 'brackish'}
+
+
+def read_habitats(folder):
+    source = folder / 'fish-habitats.tsv'
+    if not source.is_file():
+        raise ValueError('Run tools/map-aquatic.py first to prepare fish-habitats.tsv')
+    codes, names = {}, defaultdict(list)
+    for line in source.read_text(encoding='utf-8').splitlines():
+        key, latin, scope = line.split('\t')
+        code = int(key)
+        assert code > 0 and code not in codes and LATIN.fullmatch(latin)
+        assert scope in ('fresh', 'marine', 'brackish', 'unknown')
+        codes[code] = (latin, scope)
+        names[latin].append((code, scope))
+    assert codes
+    return codes, names
+
+
+def habitat_conflict(latin, code, codes, names):
+    """Block an inland marker when the basin record conflicts with habitat.
+
+    A river survey can include species from a delta or the adjacent coast.
+    A code surviving a name change can veto an inland point. Never transfer
+    the new taxon's name, locations or status to the catalog entry.
+    """
+    current = names.get(latin, [])
+    if len(current) == 1:
+        key, scope = current[0]
+        if scope == 'fresh':
+            return None
+        if scope in ('marine', 'brackish'):
+            return key, scope, 'name'
+    if code in codes:
+        _, scope = codes[code]
+        if scope in ('marine', 'brackish'):
+            return code, scope, 'code'
+    elif (latin, code) in RETIRED_COASTAL:
+        return code, RETIRED_COASTAL[latin, code], 'review'
+    return None
+
+
 def basins(folder):
+    habitats = read_habitats(folder)
+    withheld = []
     archive = folder / 'freshwater.zip'
     verify(archive, BASINS)
     names = defaultdict(dict)
@@ -101,6 +148,11 @@ def basins(folder):
         native, exotic = (sorted(a for a, s in areas.items() if s == k) for k in (0, 1))
         if not native and not exotic:
             continue
+        code = int(next(iter(numbers[latin])))
+        conflict = habitat_conflict(latin, code, *habitats)
+        if conflict:
+            withheld.append((found[0], latin, code, *conflict))
+            continue
         # Always include native drainages first. Keep a sample of introduced
         # drainages and the full counts for the evidence panel.
         home = spread(native, 12 - min(3, len(exotic)))
@@ -108,6 +160,10 @@ def basins(folder):
         refs = [[*points[k], areas[k]] for k in sampled]
         matches[found[0]] = ['basin', refs, len(native), len(exotic)]
     write(folder/'basin.tsv.gz', matches)
+    report = folder / 'basin-review.tsv'
+    with report.open('w', encoding='utf-8', newline='') as fp:
+        csv.writer(fp, delimiter='\t', lineterminator='\n').writerows(sorted(withheld))
+    print('Withheld', len(withheld), 'inland references. Review', report)
 
 
 def country_labels():

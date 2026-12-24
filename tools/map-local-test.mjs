@@ -134,6 +134,10 @@ try{
    ['Astroblepus pholeter',2291069,[-77.8,-.9],'Published regions','',/Napo/],
    ['Electrophorus electricus',8005,[-55.1,4.3],'Published regions','',/Guiana Shield/],
    ['Trichogenes longipinnis',585400,[-44.8,-23.3],'Published regions','',/Ubatuba/],
+   ['Bembrops ocellatus',3352788,[-60.63,9.78],'Published regions','',/off eastern Venezuela/],
+   ['Microdesmus africanus',3357579,[12.46,-6.04],'Published regions','',/Congo estuary/],
+   ['Paedocypris carbunculus',857642,[111.63,-2.66],'Published regions','',/Pangkalan Bun/],
+   ['Parioglossus caeruleolineatus',3359132,[129.45,28.29],'Published regions','',/mangrove roots/],
    ['Hypancistrus zebra',1747994,[-52.2,-3.2],'Published regions','',/Altamira/],
    ['Echymipera kalubu',42733,[130.8,-.23],'Published regions','',/Waigeo/],
    ['Lipotes vexillifer',118797,[117.8,30.96],'Possibly extinct','Possibly extinct',/Tongling/],
@@ -188,6 +192,10 @@ try{
    const details=await page.innerText('#inside .locationRecords')
    assert.match(details,line)
    assert.ok(details.includes(expected))
+   if([3352788,3357579,857642,3359132].includes(id)){
+    assert.doesNotMatch(details,/river basin reference/i)
+    assert.equal(await page.locator('.switchMap').count(),0)
+   }
    if(id===118797){
     assert.match(details,/2006/)
     assert.match(details,/survival remains unconfirmed/)
