@@ -247,6 +247,24 @@ The [reader](../tools/museum-batava.py) checked 1,623 Commons file records in vo
 
 Review each full scan alongside the extracted specimen. The source identifier encodes the Commons page ID, year, volume number and library page number in that order. Use `node tools/museum-import.mjs batava "$dir" --extend` to add verified plates, repeat the check and rebuild below.
 
+## Check Redouté’s Les Liliacées
+
+The [review ledger](../tools/lilies-reviewed.tsv) identifies each scan, species, printed name, Kew records, image width and two digests. The numbered volumes contain public-domain originals. Files ending in `-lilies-enhanced` use the Rawpixel edition. Credit Rawpixel and Redouté, describe changes and share each adapted Rawpixel cutout under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep these editions in the separate `lilies` album so each [source and license](redoute-credits.md) follows its plate.
+
+```sh
+dir=sources/studio/lilies
+python3 tools/museum-lilies.py sources/studio/commons-meta "$dir" --kew sources/wcvp.zip --fetch
+node tools/museum-fetch.mjs lilies "$dir"
+node tools/museum-import.mjs lilies "$dir" --preview
+node tools/museum-import.mjs lilies "$dir" --check
+```
+
+Omit `--fetch` for cached metadata. Read the original captions and compare the cutouts on the dark mount. Check the paper between petals, white flowers, roots and leaf tips. Hold back uncertain names or clipped scans. For approved additions run `node tools/museum-import.mjs lilies "$dir" --extend` and refresh the per-file notices before rebuilding.
+
+```sh
+node --input-type=module -e "import {lilyCredits} from './tools/museum-lilies.mjs';process.stdout.write(lilyCredits())" > docs/redoute-credits.md
+```
+
 ## Check public-domain natural history prints
 
 The [Commons reader](../tools/museum-commons.py) checks the artist or volume category, individual file rights, scientific subject category, and a second identification in the title or caption. It requires a unique local binomial in the correct genus and family. A vascular plant must be accepted without conflicting treatments in WCVP 16. A fish must have a matching species and family in FishBase. The [source evidence](../assets/museum/albums/commons/records.tsv) records the taxon ID, Commons page and collection, scientific name, file title, family, evidence type, Kew, FishBase or Catalogue of Life key, optional USDA symbol or checklist ID, rights tag and original file fingerprint.

@@ -63,7 +63,7 @@ function museumURL(tile){
  return museumPending.get(src).then(local)
 }
 
-const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott'}
+const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott',lilies:'Les Liliacées'}
 const printSources={
  wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
@@ -114,9 +114,17 @@ function plateSource(credit){
 }
 function isMuseumSheet(tile){
  const album=typeof tile==='number'&&tile>=museumOffset&&museumPortraits[museumSources.get(tile)]?.[5]?.[0]
- return album==='flora'||album==='batava'||album==='commons'||album==='walcott'
+ return album==='flora'||album==='batava'||album==='commons'||album==='walcott'||album==='lilies'
+}
+function enhancedLily(credit){
+ return credit?.[0]==='lilies'&&credit[1]?.endsWith('-enhanced')
 }
 function engravingInfo(credit){
+ if(credit[0]==='lilies'){
+  const [page,,volume]=credit[1].split('-')
+  const name=enhancedLily(credit)?'Redouté · Rawpixel · CC BY-SA 4.0':'Redouté · Vol. '+volume+' · Public domain'
+  return {name,url:'https://commons.wikimedia.org/?curid='+page}
+ }
  if(credit[0]==='walcott'){
   const [accession,,id]=credit[1].split('-')
   const scan={name:accession,url:'https://americanart.si.edu/collections/search/artwork/?id='+id}
@@ -148,14 +156,17 @@ function engravingInfo(credit){
 }
 function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
+ if(credit?.[0]==='lilies')return 'Botanical print'
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
  if(credit?.[0]==='commons')return {wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
 }
-function museumAttribution(album){
+function museumAttribution(credit){
+ const album=credit?.[0]
  if(!album)return ''
+ if(album==='lilies')return engravingInfo(credit).name
  if(album==='walcott')return 'Mary Vaux Walcott · Smithsonian American Art Museum · CC0'
  if(album==='commons')return 'Wikimedia Commons · Public domain'
  if(album==='batava')return 'Flora Batava · Wikimedia Commons · Public domain'
@@ -168,6 +179,17 @@ function museumCredit(credit,summary=false){
  const [album,slug,alternate,record]=credit
  const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+ if(album==='lilies'){
+  const license=link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')
+  const collection=link('https://www.biodiversitylibrary.org/bibliography/537',museumAlbums.lilies)
+  const origin='Pierre-Joseph Redouté · '+collection
+  const rights=enhancedLily(credit)?'Enhanced by Rawpixel · Eon cropped, removed paper, adjusted tones and resized · '+license:'Public domain'
+  if(summary||!slug)return '<small class="plateCredit">'+origin+' · '+rights+'</small>'
+  const scan=engravingInfo(credit),kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
+  const sources=[link(scan.url,'Original and credits'),link(kew+record,'Kew')]
+  if(credit[4])sources.push(link(kew+credit[4],'Earlier name'))
+  return '<small class="plateCredit">'+also+origin+'<br>'+rights+'<br>'+sources.join(' · ')+'</small>'
+ }
  if(album==='walcott'){
   const origin='Mary Vaux Walcott · Smithsonian American Art Museum, gift of the artist · '+
    link('https://creativecommons.org/publicdomain/zero/1.0/','CC0')

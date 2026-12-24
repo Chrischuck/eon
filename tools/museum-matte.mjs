@@ -277,6 +277,7 @@ function selectSubject(score,w,h,fish,slug,single=false){
  // Some pale moths have very faint pigment between their wing veins.
  // Close only reviewed outlines, away from open antennae and legs.
  const gap=insectInk.get(slug)?.[2]
+ if(slug.includes('-lilies-')&&pale.has(slug))mendOutline(matte,w,h,3,pale.get(slug))
  if(gap)mendOutline(matte,w,h,gap,insectInk.get(slug)[3])
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
@@ -447,8 +448,17 @@ export function cutPrint(px,w,h,album,row){
   softenWatercolor(matte,w,h,l,r,t,b)
   finishMargins(matte,paper,w,h,row.slug)
  }
+ // Remove the light rim on aged sheets while keeping the pale petals.
+ if(album==='lilies'){
+  if(pale.has(row.slug)&&!row.slug.endsWith('-enhanced')){
+   const strength=paperField(paper,w,h,true)
+   for(let i=0;i<strength.length;i++)strength[i]=Math.min(255,Math.max(0,strength[i]-5)*3)
+   trimContour(matte,strength,w,h)
+  }
+  softenWatercolor(matte,w,h,l,r,t,b)
+ }
  if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
+ const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||!!guide||row.slug.endsWith('-amsterdam')
  return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
 }
 
@@ -757,7 +767,7 @@ function bleekerInk(paper,score){
 
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const insect=isInsectPrint(row.slug)
- const score=paperField(paper,w,h,insect||watercolour||album==='walcott')
+ const score=paperField(paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'))
  if(insect){
   const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
   for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))
@@ -817,6 +827,20 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
  }
  if(grayscaleStudies.has(row.slug))excludeStudies(score,paper,w,h)
  fadeBinding(score,paper,w,h,row.slug)
+ // White petals can be brighter than the paper. Retain the faint
+ // outlines inside the flower bounds without admitting the whole page.
+ if(album==='lilies'&&pale.has(row.slug)){
+  const [x0,y0,x1,y1]=pale.get(row.slug)
+  const colour=paperField(paper,w,h,true)
+  const lines=colour.slice()
+  pencilEdges(paper,lines,w,h)
+  const clean=row.slug.endsWith('-enhanced')
+  for(let y=Math.floor(y0*h);y<y1*h;y++)for(let x=Math.floor(x0*w);x<x1*w;x++){
+   const j=y*w+x
+   const signal=clean?colour[j]*3.25:Math.max(0,colour[j]-4)*2.2
+   score[j]=Math.max(score[j],Math.min(255,Math.round(signal)),colour[j]>6?lines[j]:0)
+  }
+ }
  if(orchidWash.has(row.slug))fadeOrchidWash(paper,score)
  if(album==='flora')removeScale(paper,w,h,score)
  if(row.slug==='8950-thome'){

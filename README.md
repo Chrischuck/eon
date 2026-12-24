@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **19,276 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **19,311 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - In [true flies](https://chrischuck.github.io/eon/?view=museum&filter=flies), compare the spots near the wing tips of a male [*Drosophila suzukii*](https://chrischuck.github.io/eon/?view=museum&filter=28584) with the pale windows across the wings of [*Trypetoptera punctulata*](https://chrischuck.github.io/eon/?view=museum&filter=305554). Look for the comb-shaped antennae among the [crane flies](https://chrischuck.github.io/eon/?view=museum&filter=crane%20flies).
@@ -170,6 +170,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 - Compare the dark wings of the [death’s-head hawkmoth](https://chrischuck.github.io/eon/?view=museum&filter=657993) with the pale hindwings of the [shore wainscot](https://chrischuck.github.io/eon/?view=museum&filter=3119763). Select **Original scan** to see the plants and other details on the printed sheets.
 
+- View [Redouté’s flowering plants](https://chrischuck.github.io/eon/?view=museum&filter=Les%20Liliac%C3%A9es), including [*Kniphofia pumila*](https://chrischuck.github.io/eon/?view=museum&filter=Kniphofia%20pumila). The [plate credits](docs/redoute-credits.md) link each species to its original scan. The Rawpixel editions and their cutouts use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Browse the [Amsterdam butterflies and moths](https://chrischuck.github.io/eon/?view=museum&filter=Amsterdam%20Lepidoptera). Compare a [Red-tipped Clearwing](https://chrischuck.github.io/eon/?view=museum&filter=301036) with a [Large Emerald](https://chrischuck.github.io/eon/?view=museum&filter=722665).
 - Explore [Pieter Bleeker’s fish atlas](https://chrischuck.github.io/eon/?view=museum&filter=Bleeker). Compare the bands of [*Echidna polyzona*](https://chrischuck.github.io/eon/?view=museum&filter=876624) with the white lips of [*Echidna rhodochilus*](https://chrischuck.github.io/eon/?view=museum&filter=876625). Each print links to its original sheet in the University of Amsterdam collection.
 - Open [*British Entomology* by John Curtis](https://chrischuck.github.io/eon/?view=museum&filter=John%20Curtis). Compare the broad forelegs of the [European mole cricket](https://chrischuck.github.io/eon/?view=museum&filter=656900) with the feathered wings of the tiny [fairyfly *Mymar pulchellum*](https://chrischuck.github.io/eon/?view=museum&filter=3709235).
@@ -200,7 +201,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,771,391 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,434 have their own plate and 22 match a reviewed synonym. The remaining 64,327 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,771,597 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,434 have their own plate and 22 match a reviewed synonym. The remaining 64,327 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 

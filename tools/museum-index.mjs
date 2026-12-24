@@ -196,7 +196,7 @@ export function compileMuseum({ranks,record,label,path}){
   const ids=path(id)
   const oldName=album==='flora'&&row.proof[3]==='nomenclator'
   const required={bird:8782,arcadia:2759,flora:oldName?2759:58023,
-   batava:row.proof?.[3]==='authority'?2759:58023,commons:2759,walcott:58023}[album]
+   batava:row.proof?.[3]==='authority'?2759:58023,commons:2759,walcott:58023,lilies:58023}[album]
   assert.ok(required?ids.includes(required):album==='sea'&&!ids.includes(8782)&&
    [33208,2763,2870,33090].some(k=>ids.includes(k)),'Outside collection '+latin)
   const credit=[album,slug],link=linked.get(id)
@@ -222,6 +222,13 @@ export function compileMuseum({ranks,record,label,path}){
     // swamp eel (3000920). Keep it in the credit only for that figure.
     if(original!=='Ophichthys polyophthalmus')otherNames.set(id,[...otherNames.get(id)||[],original])
    }
+  }
+  if(album==='lilies'){
+   const [family,accepted,printed,earlier]=row.proof
+   assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family)&&
+    ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong Redouté family or genus for '+latin)
+   credit.push(printed==='-'?null:printed,accepted)
+   if(earlier!=='-')credit.push(earlier)
   }
   if(album==='walcott'){
    assert.ok(reviewedWalcott(row),'Unreviewed Smithsonian plate '+row.slug)

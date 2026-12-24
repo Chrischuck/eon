@@ -17,6 +17,7 @@ function paintedCatalog(){
  }).sort((a,b)=>a.display.localeCompare(b.display,'en')||a.id-b.id)
 }
 const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walcott',smithsonianamericanartmuseum:'walcott',
+ lesliliacees:'lilies',liliacees:'lilies',
  florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
  florajaponica:'japonica',sieboldandzuccarini:'japonica',masclef:'masclef',amedeemasclef:'masclef',atlasdesplantesdefrance:'masclef',wallich:'wallich',plantaeasiaticaerariores:'wallich',
  atlasderalpenflora:'hartinger',hartinger:'hartinger',antonhartinger:'hartinger',floradefilipinas:'blanco',blanco:'blanco',franciscomanuelblanco:'blanco',
@@ -40,12 +41,15 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
 function plateOrigin(credit){
  const collection=plateSource(credit)
  if(collection==='eon')return 'Eon · AI'
+ if(collection==='lilies')return enhancedLily(credit)?'Redouté · Rawpixel · CC BY-SA 4.0':museumAlbums.lilies
  if(collection==='walcott')return museumAlbums[collection]
  if(credit[0]==='commons')return printSources[collection]
  if(collection==='flora'||collection==='batava')return museumAlbums[collection]+' · '+credit[1].split('-')[1]
  return museumAlbums[collection]+(collection==='arcadia'?' · CC0':' · AI')
 }
 function matchesPlate(p,term){
+ if(term==='rawpixel')return !!enhancedLily(p.credit)
+ if((term==='redoute'||term==='pierrejosephredoute')&&plateSource(p.credit)==='lilies')return true
  if(Object.hasOwn(sourceTerms,term)){
   const source=sourceTerms[term],collection=plateSource(p.credit)
   return collection===source||source==='amsterdam'&&(collection==='wings'||collection==='bleeker')
@@ -138,7 +142,11 @@ function openMuseum(initial=''){
   status.textContent=!count?'No matching plates':count===1?'1 plate':
    (first+1).toLocaleString('en-US')+'–'+(first+items.length).toLocaleString('en-US')+' of '+count.toLocaleString('en-US')+' plates'
   $('plateMissing').hidden=!!items.length||!term
-  $('plateCredits').innerHTML=[...new Set(items.filter(p=>p.credit).map(p=>p.credit[0]))].map(a=>museumCredit([a],true)).join('')
+  const credits=new Map()
+  for(const {credit} of items){
+   if(credit)credits.set(enhancedLily(credit)?'rawpixel':credit[0],credit)
+  }
+  $('plateCredits').innerHTML=[...credits.values()].map(c=>museumCredit(c[0]==='lilies'?c:[c[0]],true)).join('')
   for(const p of items){
    const button=document.createElement('button')
    button.className='plateChoice';button.dataset.taxon=p.id

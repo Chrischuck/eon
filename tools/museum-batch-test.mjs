@@ -10,7 +10,8 @@ import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {walcottURL,reviewedWalcott,checkWalcottProof,walcottAccount} from './museum-walcott.mjs'
-import {birdEvidence} from './museum-albums.mjs'
+import {checkLilyProof,lilyURL,lilyCredits} from './museum-lilies.mjs'
+import {birdEvidence,albumIndex} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
@@ -386,6 +387,25 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  const proof=grayling.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
+// Keep public-domain originals and share-alike editions distinct across builds.
+assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())
+const lilies=albumIndex('lilies'),flax=lilies.get(13485)
+assert.ok(lilies.size>=35)
+assert.equal(flax.slug,'75325702-lilies-enhanced')
+assert.equal(flax.latin,'Dianella ensifolia')
+assert.equal(lilies.get(214842).slug,'14674391-lilies-4')
+const flaxFile=encodeURIComponent(flax.proof[7].replaceAll(' ','_'))
+const flaxURL='https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/'+flaxFile+'/1280px-'+flaxFile
+assert.equal(lilyURL({...flax,url:flaxURL}),flaxURL)
+for(const url of [flaxURL.replace('1280px','500px'),flaxURL.replace('thumb.wikimedia.org','example.org'),flaxURL+'?s=1'])
+ assert.throws(()=>lilyURL({...flax,url}))
+for(const change of [{slug:'75325702-lilies-1'},{id:214842},{latin:'Kniphofia pumila'}])
+ assert.throws(()=>checkLilyProof({...flax,...change}))
+for(const i of [0,1,2,3,4,5,6,7]){
+ const proof=flax.proof.slice()
+ proof[i]+='1'
+ assert.throws(()=>checkLilyProof({...flax,proof}))
 }
 // Match the catalog title, current name and exact CC0 image together.
 const bloodroot={id:3472,latin:'Sanguinaria canadensis',slug:'1970.355.461-3-25879',

@@ -4,17 +4,20 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {checkLilyProof,lilySlug} from './museum-lilies.mjs'
 import {checkWalcottProof,walcottSlug} from './museum-walcott.mjs'
 import {checkCommonsProof,commonsSlug} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug} from './museum-batava.mjs'
 import {checkPlantProof} from './museum-flora.mjs'
 
-export const albums=['bird','arcadia','sea','flora','batava','commons','walcott']
-export const onPaper=album=>album==='walcott'||album==='flora'||album==='batava'||album==='commons'
-export const checkPrint=(album,row)=>album==='walcott'?checkWalcottProof(row):
+export const albums=['bird','arcadia','sea','flora','batava','commons','walcott','lilies']
+export const onPaper=album=>album==='lilies'||album==='walcott'||album==='flora'||album==='batava'||album==='commons'
+export const checkPrint=(album,row)=>album==='lilies'?checkLilyProof(row):
+ album==='walcott'?checkWalcottProof(row):
  album==='commons'?checkCommonsProof(row):
  album==='batava'?checkDutchProof(row):checkPlantProof(row)
 export function checkSlug(album,slug){
+ if(album==='lilies'){lilySlug(slug);return}
  if(album==='walcott'){walcottSlug(slug);return}
  if(album==='commons'){commonsSlug(slug);return}
  if(album==='batava'){batavaSlug(slug);return}

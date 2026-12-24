@@ -17,7 +17,7 @@ import {readPaintings} from './museum-art.mjs'
 
 const [, ,album,dir,mode]=process.argv
 assert.ok(albums.includes(album)&&dir&&(!mode||mode==='--check'||mode==='--preview'||mode==='--extend'),
- 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons|walcott source-folder [--preview|--check|--extend]')
+ 'Usage: node tools/museum-import.mjs bird|arcadia|sea|flora|batava|commons|walcott|lilies source-folder [--preview|--check|--extend]')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
 const selected=rows.filter(r=>(mode!=='--extend'||!previous.has(r.id))&&
@@ -44,7 +44,13 @@ async function encode(row){
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
- if(album==='walcott'){
+ if(album==='lilies'){
+  checkPrint(album,row)
+  assert.ok(format===(row.file.endsWith('.png')?'png':'jpeg')&&(!pages||pages===1))
+  assert.equal(width,+row.proof[6])
+  assert.ok(height>=width&&height<width*2)
+  assert.equal(sha(fs.readFileSync(file)),row.proof[5],'Changed botanical plate '+row.slug)
+ }else if(album==='walcott'){
   assert.equal(sha(fs.readFileSync(file)),reviewedWalcott(row),'Changed Smithsonian scan '+row.slug)
   assert.ok(format==='jpeg'&&(!pages||pages===1)&&[799,800].includes(Math.max(width,height))&&Math.min(width,height)>=240,'Unexpected Smithsonian image')
  }else if(album==='commons'){
@@ -82,8 +88,8 @@ async function encode(row){
  else assert.ok(format==='webp'&&hasAlpha&&Math.max(width,height)>=256&&(!pages||pages===1),'Unexpected WebP')
  const image=input.toColourspace('srgb')
  if(paper){
-  if(album==='batava'||album==='commons'||album==='walcott'){
-   const size=printSize(row.slug)
+  if(album!=='flora'){
+   const size=album==='lilies'&&width===1280?1280:printSize(row.slug)
    image.resize(size,size,{fit:'inside',withoutEnlargement:true})
   }
   image.ensureAlpha()
