@@ -5,21 +5,24 @@ import sharp from 'sharp'
 import {repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {outlines} from './museum-outlines.mjs'
-import {largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
+import {studyProfiles,largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
 
 // Preserve the subtle etched lines in white petals on these sheets.
 const paleEngravings=new Set([
+ '8743735-curtis-67','9035088-curtis-98','8787880-curtis-74','3658154-curtis-78',
+ '11935979-curtis-76','8874945-curtis-85','3059788-curtis-85',
  '8629611-curtis-57','8657815-curtis-60','8660338-curtis-62','8676517-curtis-62',
  '8676788-curtis-62','3564698-curtis-64','8729538-curtis-66','9609151-curtis-68',
  '3106714-curtis-69','12135179-curtis-77','8705811-curtis-65',
  '11435184-curtis-42','8571802-curtis-53'])
-const magazine=row=>row.slug.includes('-curtis-')&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
+const magazine=row=>studyProfiles.has(row.slug)||
+ row.slug.includes('-curtis-')&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
 
 // Estimate the local color of the sheet from unprinted patches. A single
 // white threshold would mistake both foxing and pale petals for paper.
-function paperField(px,w,h,watercolour=false){
+function paperField(px,w,h,watercolour=false,ink=null){
  const step=watercolour?Math.max(26,Math.round(w*.043)):24,nx=Math.ceil(w/step),ny=Math.ceil(h/step)
  const grid=new Float32Array(nx*ny*3),tone=new Float32Array(nx*ny)
  const lum=new Uint8Array(w*h)
@@ -80,6 +83,7 @@ function paperField(px,w,h,watercolour=false){
     const delta=t*(1-fy)+u*fy-px[j*4+c]
     hi=Math.max(hi,delta);lo=Math.min(lo,delta)
    }
+   if(ink)ink[j]=Math.min(255,hi-lo)
    // The white belly of a fish can be lighter and cooler than the sheet.
    // Keep that signal as well as darker ink in the Naturalis watercolors.
    const difference=watercolour?Math.max(hi,-lo*.85,(hi-lo-2)*1.25)*1.17:hi+.28*Math.max(0,hi-lo-6)
@@ -776,9 +780,49 @@ function bleekerInk(paper,score){
  }
 }
 
+// Faint uncolored anatomical diagrams can cross painted stems. Measure
+// pigment relative to the surrounding paper, which can itself be yellow.
+// Only apply this step to individually reviewed sheets or parts of a sheet.
+export function suppressStudies(score,ink,w,h,settings){
+ const [amount,...regions]=Array.isArray(settings)?settings:[settings]
+ const broad=amount<0,threshold=Math.abs(amount)
+ const core=new Uint8Array(w*h),near=new Uint8Array(w*h)
+ // Protect dense paint and narrow colored lines, extending the protection
+ // one pixel into the antialiased edge. The negative profile protects dense
+ // neutral markings as well, for petals with a pale gray wash.
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const j=y*w+x
+  if(score[j]<24)continue
+  let painted=0
+  for(let k=j-2*w;k<=j+2*w;k+=w)for(let i=k-2;i<=k+2;i++){
+   if(score[i]>=34&&(broad||ink[i]>=threshold*.52))painted++
+  }
+  if(painted>=(broad?15:13)||ink[j]>threshold*1.31&&score[j]>52)core[j]=1
+ }
+ for(let j=w+1;j<core.length-w-1;j++){
+  if(!core[j])continue
+  near.fill(1,j-w-1,j-w+2)
+  near.fill(1,j-1,j+2)
+  near.fill(1,j+w-1,j+w+2)
+ }
+ const apply=(x0,y0,x1,y1)=>{
+  const left=Math.round(x0*w),right=Math.round(x1*w),top=Math.round(y0*h),bottom=Math.round(y1*h)
+  for(let y=top;y<bottom;y++)for(let j=y*w+left;j<y*w+right;j++){
+   if(near[j]||score[j]<16)continue
+   const strength=clamp(ink[j]/threshold-.38)
+   score[j]=Math.round(score[j]*strength)
+   near[j]=1 // Apply overlapping regions only once.
+  }
+ }
+ if(!regions.length)apply(0,0,1,1)
+ for(const region of regions)apply(...region)
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const insect=isInsectPrint(row.slug)
- const score=paperField(paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'))
+ const profile=studyProfiles.get(row.slug)
+ const ink=profile?new Uint8Array(w*h):null
+ const score=paperField(paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'),ink)
  if(insect){
   const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
   for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))
@@ -854,6 +898,7 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
    else score[j]=Math.max(score[j],Math.min(255,Math.round(signal)),colour[j]>6?lines[j]:0)
   }
  }
+ if(ink)suppressStudies(score,ink,w,h,profile)
  if(orchidWash.has(row.slug))fadeOrchidWash(paper,score)
  if(album==='flora')removeScale(paper,w,h,score)
  if(row.slug==='8950-thome'){

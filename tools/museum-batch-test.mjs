@@ -18,7 +18,7 @@ import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,cle
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {suppressStudies,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {magazinePrint,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -388,6 +388,30 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  const proof=grayling.proof.slice()
  proof[i]=value
  assert.throws(()=>checkCommonsProof({...grayling,proof}))
+}
+// Do not conflate the light tissue in the subject with a pencil study.
+// Synthetic paper has a gray hairline, colored stem and wide neutral patch.
+{
+ const w=64,h=36,score=new Uint8Array(w*h),ink=new Uint8Array(w*h)
+ const row=16*w
+ for(let y=4;y<32;y++){
+  const j=y*w
+  score[j+6]=score[j+15]=score[j+27]=score[j+58]=90
+  ink[j+15]=14
+  ink[j+27]=45
+  score.fill(68,j+35,j+50)
+ }
+ const before=score.slice(),all=score.slice()
+ suppressStudies(score,ink,w,h,[-16,[0,0,.5,1],[.2,0,.84,1]])
+ assert.equal(score[row+6],0)
+ assert.equal(score[row+15],Math.round(90*(14/16-.38))) // overlap
+ assert.equal(score[row+27],90)
+ assert.equal(score[row+41],68)
+ assert.equal(score[row+58],90)
+ suppressStudies(all,ink,w,h,16)
+ assert.equal(all[row+41],0)
+ assert.equal(all[row+27],before[row+27])
+ assert.equal(all[row+58],0)
 }
 // A crease across a full sheet is a review hint. Do not erase short
 // markings or repair unregistered files by thresholding their colors.
