@@ -357,6 +357,8 @@ function shellMask(paper,w,h,slug){
   while(hist[i]<m)m-=hist[i++]
   return i
  })
+ const pale=slug.includes('-shells-17-')
+ const spiny=slug==='27225143-shells-16-26' // Ariadnaria borealis
  const score=new Uint8Array(n)
  const mask=new Uint8Array(n)
  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
@@ -364,16 +366,23 @@ function shellMask(paper,w,h,slug){
   const r=base[0]-paper[k],g=base[1]-paper[k+1],b=base[2]-paper[k+2]
   const dark=Math.max(r,g,b)
   const edge=Math.max(dark, -Math.min(r,g,b), (dark-Math.min(r,g,b))*.89)
-  score[j]=Math.round(255*clamp((edge-6)/190))
+  score[j]=Math.round(255*clamp((edge-(pale?2:spiny?14:6))/(pale?110:190)))
  }
  applyDetails(detailMasks.get(slug),score,w,h,true)
  applyDetails(omitMasks.get(slug),score,w,h,false)
  for(let j=0;j<n;j++)if(score[j]>=24)mask[j]=255
  // Repair short gaps in the engraving before filling the enclosed shell.
- mendOutline(mask,w,h,4)
+ if(!spiny)mendOutline(mask,w,h,pale?6:4)
  for(let j=0;j<n;j++)if(mask[j]===192)score[j]=Math.max(30,score[j])
  else if(score[j]<20)score[j]=0
- const {matte}=selectSubject(score,w,h,true,slug,true)
+ const rough=selectSubject(score,w,h,true,slug,true)
+ // The spines on Ariadnaria taper to a single line. A morphological
+ // opening would erase the tips, so keep the original contour.
+ if(spiny){
+  softenWatercolor(rough.matte,w,h,rough.l,rough.r,rough.t,rough.b)
+  return rough
+ }
+ const {matte}=rough
  const cleaned=new Uint8Array(n)
  const radius=Math.max(2,Math.min(9,Math.round(Math.min(w,h)*.049)))
  // Remove narrow bridges to lettering, then restore the contour of the

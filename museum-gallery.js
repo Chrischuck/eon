@@ -241,12 +241,14 @@ document.getElementById('inside').addEventListener('click',async event=>{
  if(!dialog.open)return
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height
  function layout(){
-  // Fit the specimen first. Zoom doubles that size even for a long fish
-  // in portrait orientation or a tall plant on a short laptop screen.
-  const scale=Math.min(media.clientWidth/w,media.clientHeight/h)
-  const factor=media.classList.contains('expanded')?2:1
-  img.style.width=Math.floor(w*scale*factor)+'px'
-  img.style.height=Math.floor(h*scale*factor)+'px'
+  // Small original engravings lose their line work when stretched to fill
+  // a large screen. Keep them legible at rest and retain full zoom on tap.
+  const fit=Math.min(media.clientWidth/w,media.clientHeight/h)
+  const legible=.66*Math.min(media.clientWidth,media.clientHeight)/Math.max(w,h)
+  const initial=scan&&Math.max(w,h)<480?Math.min(fit,Math.max(1.4,legible)):fit
+  const scale=media.classList.contains('expanded')?fit*2:initial
+  img.style.width=Math.floor(w*scale)+'px'
+  img.style.height=Math.floor(h*scale)+'px'
  }
  observer=new ResizeObserver(layout)
  observer.observe(media)

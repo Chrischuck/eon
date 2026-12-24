@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,840 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **18,954 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - In [true flies](https://chrischuck.github.io/eon/?view=museum&filter=flies), compare the spots near the wing tips of a male [*Drosophila suzukii*](https://chrischuck.github.io/eon/?view=museum&filter=28584) with the pale windows across the wings of [*Trypetoptera punctulata*](https://chrischuck.github.io/eon/?view=museum&filter=305554). Look for the comb-shaped antennae among the [crane flies](https://chrischuck.github.io/eon/?view=museum&filter=crane%20flies).
@@ -153,7 +153,8 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Shells, snails and crabs</strong></summary>
 
-- Browse [G. B. Sowerby II’s British shells](https://chrischuck.github.io/eon/?view=museum&filter=British%20shells). Compare the banding of the [zebra mussel](https://chrischuck.github.io/eon/?view=museum&filter=45954) with the spines of [*Acanthocardia aculeata*](https://chrischuck.github.io/eon/?view=museum&filter=1699427). The viewer gives the plate and figure number for each shell.
+- Browse [191 British shell illustrations by G. B. Sowerby II](https://chrischuck.github.io/eon/?view=museum&filter=British%20shells). Compare the banding of the [zebra mussel](https://chrischuck.github.io/eon/?view=museum&filter=45954) with the spines of [*Acanthocardia aculeata*](https://chrischuck.github.io/eon/?view=museum&filter=1699427). The viewer gives the plate and figure number for each shell.
+- Try [*Ariadnaria borealis*](https://chrischuck.github.io/eon/?view=museum&filter=1676536). Zoom in to see the spines, then compare them with the broad curves of [*Euspira catena*](https://chrischuck.github.io/eon/?view=museum&filter=488658).
 - Compare the [banded wood snail](https://chrischuck.github.io/eon/?view=museum&filter=28835) with the [white-lipped garden snail](https://chrischuck.github.io/eon/?view=museum&filter=97200). Both have striped and unstriped forms. Look at the lip around the opening.
 - Zoom in on the [ribbed vallonia](https://chrischuck.github.io/eon/?view=museum&filter=145157) and [smooth vallonia](https://chrischuck.github.io/eon/?view=museum&filter=229284) to compare the last turn of each shell.
 - Follow the spiral on the [giant African snail](https://chrischuck.github.io/eon/?view=museum&filter=2315439) and [*Ariophanta bistrialis*](https://chrischuck.github.io/eon/?view=museum&filter=145739). With both tips pointing up, the openings are on opposite sides. On [*Plectostoma mirabile*](https://chrischuck.github.io/eon/?view=museum&filter=356166) the final turn breaks away from the spire.
@@ -191,7 +192,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,758,019 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,761,086 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,399 have their own plate and 22 match a reviewed synonym. The remaining 64,362 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 
