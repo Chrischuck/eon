@@ -25,6 +25,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',
  sylva:'sylva',northamericansylva:'sylva',thenorthamericansylva:'sylva',redoute:'sylva',pierrejosephredoute:'sylva',
  amsterdamlepidoptera:'wings',amsterdambutterflies:'wings',amsterdammoths:'wings',
+ johngould:'gould',gould:'gould',themammalsofaustralia:'gould',mammalsofaustralia:'gould',
  thefishesofportorico:'porto',fishesofportorico:'porto',fishesofpuertorico:'porto',thefishesofpuertorico:'porto',evermannandmarsh:'porto',fmib:'fmib',
  shorefishesofthehawaiianislands:'hawaii',thehawaiianislands:'hawaii',jordanandevermann:'hawaii',
  thefishesofsamoa:'samoa',fishesofsamoa:'samoa',jordanandseale:'samoa',

@@ -328,10 +328,15 @@ python3 tools/museum-wings.py sources/studio/commons-meta "$dir" --fetch \
 python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-fishes.py sources/studio/commons-meta "$dir" --fetch --fish sources/studio/fish
+python3 tools/museum-mammals.py sources/studio/commons-meta "$dir" --fetch --mdd sources/MDD.zip
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
+
+The [mammal reader](../tools/museum-mammals.py) looks for individual animals in [John Gould’s *The Mammals of Australia*](https://doi.org/10.5962/bhl.title.112962). Add `--review` to the mammal command to get `mammal-candidates.json`. A candidate needs an unambiguous subject category, the same name in the caption, an Australian distribution in the [Mammal Diversity Database](https://doi.org/10.5281/zenodo.21654811), a matching genus and family in Eon, a public-domain scan and a volume and plate number. The [original index](https://www.biodiversitylibrary.org/page/49738151) identifies the western quoll as plate 51. Its Commons record repeats plate 52 from the northern quoll.
+
+Review the original scene at full resolution before adding its `review` line to [mammals-reviewed.tsv](../tools/mammals-reviewed.tsv). Keep one complete figure. Trace a closed path of normalized coordinates under its scan identifier in [museum-outlines.mjs](../tools/museum-outlines.mjs). The importer follows the painted edge and tests the result on a dark background. Check for foliage, other animals, paws joined to ground shadows and missing tail tips. For example, the [black-footed tree rat](https://nt.gov.au/environment/animals/caring-for-wildlife/caring-for-tree-rats) has a white brush at the end of its tail. Keep that white fur when removing the paper. Extinct animals retain their historical map status and can only appear for their own entries.
 
 The [fish reader](../tools/museum-fishes.py) checks [*The Fishes of Porto Rico*](https://commons.wikimedia.org/wiki/Category:The_Fishes_of_Porto_Rico), [*Shore Fishes of the Hawaiian Islands*](https://commons.wikimedia.org/wiki/Category:Shore_Fishes_of_the_Hawaiian_Islands_(1905)) and [*Fishes of Samoa*](https://commons.wikimedia.org/wiki/Category:The_Fishes_of_Samoa_(book)) against the University of Washington’s Freshwater and Marine Image Bank accession, artist record, title, caption and public-domain tag. It checks the subject category against FishBase and the genus and family in Eon. For a historical combination, the [FishBase synonym table](https://data.source.coop/cboettig/fishbase/fb/v26.06/parquet/synonyms.parquet) must point uniquely to the same accepted species. The printed spelling stays in the credit. Misapplied and conflicting names require separate review.
 

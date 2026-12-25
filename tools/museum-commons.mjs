@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import {outlines} from './museum-outlines.mjs'
 
 const plantRights=['PD-old-100-expired','PD-old-95-expired','PD-old-90-expired','PD-old-80-expired',
  'PD-old-70-expired','PD-scan (PD-old-auto-expired)','PD-Art (PD-old-auto-expired)','PD Old']
@@ -72,11 +73,38 @@ export function clippingDigest(slug){
 }
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
+// The subject, scientific caption, exact scan and foreground guide must
+// agree before a single animal can be separated from Gould's full scenes.
+const mammalScans=new Map(),mammalIDs=new Set(),gouldSheets=new Set()
+for(const line of fs.readFileSync(new URL('./mammals-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [id,slug,latin,family,key,basis,rights,original,width,height,title,...extra]=line.split('\t')
+ const book=commonsSlug(slug)
+ assert.ok(!extra.length&&book.startsWith('gould-')&&!mammalIDs.has(id)&&!gouldSheets.has(book))
+ assert.ok(outlines.has(slug)&&binomial.test(latin)&&['both','caption'].includes(basis))
+ assert.match(id,/^[1-9]\d{0,9}$/)
+ assert.match(key,/^mdd-[1-9]\d{6}$/)
+ assert.match(family,/^[A-Z][a-z]+idae$/)
+ assert.match(original,/^[a-f0-9]{40}$/)
+ assert.ok([width,height].every(n=>/^[1-9]\d{2,3}$/.test(n)&&+n>=300&&+n<=4096))
+ assert.ok(['PD-old-100-expired','Author died more than 100 years ago public domain images'].includes(rights))
+ assert.match(title,/\.jpg$/i)
+ const proof=[latin,title,family,basis,key,'-',rights,original]
+ mammalScans.set(slug,{id:+id,proof,width:+width,height:+height})
+ mammalIDs.add(id);gouldSheets.add(book)
+}
+export function reviewedMammal(row){
+ if(!row.slug.includes('-gould-'))return null
+ const scan=mammalScans.get(row.slug)
+ assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified mammal '+row.slug)
+ assert.deepEqual(row.proof,scan.proof,'Changed mammal print '+row.slug)
+ return {width:scan.width,height:scan.height}
+}
+
 // Each illustration was checked against the fish named in the scan. The
 // caption and FishBase synonym may differ from the accepted binomial.
 const fishScans=new Map(),fishIDs=new Set()
@@ -207,6 +235,7 @@ const insectSources=new Set([1005,1021,1031,1032,1037,1039,1055,1065,1068,1101,1
  1190,1204,2141,2144,2207,2362,54937,55353,55434,124661,125101,185410,219318,307245,315660])
 export function printLineage(row,ids){
  const book=commonsSlug(row.slug),[,,,,key,code]=row.proof
+ if(mammalScans.has(row.slug))return key.startsWith('mdd-')&&ids.includes(33208)&&ids.includes(40674)
  if(book.startsWith('insects-'))return insectSources.has(+code)&&key.startsWith('col-')&&ids.includes(33208)&&ids.includes(50557)
  if(book.startsWith('shells-'))return code==='1130'&&key.startsWith('col-')&&ids.includes(33208)&&ids.includes(6447)
  if(book==='wings')return ['1046','55353','55434','185410','219318'].includes(code)&&key.startsWith('col-')&&
@@ -229,7 +258,7 @@ export function checkCommonsProof(row){
  const description=book==='cooke'?title.replace(/-+Cooke(?=[.-])/,' Cooke'):title
  if(basis==='title'||basis==='both')assert.ok(new RegExp('(?<![a-z-])'+name+'(?![a-z-])','i').test(description))
  assert.match(original,/^[a-f0-9]{40}$/)
- if(reviewedFish(row))return
+ if(reviewedFish(row)||reviewedMammal(row))return
  if(book.startsWith('shells-')){
   assert.equal(title,'Illustrated Index of British Shells Plate '+book.split('-')[1].padStart(2,'0')+'.jpg')
   assert.equal(basis,'caption')
@@ -319,7 +348,7 @@ export function commonsURL(row){
  const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
  const mounted=/-(amsterdam|bleeker|wings)$/.test(row.slug)
  const magazine=magazinePrint(row)
- if(reviewedFish(row))assert.ok(!thumb,'Original fish print required')
+ if(reviewedFish(row)||reviewedMammal(row))assert.ok(!thumb,'Original animal print required')
  if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
  const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':(magazine?.width||500)+'px-'+name
  const seq=decodeURIComponent(url.pathname).split('/')
@@ -336,11 +365,12 @@ export function commonsURL(row){
 
 export function printMatches(dir,{ranks,label,path:ancestors,record},already,previous){
  const data=JSON.parse(fs.readFileSync(path.join(dir,'metadata.json'),'utf8'))
- for(const collection of ['shells','insects','bleeker','wings','magazine','fishes']){
+ for(const collection of ['shells','insects','bleeker','wings','magazine','fishes','mammals']){
   const file=path.join(dir,collection+'.json')
   if(!fs.existsSync(file))continue
   const extra=JSON.parse(fs.readFileSync(file,'utf8'))
-  assert.ok(extra.every(x=>collection==='fishes'?fishScans.has(x.page+'-'+x.book):
+  assert.ok(extra.every(x=>collection==='mammals'?mammalScans.has(x.page+'-'+x.book):
+   collection==='fishes'?fishScans.has(x.page+'-'+x.book):
    collection==='magazine'?magazineScans.has(x.page+'-'+x.book):
    ['wings','bleeker'].includes(collection)?x.book===collection:x.book.startsWith(collection+'-')))
   data.push(...extra)
@@ -371,7 +401,7 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   assert.ok(kind==='jpg'||kind==='png')
   const common=((['raver','clarke','kawahara'].includes(book)||fishScans.has(slug))&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(magazineScans.has(slug)?'magazine-':['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':fishScans.has(slug)||figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(magazineScans.has(slug)?'magazine-':['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':mammalScans.has(slug)||fishScans.has(slug)||figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
   assert.ok(printLineage(row,line),'Wrong biological group for '+latin)

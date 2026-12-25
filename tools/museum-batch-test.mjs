@@ -20,7 +20,7 @@ import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {magazinePrint,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {magazinePrint,reviewedMammal,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -530,7 +530,7 @@ for(const [column,value] of [[1,'Lagunaria patersonia.jpg'],[3,'caption'],[4,'56
  assert.throws(()=>checkCommonsProof({...norfolk,proof}))
 }
 // The bridled burrfish and lantern bass are separate, reviewed FMIB files.
-const marinePrints=albumIndex('commons'),burrfish=marinePrints.get(241699),lanternBass=marinePrints.get(184441)
+const animalPrints=albumIndex('commons'),burrfish=animalPrints.get(241699),lanternBass=animalPrints.get(184441)
 checkCommonsProof(burrfish)
 assert.ok(printLineage(burrfish,[33208,7898]))
 assert.ok(!printLineage(burrfish,[33208,6447]))
@@ -549,14 +549,28 @@ for(const [column,value] of [[1,'Photo.jpg'],[2,'Tetraodontidae'],[3,'caption'],
  proof[column]=value
  assert.throws(()=>checkCommonsProof({...burrfish,proof}))
 }
-const squirrelfish=marinePrints.get(47705),sapphire=marinePrints.get(146145)
+const squirrelfish=animalPrints.get(47705),sapphire=animalPrints.get(146145)
 assert.equal(reviewedFish(squirrelfish).printed,'Flammeo scythrops')
 assert.equal(reviewedFish(sapphire).old,'-')
 assert.equal(sapphire.slug,'42707759-samoa-39756')
 assert.throws(()=>checkCommonsProof({...sapphire,slug:'42707759-hawaii-39756'}))
 assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-42601'}))
-assert.ok(![...marinePrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
+assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
  'Review the Hawaiian identification before using this name')
+// A subject and scan must stay paired with the reviewed foreground.
+const westernQuoll=animalPrints.get(63143),northernQuoll=animalPrints.get(9280)
+assert.equal(westernQuoll.slug,'3067700-gould-1-51')
+assert.equal(northernQuoll.slug,'1356276-gould-1-52')
+assert.deepEqual(reviewedMammal(westernQuoll),{width:550,height:379})
+assert.ok(printLineage(westernQuoll,[33208,40674]))
+assert.ok(!printLineage(westernQuoll,[33208,7898]))
+assert.throws(()=>checkCommonsProof({...westernQuoll,id:northernQuoll.id}))
+assert.throws(()=>checkCommonsProof({...westernQuoll,slug:'3067700-gould-1-52'}))
+for(const [column,value] of [[1,'Quoll photo.jpg'],[2,'Muridae'],[4,'mdd-1000149'],[6,'PD Old'],[7,'0'.repeat(40)]]){
+ const proof=westernQuoll.proof.slice()
+ proof[column]=value
+ assert.throws(()=>checkCommonsProof({...westernQuoll,proof}))
+}
 // Keep public-domain originals and share-alike editions distinct across builds.
 assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())
 const lilies=albumIndex('lilies'),flax=lilies.get(13485)
