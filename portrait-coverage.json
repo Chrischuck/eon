@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20782,
-    "ncbi": 20781,
+    "plates": 20793,
+    "ncbi": 20792,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20781,
+    "species": 20792,
     "synonym": 26,
-    "genus": 639157,
-    "family": 1196694,
+    "genus": 639150,
+    "family": 1196690,
     "order": 464681,
     "group": 393908,
     "gap": 0,
@@ -28,7 +28,7 @@
     "group": 88147
   },
   "collections": {
-    "eon": 2443,
+    "eon": 2454,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972644,
+    "binomials": 972633,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -102,9 +102,9 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 203,
+      "species": 214,
       "synonyms": 2,
-      "binomialsWaiting": 19235,
+      "binomialsWaiting": 19224,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -148,10 +148,10 @@
       "id": 6855,
       "records": 1639,
       "binomials": 958,
-      "species": 57,
+      "species": 68,
       "synonyms": 0,
-      "genus": 404,
-      "family": 497,
+      "genus": 395,
+      "family": 495,
       "commonNamesWaiting": 0
     },
     "Leiurus": {

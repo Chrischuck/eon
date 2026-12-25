@@ -257,6 +257,10 @@ try{
    ['Chalarodon madagascariensis',44147,[45.32,-22.56],'Published regions','',/Isalo/],
    ['Dibamus tropcentr',3146346,[109.18,11.73],'Published regions','',/Núi Chúa/],
    ['Crocodylus johnstoni',184234,[132.27,-14.47],'Published regions','',/Katherine/],
+   ['Athalia rosae',37344,[-1.6,52.5],'Published regions','',/Ireland/],
+   ['Belisarius xambeui',61904,[2.5,42.1],'Published regions','',/Eastern Pyrenees/],
+   ['Nicrophorus americanus',64900,[-95.5,35.6],'Published regions','',/Nantucket.*Reintroduced/],
+   ['Tarchon felderi',1141070,[-82.5,8.7],'Published regions','',/Loreto, Peru/],
    ['Latrodectus atritus',260500,[173.96,-39.11],'Published regions','',/Te Kaha/],
    ['Avicularia versicolor',446524,[-61.22,14.82],'Published regions','',/Le Prêcheur/],
    ['Misgolas robertsi',196125,[150.73,-34.63],'Published regions','',/Willow Vale/],
@@ -326,6 +330,17 @@ try{
    if([82663,109441,167112,44151,44147].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['gard','archive'])
     assert.equal(await page.locator('.switchMap').count(),2)
+   }
+   if([37344,61904,64900,1141070].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['archive'])
+    for(const [type,count] of [['archive',id===37344?3:1],['study',{37344:4,61904:3,64900:9,1141070:8}[id]]]){
+     await page.locator('.switchMap').click()
+     await page.waitForFunction(t=>!panel.open&&mapAt(current).type===t,type)
+     assert.equal(await page.evaluate(()=>mapAt(current).points.length),count)
+     assert.ok(await page.evaluate(()=>following&&current.aim[0]===mapAt(current).points[0].x))
+     await page.click('#records')
+     await page.waitForSelector('.locationRecords')
+    }
    }
    if(id===82663){
     for(const [index,type] of [[0,'gard'],[1,'archive'],[0,'study']]){

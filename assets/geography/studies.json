@@ -77,6 +77,75 @@
     ]
   },
   {
+    "id": 37344, "latin": "Athalia rosae",
+    "status": "region",
+    "place": "Great Britain and Ireland",
+    "description": "The British and Irish sawfly guide lists the turnip sawfly in England, Scotland, Wales and Ireland. These regional records cover only part of the species’ range.",
+    "sources": [
+      ["Sawflies of Britain and Ireland · Athalia rosae","https://www.sawflies.org.uk/athalia-rosae/"]
+    ],
+    "sites": [
+      [-1.6,52.5,"England",0],
+      [-3.7,56.5,"Scotland",0],
+      [-3.8,52.3,"Wales",0],
+      [-8,53.4,"Ireland",0]
+    ]
+  },
+  {
+    "id": 61904, "latin": "Belisarius xambeui",
+    "status": "region",
+    "place": "Catalan Pyrenees and southern France",
+    "description": "This blind scorpion lives in humid shelters. The Catalan survey reports few recent records and notes that many observations predate 2000. Markers indicate broad regions to protect sensitive sites.",
+    "sources": [
+      ["Generalitat de Catalunya · Distribution of the blind scorpion","https://mediambient.gencat.cat/es/05_ambits_dactuacio/patrimoni_natural/fauna-autoctona-protegida/gestio-especies-protegides-amenacades/invertebrats/aracnids/escorpi-cec-/"],
+      ["Lourenço · Eastern Pyrenees specimen, figure 1","https://comptes-rendus.academie-sciences.fr/biologies/item/10.1016/j.crvi.2015.03.014.pdf#page=2"]
+    ],
+    "sites": [
+      [2.5,42.1,"Girona province, Spain",0],
+      [2.1,41.8,"Barcelona province, Spain",0],
+      [2.5,42.6,"Eastern Pyrenees, France",1]
+    ]
+  },
+  {
+    "id": 64900, "latin": "Nicrophorus americanus",
+    "status": "region",
+    "place": "Central United States and Atlantic islands",
+    "description": "The US Fish and Wildlife Service reports this beetle in parts of six central states and on Block Island. It also lists reintroduced populations in Missouri and on Nantucket. The state markers do not indicate individual colonies.",
+    "sources": [
+      ["US Fish and Wildlife Service · Range and reintroductions","https://www.fws.gov/species/american-burying-beetle-nicrophorus-americanus"]
+    ],
+    "sites": [
+      [-95.5,35.6,"Oklahoma",0],
+      [-93.3,35.2,"Arkansas",0],
+      [-96.5,37.5,"Kansas",0],
+      [-100.1,42,"Nebraska",0],
+      [-100.1,43.5,"South Dakota",0],
+      [-95.3,33.3,"Texas",0],
+      [-71.58,41.18,"Block Island, Rhode Island",0],
+      [-70.1,41.28,"Nantucket, Massachusetts · Reintroduced",0],
+      [-93.6,37,"Southwest Missouri · Reintroduced",0]
+    ]
+  },
+  {
+    "id": 1141070, "latin": "Tarchon felderi",
+    "status": "region",
+    "place": "Mexico to South America",
+    "description": "A 2025 revision places this moth in Prothysana. The map follows specimens listed under Prothysana felderi, including the type from Panama. Collection years refer to individual records.",
+    "sources": [
+      ["SHILAP · Revision of Prothysana, page 792","https://shilap.org/revista/article/download/1067/3381/8859#page=4"]
+    ],
+    "sites": [
+      [-82.5,8.7,"Chiriquí, Panama · Type region",0],
+      [-96.8,19.5,"Veracruz, Mexico · 1911",0],
+      [-90.2,15.2,"Baja Verapaz, Guatemala · 1999",0],
+      [-83.7,9.9,"Cartago, Costa Rica · 1971",0],
+      [-79.7,9.1,"Gamboa region, Panama · 1990",0],
+      [-67.4,10.2,"Aragua, Venezuela · 1967 and 1978",0],
+      [-79.1,-2.5,"Cañar, Ecuador · 1984",0],
+      [-73.1,-3.6,"Loreto, Peru · 1990",0]
+    ]
+  },
+  {
     "id": 2996152, "latin": "Prototroctes oxyrhynchus",
     "status": "EX",
     "place": "New Zealand",
