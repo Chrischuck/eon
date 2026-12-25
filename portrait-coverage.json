@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20538,
-    "ncbi": 20537,
+    "plates": 20556,
+    "ncbi": 20555,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20537,
+    "species": 20555,
     "synonym": 26,
-    "genus": 625708,
-    "family": 1168747,
+    "genus": 627745,
+    "family": 1166692,
     "order": 497752,
     "group": 402477,
     "gap": 0,
@@ -28,7 +28,7 @@
     "group": 92757
   },
   "collections": {
-    "eon": 2199,
+    "eon": 2217,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972888,
+    "binomials": 972870,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -123,9 +123,9 @@
     },
     "Reptiles": {
       "records": 16200,
-      "species": 335,
+      "species": 353,
       "synonyms": 3,
-      "binomialsWaiting": 12195,
+      "binomialsWaiting": 12177,
       "otherNamesWaiting": 3667
     },
     "Birds": {
@@ -328,21 +328,21 @@
       "id": 8504,
       "records": 15551,
       "binomials": 12109,
-      "species": 205,
+      "species": 223,
       "synonyms": 1,
-      "genus": 3120,
-      "family": 8783,
-      "commonNamesWaiting": 2329
+      "genus": 4727,
+      "family": 7158,
+      "commonNamesWaiting": 2311
     },
     "Serpentes": {
       "id": 8570,
       "records": 5184,
       "binomials": 4176,
-      "species": 113,
+      "species": 120,
       "synonyms": 0,
-      "genus": 911,
-      "family": 3152,
-      "commonNamesWaiting": 957
+      "genus": 1323,
+      "family": 2733,
+      "commonNamesWaiting": 950
     },
     "Aves": {
       "id": 8782,
@@ -358,31 +358,31 @@
       "id": 8457,
       "records": 30817,
       "binomials": 23932,
-      "species": 10993,
+      "species": 11011,
       "synonyms": 10,
-      "genus": 3905,
-      "family": 9024,
-      "commonNamesWaiting": 2774
+      "genus": 5512,
+      "family": 7399,
+      "commonNamesWaiting": 2756
     },
     "Tetrapoda": {
       "id": 32523,
       "records": 60240,
       "binomials": 39786,
-      "species": 11506,
+      "species": 11524,
       "synonyms": 10,
-      "genus": 8260,
-      "family": 20010,
-      "commonNamesWaiting": 10154
+      "genus": 9867,
+      "family": 18385,
+      "commonNamesWaiting": 10136
     },
     "Sarcopterygii": {
       "id": 8287,
       "records": 60260,
       "binomials": 39794,
-      "species": 11514,
+      "species": 11532,
       "synonyms": 10,
-      "genus": 8260,
-      "family": 20010,
-      "commonNamesWaiting": 10154
+      "genus": 9867,
+      "family": 18385,
+      "commonNamesWaiting": 10136
     },
     "Dipnomorpha": {
       "id": 7878,
@@ -448,11 +448,11 @@
       "id": 7742,
       "records": 134248,
       "binomials": 77783,
-      "species": 13523,
+      "species": 13541,
       "synonyms": 22,
-      "genus": 21073,
-      "family": 43165,
-      "commonNamesWaiting": 18783
+      "genus": 22680,
+      "family": 41540,
+      "commonNamesWaiting": 18765
     },
     "Ixodida": {
       "id": 6935,
