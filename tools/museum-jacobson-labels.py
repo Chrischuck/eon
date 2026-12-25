@@ -33,6 +33,7 @@ def suggested(items, tags):
 
 
 def proposals(cache, folder):
+    captions = BEETLES['jacobson_captions']()
     for page in BEETLES['LIBRARY']['pages'](cache, BEETLES['JACOBSON'], False):
         sheet = BEETLES['jacobson_sheet'](page)
         if not sheet:
@@ -46,7 +47,9 @@ def proposals(cache, folder):
             raise ValueError('Changed Jacobson source ' + str(scan))
         blocks = json.loads(labels.read_text(encoding='utf-8'))
         for number, name in suggested(blocks, tags).items():
-            yield f'{stem}-{number}\t{name}'
+            slug = f'{stem}-{number}'
+            if captions.get(slug, name) is not None:
+                yield f'{slug}\t{name}'
 
 
 if __name__ == '__main__':

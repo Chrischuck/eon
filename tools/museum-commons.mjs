@@ -100,9 +100,10 @@ const butterflySources=new Set([1046,55353,55434,185410,219318])
 const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
 const jacobsonCaptions=new Map()
 for(const line of fs.readFileSync(new URL('./jacobson-captions.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
- const [slug,printed,...rest]=line.split('\t')
+ const [slug,printed,status,...rest]=line.split('\t')
  assert.ok(!rest.length&&commonsSlug(slug).startsWith('jacobson-')&&!jacobsonCaptions.has(slug)&&binomial.test(printed))
- jacobsonCaptions.set(slug,printed)
+ assert.ok(status===undefined||status==='hold','Unrecognized figure status '+slug)
+ jacobsonCaptions.set(slug,status==='hold'?null:printed)
 }
 for(const [collection,records,publishers] of [
  ['reitter',beetleScans,beetleSources],

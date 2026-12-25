@@ -153,17 +153,25 @@ def jacobson_sheet(page):
                             url=image['url'].split('?')[0])
 
 
-def jacobson_rows(cache, fetch):
-    # Do not trust tag order. The printed numbers are checked against the
-    # original, whose fingerprint is independently locked in the crop ledger.
+def jacobson_captions():
+    # A historical use of a binomial may refer to a different species.
+    # Keep unresolved captions in the register, keyed to a single figure.
     labels = {}
     path = Path(__file__).with_name('jacobson-captions.tsv')
     for line in path.read_text(encoding='utf-8').splitlines():
-        slug, printed = line.split('\t')
+        slug, printed, *notes = line.split('\t')
         if (not re.fullmatch(r'[1-9]\d{2,9}-jacobson-[1-9]\d?-[1-9]\d?', slug)
-                or not re.fullmatch(LIBRARY['BINOMIAL'], printed) or slug in labels):
+                or not re.fullmatch(LIBRARY['BINOMIAL'], printed) or slug in labels
+                or notes not in ([], ['hold'])):
             raise ValueError('Invalid or repeated Jacobson figure ' + slug)
-        labels[slug] = printed
+        labels[slug] = None if notes else printed
+    return labels
+
+
+def jacobson_rows(cache, fetch):
+    # Do not trust tag order. The printed numbers are checked against the
+    # original, whose fingerprint is independently locked in the crop ledger.
+    labels = {k: v for k, v in jacobson_captions().items() if v}
     for page in LIBRARY['pages'](cache, JACOBSON, fetch):
         sheet = jacobson_sheet(page)
         if not sheet:

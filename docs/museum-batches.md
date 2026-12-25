@@ -602,6 +602,8 @@ swift tools/museum-labels.swift "$review"/original-*.jpg
 python3 tools/museum-jacobson-labels.py sources/studio/commons-meta "$review" > "$review/proposals.tsv"
 ```
 
+When an older binomial conflicts with the species shown, add `hold` as a third field in [jacobson-captions.tsv](../tools/jacobson-captions.tsv). This blocks suggestions and publication for that figure alone. For example, [plate 37, figure 2](https://commons.wikimedia.org/wiki/File:Buprestis_splendens,_Jacobs37.jpg) says *Buprestis aurulenta*. The detail record identifies *B. splendens*, and the modern *B. aurulenta* is a [North American species](https://bugguide.net/node/view/74029). Eon keeps the figure out of both species until the identity can be resolved. Other figures from the sheet can still qualify.
+
 The [caption reader](../tools/museum-jacobson-labels.py) checks the original file digest. It expands an abbreviated genus only when a single tagged binomial matches. It can miss names across line breaks, mix up numbers or overlook an identification in the original book. Compare its proposals against the scan. Record confirmed numbers and exact names in [jacobson-captions.tsv](../tools/jacobson-captions.tsv). The importer checks them against the sheet metadata, Catalogue of Life and Eon’s tree. Use a separate review folder for drafts.
 
 ```sh

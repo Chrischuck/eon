@@ -951,6 +951,12 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(bis.latin,reviewedInsect(sut).printed)
  assert.throws(()=>checkCommonsProof({...sut,slug:bis.slug}))
  const jacFirst=animalPrints.get(141928),jacLast=animalPrints.get(148783)
+ // A historical identification on one sheet conflicts with the modern
+ // species of the same name. Keep the other reviewed figures available.
+ const held='4359132-jacobson-37-2'
+ assert.ok(![...animalPrints.values()].some(row=>row.slug===held))
+ assert.throws(()=>reviewedInsect({id:2917887,slug:held,latin:'Buprestis aurulenta'}),/Unverified insect/)
+ assert.equal(animalPrints.get(3918216).slug,'4359132-jacobson-37-19')
  assert.equal(jacFirst.slug,'4359080-jacobson-4-1')
  assert.equal(jacLast.slug,'4359080-jacobson-4-32')
  assert.equal(reviewedInsect(jacFirst).printed,'Carabus brandti')
