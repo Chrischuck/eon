@@ -17,6 +17,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
+import {birdReviews,birdDigest,birdCandidates,clearBirdOpenings,regionKey} from './museum-bird-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
@@ -262,10 +263,26 @@ async function exerciseReview(file){
  assert.deepEqual(p,before)
  assert.throws(()=>suspectedOpenings(p,{...raw,channels:3}),/RGBA/)
  const gap=regions.find(region=>region.x0<60)
+ // Bird approvals are tied to the species, full raster and exact island.
+ const key=regionKey(gap),line=['55',birdDigest(p),key].join('\t')
+ const review=birdReviews(line).get(55)
+ const trial=Buffer.from(p)
+ assert.equal(birdCandidates(p,raw).length,2)
+ assert.equal(clearBirdOpenings(trial,raw),0)
+ assert.throws(()=>birdReviews(line+'\n'+line),/unique/)
+ assert.throws(()=>birdReviews(line+'\t'+key),/duplicate/)
+ assert.throws(()=>birdReviews(line+'\t0,0,536,19,812'),/Invalid opening/)
+ assert.throws(()=>clearBirdOpenings(trial,raw,{...review,regions:['0,0,2,2,9']}),/Missing reviewed/)
+ const modified=Buffer.from(trial)
+ modified[7]=255
+ assert.throws(()=>clearBirdOpenings(modified,raw,review),/changed since review/)
+ assert.deepEqual(trial,before)
+ assert.equal(clearBirdOpenings(trial,raw,review),gap.area)
  assert.equal(clearOpenings(p,raw,[]),0)
  assert.throws(()=>clearOpenings(p,raw,[gap,gap]),/Invalid opening/)
  assert.deepEqual(p,before)
  assert.equal(clearOpenings(p,raw,[gap]),gap.area)
+ assert.deepEqual(trial,p)
  assert.equal(p[(52*w+38)*4+3],0)
  for(let y=0;y<h;y++){
   const start=(y*w+67)*4,end=(y*w+w)*4
@@ -441,6 +458,12 @@ for(const [key,loops] of openings){
  assert.throws(()=>traceSpecimen(px,w,h,[[0,1],[1,0],[-1,.5]]),/Invalid contour/)
 }
 
+{
+ const birds=albumIndex('bird'),reviews=birdReviews()
+ for(const id of reviews.keys())assert.ok(birds.has(id),'Stale bird review '+id)
+ assert.equal(reviews.get(681203).regions.length,4,'Parotia head wires and toes')
+ for(const id of [37039,681200,288094])assert.ok(!reviews.has(id),'Preserve plumage '+id)
+}
 // Remove the outer white sticker rim without cutting out white plumage.
 {
  const w=535,h=260,sticker=Buffer.alloc(w*h*4)

@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {checkPlateMask} from './museum-matte.mjs'
 import {suspectedOpenings} from './museum-openings.mjs'
+import {birdCandidates,regionKey} from './museum-bird-openings.mjs'
 import {sheets,gridSize} from './museum-sheets.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
@@ -134,6 +135,14 @@ for(const name of ['adenovirus','coronavirus']){
  await worker.onmessage({data:name})
  assert.equal(response.hits.length,0,'Viral match in cellular search for '+name)
 }
+// Large, flat white patches are rare after fitting and encoding a bird.
+// Keep the reviewed tail streamers, wing bars and crest. Check new patches
+// on the actual Pages WebPs even when the source checkout is unavailable.
+const birdWhites=new Set([
+ '107201,122,185,292,216,719','46513,255,212,300,282,372',
+ '768640,219,191,238,205,125','83301,89,42,105,59,125',
+ '681200,256,183,271,216,140','2744960,223,200,239,207,67'
+])
 const signatures=[],marine=[]
 const cards=Object.entries(registry).map(([key,p])=>[key,p,shard(p[1])]).sort((a,b)=>a[2]-b[2])
 // This worker has a single WASM memory and one current search table.
@@ -160,6 +169,12 @@ async function checkPainting([key,[tile,latin,,, ,source]]){
  }else if(extra)assert.deepEqual(bytes,Buffer.from(paintings[key],'base64'))
  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
  checkPlateMask(data,info,latin)
+ if(source?.[0]==='bird'){
+  for(const region of birdCandidates(data,info))if(region.pure>=25){
+   const key=id+','+regionKey(region)
+   assert.ok(birdWhites.delete(key),'Review sticker residue on '+latin+' at '+key+' with tools/museum-bird-review.mjs')
+  }
+ }
  if(source?.[0]==='sea'){
   assert.ok(info.width===576&&info.height===576,'Small marine export for '+latin)
   marine.push(printSignature(data,info,latin))
@@ -173,6 +188,7 @@ async function checkPaintings(){
  for(let i=0;i<cards.length;i+=batch)await Promise.all(cards.slice(i,i+batch).map(checkPainting))
 }
 await Promise.all([checkSelections(),checkPaintings()])
+assert.equal(birdWhites.size,0,'Check lost white plumage on '+[...birdWhites].join(' / '))
 // Pale, round bivalves can have nearly identical silhouettes. Use a
 // tighter threshold here than for differently cleaned scans of one print.
 checkPrintReuse(marine,.025)

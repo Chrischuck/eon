@@ -160,11 +160,23 @@ This NCBI join checks for a single documented synonym, compatible epithets and t
 
 Every plate shares the same dark background in the gallery and the timeline. For scans, [the importer](../tools/museum-matte.mjs) estimates the paper color across the page, removes binding shadows and scale bars, and selects the main connected figure. It retains light details inside the subject, adjusts contrast and centers the artwork with a transparent margin. The original scan stays in the build cache. The library or Commons credit opens the unaltered source.
 
-For Bird Album, the importer measures distance from the outer edge of the original sticker and follows connected white ink into small gaps. Interior whites keep their opacity. It trims empty margins on the birds and the Arcadia Science illustrations before fitting each subject to a 320-pixel square. A few transparent exports can still carry the faint outline of a drawing canvas. The Arcadia importer removes an outline only when it covers all four edges and a clear gap separates it from the specimen. The release check inspects the translucent margin of every plate, including after WebP compression. Changes to the source dimensions require a new review.
+For Bird Album, the importer measures distance from the outer edge of the original sticker and follows connected white ink into small gaps. The importer leaves enclosed whites alone unless a reviewer has identified a specific gap between toes, feathers or other parts of the drawing. It trims empty margins on the birds and the Arcadia Science illustrations before fitting each subject to a 320-pixel square. A few transparent exports can still carry the faint outline of a drawing canvas. The Arcadia importer removes an outline only when it covers all four edges and a clear gap separates it from the specimen. The release check inspects the translucent margin of every plate, including after WebP compression. Changes to the source dimensions require a new review.
 
 For Sea Album, use a fresh cache for the 900-pixel exports. The importer fits each silhouette inside a 576-pixel square. Soft lighting follows the contour of the existing illustration, with the same light direction as the Eon paintings. It leaves the opacity of the fitted figure unchanged, including translucent fins. This is a display effect. It supplies no additional information about anatomy. The lighting is computed once during import, so phones and laptops load ordinary transparent WebP files.
 
 Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Use `--refresh` with the species IDs to replace individual cutouts, or rebuild the affected collection without `--extend`. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
+
+### Check enclosed gaps in Bird Album
+
+The [bird review tool](../tools/museum-bird-review.mjs) works on the pinned local checkout. It shows each proposed change at the right of the original detail on the same dark ground as the museum. Omit the IDs to check all of Bird Album.
+
+```sh
+node tools/museum-bird-review.mjs sources/studio/huashu sources/studio/bird-details 681203 37039
+```
+
+Check the whole bird alongside the enlarged details. The western parotia has thin head wires with open spaces between them. The white bars on a loon's back are plumage. Keep natural markings and any uncertain areas intact.
+
+Each row of `draft.tsv` contains the taxon ID, a SHA-256 digest of the resized RGBA pixels after outer border removal, and one tab-separated field per candidate. The five numbers in each field give the left, top, right and bottom pixel coordinates and the number of pixels in the region. Match the field to the caption under its pair. Keep only approved fields, remove rows with no approvals, and merge by increasing taxon ID into [the review table](../tools/bird-openings.tsv). The draft never edits the album. The importer checks the digest and each region before changing opacity. Rebuild Bird Album without `--extend` for edits to existing plates, then repeat with `--check`.
 
 ### Find small pieces of paper
 

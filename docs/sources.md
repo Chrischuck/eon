@@ -43,7 +43,7 @@ Two fossil stops use the same reconstructed locations and age intervals as the b
 
 ## Museum illustration credits
 
-Eon matches each imported image to a species in its local [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) snapshot. Each collection manifest records the taxon ID, scientific name, display name, source page identifier and SHA-256 of the shipped WebP. Eon prepares transparent WebP cutouts with a common margin. The [image preparation code](../tools/museum-matte.mjs) isolates illustrations from scanned paper and removes the white sticker outlines on the birds. Attribution and license links travel with the web and offline editions. Open a painting in Evolution Studio for its individual credit.
+Eon matches each imported image to a species in its local [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) snapshot. Each collection manifest records the taxon ID, scientific name, display name, source page identifier and SHA-256 of the shipped WebP. Eon prepares transparent WebP cutouts with a common margin. The [image preparation code](../tools/museum-matte.mjs) isolates illustrations from scanned paper and removes the white sticker outlines on the birds. The [bird review table](../tools/bird-openings.tsv) records individually approved gaps within those outlines, including the spaces between toes and feathers. Attribution and license links travel with the web and offline editions. Open a painting in Evolution Studio for its individual credit.
 
 | Source | Artwork and names |
 | --- | --- |

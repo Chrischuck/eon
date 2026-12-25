@@ -15,6 +15,7 @@ import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {printSize} from './museum-regions.mjs'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {readPaintings} from './museum-art.mjs'
+import {birdReviews,clearBirdOpenings} from './museum-bird-openings.mjs'
 
 const [, ,album,dir,mode,...taxa]=process.argv
 const refresh=mode==='--refresh'
@@ -25,6 +26,11 @@ assert.ok(refresh?onPaper(album)&&taxa.length>0&&requested.size===taxa.length&&t
  'Specify one or more unique species IDs with --refresh for a print collection')
 const {rows,reasons,skipped}=matches(album,dir)
 const previous=albumIndex(album)
+const openings=album==='bird'?birdReviews():null
+if(openings){
+ const eligible=new Set(rows.map(r=>r.id))
+ for(const id of openings.keys())assert.ok(eligible.has(id),'Review orphaned bird opening '+id)
+}
 if(refresh)for(const id of requested)assert.ok(previous.has(id),'Not in this collection '+id)
 const selected=rows.filter(r=>(refresh?requested.has(r.id):mode!=='--extend'||!previous.has(r.id))&&
  (album!=='walcott'||reviewedWalcott(r))&&fs.existsSync(path.join(dir,r.file)))
@@ -141,7 +147,10 @@ async function encode(row){
   const occupancy=visible/size
   assert.ok(occupancy>.005&&occupancy<(album==='sea'?0.96:0.78),'Empty or opaque artwork')
  }
- if(album==='bird')removeSticker(data,info.width,info.height)
+ if(album==='bird'){
+  removeSticker(data,info.width,info.height)
+  clearBirdOpenings(data,info,openings.get(row.id))
+ }
  if(album==='arcadia')trimExportFrame(data,info.width,info.height)
  const subject=paper?cutPrint(data,info.width,info.height,album,row).image:
   album==='sea'?await marineSpecimen(data,info.width,info.height):fitSpecimen(data,info.width,info.height)
