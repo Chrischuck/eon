@@ -31,9 +31,9 @@
     "basin": 9088,
     "catalogue": 11547,
     "gard": 9275,
-    "grid": 113701,
+    "grid": 113700,
     "ocean": 3313,
-    "study": 80,
+    "study": 83,
     "voucher": 10
   },
   "comparisons": {
@@ -45,13 +45,13 @@
     "catalogue/ocean": 135,
     "gard/archive": 330,
     "gard/catalogue": 5319,
-    "grid/catalogue": 69432,
+    "grid/catalogue": 69431,
     "grid/inventory": 675,
     "ocean/catalogue": 2,
     "ocean/inventory": 5,
-    "study/archive": 19,
-    "study/catalogue": 2,
-    "study/grid": 32,
+    "study/archive": 20,
+    "study/catalogue": 3,
+    "study/grid": 34,
     "study/ocean": 10
   },
   "counts": {
@@ -67,12 +67,12 @@
   "directSources": {
     "ants": 3362,
     "aquatic": 6683,
-    "archive": 847035,
+    "archive": 847034,
     "basin": 10453,
     "catalogue": 29843,
     "checklist": 83,
     "gard": 10390,
-    "grid": 332732,
+    "grid": 332730,
     "inventory": 188,
     "ioc": 1889,
     "kew": 316143,
@@ -80,7 +80,7 @@
     "mdd": 6069,
     "museum": 3681,
     "ocean": 24178,
-    "study": 145,
+    "study": 148,
     "vert": 22,
     "voucher": 126
   },
@@ -135,7 +135,8 @@
     "study/aquatic/ocean": 7,
     "study/basin/archive": 1,
     "study/basin/grid": 11,
-    "study/gard/archive": 5
+    "study/gard/archive": 5,
+    "study/grid/catalogue": 1
   },
   "typeCountries": {
     "holotype": 7164,

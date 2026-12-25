@@ -131,12 +131,18 @@ def modern_studies(records):
 def restore_studies(records, studies, additional):
     # Keep this evidence separate until outlines and waters are resolved.
     # Comparisons are flat, so the visitor can switch directly to any view.
+    checklists = {}
     for tid, study in studies.items():
         earlier = records.get(tid)
-        additional.pop(tid, None)
+        other = additional.pop(tid, None)
+        # An occurrence grid can already have a checklist. Keep that
+        # comparison available when the study goes in front of both.
+        if other and other.startswith(b'["catalogue"') and earlier and earlier.startswith((b'["grid"', b'["archive"')):
+            checklists[tid] = other
         if earlier and earlier.startswith((b'["grid"', b'["archive"', b'["catalogue"', b'["ocean"')):
             additional[tid] = earlier
         records[tid] = study
+    return checklists
 
 
 def gridded(folder, records, areas, preview):
@@ -392,7 +398,7 @@ def aquatic_maps(folder, records, areas, preview):
     return used, dict(counts), dict(names)
 
 
-def comparison_layers(records, additional):
+def comparison_layers(records, additional, study_checklists):
     """Keep up to three views on an entry, with one owner per source."""
     widths = {'archive': 2, 'grid': 3, 'catalogue': 3, 'ocean': 3,
               'study': 6, 'gard': 4, 'basin': 4}
@@ -413,6 +419,12 @@ def comparison_layers(records, additional):
             assert len(row) == width
         records[tid] = records[tid][:-1] + b',' + other + b']'
         counts[f'{kind}/{second}'] += 1
+        # A basin, outline or native waters view takes the third slot
+        # when present. Otherwise keep the previously available checklist.
+        if tid in study_checklists and len(row) == width:
+            assert kind == 'study' and second in ('grid', 'archive')
+            records[tid] = records[tid][:-1] + b',' + study_checklists[tid] + b']'
+            counts['study/catalogue'] += 1
     print('Comparison layers', dict(counts), flush=True)
     return dict(counts)
 
@@ -708,7 +720,7 @@ def main():
     archive_records(args.folder, records, areas, args.preview)
     additional = {}
     credits, synonyms = catalogues(args.folder, records, areas, args.preview, additional)
-    restore_studies(records, studies, additional)
+    study_checklists = restore_studies(records, studies, additional)
     distribution_maps(args.folder, records, areas, args.preview)
     offshore, native, names = aquatic_maps(args.folder, records, areas, args.preview)
     for tid, listings in inventories(args.folder, records, areas, credits, args.preview).items():
@@ -720,7 +732,7 @@ def main():
     linked = checklist_synonyms(synonyms, records, additional)
     marine = marine_supplement(args.folder, records, areas, credits, args.preview)
     classifications = classified_records(records, areas, credits)
-    comparisons = comparison_layers(records, additional)
+    comparisons = comparison_layers(records, additional, study_checklists)
     type_countries = type_layers(args.folder, records, credits, args.preview)
     reference_links(records, areas)
     # WCVP flags a local loss, not necessarily global extinction. These

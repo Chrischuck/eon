@@ -3112,5 +3112,42 @@
       [-64.5,-4.2,"Amazonas · C. t. iaeris",0],
       [-55.9,-12.7,"Mato Grosso · C. t. pansa",0]
     ]
+  },
+  {
+    "id": 166518, "latin": "Potamonautes clarus",
+    "place": "Northern Drakensberg, South Africa",
+    "description": "The original description draws on crabs collected from two mountain streams in January 1997. The specimens used to name the species came from a tributary of the Mnjaneni River near Oliviershoek Pass.",
+    "sources": [
+      ["Gouws and colleagues · Drakensberg river crabs, material examined","https://doi.org/10.1163/20021975-99990096"]
+    ],
+    "sites": [
+      [29.06,-28.57,"Mnjaneni tributary, Oliviershoek Pass · January 1997",0],
+      [28.94,-28.69,"Mahai stream, Royal Natal National Park · January 1997",0]
+    ]
+  },
+  {
+    "id": 172747, "latin": "Aegla papudo",
+    "place": "El Melón range, central Chile",
+    "description": "Researchers counted 62 individuals in Los Coiles and 24 in El Gallo. The counts come from different stretches of stream in different years. They cannot establish a population trend. Chile’s assessment includes other river basins.",
+    "sources": [
+      ["Chávez-Villavicencio and colleagues · Two stream surveys","https://doi.org/10.15446/caldasia.v44n3.94138"],
+      ["Chile’s Ministry of the Environment · Distribution by river basin, table 3","https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2023/01/Aegla_papudo_18RCE_FINAL.pdf#page=5"]
+    ],
+    "sites": [
+      [-71.15,-32.63,"Los Coiles · 62 counted in April 2018",0],
+      [-71.12,-32.63,"El Gallo · 24 counted in February 2019",0]
+    ]
+  },
+  {
+    "id": 303080, "latin": "Oziotelphusa hippocastanum",
+    "place": "Dry zone of Sri Lanka",
+    "description": "The species occurs in Sri Lanka’s dry lowlands. A museum specimen collected in Trincomalee in 1887 anchors the name. A later survey recorded crabs near Nochchiyagama in 2000.",
+    "sources": [
+      ["Bahir and Yeo · Sri Lankan rice-field crabs, specimens examined","https://decapoda.nhm.org/pdfs/31171/31171.pdf#page=3"]
+    ],
+    "sites": [
+      [80.22,8.27,"Nochchiyagama · November 2000",0],
+      [81.22,8.58,"Trincomalee · 1887",0]
+    ]
   }
 ]
