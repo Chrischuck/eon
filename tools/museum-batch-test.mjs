@@ -815,6 +815,22 @@ assert.throws(()=>checkCommonsProof({...sapphire,slug:'42707759-hawaii-39756'}))
 assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-42601'}))
 assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
  'Review the Hawaiian identification before using this name')
+// The upper fish on plate 122 is B. Other figures share the sheet's tags.
+{
+ const sleeper=animalPrints.get(86228),wrasse=animalPrints.get(241295)
+ checkCommonsProof(sleeper)
+ assert.equal(sleeper.slug,'11733068-godeffroy-122b')
+ assert.deepEqual(reviewedFish(sleeper).box,{left:222,top:40,width:875,height:447})
+ assert.equal(reviewedFish(sleeper).printed,'Eleotris godeffroyi')
+ assert.equal(reviewedFish(sleeper).old,'59832')
+ assert.throws(()=>checkCommonsProof({...sleeper,slug:'11733068-godeffroy-122a'}))
+ assert.throws(()=>checkCommonsProof({...sleeper,id:1129554,latin:'Amphiprion ephippium'}))
+ assert.throws(()=>checkCommonsProof({...sleeper,proof:wrasse.proof}))
+ checkCommonsProof(wrasse)
+ assert.equal(reviewedFish(wrasse).old,'-')
+ assert.equal(wrasse.slug,'11921568-godeffroy-marginatus')
+ assert.throws(()=>checkCommonsProof({...wrasse,slug:'11921568-godeffroy-geoffroy'}))
+}
 // Reject partial and ambiguous butterfly figures before human review.
 {
  const size={width:20,height:14,channels:4}

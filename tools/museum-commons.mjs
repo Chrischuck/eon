@@ -78,7 +78,7 @@ export function commonsFigureKey(slug){
  return /-(shells|reitter|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -237,17 +237,29 @@ for(const line of fs.readFileSync(new URL('./fishes-reviewed.tsv',import.meta.ur
  assert.ok(+width<=4096&&+height<=4096&&+w>=240&&+h>=110&&+x+ +w<=+width&&+y+ +h<=+height)
  if(printed===latin)assert.equal(old,'-')
  else assert.match(old,/^[1-9]\d{0,7}$/)
- assert.ok(/^(porto|hawaii|samoa)-/.test(book)&&rights==='PD-UWASH-FMIB')
  assert.equal(basis,printed===latin?'both':'synonym')
- assert.ok(title.startsWith('FMIB '+book.split('-')[1]+' '+printed+' ')&&title.endsWith('.jpeg'))
- assert.deepEqual([x,y,w,h],['0','0',width,height])
+ const locator=book.split('-')[1]
+ if(book.startsWith('godeffroy-')){
+  if(/^\d/.test(locator)){
+   const sheet=/^JournalMuseumGodo?effroyHeft[IVX]+FischederSudseeHeft[IVX0-9]+Taf(\d+)\.jpg$/.exec(title)
+   assert.ok(sheet&&sheet[1]===locator.replace(/[a-d]$/,'')&&['PD Old','PD-old-70-expired'].includes(rights))
+  }else{
+   assert.ok(rights==='PD-scan (PD-old-70)'&&printed===latin&&locator===latin.split(' ')[1])
+   assert.ok(title===latin+'.jpg'||title===latin+'1.jpg')
+   assert.deepEqual([x,y,w,h],['0','0',width,height])
+  }
+ }else{
+  assert.ok(/^(porto|hawaii|samoa)-/.test(book)&&rights==='PD-UWASH-FMIB')
+  assert.ok(title.startsWith('FMIB '+locator+' '+printed+' ')&&title.endsWith('.jpeg'))
+  assert.deepEqual([x,y,w,h],['0','0',width,height])
+ }
  const proof=[latin,title,family,basis,key,'-',rights,original]
  const box={left:+x,top:+y,width:+w,height:+h}
  fishScans.set(slug,{id:+id,proof,printed,old,width:+width,height:+height,box})
  fishIDs.add(id)
 }
 export function reviewedFish(row){
- if(!/-(porto|hawaii|samoa)-/.test(row.slug))return null
+ if(!/-(porto|hawaii|samoa|godeffroy)-/.test(row.slug))return null
  const scan=fishScans.get(row.slug)
  assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified fish '+row.slug)
  assert.deepEqual(row.proof,scan.proof,'Changed fish print '+row.slug)

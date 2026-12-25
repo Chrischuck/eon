@@ -31,6 +31,63 @@ AQUATIC = runpy.run_path(str(HERE / 'map-aquatic.py'))
 NAME = re.compile(r'[A-Z][a-z]+ [a-z][a-z-]+')
 
 
+# Transcribed from the numbered plates in the Journal des Museum Godeffroy.
+# A sheet can label several unrelated fishes. Do not infer the name from
+# the order of the figures or the order of the scientific names in Commons.
+SOUTH_SEAS = 'Fische der Südsee (Journal des Museum Godeffroy)'
+ISLANDS = ('016', '090', '184', '242', '258', '296', '316', '520', '540',
+           '548', '570', '583', '584', '585', '598', '612', '776', '798',
+           '840B', '876', '882')
+SHEETS = {
+    11724931: ('85', 'Caranx ascensionis', 'Caranx lugubris'),
+    11724951: ('88', 'Caranx ferdau', 'Ferdauia ferdau'),
+    11727869: ('120b', 'Mugil axillaris', 'Moolgarda seheli'),
+    11733068: ('122b', 'Eleotris godeffroyi', 'Calumia godeffroyi'),
+    11735998: ('161', 'Pseudoscarus brevifilis', 'Scarus altipinnis'),
+}
+
+
+def pacific(cache, fetch):
+    """Check complete sheets and individually catalogued details separately."""
+    for page in LIBRARY['pages'](cache, SOUTH_SEAS, fetch):
+        if 'imageinfo' not in page:
+            continue
+        image, = page['imageinfo']
+
+        def field(key):
+            return LIBRARY['label'](image['extmetadata'].get(key, {}).get('value', ''))
+
+        title = page['title'].removeprefix('File:')
+        url = image['url'].split('?')[0]
+        groups = set(field('Categories').split('|'))
+        if (field('License') != 'pd' or field('LicenseShortName') != 'Public domain'
+                or field('Copyrighted') != 'False' or field('Restrictions')
+                or {SOUTH_SEAS, 'CC-PD-Mark'} - groups
+                or image['mime'] != 'image/jpeg' or image['size'] > 1000000
+                or not url.startswith('https://upload.wikimedia.org/wikipedia/commons/')
+                or not 400 <= image['width'] <= 4096 or not 200 <= image['height'] <= 4096):
+            continue
+        if page['pageid'] in SHEETS:
+            locator, printed, name = SHEETS[page['pageid']]
+            match = re.fullmatch(r'JournalMuseumGodo?effroyHeft[IVX]+FischederSudseeHeft[IVX0-9]+Taf(\d+)\.jpg', title)
+            rights = 'PD-old-70-expired' if 'PD-old-70-expired' in groups else 'PD Old'
+            if (not match or match[1] != locator.rstrip('abcd') or rights not in groups
+                    or not re.search(r'Museum Godo?effroy|biodiversitylibrary\.org', field('Credit'))):
+                continue
+        else:
+            name = printed = field('ImageDescription')
+            rights = 'PD-scan (PD-old-70)'
+            if (not NAME.fullmatch(name) or title not in (name + '.jpg', name + '1.jpg')
+                    or {rights, 'Author died more than 70 years ago public domain images'} - groups
+                    or 'biodiversitylibrary.org' not in field('Credit')):
+                continue
+            locator = name.split()[1]
+        if name in groups or name + ' illustrations' in groups:
+            yield dict(page=page['pageid'], book='godeffroy-' + locator, latin=name, printed=printed,
+                       title=title, rights=rights, original=image['sha1'], url=url,
+                       kind='jpg', width=image['width'], height=image['height'])
+
+
 def scans(cache, fetch, book):
     category, prefix, credit, authors, _ = COLLECTIONS[book]
     for page in LIBRARY['pages'](cache, category, fetch):
@@ -91,7 +148,7 @@ def local_fishes(folder):
     path = folder / 'country.parquet'
     if hashlib.sha256(path.read_bytes()).hexdigest() != AQUATIC['HASHES']['fish/country.parquet']:
         raise ValueError('Unexpected FishBase country table')
-    regions = sorted({code for *_, codes in COLLECTIONS.values() for code in codes})
+    regions = sorted(set(ISLANDS) | {code for *_, codes in COLLECTIONS.values() for code in codes})
     cols = ['SpecCode', 'C_Code', 'Status', 'CurrentPresence']
     data = pq.read_table(path, columns=cols, filters=[('C_Code', 'in', regions)])
     return AQUATIC['references'](data.to_pylist())
@@ -110,7 +167,8 @@ def candidates(records, folder, fetch):
         if len(fish[name]) != 1 or len(index[1, name]) != 1:
             continue
         family, key, common = fish[name][0]
-        codes = COLLECTIONS[row['book'].split('-')[0]][-1]
+        book = row['book'].split('-')[0]
+        codes = ISLANDS if book == 'godeffroy' else COLLECTIONS[book][-1]
         if not any((int(key), code) in native for code in codes):
             continue
         tid, = index[1, name]
@@ -144,6 +202,7 @@ def line(item, box):
 
 def prepare(cache, output, fish, fetch, review):
     records = [item for book in COLLECTIONS for item in scans(cache, fetch, book)]
+    records.extend(pacific(cache, fetch))
     if review:
         published = {int(s.split('\t')[0]) for f in [
             *Path('assets/museum/albums').glob('*/manifest.tsv'), Path('assets/museum/plates.tsv')]

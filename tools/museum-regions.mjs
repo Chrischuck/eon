@@ -305,11 +305,12 @@ export function printSize(slug){
  if(slug.includes('-gould-')||slug.includes('-bresadola-')||/-(reitter|seitz)-/.test(slug))return 1280
  if(slug.startsWith('1970.355.'))return 800
  if(/-(shells|insects)-/.test(slug)||atNativeSize.has(slug)||/-(amsterdam|bleeker|wings)$/.test(slug))return 2048
- return /-(kawahara|cooke|clarke|(?:porto|hawaii|samoa)-\d+)$/.test(slug)?1280:640
+ return /-(kawahara|cooke|clarke|(?:porto|hawaii|samoa)-\d+|godeffroy-[\da-z]+)$/.test(slug)?1280:640
 }
 
 // Strong dark profiles need no extra contour detection.
 export const inkProfiles=new Set([
+ '11735998-godeffroy-161',
  '79482157-clarke',
  '41716423-kawahara',
  '41717885-kawahara',
@@ -2639,6 +2640,11 @@ focus.set('42792094-porto-38144',[0.014,0.003,0.994,0.905])
 omitMasks.set('42792094-porto-38144',[[[0.65,0.001],[0.78,0.133],[1,0.124],[1,0.001]]])
 
 // Separate individual specimens from the other figures on each sheet.
+// Exclude the library stamp at the trevally's mouth, a second head study
+// above the mullet and the anemonefish fin beneath the tailface sleeper.
+omitMasks.set('11724951-godeffroy-88',[[[0.963,0.3823],[0.963,0.5094],[0.971,0.5302],[0.9759,0.5427],[0.9796,0.5573],[0.9821,0.5698],[0.9846,0.5823],[0.9809,0.5958],[0.9642,0.6208],[0.9469,0.6698],[0.9556,0.7656],[1,0.7656],[1,0.3125]]])
+omitMasks.set('11733068-godeffroy-122b',[[[0,0.8837],[0.2903,0.9128],[0.3303,0.9553],[0.392,0.9284],[0.4309,0.9217],[0.4594,0.9105],[0.496,0.8747],[0.5291,0.8613],[0.5714,0.8412],[0.6171,0.8367],[0.6617,0.8479],[0.7211,0.9306],[0.7749,0.9911],[1,0.9911],[1,1],[0,1]]])
+omitMasks.set('11727869-godeffroy-120b',[[[0.7513,0.0035],[0.775,0.1754],[0.8295,0.2632],[0.9224,0.2491],[0.9962,0.3053],[0.9962,0.0035]]])
 omitMasks.set('42715346-hawaii-42601',[[[0.898,0.062],[0.969,0.069],[0.952,0.188],[0.934,0.211],[0.92,0.225],[0.908,0.234]]])
 
 // Keep the curving leaf clear of the binding, and preserve the pale rose petals and fungal discs.

@@ -326,7 +326,7 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false,review,eng
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
- if(/-(kawahara|clarke|bleeker|(?:porto|hawaii|samoa)-\d+)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
+ if(/-(kawahara|clarke|bleeker|(?:porto|hawaii|samoa)-\d+|godeffroy-[\da-z]+)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
  // Some pale moths have very faint pigment between their wing veins.
  // Close only reviewed outlines, away from open antennae and legs.
  const gap=insectInk.get(slug)?.[2]
@@ -518,7 +518,7 @@ function shellMask(paper,w,h,slug){
 
 export function cutPrint(px,w,h,album,row,review){
  assert.equal(px.length,w*h*4)
- const watercolour=/-(kawahara|clarke|bleeker|(?:porto|hawaii|samoa)-\d+)$/.test(row.slug)
+ const watercolour=/-(kawahara|clarke|bleeker|(?:porto|hawaii|samoa)-\d+|godeffroy-[\da-z]+)$/.test(row.slug)
  const fish=row.slug.endsWith('-bleeker')||row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
  const paper=Buffer.from(px)
  for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
