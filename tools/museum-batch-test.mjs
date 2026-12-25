@@ -1021,6 +1021,36 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.throws(()=>beetleMask(px,w,h),/edge of the crop/)
  assert.throws(()=>beetleMask(Buffer.alloc(w*h*4,255),w,h),/No beetle/)
 }
+// A segmented antenna goes past the first connected component. A guide
+// can select the ink but must not paint in any of the paper in between.
+{
+ const w=180,h=210,px=Buffer.alloc(w*h*4,255),key='3-reitter-1-13-5'
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const body=x>=63&&x<=116&&y>=87&&y<=156
+  const antenna=x===72&&y>=39&&y<87&&y%10<6
+  const other=x===78&&y>=41&&y<=67
+  if(body||antenna||other)px.writeUInt32BE(0x313225ff,(w*y+x)*4)
+ }
+ const crop=(...cuts)=>{
+  beetleSettings.set(key,[31,1,'open',...cuts])
+  return beetleMask(Buffer.from(px),w,h,key)
+ }
+ const guide=['stroke',72/w,90/h,72/w,68/h,72/w,40/h]
+ assert.equal(crop().matte[42*w+72],0)
+ const {matte,t}=crop(guide)
+ assert.equal(t,40)
+ assert.equal(matte[42*w+72],255)
+ assert.equal(matte[48*w+72],0,'No bridge over missing ink')
+ assert.equal(matte[42*w+78],0,'Adjacent ink must stay clear')
+ assert.equal(crop(guide,[.37,62/h,.43,62/h]).matte[62*w+72],0,'Respect an explicit cut')
+ assert.throws(()=>crop(['stroke',.4,.4,.6]),/Invalid stroke/)
+ assert.throws(()=>crop(['stroke',.4,.4,0,.125]),/Invalid stroke/)
+ assert.throws(()=>crop(['stroke',.4,.43,.4,.43]),/stroke length/)
+ assert.throws(()=>crop(['stroke',.4,.25,.4,.44]),/start on the original/)
+ assert.throws(()=>crop(['stroke',.4,.43,.2,.22]),/open paper/)
+ assert.throws(()=>crop(['stroke',.4,.44,.4,.43]),/segmented ink/)
+ beetleSettings.delete(key)
+}
 // A subject and scan must stay paired with the reviewed foreground.
 const columbetta=animalPrints.get(176010)
 assert.equal(columbetta.slug,'61100957-bresadola-2-71-046')

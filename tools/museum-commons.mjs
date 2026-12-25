@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {outlines} from './museum-outlines.mjs'
-import {beetleSettings,wingMark} from './museum-beetles.mjs'
+import {beetleSettings,strokeGuide,wingMark} from './museum-beetles.mjs'
 
 const plantRights=['PD-old-100-expired','PD-old-95-expired','PD-old-90-expired','PD-old-80-expired',
  'PD-old-70-expired','PD-scan (PD-old-auto-expired)','PD-Art (PD-old-auto-expired)','PD Old']
@@ -134,7 +134,10 @@ for(const [collection,records,publishers] of [
   if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
    assert.ok(Array.isArray(cut))
-   if(cut[0]==='wing'){
+   if(cut[0]==='stroke'){
+    assert.ok(!wings)
+    strokeGuide(cut)
+   }else if(cut[0]==='wing'){
     assert.ok(wings)
     wingMark(cut)
    }else if(cut[0]==='antennae'){

@@ -31,6 +31,17 @@ def caption(plate, number, text, tags):
     printed = label[1] + ' ' + label[2].lower()
     if old.startswith(('Panagaeus crux major ', '[Lebia] crux minor ')):
         printed += ' ' + old.split()[2]
+    # Plate 17 shows a magnified adult at 5c. The lettered drawings
+    # 5b and 9b–13b are uncolored outlines. Use the colored dorsal
+    # adults at their printed size for 9–13, without copying a variant.
+    if plate == 17 and (number == 5 or 9 <= number <= 13):
+        if (f'{number}a: adult, size comparison, {number}b: adult, dorsal view)' in current
+                and not UNCERTAIN.search(current)):
+            if number == 5 and name[1] == 'Poecilus versicolor':
+                yield name[1], printed, '5c'
+            elif number >= 9 and name[1].startswith('Pterostichus '):
+                yield name[1], printed, f'{number}a'
+        return
     # On plate 75 the transcription prefixes all the parts with 2.
     # The printed female is labelled 1m. Figure 2 is M. hippocastani.
     if (plate, number, name[1]) == (75, 1, 'Melolontha melolontha'):

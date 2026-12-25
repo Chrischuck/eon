@@ -55,6 +55,52 @@ export function beetleGroups(ink,w,h,level,minimum,gap=1){
 export const beetleSettings=new Map([
 ])
 
+// Some engravings show antennal segments separated by more than one
+// line width of bare paper. A wider flood fill would also pick up the
+// feet of the insect above. Only admit existing ink near a reviewed path.
+export function strokeGuide(guide){
+ const points=guide.slice(1)
+ assert.ok(guide[0]==='stroke'&&points.length>=4&&points.length<=16&&points.length%2===0
+  &&points.every(n=>Number.isFinite(n)&&n>0&&n<1),'Invalid stroke guide')
+ return points
+}
+
+function keepStroke(ink,alpha,w,h,level,group,guide){
+ const side=Math.min(w,h),radius=Math.max(2,Math.round(side*.011))
+ const points=guide.map((n,i)=>Math.floor(n*(i%2?h:w)))
+ const source=Math.max(15,Math.ceil(level*.72))
+ let length=0,found=0,blank=0,added=0
+ for(let k=2;k<points.length;k+=2){
+  const x0=points[k-2],y0=points[k-1],dx=points[k]-x0,dy=points[k+1]-y0
+  const steps=Math.ceil(Math.hypot(dx,dy))
+  assert.ok(steps&&length+steps<=side*.55,'Recheck stroke length')
+  for(let j=k===2?0:1;j<=steps;j++){
+   const x=Math.round(x0+dx*j/steps),y=Math.round(y0+dy*j/steps)
+   assert.ok(x-radius>1&&y-radius>1&&x+radius<w-2&&y+radius<h-2,'Stroke touches crop edge')
+   let supported=false,attached=false
+   for(let v=y-radius;v<=y+radius;v++)for(let u=x-radius;u<=x+radius;u++){
+    if((u-x)**2+(v-y)**2>radius*radius)continue
+    const p=v*w+u
+    if(ink[p]<source)continue
+    supported=true
+    if(alpha[p]===255)attached=true
+    if(alpha[p])continue
+    alpha[p]=192
+    group.left=Math.min(group.left,u)
+    group.right=Math.max(group.right,u)
+    group.top=Math.min(group.top,v)
+    group.bottom=Math.max(group.bottom,v)
+    added++
+   }
+   if(!length)assert.ok(attached,'Stroke must start on the original specimen')
+   length++
+   if(supported){found++;blank=0}
+   else assert.ok(++blank<=4*radius,'Recheck stroke across open paper')
+  }
+ }
+ assert.ok(found>=length*.65&&added,'Recheck segmented ink')
+}
+
 function beetleStencil(px,w,h,slug){
  const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
  const wings=slug?.includes('-seitz-')
@@ -72,9 +118,14 @@ function beetleStencil(px,w,h,slug){
   }
  }
  const highlights=new Set(),gaps=new Set()
- const marks=[]
+ const marks=[],strokes=[]
  let antennae
  for(const guide of cuts){
+  if(guide[0]==='stroke'){
+   assert.ok(!wings&&strokes.length<4,'Invalid beetle stroke')
+   strokes.push(strokeGuide(guide))
+   continue
+  }
   if(guide[0]==='wing'){
    assert.ok(wings,'Expected a butterfly or moth')
    marks.push(wingMark(guide))
@@ -102,12 +153,13 @@ function beetleStencil(px,w,h,slug){
  const groups=beetleGroups(ink,w,h,level,Math.ceil(w*h*.007),gap)
  assert.ok(groups.length,'No beetle or butterfly found')
  const group=groups.sort((a,b)=>b.mass-a.mass)[0]
+ assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center insect')
+ const alpha=new Uint8Array(w*h)
+ for(const p of group.pixels)alpha[p]=255
+ for(const stroke of strokes)keepStroke(ink,alpha,w,h,level,group,stroke)
  const {left:l,right:r,bottom:b,pixels}=group
  let t=group.top
  assert.ok(l>1&&r<w-2&&t>1&&b<h-2,'Ink touches the edge of the crop')
- assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center insect')
- const alpha=new Uint8Array(w*h)
- for(const p of pixels)alpha[p]=255
  if(antennae)t=followAntennae(ink,alpha,w,h,level,group,antennae)
  else if(wings)keepAntennae(ink,alpha,w,h,level,group)
  // A paper-colored spot inside the wing cases is part of the painted
