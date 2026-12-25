@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import {readMapPacks} from './map-packs.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {readPacks} from './museum-albums.mjs'
+import {sheets as sheetNames} from './museum-sheets.mjs'
 const text=p=>{
  const source=fs.readFileSync(p,'utf8')
  return p==='museum.js'?source.replace('const museumLocal={}',()=>'const museumLocal='+JSON.stringify(readPaintings())):source
@@ -9,7 +10,7 @@ const text=p=>{
 const inline=p=>'data:'+(p.endsWith('woff2')?'font/woff2':'image/png')+';base64,'+fs.readFileSync(p).toString('base64')
 const css=text('style.css').replace(/assets\/[a-z]+.woff2/g,p=>inline(p))
 let html=text('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
-const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates','micro-and-icons','wildlife-plates-2','botany-inverts-2'].map(name=>inline('assets/'+name+'.png'))
+const sheets=sheetNames.map(name=>inline('assets/'+name+'.png'))
 // Write each script separately. Do not concatenate the entire portable
 // collection into one enormous JavaScript string or evaluate every image.
 const pending='Eon.html.'+process.pid+'.tmp'

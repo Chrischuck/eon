@@ -13,11 +13,11 @@ import {splitCatalog} from './pages-catalog.mjs'
 import {packMotion,unpackMotion} from './motion-codec.mjs'
 import {packMuseum,unpackMuseum} from './museum-codec.mjs'
 
+import {sheets,gridSize,tileBox} from './museum-sheets.mjs'
 const read=name=>fs.readFileSync(name,'utf8')
 const json=JSON.stringify
 const input=read('index.html')
 const scripts=[...input.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1])
-const sheets=['specimens','amber','forms','branches','hominins','wildlife','lineages','journeys','clades','transitions','botany-fauna','wildlife-extra','mammals-extra','species-accurate','clades-accurate','diversity-plates','micro-and-icons','wildlife-plates-2','botany-inverts-2']
 const fonts=['manrope.woff2','display.woff2','manrope.LICENSE','display.LICENSE']
 const assets=[...fonts,'cloud.png','blue-marble.jpg','core.wasm',...sheets.map(s=>s+'.png')]
 const paintings=readPaintings()
@@ -28,7 +28,7 @@ for(const album of albums){
  if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
 }
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
- 'tools/pages.mjs','tools/motion-codec.mjs','tools/museum-codec.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
+ 'tools/pages.mjs','tools/museum-sheets.mjs','tools/motion-codec.mjs','tools/museum-codec.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
@@ -63,11 +63,10 @@ const areas=unpack(['portrait-geometry.js'],'bodySurfaces').map(([area,points],i
 })
 let tile=0
 for(const [i,sheet] of sheets.entries()){
- const image=sharp('assets/'+sheet+'.png'),n=i<2?2:4
+ const image=sharp('assets/'+sheet+'.png'),n=gridSize(i)
  const {width,height}=await image.metadata()
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const left=Math.round(x*width/n),top=Math.round(y*height/n)
-  await image.clone().extract({left,top,width:Math.round((x+1)*width/n)-left,height:Math.round((y+1)*height/n)-top})
+  await image.clone().extract(tileBox(x,y,n,width,height))
    .webp({quality:90,alphaQuality:100}).toFile(out+'art/'+(tile++)+'.webp')
  }
 }

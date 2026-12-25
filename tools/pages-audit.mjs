@@ -10,6 +10,8 @@ import {albums,albumIndex,sha,onPaper} from './museum-albums.mjs'
 import sharp from 'sharp'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {checkPlateMask} from './museum-matte.mjs'
+import {suspectedOpenings} from './museum-openings.mjs'
+import {sheets,gridSize} from './museum-sheets.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
 const base=read('sw.js').toString().match(/^const base="([^"]+)"/)[1]
@@ -23,6 +25,18 @@ for(const key of ['poles','points','indices']){
  assert.ok(Buffer.from(motion[key].buffer).equals(Buffer.from(rawMotion[key],'base64')),'Motion mismatch in '+key)
 }
 console.log('Verified',motion.poles.length/4,'plate rotations,',motion.points.length/6,'vertices and',motion.indices.length/3,'triangles')
+// Every stage can appear on the timeline, including the early scenes
+// without museum entries. Check the actual delivered cutouts as well as
+// the gallery catalog. Sealed white islands survive exterior flood fills.
+const stageCount=sheets.reduce((n,_,i)=>n+gridSize(i)**2,0)
+for(let tile=0;tile<stageCount;tile++){
+ const {data,info}=await sharp(read(base+'art/'+tile+'.webp')).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ checkPlateMask(data,info,'stage '+tile)
+ const sealed=suspectedOpenings(data,info).find(o=>o.white>=32)
+ assert.ok(!sealed,'Check enclosed white area on tile '+tile+' at '+sealed?.x0+','+sealed?.y0+
+  ' with tools/museum-sheet-review.mjs')
+}
+console.log('Verified transparent backgrounds for',stageCount,'timeline stages')
 const app=read(base+'app.js').toString()
 const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
 assert.ok(read('index.html').toString().includes(unpackMuseum.toString()),'Different browser museum decoder')

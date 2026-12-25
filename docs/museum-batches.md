@@ -181,6 +181,29 @@ Compare the close-up with the source before editing. The tool ranks pale, flat a
 
 The importer also lists new or refreshed candidates in `paperReview` in the collection report under `sources/`. Correct any cutout in the source-specific settings, refresh the affected IDs, then compare the gallery card and zoom view. Keep the proof sheets in `sources/` so they stay out of the app download.
 
+### Check gaps in the original timeline sheets
+
+White can remain between an octopus’s arms or a plant’s branches even when the outer margin is transparent. The [sheet review](../tools/museum-sheet-review.mjs) checks all 280 original tiles. Run it from the project root with the same Node dependencies as the gallery.
+
+```sh
+dir=sources/studio/sheet-review
+node tools/museum-sheet-review.mjs "$dir"
+```
+
+Each pair in `review-*.png` shows the current tile on the left and a proposed cutout on the right. Check the whole animal or plant, including wings, white petals and reflections. Compare the area between the [puffin’s feet](https://chrischuck.github.io/eon/?view=museum&filter=28701) with the white feathers on its chest.
+
+Copy `draft.json` to `approvals.json` in the same folder. The `regions` array gives the left, top, right and bottom pixel coordinates inside the tile, followed by the area in pixels. Put the zero-based indices of confirmed background areas in that tile’s `accept` array. For example, `[0, 2]` clears the first and third regions and leaves the second alone. Leave uncertain areas unselected. Applying a review checks the source pixels and proposed regions before writing any sheets.
+
+```sh
+node tools/museum-sheet-review.mjs "$dir" --apply "$dir/approvals.json"
+node tools/geometry.mjs
+node tools/package.mjs
+node tools/pages.mjs
+node tools/pages-audit.mjs
+```
+
+Commit the changed sheets with `portrait-geometry.js` so the relief follows the cutout. The Pages audit checks the compressed tiles for enclosed patches of flat white. This includes earlier forms that have no gallery entry. All detection and cleanup runs during preparation, with no added work on the visitor’s device.
+
 ## Check Smithsonian watercolors
 
 [Mary Vaux Walcott’s watercolors](https://chrischuck.github.io/eon/?view=museum&filter=Smithsonian) come from the [Smithsonian American Art Museum](https://americanart.si.edu/collections/search/artwork/?id=25879), gift of the artist. Both the catalog entry and the image must carry CC0. The [reader](../tools/museum-walcott.py) checks the accession number, artist, medium, rights and image version in the [Smithsonian Open Access export](https://github.com/Smithsonian/OpenAccess). It accepts one botanical subject whose scientific name is present in both the title and subject index. It rejects mixed studies and hybrids.

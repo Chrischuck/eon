@@ -16,6 +16,7 @@ import {birdEvidence,albumIndex} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
+import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
@@ -244,6 +245,44 @@ async function exerciseReview(file){
  const webp=await sharp(pixels,{raw:info}).webp({quality:88,alphaQuality:94}).toBuffer()
  const decoded=await sharp(webp).ensureAlpha().raw().toBuffer({resolveWithObject:true})
  assert.ok(paleEdge(decoded.data,decoded.info)?.score>=reviewScore)
+}
+
+// Two loops in one painting. Only the selected opening is transparent.
+// The other contains an equally bright natural marking. Even RGB hidden
+// under full transparency and adjacent pale strokes must remain intact.
+{
+ const w=134,h=104,raw={width:w,height:h,channels:4}
+ const p=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const d=Math.min(Math.hypot(x-38,y-52),Math.hypot(x-96,y-52))
+  p.writeUInt32BE(d<17?0xffffffff:d<25?0x56341aff:0xffffff00,(y*w+x)*4)
+ }
+ const before=Buffer.from(p),regions=suspectedOpenings(p,raw)
+ assert.equal(regions.length,2)
+ assert.deepEqual(p,before)
+ assert.throws(()=>suspectedOpenings(p,{...raw,channels:3}),/RGBA/)
+ const gap=regions.find(region=>region.x0<60)
+ assert.equal(clearOpenings(p,raw,[]),0)
+ assert.throws(()=>clearOpenings(p,raw,[gap,gap]),/Invalid opening/)
+ assert.deepEqual(p,before)
+ assert.equal(clearOpenings(p,raw,[gap]),gap.area)
+ assert.equal(p[(52*w+38)*4+3],0)
+ for(let y=0;y<h;y++){
+  const start=(y*w+67)*4,end=(y*w+w)*4
+  assert.deepEqual(p.subarray(start,end),before.subarray(start,end))
+ }
+ const webp=await sharp(p,{raw}).webp({quality:90,alphaQuality:100}).toBuffer()
+ const {data,info}=await sharp(webp).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ const remaining=suspectedOpenings(data,info).filter(o=>o.white>=32)
+ assert.equal(remaining.length,1)
+ assert.ok(remaining[0].x0>67)
+ assert.equal(data[(52*w+38)*4+3],0)
+ // White touching the free edge of a petal is not an enclosed region.
+ const petal=Buffer.from(p)
+ for(let y=0;y<h;y++)for(let x=67;x<w;x++){
+  if(Math.hypot(x-96,y-52)<25)petal.writeUInt32BE(0xffffffff,(y*w+x)*4)
+ }
+ assert.equal(suspectedOpenings(petal,raw).length,0)
 }
 
 // A white subject is valid. A white rectangular sheet, even on transparent
