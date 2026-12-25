@@ -137,7 +137,10 @@ function engravingInfo(credit){
  }
  if(credit[0]==='commons'){
   const [id,key,v,figure]=credit[1].split('-')
-  const name=key==='insects'?'John Curtis · Vol. '+v+', plate '+figure:
+  // The Lonchoptera scan is numbered 761 in the upper right. Its
+  // archive filename says 161 and its catalogue caption says 768.
+  const folio=id==='14786734'?'761':figure
+  const name=key==='insects'?'John Curtis · Vol. '+v+', plate '+folio:
    key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
    printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:'')
   return {name,url:'https://commons.wikimedia.org/?curid='+id}

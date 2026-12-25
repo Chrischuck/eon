@@ -56,6 +56,10 @@ export function findFold(px,w,h,vertical=false){
 }
 
 const folds=new Map([
+ ['12119727-curtis-138',[1280,976,804,818,4,'vertical']], // Brachychiton acerifolius
+ ['12122136-curtis-138',[1280,986,777,762,4,'vertical']], // Chamaedorea glaucifolia
+ ['12163786-curtis-137',[1280,1013,790,799,4,'vertical']], // Clusia grandiflora
+ ['3804521-curtis-139',[1280,988,771,755,4,'vertical']], // Stanhopea jenischiana
  ['9594337-curtis-143',[1280,994,392,388,4,'vertical']], // Megacarpaea polyandra
  ['9626221-curtis-144',[1280,982,481,485,4,'vertical']], // Rhododendron orbiculare
  ['9658734-curtis-145',[1280,996,454,449,4,'vertical']], // Baikiaea insignis

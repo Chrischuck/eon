@@ -342,6 +342,8 @@ The [Amsterdam reader](../tools/museum-wings.py) uses [mounted butterflies and m
 
 Each [review](../tools/wings-reviewed.tsv) records the local taxon, page slug, accepted name, catalogue key, original SHA-1, sheet heading, identification method, epithet, JPEG SHA-256 and crop in pixels. Use `caption` when the metadata names the species and `inscription` when you verified its handwritten or printed label on the mount. Document any change of spelling in [the source notes](sources.md). Preserve white markings separately from clear areas between veins.
 
+Compare suspect attributions against the [Curtis name index](https://www.delta-intkey.com/britin/dip/curtisid.htm), current checklists and the number printed on the sheet. Keep disputed identifications out of the exact-species collection pending review. The [*Lonchoptera lutea* scan](https://commons.wikimedia.org/?curid=14786734) shows 761 at the top right, which agrees with the index. Its filename ends with 161 and the file description gives 768. Eon preserves the archive identifier in the ledger and shows plate 761 in the gallery.
+
 The [UKMoths systematic list](https://www.ukmoths.org.uk/systematic-list/) supplies English names for many of the moths in these plates. To refresh them, save the list locally and run the command below. Review the changes to [moth-names.tsv](../assets/museum/moth-names.tsv) before rebuilding the museum index. The importer requires a single English name, an exact binomial and a matching species link. The index checks the species ID and lineage again. A name in a field guide gives no evidence of a living population.
 
 ```sh

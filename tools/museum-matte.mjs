@@ -738,6 +738,12 @@ function featherInk(paper,matte,score,w,h,l,r,t,b){
 // in an outline to bridge and the bounds for restoring pale interiors.
 const isInsectPrint=slug=>slug.includes('-insects-')||slug.endsWith('-wings')
 const insectInk=new Map([
+ ['10853025-insects-4-238',[1.25,1,2,[0.088,0.397,0.891,0.791]]],
+ ['10854326-insects-4-202',[1.19,1,2,[0.131,0.172,0.915,0.89]]],
+ ['11379957-insects-5-217',[0.97,20,1,[0.116,0.125,0.967,0.805]]],
+ ['11379849-insects-5-92',[1.33,3,4,[0.12,0.177,0.905,0.892]]],
+ ['14782592-insects-8-5',[1.18,0,3,[0.058,0.301,0.935,0.524]]],
+ ['14786323-insects-8-573',[1.34,2,2,[0.32,0.224,0.741,0.648]]],
  ['56369837-wings',[1.13,0,2,[0.15,0.24,0.9,0.78]]],
  ['56370556-wings',[1.65,0]],
  ['56370616-wings',[2.15,0,5,[0.08,0.31,0.93,0.82]]],
