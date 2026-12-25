@@ -394,13 +394,24 @@ After preparing the Commons metadata and Kew archive described below, use a sepa
 python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --fetch --review
 ```
 
-This produces `magazine-candidates.json`. It leaves the published list and image cache alone. Compare a candidate with the original sheet, confirm the identification, and inspect the specimen at high magnification on navy. Check the space between stems, the inside of pale flowers and the tips of leaves. Preserve white tissue. Remove paper, lettering, page edges and detached pencil diagrams. Record any necessary outlines in [museum-regions.mjs](../tools/museum-regions.mjs). Leave uncertain identifications and incomplete cutouts out of the ledger.
+This writes `magazine-candidates.json` without changing published records. To cache candidate images and make a local comparison, run
+
+```sh
+node tools/museum-fetch.mjs magazine sources/studio/review 8
+node tools/museum-magazine-guide.mjs sources/studio/review sources/studio/comparisons
+```
+
+The first command retrieves up to eight missing scans. Omit the limit for the full list. The second command works offline. Supply one or more species IDs at the end to compare just those species. Open the new `curtis-…/index.html` to compare the original with distinct cutouts on the museum background. Each option uses the same WebP settings as the importer. Click any image to inspect it at full size. Check possible paper patches, straight edges and folds against the historical sheet.
+
+`drafts.json` records the source digest, proposed settings, output hashes and missing or unreadable files. Different sheets can depict the same species. Pick at most one, check its original title and Kew name, and copy only the approved row and any reviewed settings into the ledger and region file. The guide skips species that already have artwork and never approves a plate. If a setting removes part of the specimen, limit it to the affected region or leave the candidate for later.
+
+Compare a candidate with the original sheet, confirm the identification, and inspect the specimen at high magnification on navy. Check the space between stems, the inside of pale flowers and the tips of leaves. Preserve white tissue. Remove paper, lettering, page edges and detached pencil diagrams. Record any necessary outlines in [museum-regions.mjs](../tools/museum-regions.mjs). Leave uncertain identifications and incomplete cutouts out of the ledger.
 
 If a gray study touches a painted branch, compare the original with the transparent plate. The [reviewed study profiles](../tools/museum-regions.mjs) measure how much the color differs from nearby paper. A profile can cover just the sketch, leaving pale flowers elsewhere untouched. A negative threshold also protects areas of dense neutral shading. Use a precise outline for details that cross the plant. Check the result on navy at full size, especially white blooms, buds, fine stems and leaf tips. These settings apply only during import. For an example, see [Telekia speciosa](https://chrischuck.github.io/eon/?view=museum&filter=56539).
 
 Run `node tools/museum-folds.mjs sources/studio/commons/magazine-*.jpg` on local scans to find possible paper folds. The scan reports the two endpoints, a score and the number of supporting sections. Horizontal candidates use heights at the left and right edges. Vertical candidates use horizontal positions at the top and bottom. Check each line against the source. A stem can also span an entire page. For a confirmed crease, record the resized width, height, both endpoints and the half-width of the damaged strip in the `folds` table. Add `'vertical'` as the sixth field for a vertical crease. For two creases on one sheet, list each measurement separately in a nested array as in [Begonia cathayana](https://chrischuck.github.io/eon/?view=museum&filter=161527). The repair fills only the measured strips where the colors on both sides agree. It preserves opacity, skips contrasting edges and rejects unexpected dimensions. Review the cropped plate again at full size.
 
-Use `line(record, digest)` in [museum-magazine.py](../tools/museum-magazine.py) to format an approved record with the SHA-256 digest of its reviewed scan. To rebuild the approved collection alongside the existing Commons sources, run
+The draft row uses the same format as `line(record, digest)` in [museum-magazine.py](../tools/museum-magazine.py). The SHA-256 digest identifies the reviewed scan. Copy the selected `magazine-<page>.<ext>` file from the cache into `sources/studio/commons` if you want to reuse it offline. To rebuild the approved collection alongside the existing Commons sources, run
 
 ```sh
 python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/commons --kew sources/wcvp.zip --fetch

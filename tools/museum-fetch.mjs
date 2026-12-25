@@ -20,26 +20,28 @@ const locations={
  flora:['','','metadata.json',''],
  batava:['','','metadata.json',''],
  commons:['','','metadata.json',''],
+ magazine:['','','magazine-candidates.json',''],
  sea:['https://seaalbum.com/','search.json','catalog.json','img/l/'],
  arcadia:['https://arcadia-science.github.io/organism-illustration-library/','','index.html','previews/']
 }
 const limit=Number(limitArg??Infinity)
-assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava|commons|walcott|lilies cache-folder [limit]')
+assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeInteger(limit)&&limit>0),'Usage: node tools/museum-fetch.mjs sea|arcadia|flora|batava|commons|magazine|walcott|lilies cache-folder [limit]')
 fs.mkdirSync(dir,{recursive:true})
 const [site,index,metadata,images]=locations[album]
+const drafts=album==='magazine',commons=drafts||album==='commons',paper=drafts||onPaper(album)
 let next=0
 async function get(url,file,slug=''){
  const target=path.join(dir,file)
  if(fs.existsSync(target))return false
  const catalog=file===metadata
  const fullFish=album==='commons'&&/^clarke-[1-9]\d+\.jpg$/.test(file)
- const magazine=album==='commons'&&/^magazine-[1-9]\d+\.(?:jpg|png)$/.test(file)
+ const magazine=commons&&/^magazine-[1-9]\d+\.(?:jpg|png)$/.test(file)
  const originalPNG=album==='commons'&&/^original-[1-9]\d+\.png$/.test(file)
  const insectSheet=album==='commons'&&/-(reitter|seitz)-/.test(slug)
  const max=insectSheet?8.5e6:catalog||fullFish||magazine||originalPNG?5e6:1e6
  for(let attempt=0;attempt<3;attempt++){
   await pause(Math.max(0,next-Date.now()))
-  next=Date.now()+(album==='commons'||album==='lilies'?2300:album==='batava'?1800:1000)
+  next=Date.now()+(commons||album==='lilies'?2300:album==='batava'?1800:1000)
   try{
    const response=await fetch(site+url,{redirect:'error',signal:AbortSignal.timeout(25000),headers:{'User-Agent':'EonMuseum/1.0 (+https://github.com/Chrischuck/eon)'}})
    if(response.status===404){await response.body?.cancel();console.warn('Unavailable',file);return false}
@@ -62,8 +64,8 @@ async function get(url,file,slug=''){
    }
    const bytes=Buffer.concat(chunks)
    if(catalog)assert.ok(album==='arcadia'?bytes.includes('application/ld+json'):Array.isArray(JSON.parse(bytes)))
-   else if((album==='commons'||album==='lilies')&&file.endsWith('.png'))assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
-   else if(onPaper(album))assert.ok(bytes.readUInt16BE(0)===0xffd8&&bytes.readUInt16BE(size-2)===0xffd9,'Invalid scan '+file)
+   else if((commons||album==='lilies')&&file.endsWith('.png'))assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+   else if(paper)assert.ok(bytes.readUInt16BE(0)===0xffd8&&bytes.readUInt16BE(size-2)===0xffd9,'Invalid scan '+file)
    else assert.ok(bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'&&bytes.readUInt32LE(4)+8===size)
    const tmp=target+'.'+process.pid+'.tmp'
    fs.writeFileSync(tmp,bytes,{flag:'wx'})
@@ -76,14 +78,14 @@ async function get(url,file,slug=''){
   }
  }
 }
-if(onPaper(album))assert.ok(fs.existsSync(path.join(dir,metadata)),'Prepare the index with python3 tools/museum-'+album+'.py first')
+if(paper)assert.ok(fs.existsSync(path.join(dir,metadata)),'Prepare the index with python3 tools/museum-'+album+'.py'+(drafts?' --review':'')+' first')
 else await get(index,metadata)
-const {rows,reasons}=matches(album,dir)
+const {rows,reasons}=drafts?{rows:(await import('./museum-magazine-guide.mjs')).candidateList(dir),reasons:'unreviewed prints'}:matches(album,dir)
 console.log(rows.length,'eligible',reasons)
 let count=0
 for(const row of rows){
  const {file,slug}=row
- const url=album==='lilies'?lilyURL(row):album==='walcott'?walcottURL(row):album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
+ const url=drafts?row.url:album==='lilies'?lilyURL(row):album==='walcott'?walcottURL(row):album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
  if(await get(url,file,slug)){
   count++
   if(count%50===0||count===1)console.log('Cached',count,file)

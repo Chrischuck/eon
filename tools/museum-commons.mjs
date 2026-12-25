@@ -256,19 +256,24 @@ export function reviewedFish(row){
 // Keep both Kew identifiers together with the approved reproduction.
 const magazineRights=['PD-Art (PD-old-70)','PD-Art (PD-old-100)']
 const magazineScans=new Map(),magazineIDs=new Set()
-for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
- const [id,slug,latin,family,key,earlier,old,basis,rights,original,width,digest,title,...extra]=line.split('\t')
- assert.ok(!extra.length&&commonsSlug(slug).startsWith('curtis-')&&!magazineScans.has(slug))
- assert.ok(/^[1-9]\d{0,9}$/.test(id)&&!magazineIDs.has(id)&&binomial.test(latin))
+function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,original,width,title}){
+ assert.ok([latin,family,key,earlier,old,basis,rights,original,title].every(v=>typeof v==='string'&&!/[\t\r\n]/.test(v)))
+ assert.ok(commonsSlug(slug).startsWith('curtis-')&&title)
+ assert.ok(/^[1-9]\d{0,9}$/.test(id)&&binomial.test(latin))
  assert.match(family,/^[A-Z][a-z]+aceae$/)
  assert.match(key,/^\d+-\d+$/)
  if(earlier==='-')assert.equal(old,'-')
  else assert.ok(binomial.test(earlier)&&earlier!==latin&&/^\d+-\d+$/.test(old)&&old!==key)
  assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
  assert.match(original,/^[a-f0-9]{40}$/)
- assert.match(digest,/^[a-f0-9]{64}$/)
  assert.ok(/^\d{3,4}$/.test(width)&&(+width===1280||+width>=270&&+width<=500))
- const proof=[latin,title,family,basis,key,'-',rights,original]
+ return [latin,title,family,basis,key,'-',rights,original]
+}
+for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [id,slug,latin,family,key,earlier,old,basis,rights,original,width,digest,title,...extra]=line.split('\t')
+ const proof=validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,original,width,title})
+ assert.ok(!extra.length&&!magazineScans.has(slug)&&!magazineIDs.has(id))
+ assert.match(digest,/^[a-f0-9]{64}$/)
  magazineScans.set(slug,{id:+id,proof,earlier,old,width:+width,digest})
  magazineIDs.add(id)
 }
@@ -454,7 +459,21 @@ export function checkCommonsProof(row){
   }else if(!magazinePrint(row))assert.ok(plantRights.includes(rights))
  }
 }
+// Drafts use the same path, rights and name checks as the ledger. They
+// cannot authorize an import. Only magazinePrint reads the approved set.
+export function magazineCandidate(item){
+ const {id,page,book,kind,url,width,latin}=item
+ assert.ok([id,page,width].every(Number.isSafeInteger)&&['jpg','png'].includes(kind))
+ const slug=page+'-'+book
+ const proof=validateMagazine({...item,slug})
+ assert.ok(!new URL(url).search&&(kind==='png'?/\.png$/i:/\.jpe?g$/i).test(item.title))
+ const row={id,latin,slug,proof,file:'magazine-'+page+'.'+kind,url}
+ return {...row,url:checkedURL(row,{width})}
+}
 export function commonsURL(row){
+ return checkedURL(row,magazinePrint(row))
+}
+function checkedURL(row,magazine){
  const url=new URL(row.url)
  const thumb=url.origin==='https://thumb.wikimedia.org'
  const name=row.proof[1].replaceAll(' ','_')
@@ -462,7 +481,6 @@ export function commonsURL(row){
  // complete title check on the path and permit this only for Plantarum.
  const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
  const mounted=/-(amsterdam|bleeker|wings)$/.test(row.slug)
- const magazine=magazinePrint(row)
  if(reviewedFish(row)||reviewedMammal(row)||reviewedFungus(row)||reviewedInsect(row))assert.ok(!thumb,'Original print required')
  if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
  const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':(magazine?.width||500)+'px-'+name

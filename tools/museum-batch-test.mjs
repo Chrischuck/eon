@@ -32,7 +32,9 @@ import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateM
 import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
 import {beetleMask,beetleSettings,suggestWingMarks} from './museum-beetles.mjs'
-import {magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {candidateList,compare,decodeSheet,trialPrint} from './museum-magazine-guide.mjs'
+import {pale,faintLines,studyProfiles} from './museum-regions.mjs'
+import {magazineCandidate,magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -1435,6 +1437,51 @@ assert.ok(candidates.every((row,i)=>row.rank==='family'&&row.records>0&&
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)
+ // A Curtis proposal can never approve itself. Use a made-up sheet inside
+ // the temporary studio, including a missing file and markup in a caption.
+ {
+  const input='magazine-candidates.json'
+  const title='Example <stem>.jpg'
+  const url='https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Example_%3Cstem%3E.jpg/500px-Example_%3Cstem%3E.jpg'
+  const item={id:900000002,page:999999999,book:'curtis-64',kind:'jpg',width:500,title,url,
+   latin:'Example leaf',family:'Exampleaceae',earlier:'-',old:'-',key:'888-1',
+   basis:'caption',rights:'PD-Art (PD-old-70)',original:'3'.repeat(40)}
+  const row=magazineCandidate(item)
+  assert.throws(()=>magazinePrint(row),/Unverified/)
+  for(const changes of [{book:'reitter-1-2-1'},{book:'curtis-147'},{page:'../4'},{id:'900'},
+    {width:540},{url:url+'?test'},{url:url.replace('thumb.wikimedia.org','localhost')},
+    {url:url.replace('500px','600px')},{key:'-1'},{title:title+'\n'},{kind:'png'},
+    {rights:'unknown'},{family:'Example'},{earlier:'Second leaf'}]){
+   assert.throws(()=>magazineCandidate({...item,...changes}))
+  }
+  const preview=await sharp(Buffer.from('<svg width="500" height="600"><rect width="500" height="600" fill="#f6ecd6"/><ellipse cx="250" cy="270" rx="120" ry="180" fill="#347b34"/><path d="M250 390 V510" stroke="#46662c" stroke-width="12"/></svg>')).jpeg().toBuffer()
+  fs.writeFileSync(row.file,preview)
+  const original=url.replace('thumb.wikimedia.org','upload.wikimedia.org').replace('/thumb/','/').split('/500px-')[0]
+  const full={...item,url:original}
+  await assert.rejects(()=>decodeSheet(preview,{...magazineCandidate(full),item:full}),/Original scan changed/)
+  await assert.rejects(()=>decodeSheet(preview,{...row,item:{...item,width:480}}),/dimensions/)
+  const save=items=>fs.writeFileSync(input,JSON.stringify(items))
+  save([item,item])
+  assert.throws(()=>candidateList('.'),/Repeated source/)
+  save([item,{...item,id:item.id+1,page:item.page-1},{...item,id:183274,page:item.page-2}])
+  const options={studyProfiles:-15,pale:[0,0,1,1],faintLines:true}
+  assert.throws(()=>trialPrint(row,{data:Buffer.alloc(0),info:{width:7,height:7}},options))
+  for(const table of [studyProfiles,pale,faintLines])assert.ok(!table.has(row.slug))
+  const report=await compare('.','drafts')
+  assert.deepEqual([report.sheets,report.unavailable,report.proposals],[2,1,1])
+  const data=file=>fs.readFileSync(path.join(report.folder,file),'utf8')
+  const [first,missing]=JSON.parse(data('drafts.json'))
+  assert.equal(first.proposal.split('\t').length,13)
+  assert.equal(first.proposal.split('\t')[11],createHash('sha256').update(preview).digest('hex'))
+  assert.ok(first.trials.some(t=>t.file)&&!missing.proposal)
+  const html=data('index.html')
+  assert.match(html,/Example &lt;stem&gt;/)
+  assert.doesNotMatch(html,/<stem>/)
+  assert.match(html,/Missing magazine-/)
+  assert.ok(!html.includes(tmp))
+  for(const table of [studyProfiles,pale,faintLines])assert.ok(!table.has(row.slug))
+  assert.throws(()=>magazinePrint(row),/Unverified/)
+ }
  // A failed import leaves every unresolved pair available for review.
  {
   const prepared=new Map(),samples=[]
