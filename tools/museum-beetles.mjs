@@ -81,8 +81,12 @@ export function beetleMask(px,w,h,slug){
  const bg=new Uint8Array(w*h)
  for(let i=0;i<bg.length;i++)bg[i]=255-alpha[i]
  for(const hole of beetleGroups(bg,w,h,255,1)){
-  if(hole.left<=l||hole.right>=r||hole.top<=t||hole.bottom>=b||
-     hole.pixels.length>pixels.length*.008)continue
+  if(hole.left<=l||hole.right>=r||hole.top<=t||hole.bottom>=b)continue
+  // Glossy water beetles often have a broad white reflection along a
+  // wing case. Its center lies over the body. Do not fill larger gaps
+  // out by the legs or between the mandibles.
+  const central=Math.abs(hole.x-group.x)<(r-l)*.21&&hole.y>t+.26*(b-t)&&hole.y<t+.69*(b-t)
+  if(hole.pixels.length>pixels.length*(central?.068:.008))continue
   for(const p of hole.pixels)alpha[p]=128
  }
  for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){

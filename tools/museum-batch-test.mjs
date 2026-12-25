@@ -23,6 +23,7 @@ import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {beetleBoxes} from './museum-beetle-guide.mjs'
 import {beetleMask} from './museum-beetles.mjs'
 import {magazinePrint,reviewedBeetle,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
@@ -617,6 +618,11 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  'Review the Hawaiian identification before using this name')
 // Adults sharing a page have different figure keys, identities and crops.
 {
+ const sut=animalPrints.get(624255),bis=animalPrints.get(624225)
+ assert.equal(reviewedBeetle(sut).printed,'Rhantus bistriatus')
+ assert.equal(reviewedBeetle(bis).printed,'Rhantus adspersus')
+ assert.equal(bis.latin,reviewedBeetle(sut).printed)
+ assert.throws(()=>checkCommonsProof({...sut,slug:bis.slug}))
  const a=animalPrints.get(49409),b=animalPrints.get(1268768)
  assert.equal(a.slug,'7727226-reitter-1-2-1a')
  assert.equal(b.slug,'7727226-reitter-1-2-4c')
@@ -640,11 +646,15 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const body=Math.hypot((x-72)/29,(y-95)/58)<1
   const ink=body||y===87&&x>23&&x<121||x>125&&x<132&&y>130&&y<153
-  const spot=Math.hypot(x-60,y-81)<3
+  const spot=Math.hypot(x-60,y-81)<3||Math.hypot(x-80,y-105)<8
   px.writeUInt32BE(spot?0xffffffff:ink?0x47342aff:0xfdf7dcff,(y*w+x)*4)
  }
+ const boxes=beetleBoxes(px,w,h,2*w,2*h)
+ assert.ok(boxes.some(([x,y,width,height])=>x<48&&x+width>240&&y<74&&y+height>304))
+ assert.throws(()=>beetleBoxes(px,w,h,w-1,h))
  const {matte}=beetleMask(Buffer.from(px),w,h)
  assert.equal(matte[81*w+60],255)
+ assert.equal(matte[105*w+80],255,'Keep reflections enclosed by the wing cases')
  assert.equal(matte[87*w+119],255)
  assert.equal(matte[88*w+119],0)
  assert.equal(matte[132*w+127],0)

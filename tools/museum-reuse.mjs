@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 import fs from 'node:fs'
 
-// Some bivalves are alike at thumbnail size. Only the separately reviewed
+// Some species are alike at thumbnail size. Only the separately reviewed
 // name and WebP pairs in the same group may share such a close signature.
 // Changing either file, even under the same name, requires another review.
 const reviewed=new Map()

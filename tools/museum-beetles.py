@@ -18,12 +18,13 @@ UNCERTAIN = re.compile(r'\?|\b(?:cf|aff|sensu|misapplied|unidentified|uncertain|
 HOLD = {'Carabus catenulatus'}
 
 
-def caption(number, text, tags):
+def caption(plate, number, text, tags):
     """Find the dorsal adult in one numbered caption. Some rows contain only parts."""
     if text.count(' = ') != 1 or UNCERTAIN.search(text.partition(' (')[0]):
         return
     old, current = text.split(' = ', 1)
     name = re.match(r'([A-Z][a-z]+ [a-z][a-z-]+)\b', current)
+    old = old.replace(' [sic]', '')
     label = re.match(r'([A-Z][a-z]+) ([A-Za-zÄÖÜäöü-]+)\b', old.replace('[', '').replace(']', ''))
     if not name or not label or name[1] not in tags or name[1] in HOLD:
         return
@@ -32,7 +33,12 @@ def caption(number, text, tags):
         printed += ' ' + old.split()[2]
     parts = list(re.finditer(r'\b(\d+)([a-z]):\s*', current))
     if not parts:
-        if re.search(ADULT, current) and not UNCERTAIN.search(current):
+        # Both adults share the same caption. Use the left-hand beetle
+        # marked 7a on the original sheet, with its own reviewed crop.
+        if (plate, number, old, current) == (
+                37, 7, 'Agabus nitidus F.', 'Agabus biguttatus (Olivier, 1795), adults, dorsal view'):
+            yield name[1], printed, '7a'
+        elif re.search(ADULT, current) and not UNCERTAIN.search(current):
             yield name[1], printed, str(number)
         return
     # Subfigure letters refer to the printed captions, independent of
@@ -77,7 +83,7 @@ def subjects(page):
     items = re.findall(r'<li>(.*?)</li>', lists[0], re.S)
     volume, plate = VOLUMES.index(source[1])+1, int(source[2])
     for number, item in enumerate(items, 1):
-        for latin, printed, figure in caption(number, LIBRARY['label'](item), tags):
+        for latin, printed, figure in caption(plate, number, LIBRARY['label'](item), tags):
             yield dict(page=page['pageid'], book=f'reitter-{volume}-{plate}-{figure}', latin=latin,
                        printed=printed, basis='caption', title=title, rights=rights, kind=kind,
                        width=image['width'], height=image['height'], original=image['sha1'],
