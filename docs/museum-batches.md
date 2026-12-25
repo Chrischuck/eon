@@ -323,6 +323,8 @@ python3 tools/museum-shells.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-insects.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-beetles.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-wings.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
@@ -391,6 +393,20 @@ Review the complete mount alongside the subject on the museum’s navy backgroun
 The Naturalis import checks the collection, artist and dates, then verifies each original download against the Commons fingerprint. Fish use the FishBase check above. Other animals need one accepted Catalogue of Life name with a matching genus, family and source checklist. Eon also checks the local lineage against that checklist. The importer follows the pencil contours and pigment on the page so pale bodies and fins remain visible against the dark gallery.
 
 Cooke’s mushroom illustrations need agreement between the file title, plate description, species category, local taxonomy and Species Fungorum Plus. Select a complete fruiting body and check the cap, gills and stem on navy. Some pages have a gray or ochre background that is darker than the specimen. For these, [mark points around the outline](../tools/museum-outlines.mjs) in fractions of the page width and height. The [edge detector](../tools/museum-contours.mjs) follows the nearby boundary, keeps the colors inside and rejects guides with too little contrast. Leave out clipped figures and images where the identification is uncertain.
+
+**Beetle figures**
+
+In [*Fauna Germanica*](https://commons.wikimedia.org/wiki/Reitter_Fauna_Germanica), one sheet can show both sexes, larvae, magnified mouthparts and dozens of different species. The [reader](../tools/museum-beetles.py) checks the ordered caption, species category, public-domain label and volume. It requires a unique accepted species from the pinned Catalogue of Life release, then checks the genus and family inside Coleoptera. Historic labels remain in the illustration credit. They do not add aliases to species search.
+
+```sh
+python3 tools/museum-beetles.py sources/studio/commons-meta "$dir" --review --cache-scans \
+  --catalogue sources/studio/geo/col-2026.zip
+node tools/museum-beetle-guide.mjs "$dir/beetle-candidates.json" "$dir" "$dir/beetle-drafts"
+```
+
+The optional [guide](../tools/museum-beetle-guide.mjs) accepts one or more Commons page IDs after the output directory. It writes a JSON file per sheet with two separate lists. The labels follow the printed key. The transparent previews follow the positions of ink on the sheet. **Never pair these lists by position.** Compare each preview to the original and check the figure number and letter. For example, [plate 21](https://commons.wikimedia.org/?curid=7727319) shows a male *Zabrus tenebrioides* at 10c and the female used here at 10e. Keep the complete colored adult. Look for clipped antennae, stray numbers, touching legs and bits of other figures. Hold back conflicting identifications. An old usage of [*Carabus catenulatus*](https://www.nhm.ac.uk/our-science/data/uk-species/taxon?tvk=NHMSYS0001717536) can refer to another species.
+
+To accept a figure, copy its `review` string to [reitter-reviewed.tsv](../tools/reitter-reviewed.tsv). Append four tab-separated columns with the left and top offsets, width and height in original scan pixels. The last column contains the contrast threshold and connection distance in pixels, usually `[31,2]`. If a foot touches another specimen, append a short cut in crop coordinates as `[x0,y0,x1,y1]` using fractions from the top left. Run the beetle command without `--review`, rebuild the Commons pack and inspect the final image on the gallery background. The browser loads just the approved cutouts.
 
 The [Bresadola reader](../tools/museum-mycology.py) checks the [public-domain scans on Commons](https://commons.wikimedia.org/wiki/Category:Iconographia_Mycologica,_vol._I-XXVI) against Species Fungorum Plus, the local genus and family, and the [original index hosted by MUSE](https://www2.muse.it/bresadola/iconographia.asp?pt=IS). It uses only volumes I–XVI, published through [December 1930](https://www2.muse.it/bresadola/iconographia.asp?pt=IV). The text index supplies the link, plate and figure numbers. All illustrated pixels come from the credited Commons file.
 

@@ -28,14 +28,15 @@ assert.ok(Object.hasOwn(locations,album)&&dir&&(limit===Infinity||Number.isSafeI
 fs.mkdirSync(dir,{recursive:true})
 const [site,index,metadata,images]=locations[album]
 let next=0
-async function get(url,file){
+async function get(url,file,slug=''){
  const target=path.join(dir,file)
  if(fs.existsSync(target))return false
  const catalog=file===metadata
  const fullFish=album==='commons'&&/^clarke-[1-9]\d+\.jpg$/.test(file)
  const magazine=album==='commons'&&/^magazine-[1-9]\d+\.(?:jpg|png)$/.test(file)
  const originalPNG=album==='commons'&&/^original-[1-9]\d+\.png$/.test(file)
- const max=catalog||fullFish||magazine||originalPNG?5e6:1e6
+ const beetle=album==='commons'&&slug.includes('-reitter-')
+ const max=beetle?8.5e6:catalog||fullFish||magazine||originalPNG?5e6:1e6
  for(let attempt=0;attempt<3;attempt++){
   await pause(Math.max(0,next-Date.now()))
   next=Date.now()+(album==='commons'||album==='lilies'?2300:album==='batava'?1800:1000)
@@ -83,7 +84,7 @@ let count=0
 for(const row of rows){
  const {file,slug}=row
  const url=album==='lilies'?lilyURL(row):album==='walcott'?walcottURL(row):album==='commons'?commonsURL(row):album==='batava'?batavaURL(row):album==='flora'?floraImage(slug.split('-')[0]):images+file
- if(await get(url,file)){
+ if(await get(url,file,slug)){
   count++
   if(count%50===0||count===1)console.log('Cached',count,file)
   if(count>=limit)break

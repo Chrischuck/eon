@@ -488,7 +488,7 @@ def cache_outlines(rows, output):
     """Cache only the original public-domain scans selected for this review."""
     for row in rows:
         ext = row['kind']
-        limit = {'jpg': 1_000_000, 'png': 5_000_000}[ext]
+        limit = 8_500_000 if row['book'].startswith('reitter-') else {'jpg': 1_000_000, 'png': 5_000_000}[ext]
         if not row['url'].startswith('https://upload.wikimedia.org/wikipedia/commons/'):
             raise ValueError('Require a Commons original')
         file = output / f"original-{int(row['page'])}.{ext}"

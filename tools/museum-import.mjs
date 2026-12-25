@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
+import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,reviewedBeetle,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -47,7 +47,8 @@ let count=0,totalBytes=0
 async function encode(row){
  const file=path.join(dir,row.file)
  const clarke=album==='commons'&&row.slug.endsWith('-clarke')
- const input=sharp(file,{limitInputPixels:clarke?4e7:4096*4096})
+ const beetle=album==='commons'&&reviewedBeetle(row)
+ const input=sharp(file,{limitInputPixels:clarke?4e7:beetle?22e6:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
@@ -68,7 +69,10 @@ async function encode(row){
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
   const engraving=magazinePrint(row),fish=reviewedFish(row),mammal=reviewedMammal(row),fungus=reviewedFungus(row)
-  if(fungus){
+  if(beetle){
+   assert.ok(full&&width===beetle.width&&height===beetle.height,'Unexpected Reitter scan')
+   input.extract(beetle.box)
+  }else if(fungus){
    assert.ok(full&&format==='png'&&width===fungus.width&&height===fungus.height,'Unexpected mycological scan')
   }else if(mammal){
    assert.ok(full&&format==='jpeg'&&width===mammal.width&&height===mammal.height,'Unexpected original mammal scan')

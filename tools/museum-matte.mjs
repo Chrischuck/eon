@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {repairFold} from './museum-folds.mjs'
+import {beetleMask} from './museum-beetles.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {studyProfiles,largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
@@ -494,8 +495,10 @@ export function cutPrint(px,w,h,album,row){
  }
  repairFold(paper,w,h,row.slug)
  const guide=outlines.get(row.slug)
+ const beetle=row.slug.includes('-reitter-')
  const shell=row.slug.includes('-shells-')
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide,tightContours.has(row.slug),openings.get(row.slug)):
+  beetle?beetleMask(paper,w,h,row.slug):
   shell?shellMask(paper,w,h,row.slug):inkMask(px,paper,w,h,album,row,watercolour,fish)
  // The anglerfish lure forks several times. Preserve each ink stroke and
  // discard the pale paper enclosed by its branches above the dark bulb.
@@ -517,8 +520,8 @@ export function cutPrint(px,w,h,album,row){
   }
   softenWatercolor(matte,w,h,l,r,t,b)
  }
- if(!watercolour&&!guide)releasePaper(paper,matte,w,h,l,r,t,b)
- const fitted=watercolour||shell||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||magazine(row)||!!guide||row.slug.endsWith('-amsterdam')
+ if(!watercolour&&!guide&&!beetle)releasePaper(paper,matte,w,h,l,r,t,b)
+ const fitted=watercolour||shell||beetle||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||magazine(row)||!!guide||row.slug.endsWith('-amsterdam')
  return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
 }
 

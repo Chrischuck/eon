@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {checkLilyProof,lilySlug} from './museum-lilies.mjs'
 import {checkWalcottProof,walcottSlug} from './museum-walcott.mjs'
-import {checkCommonsProof,commonsSlug} from './museum-commons.mjs'
+import {checkCommonsProof,commonsSlug,commonsFigureKey} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug} from './museum-batava.mjs'
 import {checkPlantProof} from './museum-flora.mjs'
 
@@ -93,7 +93,7 @@ export function albumIndex(album){
   const checked=new Set(),plates=new Set()
   for(const line of fs.readFileSync(root+'/'+album+'/records.tsv','utf8').trimEnd().split(/\r?\n/)){
    const [id,slug,...proof]=line.split('\t')
-   const row=rows.get(+id),plate=album==='commons'&&slug.includes('-shells-')?slug:slug.split('-')[0]
+   const row=rows.get(+id),plate=album==='commons'?commonsFigureKey(slug):slug.split('-')[0]
    assert.ok(row&&row.slug===slug&&String(row.id)===id&&!checked.has(row.id)&&!plates.has(plate),'Mismatched print '+id)
    row.proof=proof
    checkPrint(album,row)

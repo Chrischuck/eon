@@ -23,7 +23,8 @@ import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {magazinePrint,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {beetleMask} from './museum-beetles.mjs'
+import {magazinePrint,reviewedBeetle,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -614,6 +615,43 @@ assert.throws(()=>checkCommonsProof({...sapphire,slug:'42707759-hawaii-39756'}))
 assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-42601'}))
 assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
  'Review the Hawaiian identification before using this name')
+// Adults sharing a page have different figure keys, identities and crops.
+{
+ const a=animalPrints.get(49409),b=animalPrints.get(1268768)
+ assert.equal(a.slug,'7727226-reitter-1-2-1a')
+ assert.equal(b.slug,'7727226-reitter-1-2-4c')
+ assert.equal(a.proof[7],b.proof[7])
+ assert.notDeepEqual(reviewedBeetle(a).box,reviewedBeetle(b).box)
+ assert.equal(reviewedBeetle(b).printed,'Calosoma auropunctatum')
+ assert.ok(printLineage(a,[33208,50557,7041]))
+ assert.ok(!printLineage(a,[33208,50557,7088]))
+ assert.throws(()=>checkCommonsProof({...a,slug:b.slug}))
+ assert.throws(()=>checkCommonsProof({...b,slug:b.slug.replace('4c','4a')}))
+ for(const [column,value] of [[2,'Dytiscidae'],[4,'col-Q39D'],[5,'2073'],[7,'f'.repeat(40)]]){
+  const proof=a.proof.slice()
+  proof[column]=value
+  assert.throws(()=>checkCommonsProof({...a,proof}))
+ }
+}
+// A black figure with fine legs on cream paper, adjacent ink and a white
+// wing spot. Keep the spot, remove the adjacent ink and reject clipping.
+{
+ const w=144,h=180,px=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const body=Math.hypot((x-72)/29,(y-95)/58)<1
+  const ink=body||y===87&&x>23&&x<121||x>125&&x<132&&y>130&&y<153
+  const spot=Math.hypot(x-60,y-81)<3
+  px.writeUInt32BE(spot?0xffffffff:ink?0x47342aff:0xfdf7dcff,(y*w+x)*4)
+ }
+ const {matte}=beetleMask(Buffer.from(px),w,h)
+ assert.equal(matte[81*w+60],255)
+ assert.equal(matte[87*w+119],255)
+ assert.equal(matte[88*w+119],0)
+ assert.equal(matte[132*w+127],0)
+ for(let x=0;x<=24;x++)px.writeUInt32BE(0x102030ff,(87*w+x)*4)
+ assert.throws(()=>beetleMask(px,w,h),/edge of the crop/)
+ assert.throws(()=>beetleMask(Buffer.alloc(w*h*4,255),w,h),/No beetle/)
+}
 // A subject and scan must stay paired with the reviewed foreground.
 const columbetta=animalPrints.get(176010)
 assert.equal(columbetta.slug,'61100957-bresadola-2-71-046')

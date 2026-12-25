@@ -1,0 +1,108 @@
+// The adult beetles in Fauna Germanica share sheets with small line
+// drawings, letters, scale indicators and other species. Keep the ink
+// connected to the chosen specimen, including very narrow antennae.
+import assert from 'node:assert/strict'
+
+function percentile(bins,count){
+ let i=0
+ while(i<255&&count>bins[i])count-=bins[i++]
+ return i
+}
+
+export function beetleContrast(px){
+ const size=px.length/4
+ const hist=Array.from({length:3},()=>new Uint32Array(256))
+ for(let j=0;j<px.length;j+=4){
+  hist[0][px[j]]++;hist[1][px[j+1]]++;hist[2][px[j+2]]++
+ }
+ const paper=hist.map(bins=>percentile(bins,Math.ceil(size*.72)))
+ const [r,g,b]=paper
+ assert.ok(Math.min(r,g,b)>160,'Dark beetle sheet')
+ const ink=new Uint8Array(size)
+ for(let i=0,j=0;i<size;i++,j+=4)
+  ink[i]=Math.max(0,r-px[j],g-px[j+1],b-px[j+2])
+ return {paper,ink}
+}
+
+// Return components in scan order. Do not join the right end of a row
+// to the left end of the following row.
+export function beetleGroups(ink,w,h,level,minimum,gap=1){
+ const seen=new Uint8Array(w*h),queue=new Uint32Array(w*h),groups=[]
+ for(let at=0;at<ink.length;at++){
+  if(ink[at]<level||seen[at])continue
+  let left=w,right=-1,top=h,bottom=-1,sx=0,sy=0,mass=0,count=1
+  seen[at]=1;queue[0]=at
+  for(let head=0;head<count;head++){
+   const p=queue[head],x=p%w,y=(p-x)/w
+   if(x<left)left=x
+   if(x>right)right=x
+   if(y<top)top=y
+   if(y>bottom)bottom=y
+   sx+=x*ink[p];sy+=y*ink[p];mass+=ink[p]
+   const first=Math.max(x-gap,0),last=Math.min(x+gap,w-1)
+   for(let v=Math.max(y-gap,0);v<=Math.min(y+gap,h-1);v++)
+    for(let a=v*w+first,b=v*w+last;a<=b;a++){
+     if(ink[a]<level||seen[a])continue
+     seen[a]=1
+     queue[count++]=a
+    }
+  }
+  if(count>=minimum)groups.push({left,right,top,bottom,mass,x:sx/mass,y:sy/mass,pixels:queue.slice(0,count)})
+ }
+ return groups
+}
+
+export const beetleSettings=new Map([
+])
+
+export function beetleMask(px,w,h,slug){
+ const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
+ const {ink,paper}=beetleContrast(px)
+ // A few antennae touch another figure. Break only the reviewed
+ // contacts, with coordinates relative to this crop.
+ for(const [x0,y0,x1,y1] of cuts){
+  const dx=(x1-x0)*w,dy=(y1-y0)*h,steps=Math.ceil(Math.hypot(dx,dy))
+  for(let j=0;j<=steps;j++){
+   const x=Math.floor(x0*w+dx*j/steps),y=Math.floor(y0*h+dy*j/steps)
+   for(let v=Math.max(0,y-1);v<=Math.min(h-1,y+1);v++)
+    ink.fill(0,v*w+Math.max(0,x-1),v*w+Math.min(w,x+2))
+  }
+ }
+ const groups=beetleGroups(ink,w,h,level,Math.ceil(w*h*.007),gap)
+ assert.ok(groups.length,'No beetle found')
+ const group=groups.sort((a,b)=>b.mass-a.mass)[0]
+ const {left:l,right:r,top:t,bottom:b,pixels}=group
+ assert.ok(l>1&&r<w-2&&t>1&&b<h-2,'Ink touches the edge of the crop')
+ assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center beetle')
+ const matte=new Uint8Array(w*h),alpha=new Uint8Array(w*h)
+ for(const p of pixels)alpha[p]=255
+ // A paper-colored spot inside the wing cases is part of the painted
+ // body. Retain small enclosed highlights and remove air between legs.
+ const bg=new Uint8Array(w*h)
+ for(let i=0;i<bg.length;i++)bg[i]=255-alpha[i]
+ for(const hole of beetleGroups(bg,w,h,255,1)){
+  if(hole.left<=l||hole.right>=r||hole.top<=t||hole.bottom>=b||
+     hole.pixels.length>pixels.length*.008)continue
+  for(const p of hole.pixels)alpha[p]=128
+ }
+ for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){
+  if(!alpha[i])continue
+  matte[i]=255
+  if(alpha[i]===128||ink[i]>=175)continue
+  let strongest=ink[i],edge=false
+  for(let d=i-w;d<=i+w;d+=w)for(let j=d-1;j<=d+1;j++){
+   if(!alpha[j])edge=true
+   else if(ink[j]>strongest)strongest=ink[j]
+  }
+  if(!edge)continue
+  // Estimate partial pigment coverage at the edge and unmix the pale
+  // page before compositing against the gallery's dark background.
+  const a=Math.min(1,ink[i]/Math.max(127,strongest*.91))
+  matte[i]=Math.round(255*a)
+  for(let c=0;c<3;c++){
+   const k=i*4+c
+   px[k]=Math.max(0,Math.min(255,Math.round(paper[c]+(px[k]-paper[c])/a)))
+  }
+ }
+ return {matte,l,r,t,b}
+}

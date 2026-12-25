@@ -260,7 +260,7 @@ export const shoots=new Map([
 // These crustaceans occupy only a small part of their sheets.
 const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-kawahara","41714961-kawahara","41739166-kawahara"])
 export function printSize(slug){
- if(slug.includes('-gould-')||slug.includes('-bresadola-'))return 1280
+ if(slug.includes('-gould-')||slug.includes('-bresadola-')||slug.includes('-reitter-'))return 1280
  if(slug.startsWith('1970.355.'))return 800
  if(/-(shells|insects)-/.test(slug)||atNativeSize.has(slug)||/-(amsterdam|bleeker|wings)$/.test(slug))return 2048
  return /-(kawahara|cooke|clarke|(?:porto|hawaii|samoa)-\d+)$/.test(slug)?1280:640
