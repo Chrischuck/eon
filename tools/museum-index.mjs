@@ -73,6 +73,8 @@ const cladeNames=new Map([
  [7157,['mosquito','mosquitoes']],[41829,['crane fly','crane flies']],
  [6933,[]],[7088,[]],[4751,['fungus']],
  [30001,['springtails']],[6752,['true crabs']],[6683,['decapods']],
+ [6040,['sponges']],[6073,['cnidarians']],[6132,['octocorals']],[6157,['flatworms']],
+ [6447,['mollusks','molluscs']],[6448,['gastropods']],[7553,['millipedes']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
  [52185,['worm lizards','amphisbaenians']],[52187,['Mexican mole lizards']],[261508,['blind skinks']],
