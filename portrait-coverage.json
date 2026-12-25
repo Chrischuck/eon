@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20448,
-    "ncbi": 20447,
+    "plates": 20460,
+    "ncbi": 20459,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20447,
+    "species": 20459,
     "synonym": 26,
-    "genus": 610122,
-    "family": 1147545,
-    "order": 525840,
+    "genus": 610879,
+    "family": 1148505,
+    "order": 524111,
     "group": 411267,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 95852
   },
   "collections": {
-    "eon": 2109,
+    "eon": 2121,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972978,
+    "binomials": 972966,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -74,9 +74,9 @@
     },
     "Other animals": {
       "records": 267401,
-      "species": 785,
+      "species": 797,
       "synonyms": 0,
-      "binomialsWaiting": 130000,
+      "binomialsWaiting": 129988,
       "otherNamesWaiting": 136616
     },
     "Fungi": {

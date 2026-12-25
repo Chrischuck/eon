@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **20,448 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **20,460 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - In [true flies](https://chrischuck.github.io/eon/?view=museum&filter=flies), compare the spots near the wing tips of a male [*Drosophila suzukii*](https://chrischuck.github.io/eon/?view=museum&filter=28584) with the pale windows across the wings of [*Trypetoptera punctulata*](https://chrischuck.github.io/eon/?view=museum&filter=305554). Look for the comb-shaped antennae among the [crane flies](https://chrischuck.github.io/eon/?view=museum&filter=crane%20flies).
@@ -154,8 +154,9 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 </details>
 
 <details>
-<summary><strong>Shells, snails and crabs</strong></summary>
+<summary><strong>Shells, snails and crustaceans</strong></summary>
 
+- Look for a pale spot at the hinge of the [signal crayfish’s claw](https://chrischuck.github.io/eon/?view=museum&filter=6720). Zoom in on the [red swamp crayfish](https://chrischuck.github.io/eon/?view=museum&filter=6728) to see the bumps along its pincers. Compare their claws with the long blue pair on the [giant freshwater prawn](https://chrischuck.github.io/eon/?view=museum&filter=79674).
 - Browse [191 British shell illustrations by G. B. Sowerby II](https://chrischuck.github.io/eon/?view=museum&filter=British%20shells). Compare the banding of the [zebra mussel](https://chrischuck.github.io/eon/?view=museum&filter=45954) with the spines of [*Acanthocardia aculeata*](https://chrischuck.github.io/eon/?view=museum&filter=1699427). The viewer gives the plate and figure number for each shell.
 - Try [*Ariadnaria borealis*](https://chrischuck.github.io/eon/?view=museum&filter=1676536). Zoom in to see the spines, then compare them with the broad curves of [*Euspira catena*](https://chrischuck.github.io/eon/?view=museum&filter=488658).
 - Compare the [banded wood snail](https://chrischuck.github.io/eon/?view=museum&filter=28835) with the [white-lipped garden snail](https://chrischuck.github.io/eon/?view=museum&filter=97200). Both have striped and unstriped forms. Look at the lip around the opening.
@@ -169,6 +170,8 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Butterflies and other insects</strong></summary>
 
+- Explore [135 butterflies and moths from *The Macrolepidoptera of the World*](https://chrischuck.github.io/eon/?view=museum&filter=Seitz). Compare the dark wing margins on [*Lycaena thetis*](https://chrischuck.github.io/eon/?view=museum&filter=282396) and [*L. virgaureae*](https://chrischuck.github.io/eon/?view=museum&filter=282395), painted on the same sheet.
+- Compare [364 beetles from *Fauna Germanica*](https://chrischuck.github.io/eon/?view=museum&filter=Reitter). [*Calosoma inquisitor*](https://chrischuck.github.io/eon/?view=museum&filter=49409) and [*Calosoma auropunctatum*](https://chrischuck.github.io/eon/?view=museum&filter=1268768) share plate 2. Open the original sheet to find them at figures 1a and 4c.
 - Search for “Manchester moth” to see [John Curtis’s illustration](https://chrischuck.github.io/eon/?view=museum&filter=3692739). Open Records to find Kersal Moor, where it was collected in 1829. [Manchester Museum](https://www.museum.manchester.ac.uk/collections/entomology/) holds one of three surviving specimens.
 
 - Compare the dark wings of the [death’s-head hawkmoth](https://chrischuck.github.io/eon/?view=museum&filter=657993) with the pale hindwings of the [shore wainscot](https://chrischuck.github.io/eon/?view=museum&filter=3119763). Select **Original scan** to see the plants and other details on the printed sheets.
@@ -198,8 +201,6 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 - Browse [seven plates from *English Botany*](https://chrischuck.github.io/eon/?view=museum&filter=Sowerby) and [60 from *Edwards’s Botanical Register*](https://chrischuck.github.io/eon/?view=museum&filter=Edwards). Zoom in on the white petals of [*Plumeria rubra*](https://chrischuck.github.io/eon/?view=museum&filter=62097).
 - Follow [yellow monkshood](https://chrischuck.github.io/eon/?view=museum&filter=112588) through the [87 plates from *Atlas der Alpenflora*](https://chrischuck.github.io/eon/?view=museum&filter=Hartinger). In the [167 plates from *Flora de Filipinas*](https://chrischuck.github.io/eon/?view=museum&filter=Blanco), zoom in on the white petals of [*Dillenia philippinensis*](https://chrischuck.github.io/eon/?view=museum&filter=169244).
 - Browse [123 Dutch botanical prints from *Flora Batava*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Batava). Try [fool’s parsley](https://chrischuck.github.io/eon/?q=Aethusa%20cynapium&taxon=40954) and compare the drawing to the library copy.
-- Explore [135 butterflies and moths from *The Macrolepidoptera of the World*](https://chrischuck.github.io/eon/?view=museum&filter=Seitz). Compare the dark wing margins on [*Lycaena thetis*](https://chrischuck.github.io/eon/?view=museum&filter=282396) and [*L. virgaureae*](https://chrischuck.github.io/eon/?view=museum&filter=282395), painted on the same sheet.
-- Compare [364 beetles from *Fauna Germanica*](https://chrischuck.github.io/eon/?view=museum&filter=Reitter). [*Calosoma inquisitor*](https://chrischuck.github.io/eon/?view=museum&filter=49409) and [*Calosoma auropunctatum*](https://chrischuck.github.io/eon/?view=museum&filter=1268768) share plate 2. Open the original sheet to find them at figures 1a and 4c.
 - Explore [110 plates from Bresadola’s *Iconographia Mycologica*](https://chrischuck.github.io/eon/?view=museum&filter=Bresadola). The red mushrooms [*Cortinarius cinnabarinus*](https://chrischuck.github.io/eon/?view=museum&filter=304808) and [*Cortinarius sanguineus*](https://chrischuck.github.io/eon/?view=museum&filter=304759) share a sheet. Their credits point to figures 1 and 2 of plate 645. Open [*Hygrophorus penarius*](https://chrischuck.github.io/eon/?view=museum&filter=445024) to inspect the fine lines of its pale gills.
 - See [20 plates from *Illustrations of British Fungi*](https://chrischuck.github.io/eon/?view=museum&filter=Cooke). Compare the gills in a historical [oakbug milkcap](https://chrischuck.github.io/eon/?q=Lactarius%20quietus&taxon=111141) with the shaggy rim of the newly illustrated [woolly milkcap](https://chrischuck.github.io/eon/?q=Lactarius%20torminosus&taxon=152948).
 - Find the red [camellia](https://chrischuck.github.io/eon/?view=museum&filter=4443) in [*Flora Japonica*](https://chrischuck.github.io/eon/?view=museum&filter=Flora%20Japonica), a [bee orchid](https://chrischuck.github.io/eon/?view=museum&filter=78817) in [Masclef’s atlas](https://chrischuck.github.io/eon/?view=museum&filter=Masclef) or [Wallich’s Asian plants](https://chrischuck.github.io/eon/?view=museum&filter=Wallich).
@@ -207,7 +208,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,778,140 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,507 have their own plate and 22 match a reviewed synonym. The remaining 64,254 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,779,869 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,507 have their own plate and 22 match a reviewed synonym. The remaining 64,254 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 
