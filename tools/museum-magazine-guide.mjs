@@ -1,4 +1,4 @@
-// Try the actual cutout pipeline on unapproved Curtis sheets. The HTML,
+// Try the actual cutout pipeline on unapproved botanical sheets. The HTML,
 // settings and evidence all stay inside a fresh, local review directory.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -130,11 +130,11 @@ function page(reports){
    '<figcaption>Original sheet</figcaption></figure>'+trials.join('')+'</div>'+draft+'</section>'
  })
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
-  '<title>Curtis · Eon plate review</title><style>body{color:#eef4fa;background:#06101d;font:1rem/1.45 system-ui;margin:3%}'+
+  '<title>Botanical prints · Eon plate review</title><style>body{color:#eef4fa;background:#06101d;font:1rem/1.45 system-ui;margin:3%}'+
   'h1,h2{font-family:Georgia,serif}a,summary{color:#ffca77}summary{cursor:pointer}section{border-top:1px solid #334553;padding-bottom:2rem}'+
   '.flag{color:#ffad97}.prints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(174px,100%),1fr));gap:1rem;margin:1rem 0}'+
   'figure{margin:0;min-width:0}img{height:280px;width:100%;object-fit:contain;background:radial-gradient(#1b2a3b,#09131f);border-radius:12px}'+
-  'pre{overflow:auto;padding:.8rem;background:#112034}p{overflow-wrap:anywhere}</style></head><body><main><h1>Curtis · Plate review</h1>'+
+  'pre{overflow:auto;padding:.8rem;background:#112034}p{overflow-wrap:anywhere}</style></head><body><main><h1>Botanical prints · Plate review</h1>'+
   '<p>Open each image to inspect it. Check the name, pale tissue, tips, detached studies and spaces between stems. All entries are drafts.</p>'+
   sections.join('')+'</main></body></html>'
 }
@@ -143,7 +143,7 @@ export async function compare(dir,output,ids=[]){
  const selected=candidateList(dir).filter(row=>!ids.length||ids.includes(row.id))
  for(const id of ids)assert.ok(selected.some(row=>row.id===id),'No unpublished candidate for '+id)
  fs.mkdirSync(output,{recursive:true})
- const folder=fs.mkdtempSync(path.join(output,'curtis-'))
+ const folder=fs.mkdtempSync(path.join(output,'botanical-'))
  const reports=[]
  for(const row of selected){
   const {id,latin,page,title,rights,earlier,key,family}=row.item

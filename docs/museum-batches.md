@@ -304,7 +304,7 @@ node tools/museum-engraving-review.mjs batava sources/studio/batava sources/stud
 node tools/museum-engraving-review.mjs commons sources/studio/commons sources/studio/review/cane --compare 4547
 ```
 
-The Commons command reads the cached plant scan for each species. It chooses the page or the verified higher resolution Curtis scan from the published record. Keep animal figures on shared pages in their own crop review process.
+The Commons command reads the cached plant scan for each species. It uses the published record to find the exact page or the higher-resolution Curtis or Bateman scan. Keep animal figures on shared pages in their own crop review process.
 
 By default each private proof shows the source, the cutout with enclosed pale areas filled, then the proposed cutout on navy. The command uses the existing review when available. By default a new proposal opens enclosed patches of five or more pixels. Supplying `--min` or `--protect` starts a new proposal. Use `--min` to change the minimum area and repeat `--protect` to protect several parts of the picture. Each rectangle uses percentages of the source scan in left, top, right, bottom order. Any overlap preserves the entire patch. The example protects the flowers in the upper 39% of the moss campion print while revealing the gaps in the foliage below.
 
@@ -384,9 +384,9 @@ Omit `--fetch` for cached metadata. Read the original captions and compare the c
 node --input-type=module -e "import {lilyCredits} from './tools/museum-lilies.mjs';process.stdout.write(lilyCredits())" > docs/redoute-credits.md
 ```
 
-## Review additional plates from Curtis’s Botanical Magazine
+## Review botanical plates from Curtis and Bateman
 
-Use the [Curtis review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)` or `PD-Art (PD-old-100)` on Wikimedia Commons. The importer verifies the volume, public-domain status, artist and credit fields. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
+Use the [botanical review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)` or `PD-Art (PD-old-100)` on Wikimedia Commons. The importer verifies the volume or plate number, public-domain status, artist and credit fields. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
 
 After preparing the Commons metadata and Kew archive described below, use a separate folder for discovery.
 
@@ -394,7 +394,11 @@ After preparing the Commons metadata and Kew archive described below, use a sepa
 python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --fetch --review
 ```
 
-This writes `magazine-candidates.json` without changing published records. To cache candidate images and make a local comparison, run
+This writes `magazine-candidates.json` without changing published records. Add `--collection curtis` or `--collection bateman` to focus the review on a single publication. The default checks both.
+
+For [James Bateman’s orchid plates](https://commons.wikimedia.org/wiki/Category:James_Bateman_-_The_Orchidaceae_of_Mexico_and_Guatemala), the importer checks for an original numbered plate from 1837–1843. Its file title, caption and taxon category must agree. It also checks the illustrator or lithographer credit, the Botanicus page reference and the `PD-Art (PD-old-70)` tag. Inspect the label on the scan before accepting a plate. Pay particular attention to names that have since moved to a different genus.
+
+To cache candidate images and make a local comparison, run
 
 ```sh
 node tools/museum-fetch.mjs magazine sources/studio/review 8

@@ -12,7 +12,7 @@ export const collections=['flora','batava','lilies','commons']
 // fish on a shared sheet has a separately checked crop and origin.
 function checkBotanical(slug){
  const book=commonsSlug(slug).split('-')[0]
- assert.ok(['curtis','blanco','kohler','hartinger','thome','edwards','plantarum',
+ assert.ok(['curtis','bateman','blanco','kohler','hartinger','thome','edwards','plantarum',
   'japonica','lindman','lindenia','sowerby','masclef','wallich','sylva'].includes(book),
   'Expected a botanical engraving, received '+slug)
 }

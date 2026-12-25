@@ -78,7 +78,7 @@ export function commonsFigureKey(slug){
  return /-(shells|reitter|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -252,13 +252,20 @@ export function reviewedFish(row){
  return {printed,old,width,height,box:{...box}}
 }
 
-// Only these reviewed Curtis sheets may use the two historical PD-Art tags.
+// Only reviewed botanical sheets may use the two historical PD-Art tags.
 // Keep both Kew identifiers together with the approved reproduction.
 const magazineRights=['PD-Art (PD-old-70)','PD-Art (PD-old-100)']
 const magazineScans=new Map(),magazineIDs=new Set()
 function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,original,width,title}){
  assert.ok([latin,family,key,earlier,old,basis,rights,original,title].every(v=>typeof v==='string'&&!/[\t\r\n]/.test(v)))
- assert.ok(commonsSlug(slug).startsWith('curtis-')&&title)
+ const book=commonsSlug(slug)
+ assert.ok(title)
+ if(book.startsWith('bateman-')){
+  assert.equal(family,'Orchidaceae')
+  assert.equal(rights,'PD-Art (PD-old-70)')
+  assert.ok(basis==='both'&&title.startsWith(latin)&&/\.jpg$/i.test(title))
+  assert.ok(+width===500||+width===1280)
+ }else assert.ok(book.startsWith('curtis-'))
  assert.ok(/^[1-9]\d{0,9}$/.test(id)&&binomial.test(latin))
  assert.match(family,/^[A-Z][a-z]+aceae$/)
  assert.match(key,/^\d+-\d+$/)
@@ -279,9 +286,9 @@ for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.
 }
 export function magazinePrint(row){
  const scan=magazineScans.get(row.slug)
- if(!scan&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
- assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified Curtis print '+row.slug)
- assert.deepEqual(row.proof,scan.proof,'Changed Curtis print '+row.slug)
+ if(!scan&&!row.slug.includes('-bateman-')&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
+ assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified botanical print '+row.slug)
+ assert.deepEqual(row.proof,scan.proof,'Changed botanical print '+row.slug)
  const {earlier,old,width,digest}=scan
  return {earlier,old,width,digest}
 }

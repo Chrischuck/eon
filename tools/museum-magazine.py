@@ -1,4 +1,4 @@
-"""Prepare public-domain Curtis prints after checking both modern and older names."""
+"""Prepare public-domain botanical prints after checking both modern and older names."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -13,6 +13,63 @@ LIBRARY = runpy.run_path(str(HERE / 'museum-commons.py'))
 FLORA = runpy.run_path(str(HERE / 'museum-flora.py'))
 LEDGER = HERE / 'magazine-reviewed.tsv'
 IPNI = re.compile(r'\d+-\d+')
+
+
+BATEMAN = 'James Bateman - The Orchidaceae of Mexico and Guatemala'
+
+
+def bateman_records(cache, fetch):
+    """Require the printed plate number, illustrator, subject and institution credit."""
+    for page in LIBRARY['pages'](cache, BATEMAN, fetch):
+        if not page.get('imageinfo'):
+            continue
+        image, = page['imageinfo']
+        meta = image['extmetadata']
+
+        def field(name):
+            return LIBRARY['label'](meta.get(name, {}).get('value', ''))
+
+        groups = set(field('Categories').split('|'))
+        rights = 'PD-Art (PD-old-70)'
+        if ({BATEMAN, 'CC-PD-Mark', rights} - groups
+                or field('License') != 'pd' or field('Copyrighted') != 'False'
+                or field('LicenseShortName') != 'Public domain' or field('Restrictions')
+                or field('Attribution') or image['mime'] != 'image/jpeg'
+                or any(re.search('retouched|extracted|misidentified|disputed|deletion requests', g, re.I)
+                       for g in groups)):
+            continue
+        title = page['title'].removeprefix('File:')
+        caption = field('ImageDescription')
+        names = [g.removesuffix(' - botanical illustrations') for g in groups
+                 if re.fullmatch(LIBRARY['BINOMIAL'] + r' - botanical illustrations', g)]
+        if len(names) != 1:
+            continue
+        latin, = names
+        if (not re.match(re.escape(latin) + r'\b', title)
+                or not re.match('Illustration of ' + re.escape(latin) + r'\b', caption)
+                or not title.lower().endswith('.jpg') or len(title) > 190
+                or not re.search(r'Miss Drake|Augusta Innes Withers|Samuel Holden|M[.] Gauci', field('Artist'))
+                or not re.match(r'(?:183[789]|184[0-3]|between 1837 and 1843)(?:$|date QS:)', field('DateTimeOriginal'))):
+            continue
+        credit = field('Credit')
+        match = re.search(r'The Orchidaceae of Mexico and Guatemala"?, pl[.] (XXII|[1-9]\d?)[.]? '
+                          r'\(http://www[.]botanicus[.]org/page/769\d{3}\)', credit)
+        if not match or not credit.startswith('James Bateman'):
+            continue
+        number = 22 if match[1] == 'XXII' else int(match[1])
+        if number > 40:
+            continue
+        # The archival images can exceed 20 million pixels. Review and
+        # reproduce the exact Commons thumbnail used for extraction.
+        width = 1280 if image['width'] >= 1280 else 500
+        url = image.get('thumburl', '').split('?')[0]
+        if (not url.startswith('https://thumb.wikimedia.org/wikipedia/commons/thumb/')
+                or '/500px-' not in url or image.get('thumbwidth') != 500
+                or not 300 <= image['height'] * width / image['width'] <= 3482):
+            continue
+        yield dict(book=f'bateman-{number}', title=title, page=page['pageid'], kind='jpg',
+                   latin=latin, basis='both', width=width, url=url.replace('/500px-', f'/{width}px-'),
+                   rights=rights, original=image['sha1'], caption=caption)
 
 
 def records(cache, fetch, volumes):
@@ -109,12 +166,16 @@ def line(r, digest):
                       r['basis'], r['rights'], r['original'], str(r['width']), digest, r['title']])
 
 
-def prepare(cache, output, kew, fetch=False, review=False):
+def prepare(cache, output, kew, fetch=False, review=False, collection=None):
+    if collection and not review:
+        raise ValueError('Select a collection only in review mode')
     approved = {s.split('\t')[1]: s for s in LEDGER.read_text(encoding='utf-8').splitlines()} if LEDGER.exists() else {}
     books = {s.partition('-')[2] for s in approved}
     if review:
-        books.update(f'curtis-{v}' for v in range(1, 147))
+        books = set() if collection == 'bateman' else {f'curtis-{v}' for v in range(1, 147)}
     pages = [p for p in records(cache, fetch, books) if review or slug(p) in approved]
+    if (review and collection != 'curtis') or any(b.startswith('bateman-') for b in books):
+        pages.extend(p for p in bateman_records(cache, fetch) if review or slug(p) in approved)
     results = list(candidates(pages, kew))
     if review:
         published = {int(s.split('\t')[0]) for f in [
@@ -134,7 +195,7 @@ def prepare(cache, output, kew, fetch=False, review=False):
     stage = output / (target + '.tmp')
     stage.write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
     stage.replace(output / target)
-    print(len(results), 'Curtis prints in', target)
+    print(len(results), 'botanical prints in', target)
 
 
 if __name__ == '__main__':
@@ -144,5 +205,6 @@ if __name__ == '__main__':
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Commons metadata')
     cli.add_argument('--review', action='store_true', help='Prepare candidates without changing published metadata')
+    cli.add_argument('--collection', choices=['curtis', 'bateman'], help='Limit the review to one source')
     args = cli.parse_args()
-    prepare(args.cache, args.output, args.kew, args.fetch, args.review)
+    prepare(args.cache, args.output, args.kew, args.fetch, args.review, args.collection)

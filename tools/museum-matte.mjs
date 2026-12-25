@@ -39,7 +39,7 @@ const paleEngravings=new Set([
  '3106714-curtis-69','12135179-curtis-77','8705811-curtis-65',
  '11435184-curtis-42','8571802-curtis-53'])
 const magazine=row=>studyProfiles.has(row.slug)||
- row.slug.includes('-curtis-')&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
+ /-(?:curtis|bateman)-/.test(row.slug)&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
 

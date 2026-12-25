@@ -4825,6 +4825,34 @@ omitMasks.set('12120857-curtis-138',[
 ])
 studyProfiles.set('12120857-curtis-138',6)
 
+// Catasetum maculatum
+fine.set('5105690-bateman-2',[0.157,0.731,0.839,0.877])
+omitMasks.set('5105690-bateman-2',[
+ [[0.0794,0.6],[0.2196,0.6],[0.2196,0.6906],[0.0794,0.6906]],
+ [[0.743,0.5813],[0.8411,0.5813],[0.8411,0.7125],[0.743,0.7125]]
+])
+// Guarianthe aurantiaca
+pale.set('5510771-bateman-12',[0.25,0.38,0.754,0.703])
+fine.set('5510771-bateman-12',[0.26,0.731,0.61,0.879])
+omitMasks.set('5510771-bateman-12',[
+ [[0.6189,0.7205],[0.7746,0.7288],[0.7746,0.789],[0.627,0.8082]]
+])
+detailMasks.set('5510771-bateman-12',[
+ [[0.4262,0.4438],[0.4426,0.4247],[0.4631,0.4466],[0.4672,0.5616],[0.4549,0.5726],[0.4426,0.5589]]
+])
+largeWhite.set('5510771-bateman-12',0.0015)
+// Oncidium hastatum
+fine.set('5511668-bateman-20',[0.15,0.704,0.867,0.91])
+// Cycnoches egertonianum
+fine.set('5514386-bateman-40',[0.486,0.34,0.9,0.6])
+// Stanhopea martiana
+pale.set('5513875-bateman-27',[0.307,0.557,0.883,0.849])
+fine.set('5513875-bateman-27',[0.126,0.541,0.858,0.818])
+omitMasks.set('5513875-bateman-27',[
+ [[0.1107,0.7425],[0.2951,0.7425],[0.3033,0.8658],[0.1066,0.8822]]
+])
+largeWhite.set('5513875-bateman-27',0.00087)
+
 function checkBounds(slug,row){
  const [l,t,r,b]=row
  assert.ok(row.length===4&&l>=0&&t>=0&&r<=1&&b<=1&&r>l&&b>t,'Invalid detail bounds '+slug)
@@ -4832,7 +4860,7 @@ function checkBounds(slug,row){
 for(const regions of [fine,pale,focus])for(const [slug,row] of regions)checkBounds(slug,row)
 for(const [slug,settings] of studyProfiles){
  const [value,...areas]=Array.isArray(settings)?settings:[settings]
- assert.ok(slug.includes('-curtis-')&&Number.isInteger(value)&&Math.abs(value)>=4&&Math.abs(value)<=40,
+ assert.ok(/-(?:curtis|bateman)-/.test(slug)&&Number.isInteger(value)&&Math.abs(value)>=4&&Math.abs(value)<=40,
   'Invalid study profile '+slug)
  for(const area of areas)checkBounds(slug,area)
 }

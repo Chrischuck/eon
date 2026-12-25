@@ -770,6 +770,11 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
 // accepted species. A change to the license, key or source fails closed.
 const norfolk=albumIndex('commons').get(183274)
 checkCommonsProof(norfolk)
+const orchid32=albumIndex('commons').get(123106)
+assert.equal(magazinePrint(orchid32).earlier,'Epidendrum erubescens')
+assert.equal(engravingSource('commons',orchid32).file,'magazine-3527659.jpg')
+assert.throws(()=>checkCommonsProof({...orchid32,slug:'3527659-bateman-31'}))
+assert.throws(()=>checkCommonsProof({...orchid32,proof:orchid32.proof.map((v,i)=>i===2?'Rosaceae':v)}))
 const norfolkReview=magazinePrint(norfolk)
 assert.equal(norfolkReview.earlier,'Hibiscus patersonius')
 assert.equal(norfolkReview.old,'560617-1')
@@ -1437,7 +1442,7 @@ assert.ok(candidates.every((row,i)=>row.rank==='family'&&row.records>0&&
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)
- // A Curtis proposal can never approve itself. Use a made-up sheet inside
+ // A proposed botanical print can never approve itself. Use a made-up sheet inside
  // the temporary studio, including a missing file and markup in a caption.
  {
   const input='magazine-candidates.json'
@@ -1448,6 +1453,14 @@ try{
    basis:'caption',rights:'PD-Art (PD-old-70)',original:'3'.repeat(40)}
   const row=magazineCandidate(item)
   assert.throws(()=>magazinePrint(row),/Unverified/)
+  const orchid={...item,book:'bateman-40',family:'Orchidaceae',title:'Example leaf.jpg',basis:'both',
+   url:url.replaceAll('Example_%3Cstem%3E.jpg','Example_leaf.jpg')}
+  const draftOrchid=magazineCandidate(orchid)
+  assert.throws(()=>magazinePrint(draftOrchid),/Unverified/)
+  for(const changes of [{book:'bateman-0'},{book:'bateman-41'},{family:'Rosaceae'},
+    {rights:'PD-Art (PD-old-100)'},{latin:'Wrong name'},{basis:'title'}]){
+   assert.throws(()=>magazineCandidate({...orchid,...changes}))
+  }
   for(const changes of [{book:'reitter-1-2-1'},{book:'curtis-147'},{page:'../4'},{id:'900'},
     {width:540},{url:url+'?test'},{url:url.replace('thumb.wikimedia.org','localhost')},
     {url:url.replace('500px','600px')},{key:'-1'},{title:title+'\n'},{kind:'png'},
