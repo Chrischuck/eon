@@ -31,9 +31,9 @@
     "basin": 9088,
     "catalogue": 11546,
     "gard": 9275,
-    "grid": 113697,
+    "grid": 113695,
     "ocean": 3313,
-    "study": 98,
+    "study": 100,
     "voucher": 10
   },
   "comparisons": {
@@ -45,13 +45,13 @@
     "catalogue/ocean": 135,
     "gard/archive": 330,
     "gard/catalogue": 5319,
-    "grid/catalogue": 69428,
+    "grid/catalogue": 69426,
     "grid/inventory": 675,
     "ocean/catalogue": 2,
     "ocean/inventory": 5,
     "study/archive": 27,
-    "study/catalogue": 13,
-    "study/grid": 37,
+    "study/catalogue": 15,
+    "study/grid": 39,
     "study/ocean": 10
   },
   "counts": {
@@ -72,7 +72,7 @@
     "catalogue": 29836,
     "checklist": 83,
     "gard": 10390,
-    "grid": 332727,
+    "grid": 332725,
     "inventory": 188,
     "ioc": 1889,
     "kew": 316143,
@@ -80,9 +80,12 @@
     "mdd": 6069,
     "museum": 3681,
     "ocean": 24178,
-    "study": 168,
+    "study": 170,
     "vert": 22,
     "voucher": 126
+  },
+  "fourViews": {
+    "study/grid/catalogue/type": 1
   },
   "marineSupplement": {
     "lineage": 1435,
@@ -127,7 +130,7 @@
     "gard/grid/catalogue": 5316,
     "grid/aquatic/catalogue": 2066,
     "grid/aquatic/inventory": 62,
-    "grid/catalogue/type": 5485,
+    "grid/catalogue/type": 5484,
     "ocean/aquatic/catalogue": 1,
     "ocean/aquatic/inventory": 4,
     "study/aquatic/archive": 2,
@@ -137,7 +140,7 @@
     "study/basin/archive": 1,
     "study/basin/grid": 11,
     "study/gard/archive": 5,
-    "study/grid/catalogue": 4
+    "study/grid/catalogue": 5
   },
   "typeCountries": {
     "holotype": 7164,

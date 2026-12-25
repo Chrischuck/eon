@@ -221,6 +221,8 @@ try{
    ['Acromantis indica',3484028,[98.51,16.69],'Published regions','',/Vientiane/],
    ['Opisthopatus roseus',1085567,[29.7,-30.53],'Published regions','',/Ngele/],
    ['Physopelta gutta',209986,[103.78,1.29],'Published localities','',/Kent Ridge/],
+   ['Sierraperla cora',143758,[-121.48526,40.11138],'Published localities','',/Black Butte Spring/],
+   ['Pteronarcys princeps',285953,[-122.3269,41.3281],'Published localities','',/Cultus Lake/],
    ['Phosphaenus hemipterus',454571,[16.8,48.8],'Published localities','',/Wolfville/],
    ['Trematodes tenebrioides',1290879,[115.5,50.07],'Published localities','',/Barun-Torey/],
    ['Hoplia paupera',3918008,[47,43],'Published regions','',/Ili Valley/],
@@ -362,6 +364,16 @@ try{
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['catalogue'])
    }
    if(id===3484028)assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['archive'])
+   if(id===143758){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['grid','catalogue','type'])
+    for(const [index,type] of [[0,'grid'],[1,'catalogue'],[2,'type'],[0,'study']]){
+     assert.equal(await page.locator('.switchMap').count(),3)
+     await page.locator('.switchMap').nth(index).click()
+     await page.waitForFunction(t=>!panel.open&&mapAt(current).type===t,type)
+     await page.click('#records')
+     await page.waitForSelector('.locationRecords')
+    }
+   }
    if([58767,1085567,209986].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['grid','catalogue'])
     assert.equal(await page.evaluate(()=>mapAt(current).points.length),id===58767?3:1)

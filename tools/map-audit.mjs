@@ -184,7 +184,7 @@ for(const s of supplements){
 }
 assert.deepEqual(supplements.map(s=>s.plateKey).sort().join(' '),
  Object.keys(registry).filter(key=>!/^\d+$/.test(key)).sort().join(' '))
-const sampled={},nativeWaters={},comparisons={},threeViews={},waterIDs=new Set()
+const sampled={},nativeWaters={},comparisons={},threeViews={},fourViews={},waterIDs=new Set()
 const waterNames=new Map(),owners=new Set(),waterSynonyms={},comparisonEntries={}
 for(const line of read('assets/geography/water-names.tsv').trim().split(/\r?\n/)){
  const [key,latin,num,alias,family,author,...rest]=line.split('\t')
@@ -627,7 +627,8 @@ function checkRow(id,row,depth=0,secondary=false){
   assert(!secondary&&!depth,'Nested or inherited comparison for '+id)
   inc(comparisonEntries,type)
   const names=[type,...options.map(a=>a[0])]
-  assert(options.length<=2&&new Set(names).size===names.length,'Repeated view for '+id)
+  assert(options.length<=2||(options.length===3&&names.at(-1)==='type'),'Unexpected view for '+id)
+  assert.equal(new Set(names).size,names.length,'Repeated view for '+id)
   if(type==='study')assert([null,'region'].includes(row[5]),'Historical study has a modern layer')
   for(const [index,alternate] of options.entries()){
    const other=alternate[0]
@@ -652,12 +653,12 @@ function checkRow(id,row,depth=0,secondary=false){
    }
    checkRow(id,alternate,0,true)
   }
-  if(options.length===2){
-   inc(threeViews,names.join('/'))
+  if(options.length>=2){
+   inc(options.length===3?fourViews:threeViews,names.join('/'))
    const primary=readLocations(row,areas,checklists)
    const all=[primary,...primary.alternatives]
    for(const view of all){
-    assert.equal(view.alternatives.length,2)
+    assert.equal(view.alternatives.length,options.length)
     assert.equal(view.other,view.alternatives[0])
     assert.deepEqual([...view.alternatives],all.filter(v=>v!==view))
     assert(view.key&&view.place&&view.points.length)
@@ -740,6 +741,7 @@ if(process.argv.includes('--plates'))assert.equal(plateGaps.length,0,'Dedicated 
 assert.deepEqual(comparisons,metadata.comparisons)
 assert.deepEqual(comparisonEntries,metadata.comparisonEntries)
 assert.deepEqual(threeViews,metadata.threeViews)
+assert.deepEqual(fourViews,metadata.fourViews)
 assert.deepEqual(typeCountries,metadata.typeCountries)
 console.log('Verified separate type countries',typeCountries)
 assert.deepEqual(nativeWaters,metadata.nativeWaters)

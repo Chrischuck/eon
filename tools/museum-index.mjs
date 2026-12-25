@@ -65,6 +65,7 @@ const cladeNames=new Map([
  [7878,['lungfish','lungfishes']],[7894,['coelacanths']],[8808,['moa','moas']],
  [31031,['pufferfish','puffers','blowfish','blow fish','globefish']],[31034,['porcupinefish']],
  [6855,['scorpion','scorpions']],[6882,['deathstalkers']],[6893,['spiders']],[6935,['ticks']],
+ [50622,['stonefly','stoneflies']],
  [6961,['odonates']],[2510002,['dragonfly','dragonflies']],[50488,['damselfly','damselflies']],
  [33367,['cicadas']],[30102,['leafhoppers']],[33366,['spittlebugs','froghoppers']],
  [33361,['planthoppers']],[38096,['lanternflies','lanternfly']],

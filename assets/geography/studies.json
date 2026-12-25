@@ -3454,5 +3454,38 @@
     "sites": [
       [103.78,1.29,"Kent Ridge · 9 October 2011",0]
     ]
+  },
+  {
+    "id": 285953, "latin": "Pteronarcys princeps",
+    "place": "Western North America",
+    "description": "In 1937, collectors found larvae and a shed skin at Cultus Lake in British Columbia. A 2017 study also describes collections from Oregon and California. The plate shows a nymph, the stage that lives in water before the adult emerges.",
+    "sources": [
+      ["Myers and Kondratieff · Larvae of Pteronarcys, pp. 214–216","https://doi.org/10.25031/2017/13.16"]
+    ],
+    "sites": [
+      [-122.3269,41.3281,"Big Springs Creek · May 2014",0],
+      [-121.97,49.07,"Cultus Lake area · March and May 1937",0],
+      [-121.96,45.34,"Salmon River near Zigzag · Larva, December 1995",0],
+      [-121.4952,40.1138,"Butte Creek above Colby Creek · May 2014",0],
+      [-121.5364,40.0016,"Butte Creek near Butte Meadows · May 2014",0],
+      [-120.9785,39.3024,"Rock Creek · May 2014",0]
+    ]
+  },
+  {
+    "id": 143758, "latin": "Sierraperla cora",
+    "place": "California streams",
+    "description": "A 2015 study assigned many older records in northwestern California and southern Oregon to a second species, Sierraperla tolowa. The authors retained the Black Butte Spring record for Sierraperla cora. Compare these sites with the observation grid and checklist.",
+    "sources": [
+      ["Stark and colleagues · Sierraperla cora, material examined","https://treatment.plazi.org/GgServer/html/ED51AE2DFFCF7B4594F6FD55BE45E79D"]
+    ],
+    "sites": [
+      [-121.48526,40.11138,"Butte Creek above Colby Creek · May 2014",0],
+      [-121.49911,40.10221,"Cherry Hill Campground · May 2007",0],
+      [-121.48543,40.11111,"Near Jonesville · November 2007",0],
+      [-121.56308,40.10772,"Cascade Creek · February 2007",0],
+      [-120.8316,39.76345,"Hopkins Creek · August 2007",0],
+      [-120.61075,39.59659,"Big Spring near Bassetts · June 2009 and May 2014",0],
+      [-122.36043,41.39445,"Black Butte Spring · Three larvae, May 2014",0]
+    ]
   }
 ]

@@ -57,6 +57,7 @@ update('docs/geography.md',[
  [' reporting areas across ',' published datasets',Object.keys(maps.collectionAreas).length],
  ['The coverage report counts ',' entries with two',sum(maps.comparisonEntries)],
  ['Of these entries, ',' have three views',sum(maps.threeViews)],
+ ['The report lists ',' under `fourViews`',sum(maps.fourViews)],
  ['For ',' entries, **Show type specimen country**',sum(maps.typeCountries)],
  ['`comparisons` breakdown counts ',' additional views',sum(maps.comparisons)],
  ['For ',' living species with a comparison',maps.comparisonEntries.study],

@@ -30,7 +30,7 @@ try{
    direct:museumList.length,expected:museumList.filter(p=>p.tile>=museumOffset&&!p.credit).length,assets:Object.keys(museumLocal).length,
    links:document.querySelectorAll('#plateGrid').length
   }))
-  assert(stats.direct>=21309&&!stats.links)
+  assert(stats.direct>=21313&&!stats.links)
   // Match the CSS shadow space so the original gecko and tick don't
   // acquire a band of solid color around their silhouettes.
   assert.equal(await page.locator('#cutout').evaluate(el=>getComputedStyle(el).colorInterpolationFilters.toLowerCase()),'srgb')
@@ -87,6 +87,7 @@ try{
     ['sponge','Porifera',17],['sponges','Porifera',17],['octocorals','Octocorallia',23],
     ['millipedes','Diplopoda',3],['cnidarians','Cnidaria',221],['flatworms','Platyhelminthes',7],
     ['mollusk','Mollusca',869],['molluscs','Mollusca',869],['gastropods','Gastropoda',501],
+    ['stonefly','Plecoptera',4],['stoneflies','Plecoptera',4],
     ['dragonflies','Epiprocta',8],['damselfly','Zygoptera',11],
     ['fly','Diptera',42],['true flies','Diptera',42],['flies','Diptera',42],
     ['cicadas','Cicadoidea',10],['spittlebugs','Cercopoidea',2],['leafhoppers','Cicadellidae',4],
@@ -107,6 +108,24 @@ try{
   const shrews=page.locator('.plateChoice')
   assert.equal(await shrews.count(),8)
   assert.ok((await shrews.locator('.plateOrigin').allTextContents()).every(s=>s.startsWith('Extinct · ')))
+  // Show the stage of the painted animal without changing the historical map status.
+  for(const [term,id,stage] of [
+   ['Eastern willowfly',143729,'Female nymph'],['Ebony salmonfly',285953,'Nymph'],
+   ['Giant roachfly',143758,'Adult'],['Margined sallfly',202406,'Adult']
+  ]){
+   await page.fill('#plateQuery',term)
+   const button=page.locator('.plateChoice[data-taxon="'+id+'"]')
+   assert.equal(await button.locator('.plateOrigin').textContent(),stage+' · Eon · AI')
+   await button.click()
+   await page.waitForFunction(id=>current.id===id&&!loadingJourney&&!panel.open,id)
+   assert.ok(!await page.evaluate(()=>mapAt(current).historical))
+   await page.click('#life')
+   await page.getByRole('button',{name:'Enlarge plate'}).click()
+   assert.ok((await page.locator('.printHeading small').textContent()).includes(stage))
+   await page.keyboard.press('Escape')
+   await page.waitForSelector('.printViewer',{state:'detached'})
+   await page.getByRole('button',{name:'Browse museum plates'}).click()
+  }
   // Keep the meaning of old records visible through the whole selection.
   for(const [term,id,history] of [['Prototroctes oxyrhynchus',2996152,'Extinct'],['Upland moa',8813,'Extinct'],['Brachylophosaurus',643745,'Extinct'],['Round Island burrowing boa',1542753,'Extinct'],['Tongan ground skink',1545933,'Historical records'],['horned crocodile',2793280,'Extinct'],['golden toad',3371960,'Extinct'],['baiji',118797,'Possibly extinct'],['Pacific mastodon',3383205,'Extinct'],['Socorro dove',115709,'Extinct in the wild'],['Huia',192211,'Historical records']]){
    await page.fill('#plateQuery',term)

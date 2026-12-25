@@ -597,7 +597,7 @@ def type_layers(folder, records, credits, preview):
         distribution, = [layer for layer in (row, *row[width:]) if layer[0] == 'catalogue']
         identity = distribution[1]
         assert (identity[0] if isinstance(identity, list) else identity) == code
-        assert distribution[2][0][1] != 3 and len(row) <= width + 1
+        assert distribution[2][0][1] != 3 and len(row) <= width + 2
         assert kind in ('holotype', 'lectotype', 'neotype', 'type')
         if publisher:
             credits[str(publisher)] = publications[str(publisher)]
@@ -610,7 +610,7 @@ def type_layers(folder, records, credits, preview):
 
 def comparison_entries(records):
     """Count each switchable entry once, after all views have been attached."""
-    entries, triple = Counter(), Counter()
+    entries, triple, four = Counter(), Counter(), Counter()
     for data in records.values():
         if b',["' not in data:
             continue
@@ -621,10 +621,13 @@ def comparison_entries(records):
         if extra:
             entries[kind] += 1
         if len(extra) >= 2:
-            assert len(extra) == 2
+            # A type country belongs to the checklist. Keep it last and
+            # separate from a study, a sample series and a distribution.
+            assert len(extra) == 2 or (len(extra) == 3 and extra[-1][0] == 'type')
             order = '/'.join([kind, *(view[0] for view in extra)])
-            triple[order] += 1
-    return dict(entries), dict(triple)
+            counts = four if len(extra) == 3 else triple
+            counts[order] += 1
+    return dict(entries), dict(triple), dict(four)
 
 
 def search_names(records):
@@ -776,7 +779,7 @@ def main():
     stats['checklistSynonyms'] = linked
     stats['comparisons'] = comparisons
     stats['typeCountries'] = type_countries
-    stats['comparisonEntries'], stats['threeViews'] = comparison_entries(records)
+    stats['comparisonEntries'], stats['threeViews'], stats['fourViews'] = comparison_entries(records)
     pack(records, stats, credits, offshore)
 
 
