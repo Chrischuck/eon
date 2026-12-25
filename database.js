@@ -318,7 +318,9 @@ function database(requestFile){
       else if(normLatin.startsWith(key))bestMatch=Math.max(bestMatch,420)
       for(const c of commons){
         const nc=normKey(c)
-        if(nc===key){bestMatch=Math.max(bestMatch,1050);continue}
+        // A regional alias can also be another species' main name.
+        // Match the gallery's preference for that name, retaining both.
+        if(nc===key){bestMatch=Math.max(bestMatch,c===r.common?1075:1050);continue}
         if(nc.startsWith(key))bestMatch=Math.max(bestMatch,260)
         const words=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
         for(let w=1;w<words.length;w++){

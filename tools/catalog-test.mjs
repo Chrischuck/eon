@@ -57,6 +57,12 @@ try{
  assert.equal(await p.locator('#hits button.row').count(),0)
  console.log('Viruses excluded from catalog search')
  await find('redfoot tortoise',50047)
+ // The regional name "brown hare" can also find the Cape hare. Prefer
+ // the displayed name and retain the right map and art for each query.
+ for(const [term,id,mdd] of [['brown hare',9983,'1001090'],['Cape hare',9981,'1001085'],['European brown hare',9983,'1001090']]){
+  await find(term,id)
+  assert.deepEqual(await p.evaluate(()=>[form[6].source,regional[0],regional[1]]),[id,'mdd',mdd])
+ }
  await find('bat anole',1562751)
  await find('Nicaraguan worm lizard',795474)
  assert.equal(await p.evaluate(()=>form[2]),'Jinotega worm salamander')

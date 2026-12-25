@@ -85,6 +85,10 @@ try{
  await find('redfoot tortoise',50047)
  await page.evaluate(()=>jump(.381492))
  assert.equal(await page.innerText('#formName'),'Red-footed tortoise')
+ for(const [term,id,mdd] of [['brown hare',9983,'1001090'],['Cape hare',9981,'1001085']]){
+  await find(term,id)
+  assert.deepEqual(await page.evaluate(()=>[form[6].source,regional[0],regional[1]]),[id,'mdd',mdd])
+ }
  await find('Isophya beybienkoi',910287)
  assert.deepEqual(await page.evaluate(()=>[mapAt(current).type,mapAt(current).points[0].name,mapAt(current).other?.type]),
   ['catalogue','Slovakia','archive'])
