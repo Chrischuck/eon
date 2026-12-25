@@ -196,7 +196,8 @@ function clearBinding(ink,w,h){
 
 // The library placed its scale on different edges of different sheets.
 // Locate the band of red printer's ink instead of chopping off all roots.
-function removeScale(px,w,h,ink){
+export function removeScale(px,w,h,ink){
+ let ruler
  for(const side of ['bottom','left','right']){
   const vertical=side!=='bottom',len=vertical?h:w,depth=vertical?w:h
   let best=0,line=0
@@ -220,10 +221,27 @@ function removeScale(px,w,h,ink){
   }
   const span=r-l+1
   if(span<len*.092||span>len*.8)continue
-  const a=Math.max(0,l-Math.ceil(span*.075)),b=Math.min(len,r+Math.ceil(span*.075))
-  for(let k=Math.max(0,line-Math.ceil(span*.17));k<line+Math.ceil(span*.18);k++)
-   for(let i=a;i<b;i++)ink[at(i,k)]=0
+  // A petal or a root can produce a longer red run than printed type.
+  // Test its thickness across the line, including the paper on either side.
+  const radius=Math.ceil(span*.17),end=Math.min(depth,line+Math.ceil(span*.18))
+  const begin=Math.max(0,line-radius)
+  let thick=0
+  for(let i=l;i<=r;i++){
+   let count=0
+   for(let k=begin;k<end;k++)if(red(at(i,k)))count++
+   if(count>Math.max(13,span*.095))thick++
+  }
+  if(thick>span*.055)continue
+  // A Flora Danica sheet contains one scale. Prefer a long, dense
+  // line close to the margin over a second band of pigment elsewhere.
+  const confidence=best*span/(line+4)
+  if(!ruler||confidence>ruler.confidence){
+   ruler={confidence,at,begin,end,a:Math.max(0,l-Math.ceil(span*.075)),b:Math.min(len,r+Math.ceil(span*.075))}
+  }
  }
+ if(!ruler)return
+ const {at,begin,end,a,b}=ruler
+ for(let k=begin;k<end;k++)for(let i=a;i<b;i++)ink[at(i,k)]=0
 }
 
 // The engraved antennae on these two butterflies are dotted lines.

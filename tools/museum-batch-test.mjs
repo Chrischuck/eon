@@ -26,7 +26,7 @@ import {findFold,repairFold} from './museum-folds.mjs'
 import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {removeScale,suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
 import {beetleMask,beetleSettings} from './museum-beetles.mjs'
@@ -412,6 +412,25 @@ for(const key of tightContours)assert.ok(outlines.has(key),'Missing tight contou
 for(const [key,loops] of openings){
  assert.ok(outlines.has(key),'Missing outline around opening '+key)
  assert.ok(loops.length>0)
+}
+
+// A real measurement strip is narrow and sits close to the edge.
+// Paint may share its red color even where the petals touch a margin.
+{
+ const w=390,h=640
+ const page=Buffer.alloc(w*h*4,255),ink=new Uint8Array(w*h).fill(255)
+ const red=(x,y)=>page.writeUInt32BE(0xbd492aff,4*(y*w+x))
+ for(let y=55;y<=152;y++)for(let x=23;x<=68;x++)red(x,y)
+ removeScale(page,w,h,ink)
+ assert.ok(ink.every(v=>v===255),'A broad flower is not a scale')
+ for(let y=489;y<615;y++)if(y%8)for(let x=367;x<371;x++)red(x,y)
+ // A thin red root can also run close to a different edge.
+ for(let x=117;x<180;x++)red(x,608)
+ removeScale(page,w,h,ink)
+ assert.equal(ink[551*w+369],0,'Printed scale remains')
+ assert.equal(ink[87*w+33],255,'Red petal was removed')
+ assert.equal(ink[608*w+130],255,'Second band removed a root')
+ assert.equal(ink[550*w+30],255)
 }
 
 // The outline guide follows a printed edge on grey paper, preserving

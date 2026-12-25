@@ -309,6 +309,8 @@ The [metadata reader](../tools/museum-flora.py) validates the catalog and extrac
 
 For a new release, review the plates, source identifications and any differences against the [manifest](../assets/museum/albums/flora/manifest.tsv). Run `node tools/museum-import.mjs flora "$dir" --extend` to add eligible sheets. Run `--check` again and rebuild below. The gallery shows the main specimen and links to the original page. Each variety or subspecies illustrates its parent species and retains the finer identification in the credit.
 
+Check the isolated plant against the full scan on a dark mount. The importer looks for one thin printed ruler near an edge. A red root or [poppy petal](https://chrischuck.github.io/eon/?view=museum&filter=33128) can also run along a margin. Check for clipped tissue as well as leftover printing. The pale areas flagged for review can be part of the flower itself. For the [white waterlily](https://chrischuck.github.io/eon/?view=museum&filter=34301), the [outline](../tools/museum-outlines.mjs) follows the tips of the petals and keeps the fine shading inside. Check the gaps between the petals separately.
+
 ## Check Flora Batava
 
 The [National Library of the Netherlands](https://www.kb.nl/ontdekken-bewonderen/topstukken/flora-batava-bladerboeken/index-op-huidige-botanische-naam) indexes the botanical names. [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Flora_Batava,_Netherlands) supplies public-domain scans. These commands use the Kew, USDA and NCBI files from the previous section. Omit `--fetch` to reuse the cached file records.
