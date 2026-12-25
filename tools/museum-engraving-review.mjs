@@ -13,11 +13,12 @@ const [album,dir,out,...args]=process.argv.slice(2)
 const limits=args.filter(s=>s.startsWith('--min='))
 const boxes=args.filter(s=>s.startsWith('--protect=')).map(s=>protectedBox(s.slice(10)))
 const compare=args.includes('--compare')
-const ids=args.filter(s=>s!=='--compare'&&!s.startsWith('--min=')&&!s.startsWith('--protect='))
+const mark=args.includes('--mark')
+const ids=args.filter(s=>s!=='--mark'&&s!=='--compare'&&!s.startsWith('--min=')&&!s.startsWith('--protect='))
 const min=limits[0]?.slice(6)||'5'
 assert.ok(collections.includes(album)&&dir&&out&&limits.length<=1&&/^[1-9]\d{0,5}$/.test(min)&&
  ids.length&&ids.every(id=>/^[1-9]\d{0,6}$/.test(id))&&new Set(ids).size===ids.length,
- 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies|commons scans output [--compare] [--min=5] [--protect=L,T,R,B] taxon ...')
+ 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies|commons scans output [--compare] [--mark] [--min=5] [--protect=L,T,R,B] taxon ...')
 const index=albumIndex(album),published=new Map()
 if(compare){
  const wanted=new Set(ids)
@@ -47,9 +48,19 @@ for(const id of ids.map(Number).sort((a,b)=>a-b)){
  // A bare invocation reproduces any existing decision. Explicit flags
  // replace both settings so reviewers can also try a different mask.
  const rule=prior&&!boxes.length&&!limits.length?prior:{min:+min,boxes}
+ // Keep all diagnostics on a separate copy of the source. Mark only
+ // pixels in the proposed openings, so the ink between them stays visible.
+ const proof=mark?Buffer.from(data):data
  let result
  function preview(engraving){
-  const review={engraving,record(summary){result=summary},opening(){},mask(){}}
+  const review={engraving,record(summary){result=summary},mask(){},
+   opening(pixels,open){
+    if(!mark||!engraving||!open)return
+    for(const p of pixels){
+     const i=p*4
+     proof[i]=245;proof[i+1]=25;proof[i+2]=172;proof[i+3]=255
+    }
+   }}
   return cutPrint(Buffer.from(data),w,h,album,row,review).image.png().toBuffer()
  }
  // On a changed contour, compare the packed illustration with a new
@@ -65,7 +76,7 @@ for(const id of ids.map(Number).sort((a,b)=>a-b)){
  }
  if(count)draft.push([id,album,slug,source,rule.min,count,area,digest,...rule.boxes.map(b=>b.join(','))].join('\t'))
  const background='#0d1b2b',side=Math.max(w,h),layers=[]
- for(const [i,item] of [sharp(data,{raw:{width:w,height:h,channels:4}}),sharp(before),sharp(after)].entries()){
+ for(const [i,item] of [sharp(proof,{raw:{width:w,height:h,channels:4}}),sharp(before),sharp(after)].entries()){
   const input=await item.resize(side,side,{fit:'contain',background}).png().toBuffer()
   layers.push({input,left:i*side,top:0})
  }

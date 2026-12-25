@@ -297,6 +297,12 @@ node tools/museum-engraving-review.mjs flora sources/studio/flora sources/studio
 node tools/museum-engraving-review.mjs flora sources/studio/flora sources/studio/review/campion --min=5 --protect=0,0,100,39 39862
 ```
 
+Add `--mark` to color every proposed opening pink in the left scan. Zoom in on the marks to check that each one falls between stems, petals or leaflets. Use `--protect` to preserve pale petals, fruit and cut stems. The marks appear only in the review image. They leave both cutouts and the draft decisions unchanged.
+
+```sh
+node tools/museum-engraving-review.mjs commons sources/studio/commons sources/studio/review/blanco --mark 3866 102211
+```
+
 When changing an outline or removing a printed caption, add `--compare` to put the currently packaged illustration in the middle. The new proposal uses the same sizing as the importer. This lets you inspect changes against the last accepted mount and refresh the list of openings even when a contour has shifted. Rerun without `--compare` after updating the approved rows to verify them.
 
 ```sh
