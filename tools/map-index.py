@@ -135,10 +135,14 @@ def restore_studies(records, studies, additional):
     for tid, study in studies.items():
         earlier = records.get(tid)
         other = additional.pop(tid, None)
-        # An occurrence grid can already have a checklist. Keep that
-        # comparison available when the study goes in front of both.
-        if other and other.startswith(b'["catalogue"') and earlier and earlier.startswith((b'["grid"', b'["archive"')):
-            checklists[tid] = other
+        # A checklist can take precedence over an archive with only
+        # country-level records. Preserve both sources in either order.
+        samples = (b'["grid"', b'["archive"')
+        if earlier and other:
+            if earlier.startswith(b'["catalogue"') and other.startswith(samples):
+                earlier, other = other, earlier
+            if earlier.startswith(samples) and other.startswith(b'["catalogue"'):
+                checklists[tid] = other
         if earlier and earlier.startswith((b'["grid"', b'["archive"', b'["catalogue"', b'["ocean"')):
             additional[tid] = earlier
         records[tid] = study

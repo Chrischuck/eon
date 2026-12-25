@@ -217,6 +217,13 @@ try{
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
+   ['Phosphaenus hemipterus',454571,[16.8,48.8],'Published localities','',/Wolfville/],
+   ['Trematodes tenebrioides',1290879,[115.5,50.07],'Published localities','',/Barun-Torey/],
+   ['Hoplia paupera',3918008,[47,43],'Published regions','',/Ili Valley/],
+   ['Carabus guerini',135256,[80.02,45.22],'Published regions','',/Dzungarian/],
+   ['Carabus gebleri',148803,[84.27,49.74],'Published regions','',/Zmeinogorsk/],
+   ['Carabus eous',220169,[77.6,42.02],'Published regions','',/Barskoon/],
+   ['Carabus kaufmanni',220187,[75.07,41.21],'Published regions','',/Angelini/],
    ['Eurybia dardus',1704331,[-73.63,4.16],'Published localities','',/61 km/],
    ['Euselasia hieronymi',1704336,[-90.4,15.5],'Published regions','',/Myselasia hieronymi/],
    ['Euselasia teleclus',1704337,[-70.3,-3.78],'Published localities','',/Amacayacu/],
@@ -347,6 +354,20 @@ try{
      await page.waitForSelector('.locationRecords')
     }
    }
+   if([1290879,3918008,135256,148803,220169,220187].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['catalogue'])
+   }
+   if([454571,184245].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['archive','catalogue'])
+    assert.equal(await page.evaluate(()=>mapAt(current).points.length),id===454571?9:4)
+    assert.equal(await page.locator('.switchMap').count(),2)
+    for(const [index,type] of [[0,'archive'],[1,'catalogue'],[0,'study']]){
+     await page.locator('.switchMap').nth(index).click()
+     await page.waitForFunction(t=>!panel.open&&mapAt(current).type===t,type)
+     await page.click('#records')
+     await page.waitForSelector('.locationRecords')
+    }
+   }
    if(id===82663){
     for(const [index,type] of [[0,'gard'],[1,'archive'],[0,'study']]){
      await page.locator('.switchMap').nth(index).click()
@@ -358,7 +379,6 @@ try{
     }
    }
    if(id===184234)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'aquatic')
-   if(id===184245)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'catalogue')
    if(id===2793280)assert.equal(await page.evaluate(()=>mapAt(current).other?.type),undefined)
    if(id===1747994){
     assert.equal(await page.evaluate(()=>mapAt(current).other?.type),'basin')
