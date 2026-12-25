@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20484,
-    "ncbi": 20483,
+    "plates": 20499,
+    "ncbi": 20498,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20483,
+    "species": 20498,
     "synonym": 26,
-    "genus": 613878,
-    "family": 1151443,
-    "order": 518407,
+    "genus": 617339,
+    "family": 1158113,
+    "order": 508261,
     "group": 411010,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 95595
   },
   "collections": {
-    "eon": 2145,
+    "eon": 2160,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972942,
+    "binomials": 972927,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -60,9 +60,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 3687,
+      "species": 3702,
       "synonyms": 2,
-      "binomialsWaiting": 356977,
+      "binomialsWaiting": 356962,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {
@@ -647,11 +647,6 @@
       "count": 1767
     },
     {
-      "id": 65055,
-      "family": "Lejeuneaceae",
-      "count": 1764
-    },
-    {
       "id": 4777,
       "family": "Peronosporaceae",
       "count": 1754
@@ -665,6 +660,11 @@
       "id": 72294,
       "family": "Campylobacteraceae",
       "count": 1701
+    },
+    {
+      "id": 2004,
+      "family": "Streptosporangiaceae",
+      "count": 1687
     }
   ]
 }
