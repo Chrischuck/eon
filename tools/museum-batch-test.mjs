@@ -224,6 +224,24 @@ async function exerciseReview(file){
  assert.deepEqual(matte,expected)
 }
 
+// The botanical pass reuses the work arrays from the paper flood fill.
+// Keep a narrow gap between petals open even with residual ink at its rim.
+{
+ const w=12,h=9,n=w*h,matte=new Uint8Array(n).fill(255)
+ const queue=new Uint32Array(n).fill(n-1),seen=new Uint8Array(n).fill(1)
+ matte[4*w+2]=46
+ matte[4*w+3]=195
+ matte[4*w+4]=211
+ matte[4*w+6]=79
+ matte[4*w+7]=0
+ matte[5*w+7]=218
+ for(let y=0;y<6;y++)matte[y*w+9]=156
+ const expected=matte.slice()
+ expected.fill(255,4*w+2,4*w+5)
+ sealHighlights(matte,w,h,queue,seen)
+ assert.deepEqual(matte,expected)
+}
+
 // Scattered highlights and enclosed whites do not resemble exposed paper.
 // An irregular tab on an otherwise transparent plate merits a close look.
 {

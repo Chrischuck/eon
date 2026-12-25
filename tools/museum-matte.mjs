@@ -362,12 +362,15 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false,review,eng
  assert.equal(windows.size,0,'Missing reviewed watercolor opening in '+slug)
  // Shell engravings share the fish thresholds, but their fine engraved
  // spines must retain the original transparency.
- if(fish&&!slug.includes('-shells-'))sealHighlights(matte,w,h,queue,seen)
+ // A pale petal in Edwards’s Botanical Register can hold hundreds of
+ // nearly clear stipples. Restore only enclosed ink after opening the
+ // reviewed gaps between stems and petals.
+ if((fish&&!slug.includes('-shells-'))||/-edwards-\d+$/.test(slug))sealHighlights(matte,w,h,queue,seen)
  return {matte,l,r,t,b}
 }
 
-// Partly transparent strokes can form a dark seam around a restored fish
-// belly. Seal only weak ink enclosed by fully opaque pigment. A zero-alpha
+// Partly transparent strokes can form a dark seam inside a restored fish
+// belly or petal. Seal only weak ink enclosed by fully opaque pigment. A zero-alpha
 // pixel or a path to the exterior protects the entire gap.
 export function sealHighlights(matte,w,h,queue=new Uint32Array(w*h),seen=new Uint8Array(w*h)){
  seen.fill(0)
@@ -377,11 +380,12 @@ export function sealHighlights(matte,w,h,queue=new Uint32Array(w*h),seen=new Uin
   let start=0,end=1,open=false
   queue[0]=j;seen[j]=1
   while(start<end){
-   const k=queue[start++]
-   if(k<w||k>=n-w||k%w===0||k%w===w-1){open=true;continue}
+   const k=queue[start++],x=k%w
+   // Visit the entire connected stroke even when its first pixel is at
+   // the edge. Otherwise the next row can appear to be a closed highlight.
    for(let d=0;d<4;d++){
     const a=k+(d===0?-w:d===1?w:d===2?-1:1)
-    if(!matte[a]){open=true;continue}
+    if(a<0||a>=n||(d===2&&x===0)||(d===3&&x===w-1)||!matte[a]){open=true;continue}
     if(seen[a]||matte[a]===255)continue
     seen[a]=1;queue[end++]=a
    }
@@ -594,6 +598,7 @@ const coloredSprigs=new Set([
 // Remove neutral hatching on these sheets only. Keep dark contours that
 // touch colored ink, and leave the interior of white flowers alone.
 const grayscaleStudies=new Set([
+ '77293878-edwards-17', // Brownlowia elata
  '8693853-curtis-63','15496701-curtis-73','3093048-curtis-63','5187189-curtis-63',
  '75325947-lilies-enhanced', // Chasmanthe aethiopica
  '5864907-blanco', // Canna indica

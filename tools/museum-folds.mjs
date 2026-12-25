@@ -56,6 +56,8 @@ export function findFold(px,w,h,vertical=false){
 }
 
 const folds=new Map([
+ ['43129102-edwards-26',[500,600,294,290,2]], // Fuchsia corymbiflora
+ ['22993270-edwards-15',[500,586,359,363,2]], // Crinum latifolium
  ['12119727-curtis-138',[1280,976,804,818,4,'vertical']], // Brachychiton acerifolius
  ['12122136-curtis-138',[1280,986,777,762,4,'vertical']], // Chamaedorea glaucifolia
  ['12163786-curtis-137',[1280,1013,790,799,4,'vertical']], // Clusia grandiflora

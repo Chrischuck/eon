@@ -284,6 +284,12 @@ The Commons command reads the cached plant scan for each species. It chooses the
 
 By default each private proof shows the source, the cutout with enclosed pale areas filled, then the proposed cutout on navy. The command uses the existing review when available. By default a new proposal opens enclosed patches of five or more pixels. Supplying `--min` or `--protect` starts a new proposal. Use `--min` to change the minimum area and repeat `--protect` to protect several parts of the picture. Each rectangle uses percentages of the source scan in left, top, right, bottom order. Any overlap preserves the entire patch. The example protects the flowers in the upper 39% of the moss campion print while revealing the gaps in the foliage below.
 
+For Edwards’s *Botanical Register*, check pale flowers and gaps between stems separately. The importer restores partially transparent ink surrounded by solid pigment. A transparent pixel or a route to the edge keeps a gap open. For example, compare the white flowers of *Deutzia corymbosa* with the pale pink petals of *Passiflora pinnatistipula* on navy.
+
+```sh
+node tools/museum-engraving-review.mjs commons sources/studio/commons sources/studio/review/petals --compare 984477 1510925
+```
+
 Compare the stems and leaf tips at full size. Copy only approved rows from `draft.tsv` into the [engraving reviews](../tools/engraving-gaps.tsv), sorted by numeric species ID. Each row records the taxon, collection, plate, scan fingerprint, minimum area, number and area of openings, a fingerprint of their positions and sizes, and optional protected rectangles. A changed scan or set of openings stops the import. The browser loads only the finished transparent plate.
 
 ```sh
