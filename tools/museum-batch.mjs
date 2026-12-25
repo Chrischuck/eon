@@ -10,7 +10,7 @@ import {once} from 'node:events'
 import {jobFolders,plan,registry,survey} from './museum-plan.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {sha} from './museum-albums.mjs'
-import {appendPaintings,readPaintings} from './museum-art.mjs'
+import {appendPaintings,readPaintings,notesPath,fieldNoteRow} from './museum-art.mjs'
 
 const text=file=>fs.readFileSync(file,'utf8')
 const json=file=>JSON.parse(text(file))
@@ -22,7 +22,9 @@ const escape=str=>String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 function validate(dir,catalog){
  const job=json(planFile(dir)),{version,grid,cells,prompt}=job
  assert.ok(version===1&&Number.isSafeInteger(grid)&&grid>=1&&grid<=6&&cells.length===grid*grid&&new Set(cells.map(c=>c.id)).size===cells.length,'Invalid sheet '+dir)
- for(const {id,latin,display,traits,reference} of cells){
+ for(const cell of cells){
+  const {id,latin,display,traits,reference}=cell
+  fieldNoteRow(cell)
   assert.ok(Number.isSafeInteger(id)&&catalog.ranks[id]===1&&catalog.label(id)===latin&&catalog.path(id).includes(131567),'Invalid species '+id)
   assert.ok(typeof display==='string'&&display.trim()&&display.length<=80&&!/[<>\r\n\t]/.test(display),'Invalid name '+id)
   assert.ok(typeof traits==='string'&&typeof reference==='string'&&!/[\t\r\n]/.test(traits+reference)&&(!reference||/^https?:\/\//.test(reference)),'Invalid reference '+id)
@@ -47,7 +49,7 @@ export function remaining(dir){
    total++
    if(published.has(String(c.id)))continue
    if(done)rendered++
-   pending.set(c.id,[c.id,c.display,c.traits,c.reference].join('\t').trimEnd())
+   pending.set(c.id,[c.id,c.display,c.traits,c.reference,c.fieldNote,c.form].join('\t').trimEnd())
   }
  }
  return {sheets,total,covered:total-pending.size,awaitingRender:pending.size-rendered,awaitingReviewOrRetry:rendered,rows:[...pending.values()]}
@@ -147,6 +149,7 @@ export async function review(dir){
    cards.push('<article><label><input type="checkbox" data-id="'+id+'" '+(!bytes||duplicate?'disabled':'')+'>'+
     'Approve '+escape(c.display)+'</label>'+(bytes?'<button class="preview" aria-label="Enlarge '+escape(c.display)+'"><img alt="'+escape(c.display)+'" loading="lazy" src="data:image/webp;base64,'+bytes.toString('base64')+'"></button>':'')+
     '<em>'+escape(c.latin)+'</em><b>'+escape(warning)+'</b><p>'+escape(c.traits)+'</p>'+
+    (c.fieldNote?'<p><strong>'+(c.form?escape(c.form):'Field note')+'</strong><br>'+escape(c.fieldNote)+'</p>':'')+
     '<a target="_blank" rel="noopener noreferrer" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+id+'">Taxon '+id+'</a>'+
     (c.reference?' · <a target="_blank" rel="noopener noreferrer" href="'+escape(c.reference)+'">Reference</a>':'')+'</article>')
   }
@@ -168,7 +171,8 @@ export async function apply(dir,file){
  assert.ok(version===1&&Array.isArray(approvals)&&approvals.length,'Missing decisions')
  const catalog=taxonomy(),saved=readPaintings(),{museumPortraits,museumSynonyms}=registry()
  const labels=new Set(text('assets/museum/plates.tsv').trim().split(/\r?\n/))
- const seen=new Set(),jobs=new Set(),batch=[],entries=[]
+ const seen=new Set(),jobs=new Set(),batch=[],entries=[],notes=[]
+ let publishedNotes
  let retained=0
  for(const {sheet,digest,ids} of approvals){
   assert.ok(typeof sheet==='string'&&/^\d{6,}$/.test(sheet)&&!jobs.has(sheet)&&Array.isArray(ids),'Invalid or repeated sheet')
@@ -179,12 +183,21 @@ export async function apply(dir,file){
    const key=String(id),cell=job.cells.find(c=>c.id===id),bytes=plates.get(key)
    assert.ok(cell&&bytes&&!seen.has(id),'Unknown, empty or repeated selection '+key)
    seen.add(id)
-   if(saved[key]&&labels.has(row(cell))&&saved[key]===bytes.toString('base64')){retained++;continue}
+   const note=fieldNoteRow(cell)
+   if(saved[key]&&labels.has(row(cell))&&saved[key]===bytes.toString('base64')){
+    if(note){
+     publishedNotes??=new Set(text(notesPath).split(/\r?\n/))
+     assert.ok(publishedNotes.has(note),'Published note differs for '+key)
+    }
+    retained++
+    continue
+   }
+   if(note)notes.push(note)
    assert.ok(!museumPortraits[id]&&!museumSynonyms[id]&&!saved[key],'Already covered by another plate '+key)
    batch.push([key,bytes]);entries.push(row(cell))
   }
  }
- if(batch.length)appendPaintings(batch,entries)
+ if(batch.length)appendPaintings(batch,entries,notes)
  return {added:batch.length,retained}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

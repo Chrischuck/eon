@@ -10,7 +10,7 @@ import {realign,reachesEdge} from './museum-seams.mjs'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
-import {readPaintings} from './museum-art.mjs'
+import {readPaintings,fieldNoteRow,notesPath} from './museum-art.mjs'
 import {walcottURL,reviewedWalcott,checkWalcottProof,walcottAccount} from './museum-walcott.mjs'
 import {checkLilyProof,lilyURL,lilyCredits} from './museum-lilies.mjs'
 import {birdEvidence,albumIndex,readPacks} from './museum-albums.mjs'
@@ -1440,6 +1440,21 @@ try{
  const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
  const all=[first,second].flatMap(folder=>read(folder+'/plan.json').cells.map(c=>c.id))
  assert.equal(new Set(all).size,8)
+ // Only reviewer-approved copy may become a public note. In particular,
+ // never publish private drawing directions or attach a rejected note.
+ const annotated=read(first+'/plan.json')
+ const study={reference:'https://example.org/study?a=1&b=2',fieldNote:'Colours & markings.',form:'Adult male'}
+ const reserved={reference:'https://example.org/other',fieldNote:'Pending review.',form:'Nymph'}
+ for(const invalid of [{fieldNote:''},{fieldNote:'x'.repeat(301)},{fieldNote:'Hi\tthere'},{form:'Stage 1'},
+  {reference:'http://example.org'},{reference:'https://user@example.org'},{reference:'https://'}]){
+  assert.throws(()=>fieldNoteRow({id:all[0],...study,...invalid}),/Invalid/)
+ }
+ assert.throws(()=>fieldNoteRow({id:all[0],form:'Larva'}),/Invalid field note/)
+ Object.assign(annotated.cells[0],study,{traits:'Private directions'})
+ Object.assign(annotated.cells[1],reserved)
+ const metaPath=first+'/plan.json'
+ fs.writeFileSync(metaPath,JSON.stringify(annotated))
+ fs.writeFileSync(notesPath,'')
  assert.throws(()=>checkTransparency(Buffer.from([255,255,255,69,255,255,255,255])),/transparent background/)
  checkTransparency(Buffer.from([0,0,0,0,255,255,255,255]))
  assert.equal(remaining(dir).awaitingRender,8)
@@ -1462,6 +1477,8 @@ try{
  assert.deepEqual(await render(dir,renderer),{created:0,retained:2})
  assert.equal((await review(dir)).sheets,2)
  if(process.argv.includes('--browser'))await exerciseReview(dir+'/review.html')
+ const markup=fs.readFileSync(dir+'/review.html','utf8')
+ assert.ok(markup.includes('Adult male')&&markup.includes('Colours &amp; markings.'))
  const blank=read(dir+'/blank-review.json')
  assert.ok(blank.approvals.every(d=>d.ids.length===0))
  const file='approved.json'
@@ -1476,8 +1493,23 @@ try{
  await assert.rejects(run([{...a,ids:[all[0]]},{...b,ids:[all[4]]}]),/Duplicate painting/)
  assert.equal(Object.keys(readPaintings()).length,0)
  const approved=[{...a,ids:[all[0]]},{...b,ids:[all[5]]}]
+ const expectedNote=fieldNoteRow({id:all[0],...study})+'\n'
+ const originalPlan=JSON.stringify(annotated)
+ annotated.cells[0].fieldNote='Changed after review.'
+ fs.writeFileSync(metaPath,JSON.stringify(annotated))
+ await assert.rejects(run(approved),/changed/)
+ fs.writeFileSync(metaPath,originalPlan)
+ fs.writeFileSync(notesPath,expectedNote)
+ await assert.rejects(run(approved),/conflicting field note/)
+ assert.equal(fs.readFileSync(plates,'utf8'),'')
+ assert.deepEqual(readPaintings(),{})
+ fs.writeFileSync(notesPath,'')
  assert.deepEqual(await run(approved),{added:2,retained:0})
  assert.deepEqual(await run(approved),{added:0,retained:2})
+ assert.equal(fs.readFileSync(notesPath,'utf8'),expectedNote)
+ fs.writeFileSync(notesPath,expectedNote.replace('Adult male','Adult female'))
+ await assert.rejects(run(approved),/Published note differs/)
+ fs.writeFileSync(notesPath,expectedNote)
  assert.equal(Object.keys(readPaintings()).length,2)
  assert.equal(fs.readFileSync(plates,'utf8').trim().split('\n').length,2)
  let tsv=''
@@ -1497,6 +1529,10 @@ try{
  fs.writeFileSync('redraw.tsv',rows.join('\n')+'\n')
  plan('retry',{input:'redraw.tsv',grid:2})
  assert.deepEqual(jobFolders('retry').map(f=>read(f+'/plan.json').grid),[2,1,1])
+ const retryNote=read(jobFolders('retry')[0]+'/plan.json').cells[0]
+ assert.equal(retryNote.id,all[1])
+ for(const [key,value] of Object.entries(reserved))assert.equal(retryNote[key],value)
+ assert.ok(!read(jobFolders('retry')[0]+'/plan.json').prompt.includes(reserved.fieldNote))
  fs.appendFileSync(first+'/labels.tsv','changed\n')
  await assert.rejects(run(approved),/Changed labels/)
  console.log('Batch renderer, checks, partial review, duplicate rejection and replay passed')

@@ -5,6 +5,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
 import {taxonomy} from './taxonomy.mjs'
+import {fieldNoteRow} from './museum-art.mjs'
 
 const text=file=>fs.readFileSync(file,'utf8')
 export const binomial=/^[A-Z][a-z-]+ [a-z][a-z-]+$/
@@ -101,7 +102,8 @@ function workOrder(catalog,ids,grid,note,details){
   const common=catalog.record(id)[1]
   const display=meta.display||((common&&common.length<=80&&!/[<>]/.test(common))?common[0].toUpperCase()+common.slice(1):label(id))
   return {id,latin:label(id),display,family:family?label(family):'',order:order?label(order):'',
-    traits:meta.traits||'',reference:meta.reference||'',hint:groupHints.find(([k])=>hierarchy.includes(k))?.[1]||''}
+    traits:meta.traits||'',reference:meta.reference||'',fieldNote:meta.fieldNote,form:meta.form,
+    hint:groupHints.find(([k])=>hierarchy.includes(k))?.[1]||''}
  })
  const commonHint=cells.every(c=>c.hint===cells[0].hint)?cells[0].hint:''
  const prompt=[
@@ -121,12 +123,14 @@ function custom(file,catalog,existing,branch){
  const rows=text(file).trimEnd().split(/\r?\n/),details=new Map()
  for(const row of rows){
   if(!row.trim()||row.startsWith('#'))continue
-  const [key,display='',traits='',reference='',...rest]=row.split('\t')
+  const [key,display='',traits='',reference='',fieldNote,form,...rest]=row.split('\t')
   const id=Number(key)
   assert.ok(/^[1-9]\d*$/.test(key)&&catalog.ranks[id]===1&&catalog.path(id).includes(branch)&&catalog.path(id).includes(131567),'Invalid species or outside branch: '+key)
   assert.ok(!existing.has(id)&&!details.has(id),'Repeated, pending or already illustrated: '+key)
   assert.ok(!rest.length&&!/[<>]/.test(display)&&display.length<=80&&traits.length<=600&&(!reference||/^https?:\/\//.test(reference)),'Invalid request for '+key)
-  details.set(id,{display,traits,reference})
+  const meta={display,traits,reference,fieldNote:fieldNote||undefined,form:form||undefined}
+  fieldNoteRow({id,...meta})
+  details.set(id,meta)
  }
  return {ids:[...details.keys()],details}
 }

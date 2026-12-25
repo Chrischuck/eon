@@ -90,7 +90,13 @@ Each numbered folder contains a `plan.json`, a `prompt.txt` and a `labels.tsv`. 
 | 1 | Required numeric Eon taxon ID |
 | 2 | Optional display name |
 | 3 | Optional visible features, such as the shape and placement of markings |
-| 4 | Optional HTTP or HTTPS reference for the reviewer |
+| 4 | Reference for the reviewer. Use a public HTTPS link when publishing a field note. |
+| 5 | Optional field note of up to 300 characters in your own words. This makes the reference visible in Eon. |
+| 6 | Optional label for the specimen described in the note, such as `Adult male`, `Nymph` or `Leafy shoot`. Use 2–22 letters, spaces or hyphens and start with a capital letter. |
+
+Keep drawing instructions in column 3. They stay in the work order. Use column 5 for the features a visitor can actually see and check against the source. A source by itself stays with the reviewer. To skip a column, leave it empty between tabs.
+
+For example, the Alabama stripetail plate shows a nymph. Its field note explains the wing pads, and the link goes to the relevant page of the [North Carolina stonefly guide](https://www.deq.nc.gov/water-quality/environmental-sciences/bau/benthos-reference/nc-isoperla-nymphs-photoid-sbeaty2015/download#page=12). You can [see the result in the museum](https://chrischuck.github.io/eon/?view=museum&filter=202362).
 
 Specify sex, age, color form or view when useful. Use `--note` for instructions shared by the sheet. The maximum grid side is six. A short final batch splits into smaller squares so every position has a subject. The planner reserves more species each time it runs. Use the same directory to continue an existing series.
 
@@ -114,8 +120,8 @@ Check glassy insect wings against the navy mount. For an opaque wash on a clear 
 Automatic planning groups beetles, true flies, Hymenoptera and Lepidoptera by order. A supplied list retains its row order. The prompt includes a suggested pose and anatomical details alongside your species notes. Check the published descriptions for the life stage and sex you chose, especially in groups with wingless females.
 
 1. Open `review.html` in the working directory. Open a painting and choose **Zoom 2×** to inspect its edges. Close the viewer and use the checkbox to approve the painting. Compare it with the taxon, references and diagnostic features. Check appendage counts, edge fragments and transparency. Leave every doubtful crop unchecked.
-2. Choose **Save review**. Put the downloaded `review.json` beside `review.html`. The selections are bound to the sheet and its metadata. Review again if either has changed.
-3. Import the approved cells. Matching reruns are harmless. A conflicting ID, altered label or duplicate painting stops the import.
+2. Choose **Save review**. Put the downloaded `review.json` beside `review.html`. Each selection covers the artwork, note, specimen label and source shown on the review card. Review the sheet again if any of them change.
+3. Import the approved cells. The importer writes only approved artwork and accompanying notes. Matching reruns are harmless. A conflicting ID, published note, altered label or duplicate painting stops the import.
 
 ```sh
 node tools/museum-batch.mjs apply sources/studio/scorpion-study sources/studio/scorpion-study/review.json
@@ -123,7 +129,7 @@ node tools/museum-batch.mjs status sources/studio/scorpion-study
 node tools/museum-batch.mjs remaining sources/studio/scorpion-study > sources/studio/remaining.tsv
 ```
 
-The final command exports only uncovered IDs, including withheld cells, together with their original notes and sources. If the file has rows, refine those notes and pass it to `plan` with **a new directory**. This preserves earlier sheets for comparison. For many imports use `apply ... --defer`, then run the rebuild below once. Eon labels the standard painting imports as AI illustrations. Other media need an explicit provenance and license entry before being published.
+The final command exports only uncovered IDs, including withheld cells, together with their drawing instructions, references, field notes and specimen labels. If the file has rows, refine those notes and pass it to `plan` with **a new directory**. This preserves earlier sheets for comparison. For many imports use `apply ... --defer`, then run the rebuild below once. Eon labels the standard painting imports as AI illustrations. Other media need an explicit provenance and license entry before being published.
 
 ## Extend an open collection
 
