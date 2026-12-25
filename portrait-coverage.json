@@ -4,31 +4,31 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20749,
-    "ncbi": 20748,
+    "plates": 20769,
+    "ncbi": 20768,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20748,
+    "species": 20768,
     "synonym": 26,
-    "genus": 637412,
-    "family": 1190151,
-    "order": 470537,
-    "group": 396373,
+    "genus": 638841,
+    "family": 1195497,
+    "order": 466207,
+    "group": 393908,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
   },
   "broaderExamples": {
     "kingdom": 39122,
-    "class": 116067,
+    "class": 114278,
     "domain": 71721,
-    "phylum": 51358,
-    "clade": 29958,
+    "phylum": 51203,
+    "clade": 29437,
     "group": 88147
   },
   "collections": {
-    "eon": 2410,
+    "eon": 2430,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972677,
+    "binomials": 972657,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -60,9 +60,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 3751,
+      "species": 3771,
       "synonyms": 2,
-      "binomialsWaiting": 356913,
+      "binomialsWaiting": 356893,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {
@@ -622,11 +622,6 @@
       "count": 1791
     },
     {
-      "id": 2507902,
-      "family": "Trebouxiaceae",
-      "count": 1789
-    },
-    {
       "id": 85015,
       "family": "Nocardioidaceae",
       "count": 1785
@@ -665,6 +660,11 @@
       "id": 1892252,
       "family": "Microcoleaceae",
       "count": 1623
+    },
+    {
+      "id": 772,
+      "family": "Bartonellaceae",
+      "count": 1612
     }
   ]
 }
