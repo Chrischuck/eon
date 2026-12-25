@@ -434,7 +434,9 @@ The default point is halfway across and down the **entire original sheet**. For 
 {"1356174": [[0.46, 0.22], [0.2, 0.41], [0.6, 0.52, 0]]}
 ```
 
-Inspect each draft on the gallery’s dark background. A high score can still include the perch, clip a foot or select the wrong animal. For an accepted figure, copy its `points` into the outline table and adjust individual coordinates against the full image. Add the scan key to `tightContours` only when a fine tail or similar feature needs a narrower search for the edge. Check the final packed plate again. Only the approved coordinates and matching review line enter the normal import.
+Inspect each draft on the gallery’s dark background. A high score can still include the perch, clip a foot or select the wrong animal. For an accepted figure, copy its `points` into the outline table and adjust individual coordinates against the full image. Add the scan key to `tightContours` only when a fine tail or similar feature needs a narrower search for the edge. A group can enclose pieces of the page. Compare the spaces between stems, legs or branches with the scan. The helper proposes `openings` and previews them when all their edges pass the contrast and overlap checks. A `review` message means it kept the outer cutout alone. A pale patch may be white flesh or plumage. Check it at full size before making it transparent.
+
+For a confirmed gap, place its loop in the `openings` map under the same key as the main outline. Use coordinates from the entire sheet. Each loop needs a close guide because the importer searches only a few pixels either side. For example, [*Cortinarius uraceus*](https://commons.wikimedia.org/?curid=119549278) has three gaps, including a small one under the tallest cap. The importer rejects a loop that cuts across the outer edge or a previous opening. Check the final packed plate again. Only the approved coordinates and matching review line enter the normal import.
 
 ## Check older bird names
 

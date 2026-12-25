@@ -123,7 +123,7 @@ function fill(path,w,h){
  return {matte,l,r,t,b:bottom}
 }
 
-export function traceSpecimen(px,w,h,guide,tight=false){
+function boundary(px,w,h,guide,tight,opening){
  assert.ok(Array.isArray(guide)&&guide.length>=3&&guide.every(p=>
   p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)),'Invalid contour')
  const points=guide.map(([x,y])=>[x*w,y*h])
@@ -136,7 +136,8 @@ export function traceSpecimen(px,w,h,guide,tight=false){
  // tightly drawn guide, avoid snapping both sides onto the stronger edge.
  const radius=tight?Math.max(1,Math.round(w*.0035)):Math.max(4,Math.min(24,Math.round(w*.016)))
  const gradientAt=gradient(px,w,h)
- const samples=samplePath(points),path=followEdges(samples,radius,gradientAt,tight?.12:.32)
+ const inset=tight?.12:.32
+ const samples=samplePath(points),path=followEdges(samples,radius,gradientAt,opening?-inset:inset)
  // A guide from another edition must not cut a silhouette from empty
  // paper. Require sustained contrast along the selected boundary.
  let supported=0
@@ -146,4 +147,31 @@ export function traceSpecimen(px,w,h,guide,tight=false){
  }
  assert.ok(supported>path.length*.65,'Insufficient edge contrast for guide')
  return fill(path,w,h)
+}
+
+// A closed space between stems or legs can have exactly the same tone
+// as a highlight. Remove it only when its own outline has been reviewed.
+export function traceSpecimen(px,w,h,guide,tight=false,openings=[]){
+ const result=boundary(px,w,h,guide,tight,false)
+ assert.ok(Array.isArray(openings)&&openings.length<=12,'Invalid openings')
+ if(!openings.length)return result
+ const {matte}=result
+ let area=0,removed=0
+ for(const a of matte)area+=a
+ for(const loop of openings){
+  const hole=boundary(px,w,h,loop,true,true)
+  let overlap=0,total=0
+  for(let y=hole.t;y<=hole.b;y++)for(let x=hole.l;x<=hole.r;x++){
+   const i=y*w+x,alpha=hole.matte[i]
+   if(!alpha)continue
+   const cut=Math.round(matte[i]*alpha/255)
+   matte[i]-=cut
+   total+=alpha
+   overlap+=cut
+  }
+  assert.ok(total>255*9&&overlap>=total*.995,'Opening crosses the outline or another opening')
+  removed+=overlap
+ }
+ assert.ok(removed<area*.6,'Openings cover most of the subject')
+ return result
 }

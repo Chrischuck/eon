@@ -19,8 +19,8 @@ import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
-import {checkDraft,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
-import {outlines,tightContours} from './museum-outlines.mjs'
+import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
+import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {magazinePrint,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
@@ -322,16 +322,20 @@ async function exerciseReview(file){
 }
 
 // The optional review tool stays offline in tests. A single circle has an
-// internal hole and unrelated ink in the corner. Only its outer edge counts.
+// internal hole and unrelated ink in the corner with its own hole.
 {
  const w=180,h=144,mask=new Uint8Array(w*h)
  for(let i=0;i<w*h;i++){
   const d=Math.hypot(i%w-90,Math.floor(i/w)-72)
-  mask[i]=+(d<51&&d>9||i%w<12&&i/w<12)
+  mask[i]=+(d<51&&d>9||i%w<20&&i/w<20&&Math.hypot(i%w-10,Math.floor(i/w)-10)>6)
  }
  const points=guideFromMask(mask,w,h)
  assert.ok(points.length>=12&&points.length<60)
  for(const [x,y] of points)assert.ok(Math.abs(Math.hypot(x*w-90,y*h-72)-51)<2)
+ const contours=contoursFromMask(mask,w,h)
+ assert.deepEqual(contours.points,points)
+ assert.equal(contours.openings.length,1)
+ for(const [x,y] of contours.openings[0])assert.ok(Math.abs(Math.hypot(x*w-90,y*h-72)-9)<2)
  assert.throws(()=>guideFromMask(mask,w,h+1))
  assert.throws(()=>guideFromMask(new Uint8Array(w*h),w,h),/too small/)
  const noisy=Uint8Array.from({length:400**2},(_,i)=>(Math.floor(i/400)+i)%2)
@@ -343,6 +347,11 @@ async function exerciseReview(file){
 }
 
 for(const key of tightContours)assert.ok(outlines.has(key),'Missing tight contour '+key)
+
+for(const [key,loops] of openings){
+ assert.ok(outlines.has(key),'Missing outline around opening '+key)
+ assert.ok(loops.length>0)
+}
 
 // The outline guide follows a printed edge on grey paper, preserving
 // white highlights and dark markings inside the same solid object.
@@ -364,6 +373,28 @@ for(const key of tightContours)assert.ok(outlines.has(key),'Missing tight contou
  assert.equal(matte[120*w+241],0,'Paper removed')
  assert.ok(matte.some(v=>v>0&&v<255),'Missing anti-aliased edge')
  assert.deepEqual(traceSpecimen(px,w,h,guide.toReversed()).matte,matte)
+ // The same stock shows through two spaces inside the subject and
+ // surrounds a detached spot of ink outside the subject.
+ const ring=(cx,cy)=>Array.from({length:20},(_,i)=>{
+  const angle=Math.PI*i/10
+  return [(cx+13*Math.cos(angle))/w,(cy+13*Math.sin(angle))/h]
+ })
+ const gaps=[]
+ for(const [cx,cy] of [[115,120],[185,120],[30,30]]){
+  gaps.push(ring(cx,cy))
+  for(let y=cy-13;y<cy+13;y++)for(let x=cx-13;x<cx+13;x++){
+   if(Math.hypot(x+.5-cx,y+.5-cy)<13)
+    px.writeUInt32BE(cy===30?0x301d0bff:0x898477ff,(y*w+x)*4)
+  }
+ }
+ const pass=(...loops)=>traceSpecimen(px,w,h,guide,false,loops).matte
+ assert.equal(pass()[120*w+115],255,'Keep highlights unless explicitly marked')
+ const cut=pass(gaps[0],gaps[1].toReversed())
+ for(const x of [115,185])assert.equal(cut[120*w+x],0)
+ for(const x of [99,135,203])assert.equal(cut[120*w+x],255)
+ assert.throws(()=>pass(gaps[2]),/crosses/)
+ assert.throws(()=>pass(gaps[0],gaps[0]),/crosses/)
+ assert.throws(()=>pass(ring(112,76)),/Insufficient edge/)
  assert.throws(()=>traceSpecimen(Buffer.alloc(px.length,255),w,h,guide),/Insufficient edge/)
  assert.throws(()=>traceSpecimen(px,w,h,[[0,1],[1,0],[-1,.5]]),/Invalid contour/)
 }

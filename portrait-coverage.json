@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 19936,
-    "ncbi": 19935,
+    "plates": 19949,
+    "ncbi": 19948,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 19935,
+    "species": 19948,
     "synonym": 26,
-    "genus": 604759,
-    "family": 1151823,
-    "order": 527437,
+    "genus": 605356,
+    "family": 1152303,
+    "order": 526347,
     "group": 411267,
     "gap": 0,
     "viral": 103421,
@@ -34,13 +34,13 @@
     "arcadia": 41,
     "flora": 1346,
     "walcott": 287,
-    "commons": 2560,
+    "commons": 2573,
     "batava": 123,
     "lilies": 69,
     "bird": 10587
   },
   "backlog": {
-    "binomials": 973490,
+    "binomials": 973477,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -81,9 +81,9 @@
     },
     "Fungi": {
       "records": 215609,
-      "species": 186,
+      "species": 199,
       "synonyms": 0,
-      "binomialsWaiting": 74237,
+      "binomialsWaiting": 74224,
       "otherNamesWaiting": 141186
     },
     "Mollusks": {

@@ -10,7 +10,8 @@ import sharp from 'sharp'
 import {traceSpecimen} from './museum-contours.mjs'
 
 // Approximate a coarse foreground estimate with an editable guide for
-// traceSpecimen. Keep just the largest connected outer boundary.
+// traceSpecimen. The largest positive loop encloses a specimen. Negative
+// loops may be spaces between limbs, stems or other parts of that subject.
 
 function simplify(input,tol){
  const found=[]
@@ -32,6 +33,10 @@ function simplify(input,tol){
 }
 
 export function guideFromMask(data,w,h,tol=1.2){
+ return contoursFromMask(data,w,h,tol).points
+}
+
+export function contoursFromMask(data,w,h,tol=1.2){
  assert.ok(Number.isInteger(w)&&Number.isInteger(h)&&w>2&&h>2&&w<=1280&&h<=1280&&data.length===w*h)
  assert.ok(Number.isFinite(tol)&&tol>0)
  const stride=w+1
@@ -51,6 +56,7 @@ export function guideFromMask(data,w,h,tol=1.2){
   if(y===h-1||!data[i+w])add(k+stride+1,k+stride)
   if(!x||!data[i-1])add(k+stride,k)
  }
+ const gaps=[]
  let best,area=0
  for(const start of edges.keys()){
   let k=start,prev=0,size=0
@@ -77,12 +83,30 @@ export function guideFromMask(data,w,h,tol=1.2){
    k=next
   }while(k!==start)
   if(size>area){best=path;area=size}
+  if(-size>=Math.max(64,w*h*.0003)&&path.length>=40)gaps.push({size,path})
  }
  assert.ok(area>w*h*.018,'Foreground too small')
- best.push(best[0])
- const path=simplify(best,tol)
- assert.ok(path.length>=8&&path.length<=500,'Review the proposed silhouette')
- return path.map(([x,y])=>[+(x/w).toFixed(5),+(y/h).toFixed(5)])
+ function loop(path,tolerance){
+  return simplify([...path,path[0]],tolerance).map(([x,y])=>[+(x/w).toFixed(5),+(y/h).toFixed(5)])
+ }
+ const points=loop(best,tol)
+ assert.ok(points.length>=8&&points.length<=500,'Review the proposed silhouette')
+ const openings=[]
+ // Small islands elsewhere on a sheet can also surround empty space.
+ // Reject their loops before attempting to match any fine edges.
+ for(const gap of gaps.sort((a,b)=>a.size-b.size)){
+  if(openings.length===12)break
+  const [x,y]=gap.path[0]
+  let inside=false
+  for(let i=0;i<best.length;i++){
+   const [u,v]=best[i],[a,b]=best[(i+1)%best.length]
+   if((v>y)!==(b>y)&&x<u+(y-v)*(a-u)/(b-v))inside=!inside
+  }
+  if(!inside)continue
+  const path=loop(gap.path,Math.max(.8,tol*.55))
+  if(path.length>=3)openings.push(path)
+ }
+ return {points,openings}
 }
 
 // SlimSAM 77-uniform, Xenova ONNX export 5850ab45f587c112167512ffef949107115e26a0.
@@ -137,14 +161,22 @@ async function propose({score,i,values},px,w,h,dest){
   .resize(side,side,{fit:'fill'}).greyscale().raw().toBuffer()
  const mask=new Uint8Array(w*h)
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)mask[y*w+x]=+(raw[y*side+x]>117)
- const points=guideFromMask(mask,w,h,Math.max(1.1,side*.0023))
- const {matte}=traceSpecimen(px,w,h,points)
+ const {points,openings}=contoursFromMask(mask,w,h,Math.max(1.1,side*.0023))
+ // Never lose a good outer cutout because of an ambiguous inner edge.
+ let matte,review
+ try{
+  matte=traceSpecimen(px,w,h,points,false,openings).matte
+ }catch(error){
+  if(!openings.length||error.code!=='ERR_ASSERTION')throw error
+  matte=traceSpecimen(px,w,h,points).matte
+  review=error.message
+ }
  const cut=Buffer.from(px)
  for(let j=0;j<matte.length;j++)cut[j*4+3]=matte[j]
  const picture=path.basename(dest)+'-'+i+'.png'
  const bytes=await sharp(cut,{raw:{width:w,height:h,channels:4}}).png().toBuffer()
  fs.writeFileSync(dest+'-'+i+'.png',bytes)
- return {i,score,picture,points,sha256:createHash('sha256').update(bytes).digest('hex')}
+ return {i,score,picture,points,openings:review?[]:openings,review,sha256:createHash('sha256').update(bytes).digest('hex')}
 }
 
 export function originalFile(row,cache){
@@ -196,6 +228,9 @@ export function checkDraft(row,marks,output){
   assert.equal(item.i,i)
   if(typeof item.rejected==='string'&&item.rejected.length)continue
   assert.ok(Array.isArray(item.points)&&item.points.length>=8&&item.points.length<=500)
+  if(item.openings!==undefined)assert.ok(Array.isArray(item.openings)&&item.openings.length<=12&&
+   item.openings.every(loop=>Array.isArray(loop)&&loop.length>=3&&loop.length<=500&&
+    loop.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1))))
   assert.equal(item.picture,row.page+'-'+i+'.png')
   const picture=path.join(output,item.picture)
   assert.ok(fs.existsSync(picture),'Missing draft image '+item.picture)
