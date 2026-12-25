@@ -217,6 +217,11 @@ try{
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
+   ['Eurybia dardus',1704331,[-73.63,4.16],'Published localities','',/61 km/],
+   ['Euselasia hieronymi',1704336,[-90.4,15.5],'Published regions','',/Myselasia hieronymi/],
+   ['Euselasia teleclus',1704337,[-70.3,-3.78],'Published localities','',/Amacayacu/],
+   ['Euselasia venezolana',1704338,[-73.7,4.1],'Published localities','',/Villavicencio/],
+   ['Chamaelimnas tircis',2854912,[-41.5,-12.5],'Published regions','',/Mato Grosso/],
    ['Hemiodopsis gracilis',270556,[-60.7,-3.2],'Published regions','',/Hemiodus gracilis/],
    ['Crenichthys baileyi',28760,[-115.16,37.55],'Published regions','',/Moapa/],
    ['Liobagrus kingi',262081,[102.68,24.82],'Published regions','',/Dianchi/],

@@ -123,7 +123,9 @@ for(const [collection,records,publishers] of [
   if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
    assert.ok(Array.isArray(cut))
-   if(cut.length===4){
+   if(cut[0]==='antennae'){
+    assert.ok(wings&&cut.length===7&&cut.slice(1).every(n=>Number.isFinite(n)&&n>0&&n<1))
+   }else if(cut.length===4){
     assert.ok(cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
     assert.ok(cut[0]!==cut[2]||cut[1]!==cut[3])
    }else{

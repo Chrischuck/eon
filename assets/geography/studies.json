@@ -3045,5 +3045,72 @@
     "sites": [
       [-2.28,53.52,"Kersal Moor · 1829",0]
     ]
+  },
+  {
+    "id": 1704331,
+    "latin": "Eurybia dardus",
+    "place": "Villavicencio, Colombia",
+    "description": "Harvard’s Museum of Comparative Zoology holds a specimen collected on 31 May 1942. Its label gives Villavicencio in the department of Meta. The museum estimates about 61 km of uncertainty around the locality.",
+    "sources": [
+      ["Museum of Comparative Zoology · MCZ Entomology 77896","https://mczbase.mcz.harvard.edu/guid/MCZ%3AEnt%3A77896"]
+    ],
+    "sites": [
+      [-73.63,4.16,"Villavicencio area · 1942",0]
+    ]
+  },
+  {
+    "id": 1704336,
+    "latin": "Euselasia hieronymi",
+    "status": "region",
+    "place": "Central America and western Ecuador",
+    "description": "Butterflies of America uses the name Myselasia hieronymi. Its checklist places the nominate subspecies from eastern Mexico to Nicaragua and bianala from Costa Rica to western Ecuador. The markers show their type countries.",
+    "sources": [
+      ["Butterflies of America · Riodinidae, Myselasia","https://www.butterfliesofamerica.com/L/Riodinidae_c.htm"]
+    ],
+    "sites": [
+      [-90.4,15.5,"Guatemala · M. h. hieronymi",0],
+      [-80.1,8.6,"Panama · M. h. bianala",0]
+    ]
+  },
+  {
+    "id": 1704337,
+    "latin": "Euselasia teleclus",
+    "place": "Colombian Amazon and eastern Andean foothills",
+    "description": "A review of Colombian metalmarks lists specimens from the Amazon lowlands to the eastern Andean foothills. These markers show three collecting areas. The San Martín specimen was used to describe the subspecies maculata.",
+    "sources": [
+      ["Salazar-Escobar and colleagues · Colombian Euselasia, pp. 148–149","https://revistasojs.ucaldas.edu.co/index.php/boletincientifico/article/download/2527/2339/3629#page=51"]
+    ],
+    "sites": [
+      [-70.3,-3.78,"San Martín de Amacayacu · 1995",0],
+      [-74.78,-0.19,"Puerto Leguízamo · 2000",0],
+      [-72.76,2.62,"Puerto Concordia · 2011",0]
+    ]
+  },
+  {
+    "id": 1704338,
+    "latin": "Euselasia venezolana",
+    "place": "Near Villavicencio, Colombia",
+    "description": "Nielsen and Salazar recorded three butterflies in a lowland forest near Villavicencio during their 2012–2014 survey. The marker shows the study area on the eastern side of the Colombian Andes.",
+    "sources": [
+      ["Nielsen and Salazar · Riodinidae of Villavicencio, 2014","https://revistasojs.ucaldas.edu.co/index.php/boletincientifico/article/download/4125/3811/6500#page=5"]
+    ],
+    "sites": [
+      [-73.7,4.1,"Villavicencio foothills · 2012–2014",0]
+    ]
+  },
+  {
+    "id": 2854912,
+    "latin": "Chamaelimnas tircis",
+    "status": "region",
+    "place": "Brazil",
+    "description": "Butterflies of America gives three Brazilian states as type localities for subspecies of this metalmark. The markers identify those states. They do not establish the present limits of its range.",
+    "sources": [
+      ["Butterflies of America · Riodinidae, Chamaelimnas","https://www.butterfliesofamerica.com/L/Riodinidae_c.htm"]
+    ],
+    "sites": [
+      [-41.5,-12.5,"Bahia · C. t. tircis",0],
+      [-64.5,-4.2,"Amazonas · C. t. iaeris",0],
+      [-55.9,-12.7,"Mato Grosso · C. t. pansa",0]
+    ]
   }
 ]

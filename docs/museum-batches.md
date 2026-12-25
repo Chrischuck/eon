@@ -413,7 +413,11 @@ Use `--fetch` if the metadata is missing. The two Swift commands use macOS Visio
 
 Check each proposed crop against the name printed underneath. The [guide](../tools/museum-seitz-guide.mjs) screens out partial wings and ambiguous labels. Verify both wings, the antennae and the markings at full size on navy. Keep white spots on the insect and remove the page tint around its edges. Skip single wings, uncertain species, mixed views and clipped specimens.
 
-Copy only a verified `draft` row into [seitz-reviewed.tsv](../tools/seitz-reviewed.tsv). Each row fixes the taxon, source, file fingerprint, printed name, crop in original pixels and ink settings. The last field starts with the ink threshold and gap in pixels. Add a point `[x,y]` inside a pale marking to preserve it or `[x,y,"gap"]` to remove trapped paper, in fractions of the crop. Run the Seitz command from the rebuild above without `--review` to produce the reviewed selection.
+Copy only a verified `draft` row into [seitz-reviewed.tsv](../tools/seitz-reviewed.tsv). Each row fixes the taxon, source, file fingerprint, printed name, crop in original pixels and ink settings. The last field starts with the ink threshold and gap in pixels. Add a point `[x,y]` inside a pale marking to preserve it or `[x,y,"gap"]` to remove trapped paper, in fractions of the crop.
+
+If a letter from the row above appears between the antennae, add `["antennae",leftX,leftY,headX,headY,rightX,rightY]` to those settings. Mark the left tip, head and right tip in fractions of the crop. This keeps existing ink close to the two shafts. Check both tips against the scan and skip the figure if the print is too faint.
+
+Run the Seitz command from the rebuild above without `--review` to produce the reviewed selection.
 
 **Beetle figures**
 

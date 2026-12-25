@@ -698,6 +698,24 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(matte[45*w+80],255)
  assert.equal(matte[46*w+38],255)
  assert.equal(px[4*(46*w+38)],255)
+ // An unrelated caption glyph between two isolated antennae.
+ const strokes=Buffer.from(px)
+ const paint=(x,y)=>strokes.writeUInt32BE(0x482604ff,(y*w+x)*4)
+ for(let x=40;x<=78;x++){
+  if(x===59)continue
+  paint(x,4+Math.round((19-Math.abs(x-59))*.93))
+ }
+ for(let x=62;x<66;x++)for(let y=4;y<10;y++)paint(x,y)
+ const guides=['antennae',40/w,4/h,59/w,22/h,78/w,4/h]
+ beetleSettings.set(key,[16,3,guides])
+ const wing=beetleMask(Buffer.from(strokes),w,h,key)
+ assert.equal(wing.matte[6*w+64],0,'No stray lettering')
+ assert.equal(wing.matte[4*w+40],255)
+ assert.equal(wing.matte[4*w+78],255)
+ assert.equal(wing.matte[7*w+40],0,'Do not paint in a missing stroke')
+ beetleSettings.set(key,[16,3,['antennae',.8,.1,.5,.3,.3,.1]])
+ assert.throws(()=>beetleMask(strokes,w,h,key),/Recheck antenna/)
+ beetleSettings.delete(key)
 }
 // A black figure with fine legs on cream paper, adjacent ink and a white
 // wing spot. Keep the spot, remove the adjacent ink and reject clipping.

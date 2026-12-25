@@ -72,7 +72,13 @@ export function beetleMask(px,w,h,slug){
   }
  }
  const highlights=new Set(),gaps=new Set()
+ let antennae
  for(const guide of cuts){
+  if(guide[0]==='antennae'){
+   assert.ok(wings&&!antennae&&guide.length===7,'Invalid antenna guide')
+   antennae=guide.slice(1)
+   continue
+  }
   if(guide.length===2||guide[2]==='gap'){
    const [x,y]=guide,points=guide[2]==='gap'?gaps:highlights
    points.add(Math.floor(y*h)*w+Math.floor(x*w))
@@ -90,12 +96,14 @@ export function beetleMask(px,w,h,slug){
  const groups=beetleGroups(ink,w,h,level,Math.ceil(w*h*.007),gap)
  assert.ok(groups.length,'No beetle or butterfly found')
  const group=groups.sort((a,b)=>b.mass-a.mass)[0]
- const {left:l,right:r,top:t,bottom:b,pixels}=group
+ const {left:l,right:r,bottom:b,pixels}=group
+ let t=group.top
  assert.ok(l>1&&r<w-2&&t>1&&b<h-2,'Ink touches the edge of the crop')
  assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center insect')
  const matte=new Uint8Array(w*h),alpha=new Uint8Array(w*h)
  for(const p of pixels)alpha[p]=255
- if(wings)keepAntennae(ink,alpha,w,h,level,group)
+ if(antennae)t=followAntennae(ink,alpha,w,h,level,group,antennae)
+ else if(wings)keepAntennae(ink,alpha,w,h,level,group)
  // A paper-colored spot inside the wing cases is part of the painted
  // body. Retain small enclosed highlights and remove air between legs.
  const bg=new Uint8Array(w*h)
@@ -165,6 +173,38 @@ function pageDistance(alpha,w,h){
  for(let y=h-2;y>=1;y--)for(let i=(y+1)*w-2;i>y*w;i--)
   if(d[i])d[i]=Math.min(d[i],1+Math.min(d[i+1],d[i+w-1],d[i+w],d[i+w+1]))
  return d
+}
+
+// A second printed name sometimes sits between the antennae. The
+// reviewer marks both tips and the head. Only keep ink from a narrow
+// strip along each shaft. Never draw a replacement across a blank gap.
+function followAntennae(ink,alpha,w,h,level,group,marks){
+ const {left:l,right:r,top:t,bottom:b}=group
+ const [lx,ly,hx,hy,rx,ry]=marks
+ assert.ok(lx<hx&&hx<rx&&ly<hy&&ry<hy&&hx>.32&&hx<.68&&hy<.56,'Recheck antenna positions')
+ const width=Math.max(3,Math.round((r-l)*.013))
+ let top=t
+ for(const [x,y] of [[lx,ly],[rx,ry]]){
+  const dx=(hx-x)*w,dy=(hy-y)*h,steps=Math.ceil(Math.hypot(dx,dy))
+  let visible=0
+  for(let j=0;j<=steps;j++){
+   const cx=Math.floor(x*w+dx*j/steps),cy=Math.floor(y*h+dy*j/steps)
+   let hit=false
+   for(let row=Math.max(cy-width,2);row<=Math.min(cy+width,b);row++){
+    for(let col=Math.max(l,cx-width);col<=Math.min(r,cx+width);col++){
+     if((cx-col)**2+(cy-row)**2>width**2)continue
+     const p=row*w+col
+     if(ink[p]<Math.min(level,12))continue
+     if(row<top)top=row
+     alpha[p]=255
+     hit=true
+    }
+   }
+   if(hit)visible++
+  }
+  assert.ok(visible>steps*.32,'Too little ink along the antenna')
+ }
+ return top
 }
 
 function keepAntennae(ink,alpha,w,h,level,{left:l,right:r,top:t,bottom:b,pixels}){
