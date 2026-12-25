@@ -23,11 +23,11 @@ export function wingFigures(pixels,w,h,level=50,gap=2,minimum=.00094){
   return {box:[l,t,r-l,b-t],pos:[+(g.x/w).toFixed(4),+(g.y/h).toFixed(4)],size:[dx,dy],bottom:g.bottom}
  })
 }
-export function matchWings(names,figs,labels,w,h){
+export function matchWings(names,figs,labels,w,h,inscriptions=new Map()){
  const found=[]
  for(const name of names){
-  const epithet=name.split(' ')[1]
-  if(!/^[a-z]{2,32}$/.test(epithet))continue
+  const epithet=inscriptions.has(name)?inscriptions.get(name):name.split(' ')[1]
+  if(!epithet||!/^[a-z]{2,32}$/.test(epithet))continue
   let best=null
   for(const {text,box:[x,y,a,c]} of labels){
    const lower=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -113,7 +113,8 @@ async function prepare(file,dir,out){
   assert.ok(rows.every(r=>r.original===sum&&r.width===w&&r.height===h),'Changed Seitz sheet '+page)
   const figs=wingFigures(data,w,h),names=rows.map(q=>q.latin)
   const labels=readLabels(input+'.labels.json')
-  const candidates=matchWings(names,figs,labels,w,h)
+  const inscriptions=new Map(rows.map(row=>[row.latin,row.printed??row.latin.split(' ')[1]]))
+  const candidates=matchWings(names,figs,labels,w,h,inscriptions)
   for(const item of candidates){
    const key=page+'-seitz-draft-'+item.ix
    const row=rows.find(r=>r.latin===item.name)

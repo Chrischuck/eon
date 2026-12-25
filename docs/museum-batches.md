@@ -172,6 +172,12 @@ For Sea Album, use a fresh cache for the 900-pixel exports. The importer fits ea
 
 Check thin stems, pale petals, roots, fins, legs, adjacent figures and the space around each specimen. Set a review region in the importer when the page layout demands one. Use `--refresh` with the species IDs to replace individual cutouts, or rebuild the affected collection without `--extend`. Use `--check` to verify the bytes. The [Pages audit](../tools/pages-audit.mjs) decodes every gallery asset and rejects blank plates, opaque backgrounds and rectangular backings inside transparent margins.
 
+### Check similar illustrations
+
+When a print import finds unusually similar figures, it stops before replacing the album. Open the local `index.html` named in the error to compare all flagged pairs on the museum background. The accompanying `pairs.json` records the species IDs, source figures and hashes of the exact WebP files.
+
+Check the labels and markings on the original sheets. If the same drawing appears twice, correct the source selection. For genuinely different drawings, record each scientific name and hash under the same new group number in [the reviewed pairs](../tools/museum-similar.tsv). Keep unrelated pairs in separate groups. Changing a drawing or its name invalidates that review. Rerun the import and the site audit.
+
 ### Check enclosed gaps in Bird Album
 
 The [bird review tool](../tools/museum-bird-review.mjs) works on the pinned local checkout. It shows each proposed change at the right of the original detail on the same dark ground as the museum. Omit the IDs to check all of Bird Album.
@@ -510,6 +516,8 @@ node tools/museum-seitz-guide.mjs "$review/seitz-candidates.json" "$review" "$re
 Use `--fetch` if the metadata is missing. The two Swift commands use macOS Vision locally and are optional. Other tools can supply a JSON array of labels beside each original in `original-<page>.jpg.labels.json`. Each label has `text` and a `box` of left, top, width and height measured in fractions of the page from the upper left. Without labels, the guide still reports figure bounds.
 
 Check each proposed crop against the name printed underneath. The [guide](../tools/museum-seitz-guide.mjs) screens out partial wings and ambiguous labels. Verify both wings, the antennae and the markings at full size on navy. Keep white spots on the insect and remove the page tint around its edges. Skip single wings, uncertain species, mixed views and clipped specimens.
+
+The caption sometimes uses a different spelling from the one under the wings. The [inscription table](../tools/seitz-inscriptions.tsv) records exceptions by page, volume, plate and species. Mark an independently verified spelling as `approved` to search for it on that sheet and show the original label in the credit. Use `hold` if the name could refer to another species. The reader excludes held candidates. Neither status adds an alias to species search.
 
 Copy only a verified `draft` row into [seitz-reviewed.tsv](../tools/seitz-reviewed.tsv). Each row fixes the taxon, source, file fingerprint, printed name, crop in original pixels and ink settings. The last field starts with the ink threshold and gap in pixels. Add a point `[x,y]` inside a pale marking to preserve it or `[x,y,"gap"]` to remove trapped paper, in fractions of the crop.
 

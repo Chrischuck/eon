@@ -13,6 +13,7 @@ import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
+import {savePrintComparisons} from './museum-print-comparisons.mjs'
 import {printSize} from './museum-regions.mjs'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {readPaintings} from './museum-art.mjs'
@@ -200,7 +201,7 @@ try{
  }))
  // Check the complete album before changing any published file. The site
  // audit repeats this across albums from the actual delivery assets.
- if(onPaper(album))checkPrintReuse(signatures)
+ if(onPaper(album))checkPrintReuse(signatures,undefined,pairs=>savePrintComparisons(pairs,prepared,work,album))
  const buckets=new Map(),lines=[],records=[]
  for(const [id,row] of [...prepared].sort((a,b)=>a[0]-b[0])){
   if(seen.has(row.hash)){

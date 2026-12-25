@@ -23,6 +23,7 @@ import {readWatercolorMasks,watercolorMasks,separateFoliage,clearGrains} from '.
 import {birdReviews,birdDigest,birdCandidates,clearBirdOpenings,regionKey} from './museum-bird-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
+import {savePrintComparisons} from './museum-print-comparisons.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
 import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
@@ -805,6 +806,14 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  const labels=[{text:'thetis',box:[.4,.49,.2,.04]}]
  const candidates=matchWings(['Lycaena thetis'],[figure],labels,100,100)
  assert.equal(candidates[0].ix,0)
+ const historic=[{...labels[0],text:'minima'}]
+ const names=['Cupido minimus']
+ assert.deepEqual(matchWings(names,[figure],historic,100,100),[])
+ const printed=new Map([[names[0],'minima']])
+ assert.equal(matchWings(names,[figure],historic,100,100,printed)[0].name,names[0])
+ assert.deepEqual(matchWings([...names,'Another minima'],[figure],historic,100,100,printed),[])
+ printed.set(names[0],null)
+ assert.deepEqual(matchWings(names,[figure],historic,100,100,printed),[])
  assert.equal(matchWings(['Lycaena thetis'],[{...figure,size:[18,30]}],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis','Other thetis'],[figure],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis'],[figure],[{...labels[0],text:'subthetis'}],100,100).length,0)
@@ -821,6 +830,22 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.throws(()=>checkCommonsProof({...a,slug:b.slug}))
  assert.throws(()=>checkCommonsProof({...b,slug:b.slug.replace('76','78')}))
  assert.throws(()=>checkCommonsProof({...a,proof:[...a.proof.slice(0,7),'0'.repeat(40)]}))
+}
+// An earlier spelling belongs to this one figure, even within a shared sheet.
+{
+ const a=animalPrints.get(596548),b=animalPrints.get(1107626)
+ assert.equal(a.latin,'Cupido minimus')
+ assert.equal(reviewedInsect(a).printed,'minima')
+ assert.equal(reviewedInsect(b).printed,'lorquini')
+ assert.equal(a.proof[7],b.proof[7])
+ assert.notDeepEqual(reviewedInsect(a).box,reviewedInsect(b).box)
+ assert.throws(()=>reviewedInsect({...a,slug:b.slug}))
+ for(const line of fs.readFileSync('tools/seitz-inscriptions.tsv','utf8').trim().split('\n')){
+  const [slug,label,status]=line.split('\t')
+  const item=[...animalPrints.values()].find(q=>q.slug===slug)
+  if(status==='hold')assert.equal(item,undefined)
+  else if(item)assert.equal(reviewedInsect(item).printed,label)
+ }
 }
 // Adults sharing a page have different figure keys, identities and crops.
 {
@@ -1361,6 +1386,34 @@ assert.ok(candidates.every((row,i)=>row.rank==='family'&&row.records>0&&
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)
+ // A failed import leaves every unresolved pair available for review.
+ {
+  const prepared=new Map(),samples=[]
+  for(const id of [1,2,3]){
+   const latin='Sample <'+id+'>'
+   const bytes=await sharp({create:{width:22,height:22,channels:4,background:{r:66+id,g:117,b:89,alpha:1}}}).webp({lossless:true}).toBuffer()
+   const hash=createHash('sha256').update(bytes).digest('hex')
+   const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+   fs.writeFileSync(id+'.webp',bytes)
+   prepared.set(id,{id,latin,slug:'sheet-'+id,hash})
+   samples.push(printSignature(data,info,latin,hash))
+  }
+  let report
+  const save=pairs=>report=savePrintComparisons(pairs,prepared,'.','commons')
+  assert.throws(()=>checkPrintReuse(samples,undefined,save),/possible duplicate.*compare-.*index\.html/)
+  const html=fs.readFileSync(report,'utf8')
+  assert.match(html,/Sample &lt;1&gt;/)
+  assert.doesNotMatch(html,/Sample <1>/)
+  assert.match(html,/radial-gradient/)
+  const pairs=JSON.parse(fs.readFileSync(path.join(path.dirname(report),'pairs.json')))
+  assert.equal(pairs.length,3)
+  for(const {left,right} of pairs)for(const item of [left,right]){
+   assert.deepEqual(item,prepared.get(item.id))
+   assert.deepEqual(fs.readFileSync(path.join(path.dirname(report),item.id+'.webp')),fs.readFileSync(item.id+'.webp'))
+  }
+  fs.writeFileSync('1.webp','changed')
+  assert.throws(()=>checkPrintReuse(samples,undefined,save),/Changed drawing/)
+ }
  {
   const bytes=Buffer.from('cached scan fixture')
   const subject={page:1234,kind:'jpg',width:400,height:560,book:'test',latin:'Example',

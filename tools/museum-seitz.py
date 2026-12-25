@@ -35,6 +35,22 @@ PLATES = {
 }
 
 
+def read_inscriptions():
+    """Read reviewed exceptions to the spelling in a sheet's modern caption."""
+    records = {}
+    for line in Path(__file__).with_name('seitz-inscriptions.tsv').read_text().splitlines():
+        key, label, status = line.split('\t')
+        if (key in records or not re.fullmatch(r'[1-9]\d+-seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}', key)
+                or not re.fullmatch('[a-z]{2,32}', label) or key.endswith('-' + label)
+                or status not in ('approved', 'hold')):
+            raise ValueError('Invalid plate inscription: ' + line)
+        records[key] = label if status == 'approved' else None
+    return records
+
+
+INSCRIPTIONS = read_inscriptions()
+
+
 def subjects(volume, page):
     number = PLATES[volume].get(page['pageid'])
     if not number or len(page.get('imageinfo', [])) != 1:
@@ -86,8 +102,12 @@ def subjects(volume, page):
             continue
         if not re.search(r'(?<![a-zA-Z-])' + re.escape(latin) + r'(?![a-zA-Z-])', caption):
             continue
-        yield dict(page=page['pageid'], book=f'seitz-{volume}-{number}-{epithet}', latin=latin,
-                   printed=epithet, basis='caption', title=title, rights='PD Old', kind='jpg',
+        book = f'seitz-{volume}-{number}-{epithet}'
+        printed = INSCRIPTIONS.get(f"{page['pageid']}-{book}", epithet)
+        if printed is None:
+            continue
+        yield dict(page=page['pageid'], book=book, latin=latin,
+                   printed=printed, basis='caption', title=title, rights='PD Old', kind='jpg',
                    width=image['width'], height=image['height'], original=image['sha1'],
                    url=image['url'].split('?')[0])
 

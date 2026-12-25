@@ -39,7 +39,7 @@ export function printSignature(data,{width,height,channels},name,hash){
  for(const v of pixels)mass+=v
  assert.ok(mass>0,'Blank scan '+name)
  const match=reviewed.get(hash)
- return {name,mass,pixels,review:match?.name===name?match.group:null}
+ return {name,hash,mass,pixels,review:match?.name===name?match.group:null}
 }
 
 // L1 distance on premultiplied channels, relative to the visible ink.
@@ -58,7 +58,8 @@ export function reuseDistance(a,b,limit=1){
  return distance/total
 }
 
-export function checkPrintReuse(signatures,limit=.075){
+export function checkPrintReuse(signatures,limit=.075,review){
+ const conflicts=[]
  const items=[...signatures].sort((a,b)=>a.mass-b.mass)
  for(let i=0;i<items.length;i++){
   const a=items[i]
@@ -66,7 +67,16 @@ export function checkPrintReuse(signatures,limit=.075){
    const b=items[j]
    if(b.mass-a.mass>limit*(a.mass+b.mass))break
    if(a.review&&a.review===b.review&&a.name!==b.name)continue
-   assert.ok(reuseDistance(a,b,limit)>limit,'Review possible duplicate illustrations of '+a.name+' and '+b.name)
+   const distance=reuseDistance(a,b,limit)
+   if(distance<=limit){
+    conflicts.push({a,b,distance})
+    if(!review)break
+   }
   }
+  if(!review&&conflicts.length)break
  }
+ if(!conflicts.length)return
+ const {a,b}=conflicts[0]
+ const report=review?.(conflicts)
+ assert.fail('Review possible duplicate illustrations of '+a.name+' and '+b.name+(report?' in '+report:''))
 }

@@ -198,7 +198,8 @@ function museumAttribution(credit){
 function museumCredit(credit,summary=false){
  if(!credit)return ''
  const [album,slug,alternate,record]=credit
- const also=alternate?'Illustrated as <i>'+esc(alternate)+'</i><br>':''
+ const prefix=album==='commons'&&slug?.includes('-seitz-')?'Printed label':'Illustrated as'
+ const also=alternate?prefix+' <i>'+esc(alternate)+'</i><br>':''
  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
  if(album==='lilies'){
   const license=link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')

@@ -86,6 +86,16 @@ export function commonsSlug(slug){
 // A numbered sheet can contain several species, duplicates of the same
 // species, sex differences, larvae and uncolored anatomical diagrams.
 const beetleScans=new Map(),butterflyScans=new Map()
+// A caption can use a modern name for a plate with an older inscription.
+// Resolve only that one sheet. A held label must never acquire a crop.
+const inscriptions=new Map()
+for(const line of fs.readFileSync(new URL('./seitz-inscriptions.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [slug,label,status,...extra]=line.split('\t')
+ assert.ok(!extra.length&&!inscriptions.has(slug)&&/^seitz-/.test(commonsSlug(slug)))
+ assert.ok(/^[a-z]{2,32}$/.test(label)&&!slug.endsWith('-'+label))
+ assert.ok(status==='approved'||status==='hold')
+ inscriptions.set(slug,status==='approved'?label:null)
+}
 const butterflySources=new Set([1046,55353,55434,185410,219318])
 const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
 for(const [collection,records,publishers] of [
@@ -104,8 +114,9 @@ for(const [collection,records,publishers] of [
   assert.match(id,/^[1-9]\d{0,9}$/)
   assert.match(original,/^[a-f0-9]{40}$/)
   if(wings){
-   assert.equal(printed,latin.split(' ')[1])
-   assert.equal(printed,book.split('-')[3])
+   const epithet=latin.split(' ')[1]
+   assert.equal(epithet,book.split('-')[3])
+   assert.equal(printed,inscriptions.has(slug)?inscriptions.get(slug):epithet,'Check inscription for '+slug)
    assert.equal(rights,'PD Old')
    assert.ok(title.endsWith('.jpg')&&+width>=1500)
   }else assert.match(printed,/^[A-Z][a-z]+ (?:[1-9]\d?)?[a-zäöü-]+(?: [a-z]+)?$/)

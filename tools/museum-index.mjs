@@ -226,9 +226,10 @@ export function compileMuseum({ranks,record,label,path}){
    assert.ok(printLineage(row,ids),'Wrong biological group for '+latin)
    const scan=slug.endsWith('-bleeker')?reviewedMount(row):null
    const magazine=magazinePrint(row),fish=reviewedFish(row),insect=reviewedInsect(row)
-   // Retain the spelling on a beetle sheet in its credit. A historic
-   // identification may be ambiguous outside this particular figure.
-   const original=insect&&slug.includes('-reitter-')&&insect.printed!==latin?insect.printed:fish&&fish.old!=='-'?fish.printed:magazine&&magazine.earlier!=='-'?magazine.earlier:scan&&scan.earlier!=='-'?scan.printed:
+   // Historic identifications can be ambiguous outside a single sheet.
+   // Include variant spellings in credits only, never in global name matching.
+   const caption=slug.includes('-seitz-')?latin.split(' ')[1]:latin
+   const original=insect&&insect.printed!==caption?insect.printed:fish&&fish.old!=='-'?fish.printed:magazine&&magazine.earlier!=='-'?magazine.earlier:scan&&scan.earlier!=='-'?scan.printed:
     {1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)

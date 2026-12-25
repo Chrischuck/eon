@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **20,807 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **20,834 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [68 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - In [true flies](https://chrischuck.github.io/eon/?view=museum&filter=flies), compare the spots near the wing tips of a male [*Drosophila suzukii*](https://chrischuck.github.io/eon/?view=museum&filter=28584) with the pale windows across the wings of [*Trypetoptera punctulata*](https://chrischuck.github.io/eon/?view=museum&filter=305554). Look for the comb-shaped antennae among the [crane flies](https://chrischuck.github.io/eon/?view=museum&filter=crane%20flies).
@@ -175,7 +175,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Butterflies and other insects</strong></summary>
 
-- Explore [135 butterflies and moths from *The Macrolepidoptera of the World*](https://chrischuck.github.io/eon/?view=museum&filter=Seitz). Compare the dark wing margins on [*Lycaena thetis*](https://chrischuck.github.io/eon/?view=museum&filter=282396) and [*L. virgaureae*](https://chrischuck.github.io/eon/?view=museum&filter=282395), painted on the same sheet.
+- Explore [162 butterflies and moths from *The Macrolepidoptera of the World*](https://chrischuck.github.io/eon/?view=museum&filter=Seitz). Compare the dark wing margins on [*Lycaena thetis*](https://chrischuck.github.io/eon/?view=museum&filter=282396) and [*L. virgaureae*](https://chrischuck.github.io/eon/?view=museum&filter=282395), painted on the same sheet.
 - Compare [364 beetles from *Fauna Germanica*](https://chrischuck.github.io/eon/?view=museum&filter=Reitter). [*Calosoma inquisitor*](https://chrischuck.github.io/eon/?view=museum&filter=49409) and [*Calosoma auropunctatum*](https://chrischuck.github.io/eon/?view=museum&filter=1268768) share plate 2. Open the original sheet to find them at figures 1a and 4c.
 - Search for “Manchester moth” to see [John Curtis’s illustration](https://chrischuck.github.io/eon/?view=museum&filter=3692739). Open Records to find Kersal Moor, where it was collected in 1829. [Manchester Museum](https://www.museum.manchester.ac.uk/collections/entomology/) holds one of three surviving specimens.
 
