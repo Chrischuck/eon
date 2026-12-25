@@ -39,6 +39,17 @@ export function protectedBox(field){
  return coords
 }
 
+// Pin one piece of paper by its first pixel in scan order and area.
+export function openingPin(field){
+ assert.ok(/^(?:0|[1-9]\d{0,3}),(?:0|[1-9]\d{0,3}),[1-9]\d{0,6}$/.test(field),
+  'Invalid engraving pin '+field)
+ return field
+}
+
+export function openingKey(pixels,w){
+ return [pixels[0]%w,Math.floor(pixels[0]/w),pixels.length].join(',')
+}
+
 export function readEngravings(text=fs.readFileSync(new URL('./engraving-gaps.tsv',import.meta.url),'utf8')){
  const result=new Map()
  let prior=0
@@ -51,9 +62,15 @@ export function readEngravings(text=fs.readFileSync(new URL('./engraving-gaps.ts
    'Invalid engraving dimensions for '+slug)
   assert.ok(+id>prior&&!result.has(slug),'Duplicate or unsorted engraving '+slug)
   assert.ok([source,digest].every(v=>/^[0-9a-f]{64}$/.test(v)),'Invalid engraving digest for '+slug)
-  const boxes=fields.map(protectedBox)
-  assert.equal(new Set(fields).size,fields.length,'Repeated engraving bounds for '+slug)
-  result.set(slug,{id:+id,album,slug,source,min:+min,count:+count,area:+area,digest,boxes})
+  const boxes=[],pins=[]
+  for(const field of fields){
+   if(field.startsWith('+'))pins.push(openingPin(field.slice(1)))
+   else boxes.push(protectedBox(field))
+  }
+  assert.ok(!pins.length||boxes.length&&pins.length<=+count,'Expected protected engraving for pins')
+  assert.equal(new Set(boxes.map(String)).size,boxes.length,'Repeated engraving bounds for '+slug)
+  assert.equal(new Set(pins).size,pins.length,'Repeated engraving pin for '+slug)
+  result.set(slug,{id:+id,album,slug,source,min:+min,count:+count,area:+area,digest,boxes,pins})
   prior=+id
  }
  return result
@@ -70,11 +87,12 @@ export function checkedEngraving(album,row,source){
  return entry
 }
 
-// A protected area wins on any overlap. The first pixel and component
-// size in scan order give each opening a reproducible signature. A shift
+// Protected areas win on overlap unless an exact pin matches the opening.
+// Its first pixel and area give each opening a reproducible signature. A shift
 // of one pixel or a change in the importer's segmentation stops the build.
-export function engravingPass({min,boxes},w,h){
- const gaps=[]
+export function engravingPass({min,boxes,pins=[]},w,h){
+ const gaps=[],pending=new Set(pins)
+ assert.equal(pending.size,pins.length,'Repeated engraving pin')
  let area=0
  const keep=boxes.map(([l,t,r,b])=>[l*.01*w,t*.01*h,r*.01*w,b*.01*h])
  return {
@@ -86,13 +104,15 @@ export function engravingPass({min,boxes},w,h){
      const x=p%w,y=(p-x)/w
      if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
     }
-    if(keep.some(([x0,y0,x1,y1])=>r>=x0&&l<=x1&&b>=y0&&t<=y1))return false
+    if(keep.some(([x0,y0,x1,y1])=>r>=x0&&l<=x1&&b>=y0&&t<=y1)&&
+       !pending.delete(openingKey(pixels,w)))return false
    }
-   gaps.push([pixels[0]%w,Math.floor(pixels[0]/w),pixels.length].join(','))
+   gaps.push(openingKey(pixels,w))
    area+=pixels.length
    return true
   },
   summary(){
+   if(pending.size)assert.fail('Unmatched engraving pin '+pending.values().next().value)
    return {count:gaps.length,area,digest:sha(gaps.join(';'))}
   },
   verify({count,area,digest,slug}){

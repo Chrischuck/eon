@@ -1202,6 +1202,19 @@ for(const i of [0,1,2,3,4,5,6,7]){
  assert.throws(()=>readEngravings(sample.replace(entry.digest,'123')),/digest/)
  assert.throws(()=>readEngravings(sample.replace('1643','23')),/dimensions/)
  const rule={min:3,boxes:[[10,10,40,40]]}
+ const withPin=sample+'\t+21,21,3'
+ assert.deepEqual(readEngravings(withPin).get(moss.slug).pins,['21,21,3'])
+ for(const bad of ['1,2','01,2,3','1,-1,3','1,2,0','1,2,3,4','21,21,3'])
+  assert.throws(()=>readEngravings(withPin+'\t+'+bad),/engraving pin/)
+ const pinned={...rule,pins:['21,21,3']},pierced=engravingPass(pinned,100,100)
+ assert.equal(pierced.open([2211,2212,2213]),false)
+ assert.equal(pierced.open([2121,2122,2221]),true)
+ assert.equal(pierced.summary().count,1)
+ for(const other of [[2121,2122,2221,2222],[2122,2123,2222]]){
+  const stale=engravingPass(pinned,100,100)
+  assert.equal(stale.open(other),false)
+  assert.throws(()=>stale.summary(),/Unmatched engraving pin/)
+ }
  const pass=engravingPass(rule,100,100)
  assert.equal(pass.open([7070,7071]),false)
  assert.equal(pass.open([4021,4121,4221]),false) // touches lower boundary
