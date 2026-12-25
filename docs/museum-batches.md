@@ -266,7 +266,7 @@ After review, append a line to [walcott-reviewed.tsv](../tools/walcott-reviewed.
 
 ### Separate the paper between leaves
 
-On prints from *Flora Danica*, *Flora Batava* and *Les Liliacées*, white paper often survives between crossing stems, roots or needles. White petals and seed heads can look identical to that paper. Check the original source before changing its transparency.
+White paper often survives between crossing stems, roots or needles. You can review *Flora Danica*, *Flora Batava*, *Les Liliacées* and the botanical plates from Wikimedia Commons. White petals and seed heads can look identical to that paper. Check the original source before changing its transparency.
 
 ```sh
 node tools/museum-engraving-review.mjs flora sources/studio/flora sources/studio/review/prints 25629 39862
@@ -277,7 +277,10 @@ When changing an outline or removing a printed caption, add `--compare` to put t
 
 ```sh
 node tools/museum-engraving-review.mjs batava sources/studio/batava sources/studio/review/rose --compare 74630 54855
+node tools/museum-engraving-review.mjs commons sources/studio/commons sources/studio/review/cane --compare 4547
 ```
+
+The Commons command reads the cached plant scan for each species. It chooses the page or the verified higher resolution Curtis scan from the published record. Keep animal figures on shared pages in their own crop review process.
 
 By default each private proof shows the source, the cutout with enclosed pale areas filled, then the proposed cutout on navy. The command uses the existing review when available. By default a new proposal opens enclosed patches of five or more pixels. Supplying `--min` or `--protect` starts a new proposal. Use `--min` to change the minimum area and repeat `--protect` to protect several parts of the picture. Each rectangle uses percentages of the source scan in left, top, right, bottom order. Any overlap preserves the entire patch. The example protects the flowers in the upper 39% of the moss campion print while revealing the gaps in the foliage below.
 

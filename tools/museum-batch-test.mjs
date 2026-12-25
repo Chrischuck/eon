@@ -17,7 +17,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
-import {engravingGaps,checkedEngraving,readEngravings,engravingPass} from './museum-engraving-gaps.mjs'
+import {engravingGaps,checkedEngraving,readEngravings,engravingPass,engravingSource} from './museum-engraving-gaps.mjs'
 import {readWatercolorMasks,watercolorMasks,separateFoliage,clearGrains} from './museum-watercolors.mjs'
 import {birdReviews,birdDigest,birdCandidates,clearBirdOpenings,regionKey} from './museum-bird-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
@@ -904,12 +904,24 @@ for(const i of [0,1,2,3,4,5,6,7]){
 // just because it shares a pixel value with the original printed page.
 {
  const indexes=new Map()
+ // Commons uses thumbnails of old illustrations as well as verified
+ // higher resolution plates. The file type follows the original title.
+ assert.equal(engravingSource('commons',animalPrints.get(4547)).file,'page-255452.jpg')
+ assert.equal(engravingSource('commons',animalPrints.get(194251)).file,'page-998669.png')
+ const hibiscus=engravingSource('commons',norfolk)
+ assert.equal(hibiscus.file,'magazine-17241672.jpg')
+ assert.deepEqual(hibiscus.scan,norfolkReview)
+ assert.throws(()=>engravingSource('commons',burrfish),/botanical engraving/)
  for(const [slug,record] of engravingGaps){
   if(!indexes.has(record.album))indexes.set(record.album,albumIndex(record.album))
   const row=indexes.get(record.album).get(record.id)
   assert.equal(row?.slug,slug)
   assert.equal(checkedEngraving(record.album,row,record.source),record)
   if(record.album==='lilies')assert.equal(record.source,row.proof[5])
+  if(record.album==='commons'){
+   const {scan}=engravingSource(record.album,row)
+   if(scan)assert.equal(record.source,scan.digest)
+  }
  }
  const dutch=[]
  for(const {album,images} of readPacks('batava')){
@@ -926,6 +938,7 @@ for(const i of [0,1,2,3,4,5,6,7]){
  assert.throws(()=>checkedEngraving('flora',moss,'0'.repeat(64)),/Changed engraving source/)
  const sample=[39862,'flora',moss.slug,entry.source,5,50,1643,entry.digest,'0,0,100,39'].join('\t')
  assert.deepEqual(readEngravings(sample).get(moss.slug),entry)
+ assert.throws(()=>readEngravings(sample.replace('flora\t'+moss.slug,'commons\t'+burrfish.slug)),/botanical engraving/)
  assert.throws(()=>readEngravings(sample+'\n'+sample),/unsorted/)
  for(const field of ['0,0,101,60','0,27,20,18','-2,0,40,20','1,2,,3','1,2,3,4,5','1,2,3,4.5'])
   assert.throws(()=>readEngravings(sample+'\t'+field),/bounds/)

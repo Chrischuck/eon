@@ -4,8 +4,32 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {checkSlug,sha} from './museum-albums.mjs'
+import {commonsSlug,magazinePrint} from './museum-commons.mjs'
 
-export const collections=['flora','batava','lilies']
+export const collections=['flora','batava','lilies','commons']
+
+// Only full botanical pages use these coordinates. A shell, insect or
+// fish on a shared sheet has a separately checked crop and origin.
+function checkBotanical(slug){
+ const book=commonsSlug(slug).split('-')[0]
+ assert.ok(['curtis','blanco','kohler','hartinger','thome','edwards','plantarum',
+  'japonica','lindman','lindenia','sowerby','masclef','wallich','sylva'].includes(book),
+  'Expected a botanical engraving, received '+slug)
+}
+
+export function engravingSource(album,row){
+ const {slug,proof}=row,plate=slug.split('-')[0]
+ if(album==='commons'){
+  checkBotanical(slug)
+  const scan=magazinePrint(row)
+  const ext=/\.png$/i.test(proof[1])?'.png':'.jpg'
+  return {file:(scan?'magazine-':'page-')+plate+ext,scan}
+ }
+ if(album==='flora')return {file:'floradanica_'+plate.toUpperCase()+'.jpg'}
+ if(album==='batava')return {file:'kb-'+plate+'.jpg'}
+ assert.equal(album,'lilies')
+ return {file:plate+(proof[7].endsWith('.png')?'.png':'.jpg')}
+}
 
 export function protectedBox(field){
  const coords=field.split(',').map(Number)
@@ -22,6 +46,7 @@ export function readEngravings(text=fs.readFileSync(new URL('./engraving-gaps.ts
   const [id,album,slug,source,min,count,area,digest,...fields]=line.split('\t')
   assert.ok(collections.includes(album),'Unknown engraving collection')
   checkSlug(album,slug)
+  if(album==='commons')checkBotanical(slug)
   assert.ok([id,min,count,area].every(v=>/^[1-9]\d{0,6}$/.test(v))&&+min*+count<=+area,
    'Invalid engraving dimensions for '+slug)
   assert.ok(+id>prior&&!result.has(slug),'Duplicate or unsorted engraving '+slug)

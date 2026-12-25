@@ -5,7 +5,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {albumIndex,readPacks,sha} from './museum-albums.mjs'
-import {collections,protectedBox,checkedEngraving,readEngravings} from './museum-engraving-gaps.mjs'
+import {collections,protectedBox,checkedEngraving,readEngravings,engravingSource} from './museum-engraving-gaps.mjs'
 import {cutPrint} from './museum-matte.mjs'
 import {printSize} from './museum-regions.mjs'
 
@@ -17,7 +17,7 @@ const ids=args.filter(s=>s!=='--compare'&&!s.startsWith('--min=')&&!s.startsWith
 const min=limits[0]?.slice(6)||'5'
 assert.ok(collections.includes(album)&&dir&&out&&limits.length<=1&&/^[1-9]\d{0,5}$/.test(min)&&
  ids.length&&ids.every(id=>/^[1-9]\d{0,6}$/.test(id))&&new Set(ids).size===ids.length,
- 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies scans output [--compare] [--min=5] [--protect=L,T,R,B] taxon ...')
+ 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies|commons scans output [--compare] [--min=5] [--protect=L,T,R,B] taxon ...')
 const index=albumIndex(album),published=new Map()
 if(compare){
  const wanted=new Set(ids)
@@ -30,15 +30,17 @@ const draft=[]
 for(const id of ids.map(Number).sort((a,b)=>a-b)){
  const row=index.get(id)
  assert.ok(row,'Missing '+album+' taxon '+id)
- const {slug}=row,plate=slug.split('-')[0]
- const file=album==='flora'?'floradanica_'+plate.toUpperCase()+'.jpg':
-  album==='batava'?'kb-'+plate+'.jpg':plate+(row.proof[7].endsWith('.png')?'.png':'.jpg')
+ const {slug}=row,{file,scan}=engravingSource(album,row)
  const bytes=fs.readFileSync(path.join(dir,file)),source=sha(bytes)
  const prior=checkedEngraving(album,row,source)
  if(album==='lilies')assert.equal(source,row.proof[5],'Changed botanical plate '+slug)
  const image=sharp(bytes,{limitInputPixels:4096*4096}).toColourspace('srgb')
  const {width}=await image.metadata()
- const size=album==='lilies'&&width===1280?1280:printSize(slug)
+ if(scan){
+  assert.equal(source,scan.digest,'Changed botanical scan '+slug)
+  assert.equal(width,scan.width)
+ }
+ const size=(album==='lilies'&&width===1280||scan)?1280:printSize(slug)
  if(album!=='flora')image.resize(size,size,{fit:'inside',withoutEnlargement:true})
  const {data,info}=await image.ensureAlpha().raw().toBuffer({resolveWithObject:true})
  const {width:w,height:h}=info
