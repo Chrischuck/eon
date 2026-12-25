@@ -18,6 +18,11 @@ PLATES = {
         8971131: 74, 8971132: 75, 8971134: 76, 8971135: 77, 8971140: 78,
         8971141: 79, 8971144: 80, 8971146: 81, 8971148: 82,
     },
+    2: {
+        9032172: 4, 9032174: 5, 9032179: 6, 9032182: 7, 9032184: 8,
+        9032197: 10, 9032296: 29, 9032299: 30, 9032307: 31, 9032323: 34,
+        9032371: 45, 9032378: 46, 9032385: 47,
+    },
     3: {
         9032479: 10, 9032495: 12,
     },
@@ -44,10 +49,18 @@ def subjects(volume, page):
     title = page['title'][5:]
     caption = field('ImageDescription')
     credit = field('Credit')
+    if volume == 2:
+        # The plates credit Seitz as editor and leave the artist unnamed.
+        if (field('Artist') != 'Unknown. (Editor: Adalbert Seitz)'
+                or credit != 'The Macrolepidoptera of the World'
+                or not re.fullmatch(r'Diegrossschmette02seit [0-9]{4}\.jpg', title)
+                or not re.search(r'(Vol\. 2\b|Band 2:)', caption)):
+            return
+    elif field('Artist') not in ('Adalbert Seitz', 'Adalbert Seitz (ed.)'):
+        return
     if (image['mime'] != 'image/jpeg' or not title.lower().endswith('.jpg')
             or not {CATEGORY + str(volume), 'PD Old', 'CC-PD-Mark'} <= tags
             or any(re.search('misidentif|disputed|deletion requests|wrong species', tag, re.I) for tag in tags)
-            or field('Artist') not in ('Adalbert Seitz', 'Adalbert Seitz (ed.)')
             or field('Copyrighted') != 'False' or field('Restrictions')
             or field('LicenseShortName') != 'Public domain' or field('License') != 'pd'
             or not 1500 <= image['width'] <= 4000 or not 1150 <= image['height'] <= 5500
@@ -57,7 +70,7 @@ def subjects(volume, page):
         if ('The Macrolepidoptera of the World) Vol. 3 ' not in credit
                 or not caption.startswith(f'Plate {number}:')):
             return
-    else:
+    elif volume != 2:
         item = {1: 'macrolepidoptera01seitz', 5: 'macrolepidoptera15seit'}[volume]
         if credit.rstrip('/') != 'https://archive.org/details/' + item:
             return
