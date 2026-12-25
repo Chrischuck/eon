@@ -6,11 +6,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import sharp from 'sharp'
-import {beetleContrast,beetleGroups,beetleSettings,suggestWingMarks} from './museum-beetles.mjs'
+import {beetleContrast,beetleGroups,beetleSettings,shadedPrint,suggestWingMarks} from './museum-beetles.mjs'
 import {cutPrint,checkPlateMask} from './museum-matte.mjs'
 
-export function wingFigures(pixels,w,h,level=50,gap=2,minimum=.00094){
- const {ink}=beetleContrast(pixels,.88,99)
+export function wingFigures(pixels,w,h,level=50,gap=2,minimum=.00094,shaded=false){
+ const {ink}=shaded?shadedPrint(pixels,w,h):beetleContrast(pixels,.88,99)
  return beetleGroups(ink,w,h,level,w*h*minimum,gap).filter(g=>{
   const dx=g.right-g.left+1,dy=g.bottom-g.top+1
   return g.y<h*.948&&g.y>h*.042&&g.x>.04*w&&g.x<.961*w&&
@@ -101,11 +101,12 @@ async function proposal(bytes,figure,slug,settings,pale){
 
 // A faint wash can join the wing to the next drawing. Only try a
 // stronger cutoff on that specific failure. Never retry a broken pair.
-export async function wingDraft(slug,pale,render){
+export async function wingDraft(slug,pale,render,shaded=false){
  const profiles=pale?[[10,3],[16,3]]:[[16,3]]
  profiles.push([22,2],[31,2],[42,2],[52,2])
  let initialError
  for(const settings of profiles){
+  if(shaded)settings.push('shaded')
   beetleSettings.set(slug,settings)
   try{
    const draft=await render(settings)
@@ -123,8 +124,9 @@ export async function wingDraft(slug,pale,render){
  throw Error(initialError)
 }
 
-async function prepare(file,dir,out){
- assert.ok(out,'Usage: node tools/museum-seitz-guide.mjs seitz-candidates.json scans output-directory')
+async function prepare(file,dir,out,...flags){
+ assert.ok(out&&flags.every(f=>f==='--shaded'),'Usage: node tools/museum-seitz-guide.mjs seitz-candidates.json scans output-directory [--shaded]')
+ const shaded=flags.includes('--shaded')
  const pages=new Map()
  for(const row of JSON.parse(fs.readFileSync(file))){
   assert.ok(Number.isSafeInteger(row.page)&&row.page>0&&typeof row.review==='string')
@@ -140,7 +142,8 @@ async function prepare(file,dir,out){
   const {data,info:{width:w,height:h}}=await sharp(bytes,{limitInputPixels:22e6})
    .toColourspace('srgb').ensureAlpha().raw().toBuffer({resolveWithObject:true})
   assert.ok(rows.every(r=>r.original===sum&&r.width===w&&r.height===h),'Changed Seitz sheet '+page)
-  const figs=wingFigures(data,w,h),names=rows.map(q=>q.latin)
+  const figs=shaded?wingFigures(data,w,h,48,1,.00064,true):wingFigures(data,w,h)
+  const names=rows.map(q=>q.latin)
   const labels=readLabels(input+'.labels.json')
   const inscriptions=new Map(rows.map(row=>[row.latin,row.printed??row.latin.split(' ')[1]]))
   const candidates=matchWings(names,figs,labels,w,h,inscriptions)
@@ -151,7 +154,7 @@ async function prepare(file,dir,out){
    // attempt failed the wing-pair check. Neither file approves itself.
    for(const pale of [false,true]){
     let result
-    try{result=await wingDraft(key,pale,settings=>proposal(bytes,figs[item.ix],key,settings,pale))}
+    try{result=await wingDraft(key,pale,settings=>proposal(bytes,figs[item.ix],key,settings,pale),shaded)}
     catch(e){
      if(pale)item.pale={error:e.message}
      else item.error=e.message
@@ -167,7 +170,7 @@ async function prepare(file,dir,out){
     drafts++
    }
   }
-  const report={page,width:w,height:h,names,figures:figs,candidates}
+  const report={page,width:w,height:h,names,figures:figs,candidates,shaded}
   fs.writeFileSync(path.join(out,page+'.json'),JSON.stringify(report,null,2)+'\n')
  }
  console.log(drafts,'drafts for visual review')

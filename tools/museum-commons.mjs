@@ -151,11 +151,11 @@ for(const [collection,records,publishers] of [
   assert.ok(Array.isArray(crop)&&crop.length>=2&&crop.length<=(wings?24:14))
   const [level,gap,...cuts]=crop
   assert.ok(Number.isInteger(level)&&level>=(wings?10:15)&&level<=100&&[1,2,3].includes(gap))
-  if(cuts[0]==='open')cuts.shift()
+  if(wings&&cuts[0]==='shaded')cuts.shift()
+  else if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
    assert.ok(Array.isArray(cut))
    if(cut[0]==='stroke'){
-    assert.ok(!wings)
     strokeGuide(cut)
    }else if(cut[0]==='wing'){
     assert.ok(wings)

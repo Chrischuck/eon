@@ -24,6 +24,57 @@ export function beetleContrast(px,quantile=.72,lower=160){
  return {paper,ink}
 }
 
+// The binding can cast a gradient across a two-page spread. Estimate
+// the paper on an even grid. Median slopes ignore tiles filled by wings.
+// Use this only to isolate ink. Never recolor the interior of a specimen.
+export function shadedPrint(px,w,h){
+ assert.ok(px.length===w*h*4&&w>=20&&h>=20)
+ const n=10,step=Math.max(1,Math.floor(Math.min(w,h)/620))
+ const tiles=[]
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const bins=Array.from({length:3},()=>new Uint32Array(256))
+  let count=0
+  for(let v=Math.floor(y*h/n);v<Math.floor((y+1)*h/n);v+=step){
+   for(let u=Math.floor(x*w/n);u<Math.floor((x+1)*w/n);u+=step){
+    const i=(v*w+u)*4
+    for(let k=0;k<3;k++)bins[k][px[i+k]]++
+    count++
+   }
+  }
+  tiles.push(bins.map(b=>percentile(b,Math.ceil(count*.93))))
+ }
+ const quantile=(a,q)=>a.sort((l,r)=>l-r)[Math.floor(q*a.length)]
+ const plane=[0,1,2].map(k=>{
+  function slope(stride){
+   const slopes=[]
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const at=y*(stride===1?n:1)+x*stride
+    for(let j=x+3;j<n;j++){
+     const a=tiles[at][k],b=tiles[at+(j-x)*stride][k]
+     if(Math.min(a,b)>105)slopes.push((b-a)*n/(j-x))
+    }
+   }
+   const mid=slopes.length?quantile(slopes,.5):0
+   return Math.max(-110,Math.min(110,mid))
+  }
+  const dx=slope(1),dy=slope(n)
+  const base=quantile(tiles.map((p,i)=>p[k]-((i%n+.5)*dx+(Math.floor(i/n)+.5)*dy)/n),.64)
+  return [base,dx/w,dy/h]
+ })
+ const [r,g,b]=plane
+ const ink=new Uint8Array(w*h)
+ const paper=plane.map(([a,x,y])=>Math.min(255,a+x*w/2+y*h/2))
+ assert.ok(Math.min(...paper)>105,'Dark insect sheet')
+ for(let y=0,i=0;y<h;y++){
+  const red=r[0]+r[2]*y,green=g[0]+g[2]*y,blue=b[0]+b[2]*y
+  for(let x=0;x<w;x++,i++){
+   const j=i*4
+   ink[i]=Math.round(Math.max(0,Math.min(255,red+r[1]*x)-px[j],Math.min(255,green+g[1]*x)-px[j+1],Math.min(255,blue+b[1]*x)-px[j+2]))
+  }
+ }
+ return {ink,plane,paper}
+}
+
 // Return components in scan order. Do not join the right end of a row
 // to the left end of the following row.
 export function beetleGroups(ink,w,h,level,minimum,gap=1){
@@ -104,7 +155,9 @@ function keepStroke(ink,alpha,w,h,level,group,guide){
 function beetleStencil(px,w,h,slug){
  const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
  const wings=slug?.includes('-seitz-')
- const {ink,paper}=wings?beetleContrast(px,.893,105):beetleContrast(px)
+ const shaded=wings&&cuts[0]==='shaded'
+ if(shaded)cuts.shift()
+ const {ink,plane,paper}=shaded?shadedPrint(px,w,h):wings?beetleContrast(px,.893,105):beetleContrast(px)
  // A weevil's antennae and legs may enclose a large patch of paper
  // right next to its head. Keep those gaps open on reviewed figures.
  const open=cuts[0]==='open'
@@ -122,7 +175,8 @@ function beetleStencil(px,w,h,slug){
  let antennae
  for(const guide of cuts){
   if(guide[0]==='stroke'){
-   assert.ok(!wings&&strokes.length<4,'Invalid beetle stroke')
+   assert.ok(strokes.length<(wings?2:4),'Too many insect strokes')
+   if(wings)assert.ok(guide.slice(1).every((v,i)=>i%2===0||v<.55),'Keep an antenna guide above the wing center')
    strokes.push(strokeGuide(guide))
    continue
   }
@@ -192,7 +246,7 @@ function beetleStencil(px,w,h,slug){
  assert.equal(highlights.size,0,'Highlight outside an enclosed gap')
  assert.equal(gaps.size,0,'Paper point outside an enclosed gap')
  if(marks.length)keepWingMarks(alpha,w,h,group,marks)
- return {alpha,ink,paper,group,t,wings,marks}
+ return {alpha,ink,plane,paper,group,t,wings,marks}
 }
 
 // Expose retained areas with very little ink for inspection on dark
@@ -217,7 +271,7 @@ export function beetleEnclosures(px,w,h,slug){
 }
 
 export function beetleMask(px,w,h,slug){
- const {alpha,ink,paper,group,t,wings,marks}=beetleStencil(px,w,h,slug)
+ const {alpha,ink,plane,paper,group,t,wings,marks}=beetleStencil(px,w,h,slug)
  const {left:l,right:r,bottom:b}=group
  const matte=new Uint8Array(w*h)
  const distance=wings?pageDistance(alpha,w,h):null
@@ -247,7 +301,8 @@ export function beetleMask(px,w,h,slug){
   if(a===0)continue
   for(let c=0;c<3;c++){
    const k=i*4+c
-   px[k]=Math.max(0,Math.min(255,Math.round(paper[c]+(px[k]-paper[c])/a)))
+   const bg=plane?Math.min(255,plane[c][0]+plane[c][1]*x+plane[c][2]*y):paper[c]
+   px[k]=Math.max(0,Math.min(255,Math.round(bg+(px[k]-bg)/a)))
   }
  }
  return {matte,l,r,t,b}

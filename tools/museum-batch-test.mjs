@@ -29,9 +29,9 @@ import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {wingOverlap,matchWings,wingDraft} from './museum-seitz-guide.mjs'
+import {wingOverlap,matchWings,wingDraft,wingFigures} from './museum-seitz-guide.mjs'
 import {beetleBoxes,beetleRows} from './museum-beetle-guide.mjs'
-import {beetleMask,beetleSettings,beetleEnclosures,suggestWingMarks} from './museum-beetles.mjs'
+import {beetleMask,beetleSettings,beetleEnclosures,shadedPrint,suggestWingMarks} from './museum-beetles.mjs'
 import {candidateList,compare,decodeSheet,trialPrint} from './museum-magazine-guide.mjs'
 import {pale,faintLines,studyProfiles} from './museum-regions.mjs'
 import {magazineCandidate,magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
@@ -876,6 +876,37 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(matchWings(['Lycaena thetis'],[{...figure,size:[18,30]}],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis','Other thetis'],[figure],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis'],[figure],[{...labels[0],text:'subthetis'}],100,100).length,0)
+}
+// A dark gutter on a page should disappear without erasing a white spot
+// or making the painted interior of the wing depend on page brightness.
+{
+ const w=200,h=160,px=Buffer.alloc(w*h*4),key='1-seitz-shaded'
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const k=(y*w+x)*4
+  const field=Math.hypot((x-100)/62,(y-80)/32)<1
+  const spot=Math.hypot(x-69,y-79)<4
+  for(let c=0;c<3;c++)px[k+c]=spot?255:field?63-c:Math.round(144+76*x/w+22*y/h-5*c)
+  px[k+3]=255
+ }
+ const {ink}=shadedPrint(px,w,h)
+ assert.ok(ink[1]<6&&ink[w*h-1]<6&&ink[w*80+100]>112)
+ assert.equal(wingFigures(px,w,h,45,1,.00064,true).length,1)
+ try{
+  beetleSettings.set(key,[22,2,'shaded'])
+  const {matte}=beetleMask(px,w,h,key)
+  for(let y=0;y<h;y++){
+   assert.equal(matte[y*w+6],0)
+   assert.equal(matte[y*w+w-7],0)
+  }
+  assert.equal(matte[w*79+69],255)
+  assert.equal(px[4*(w*79+69)],255)
+  assert.deepEqual(Array.from(px.slice(4*(w*80+100),4*(w*80+101))),[63,62,61,255])
+  beetleSettings.set(key,[22,2,'shaded',['stroke',.5,.5,.61,.79]])
+  assert.throws(()=>beetleMask(px,w,h,key),/antenna guide/)
+ }finally{beetleSettings.delete(key)}
+ const result=await wingDraft(key,false,()=>({overlap:.92}),true)
+ assert.deepEqual(result.settings,[16,3,'shaded'])
+ assert.ok(!beetleSettings.has(key))
 }
 // Retry page tint only. A partial wing must still stop the proposal.
 {
