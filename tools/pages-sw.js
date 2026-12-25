@@ -17,6 +17,41 @@ self.addEventListener('activate',event=>{
   await self.clients.claim()
  })())
 })
+// A Pages deployment replaces the complete directory, even for an open
+// tab. Look up the new release only after an uncached file disappears.
+// Never substitute another build's program, stylesheet or boot tables.
+function compatibleFile(file){
+ if(/^search\/q-[a-z0-9]+\.bin$/.test(file)||/^assets\/museum\/(wsc)?\d+\.webp$/.test(file))return 'catalog'
+ const match=/^(art|relief|masks|tiles|records)\/[a-z0-9]+\.(?:webp|bin|jpg|png)$/.exec(file)
+ return match?.[1]
+}
+let discovering,successor
+function matches(release,group){
+ return release&&typeof release.base==='string'&&/^v[a-f0-9]{16}\/$/.test(release.base)&&
+  release.base!==base&&release.compatibility?.[group]===compatibility[group]
+}
+async function readAsset(req){
+ const file=req.url.slice(url(base).length)
+ const group=compatibleFile(file)
+ const retry=release=>fetch(url(release.base+file),{redirect:'error',signal:req.signal})
+ const canMove=group&&compatibility[group]
+ const target=canMove&&matches(successor,group)?successor:null
+ const res=await (target?retry(target):req.destination?fetchAtlasFile(req):fetch(req))
+ if(!canMove||res.status!==404||req.signal.aborted||navigator.onLine===false)return res
+ try{
+  // Share discovery when a gallery page requests several pictures together.
+  discovering??=fetch(url('release.json'),{cache:'no-store',redirect:'error'})
+   .then(r=>r.ok?r.json():null).finally(()=>{discovering=null})
+  const latest=await discovering
+  if(!matches(latest,group)||latest.base===target?.base)return res
+  const recovered=await retry(latest)
+  if(recovered.status===200){
+   successor=latest
+   return recovered
+  }
+ }catch{}
+ return res
+}
 self.addEventListener('fetch',event=>{
  const req=event.request
  if(req.method!=='GET'||!req.url.startsWith(scope))return
@@ -38,7 +73,7 @@ self.addEventListener('fetch',event=>{
    if(hit)return hit
    // The app and its search worker handle binary requests, including
    // first visits without a controller. Avoid retrying them twice.
-   const res=await (req.destination?fetchAtlasFile(req):fetch(req))
+   const res=await readAsset(req)
    if(res.ok&&res.status===200)await cache.put(req,res.clone()).catch(()=>{})
    return res
   })())

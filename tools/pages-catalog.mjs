@@ -95,8 +95,8 @@ export function splitCatalog(write,artNames={},mapNames={}){
   if(extraAliases[id])score+=300
   return score
  }
- const prefixes=Object.create(null)
- let files=0,largest=0
+ const prefixes=[]
+ let largest=0
  function pack(prefix,ids){
   // IDs are shard-local. The final column maps them back to NCBI taxon IDs.
   const rows=[0,1,...ids],local=new Map(rows.map((id,i)=>[id,i]))
@@ -118,8 +118,11 @@ export function splitCatalog(write,artNames={},mapNames={}){
    labels.push(label);pos+=label.length
   }
   const data=gzipSync(Buffer.concat([meta,...labels,original]))
-  prefixes[prefix]=files
-  write('search/'+(files++)+'.bin',data)
+  // A new alias can split a table and shift thousands of file numbers.
+  // Name the file after its actual prefix so older tabs ask for the right one.
+  assert.match(prefix,/^[a-z0-9]+$/)
+  prefixes.push(prefix)
+  write('search/q-'+prefix+'.bin',data)
   largest=Math.max(largest,data.length)
  }
  function split(prefix,ids){
@@ -150,6 +153,6 @@ export function splitCatalog(write,artNames={},mapNames={}){
  assert.equal(totalAll,count)
  const cellularCount=species.length
  split('',species)
- console.log(cellularCount,'cellular species in',files,'search files, largest',largest,'bytes (excluded',totalAll-cellularCount,'non-cellular/viral)')
+ console.log(cellularCount,'cellular species in',prefixes.length,'search files, largest',largest,'bytes (excluded',totalAll-cellularCount,'non-cellular/viral)')
  return {count:cellularCount,prefixes}
 }

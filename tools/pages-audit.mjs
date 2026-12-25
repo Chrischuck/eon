@@ -16,7 +16,12 @@ import {reachesEdge} from './museum-seams.mjs'
 import {sheets,gridSize} from './museum-sheets.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
-const base=read('sw.js').toString().match(/^const base="([^"]+)"/)[1]
+const workerSource=read('sw.js').toString()
+const base=workerSource.match(/^const base="([^"]+)"/)[1]
+const release=JSON.parse(read('release.json'))
+assert.equal(release.base,base)
+assert.ok(workerSource.includes('compatibility='+JSON.stringify(release.compatibility)+'\n'))
+for(const key of ['catalog','records','art','tiles','relief'])assert.match(release.compatibility[key],/^[a-f0-9]{64}$/)
 assert.ok(read(base+'offline.html').equals(read('index.html')),'Offline HTML belongs to a different release')
 // Decode the actual motion table and verify every value against the source.
 assert.ok(read('index.html').toString().includes(unpackMotion.toString()),'Different browser motion decoder')
@@ -41,10 +46,12 @@ for(let tile=0;tile<stageCount;tile++){
 }
 console.log('Verified transparent backgrounds for',stageCount,'timeline stages')
 const app=read(base+'app.js').toString()
-const [count,,, ,{prefixes}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
+const [count,,, ,{prefixes:keys}]=JSON.parse('['+app.trim().split('\n').at(-1).slice('indexSpecies('.length,-1)+']')
 assert.ok(read('index.html').toString().includes(unpackMuseum.toString()),'Different browser museum decoder')
 const packed=JSON.parse(gunzipSync(read(base+'museum.bin')))
 const decoded=unpackMuseum(packed)
+const prefixes=Object.fromEntries(keys.map((key,i)=>[key,i]))
+assert.equal(keys.length,Object.keys(prefixes).length)
 const source=vm.runInNewContext(fs.readFileSync('museum-index.js','utf8')+';({museumPortraits,museumBranches,museumSynonyms,museumClades})')
 source.mapNames=vm.runInNewContext(fs.readFileSync('map-names.js','utf8')+';mapNames')
 assert.ok(JSON.stringify(decoded)===JSON.stringify(source),'Web museum does not match the local catalog')
@@ -67,13 +74,13 @@ const worker={
  }
 }
 vm.runInNewContext(read(base+'worker.js').toString(),worker)
-await worker.onmessage({data:{prefixes,artNames,mapNames:source.mapNames,wasm:fs.readFileSync('assets/core.wasm')}})
+await worker.onmessage({data:{prefixes:keys,artNames,mapNames:source.mapNames,wasm:fs.readFileSync('assets/core.wasm')}})
 assert.equal(response,'ready')
-for(const [prefix,part] of Object.entries(prefixes)){
+for(const prefix of keys){
  await worker.onmessage({data:prefix})
  assert.equal(response.q,prefix)
  assert(!response.error,'Search failed for '+prefix)
- assert(used.has('search/'+part+'.bin'),'Unreachable search file '+part)
+ assert(used.has('search/q-'+prefix+'.bin'),'Unreachable search file '+prefix)
 }
 assert.equal(all.size,count)
 console.log('Verified',used.size,'search files and',all.size,'distinct species IDs')

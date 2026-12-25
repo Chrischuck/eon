@@ -245,6 +245,8 @@ The web edition sends [plate motion](tools/motion-codec.mjs) as changes in posit
 
 The [museum catalog](tools/museum-codec.mjs) groups recurring names and uses short references for repeated labels during download. The app restores the original entries before search starts. Release checks compare every species, variant name, historical label, subgroup, credit and note with the offline catalog.
 
+If a deployment removes a file while you’re browsing, the [service worker](tools/pages-sw.js) checks the new release before retrying. Search files use name prefixes and museum paintings use species IDs. Both require a matching taxonomy and search format. Map files, terrain tiles and timeline art require a matching collection checksum. An open tab keeps its own code and saves recovered files for offline use.
+
 To reproduce the web build in a clean checkout, install the project dependencies and use Node.js 24 or newer.
 
 ```sh

@@ -9,16 +9,30 @@ import {chromium} from 'playwright'
 const paths=new Map(),errors=[]
 const count=file=>paths.get(file)||0
 const types={'.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.html':'text/html'}
-let search=''
+let search='',retired=false
+const release=JSON.parse(await readFile('sources/pages/release.json','utf8'))
+const successor='v9999999999999999/'
+const switched=[]
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
  if(!path.startsWith('/eon/')){res.writeHead(404);res.end();return}
- const file=path.slice(5)||'index.html'
+ let file=path.slice(5)||'index.html'
  const key=file.replace(/^v[0-9a-f]{16}\//,'')
  const attempt=count(key)+1
  paths.set(key,attempt)
  res.setHeader('Cache-Control','no-store')
  const fail=code=>{res.writeHead(code);res.end('temporary failure')}
+ if(retired){
+  if(file==='release.json'){
+   res.setHeader('Content-Type','application/json')
+   return res.end(JSON.stringify({...release,base:successor}))
+  }
+  if(file.startsWith(release.base))return fail(404)
+  if(file.startsWith(successor)){
+   switched.push(key)
+   file=release.base+key
+  }
+ }
  if(!search&&key.startsWith('search/'))search=key
  if(key==='pause'){res.setHeader('Retry-After','60');return fail(503)}
  if(key==='unavailable')return fail(502)
@@ -71,11 +85,34 @@ try{
  }
  // museum.bin also appears once in the service worker install.
  assert.equal(count('museum.bin'),3)
+ // Retire the old directory with the tab still open. Exercise a previously
+ // unseen search table, the illustrated specimen, and a timeline frame.
+ assert.equal(count('release.json'),0)
+ retired=true
+ await page.fill('#query','Kiwa hirsuta')
+ await page.press('#query','Enter')
+ await page.waitForFunction(()=>current.id===496071&&!loadingJourney)
+ const verifyNewMedia=()=>page.evaluate(async()=>{
+  const images=['assets/museum/496071.webp','art/231.webp'].map(path=>{
+   const img=new Image()
+   img.src=eonWeb.base+path
+   return img
+  })
+  await Promise.all(images.map(img=>img.decode()))
+  return images.every(img=>img.naturalWidth>100)
+ })
+ assert(await verifyNewMedia())
+ assert.equal(await page.evaluate(()=>eonWeb.base),release.base)
+ assert(switched.some(path=>/^search\/q-ki[a-z]*\.bin$/.test(path)),switched.join(', '))
+ assert(switched.includes('assets/museum/496071.webp'))
+ assert(switched.includes('art/231.webp'))
+ assert.equal(count('release.json'),1)
  await ctx.setOffline(true)
  await page.reload()
  await page.waitForFunction(()=>window.eonWeb&&ready&&readyMap)
  assert((await view())>100)
  assert(await page.evaluate(async()=>!!await bucket(fossilIndex,9004)))
+ assert(await verifyNewMedia())
  assert.deepEqual(errors,[])
  console.log('Recovered the museum, image, search and shared fossil file. Offline reuse and retry limits passed.')
 }finally{

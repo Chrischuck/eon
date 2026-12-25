@@ -22,18 +22,35 @@ const fonts=['manrope.woff2','display.woff2','manrope.LICENSE','display.LICENSE'
 const assets=[...fonts,'cloud.png','blue-marble.jpg','core.wasm',...sheets.map(s=>s+'.png')]
 const paintings=readPaintings()
 const hash=createHash('sha256')
+// Only a retired build needs the small release locator. Match species keys
+// to the taxonomy and search format that produced the tab's own WASM tables.
+const taxonomy=createHash('sha256')
+const catalogInputs=new Set(['catalog.js','catalog-names-0.js','catalog-names-1.js',
+ 'assets/core.wasm','database.js','tools/pages-catalog.mjs'])
 hash.update(json(paintings))
 for(const album of albums){
  const manifest=albumRoot+'/'+album+'/manifest.tsv'
  if(fs.existsSync(manifest))hash.update(fs.readFileSync(manifest))
 }
 for(const path of ['index.html','style.css',...scripts,...assets.map(f=>'assets/'+f),
- 'tools/pages.mjs','tools/museum-sheets.mjs','tools/motion-codec.mjs','tools/museum-codec.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js'])hash.update(fs.readFileSync(path))
+ 'tools/pages.mjs','tools/museum-sheets.mjs','tools/motion-codec.mjs','tools/museum-codec.mjs','tools/map-packs.mjs','tools/pages-catalog.mjs','tools/pages-sw.js','tools/pages-request.js']){
+ const data=fs.readFileSync(path)
+ hash.update(data)
+ if(catalogInputs.delete(path))taxonomy.update(data)
+}
+assert.equal(catalogInputs.size,0,'Missing input in catalog compatibility check')
 const base='v'+hash.digest('hex').slice(0,16)+'/'
 const root='sources/pages/'
 const out=root+base
 for(const dir of ['assets','assets/museum','tiles','records','art','relief','masks','search'])fs.mkdirSync(out+dir,{recursive:true})
-const write=(file,data)=>fs.writeFileSync(out+file,data)
+const dataGroups=new Map()
+const write=(file,data)=>{
+ fs.writeFileSync(out+file,data)
+ const group=file.split('/')[0]
+ if(!['art','masks','tiles','relief','records'].includes(group))return
+ if(!dataGroups.has(group))dataGroups.set(group,createHash('sha256'))
+ dataGroups.get(group).update(file+' '+data.length+':').update(data)
+}
 const unpack=(names,value)=>vm.runInNewContext(names.map(read).join('\n')+'\n;'+value)
 const bytes=code=>Buffer.from(code,'base64')
 
@@ -66,8 +83,9 @@ for(const [i,sheet] of sheets.entries()){
  const image=sharp('assets/'+sheet+'.png'),n=gridSize(i)
  const {width,height}=await image.metadata()
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  await image.clone().extract(tileBox(x,y,n,width,height))
-   .webp({quality:90,alphaQuality:100}).toFile(out+'art/'+(tile++)+'.webp')
+  const frame=await image.clone().extract(tileBox(x,y,n,width,height))
+   .webp({quality:90,alphaQuality:100}).toBuffer()
+  write('art/'+(tile++)+'.webp',frame)
  }
 }
 assert.equal(tile,areas.length)
@@ -217,7 +235,10 @@ start().catch(failed)
 </body></html>`
 write('offline.html',html)
 fs.writeFileSync(root+'index.html',html)
-fs.writeFileSync(root+'sw.js','const base='+json(base)+',core='+json(core)+'\n'+request+read('tools/pages-sw.js'))
+const compatibility={catalog:taxonomy.digest('hex')}
+for(const [group,digest] of dataGroups)compatibility[group]=digest.digest('hex')
+fs.writeFileSync(root+'release.json',json({base,compatibility}))
+fs.writeFileSync(root+'sw.js','const base='+json(base)+',core='+json(core)+',compatibility='+json(compatibility)+'\n'+request+read('tools/pages-sw.js'))
 const size=core.reduce((sum,name)=>sum+fs.statSync(out+name).size,Buffer.byteLength(html))
 console.log('Cold load before HTTP compression:',size,'bytes at',out)
 assert.ok(size<5000000,'Check the initial download budget')

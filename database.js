@@ -18,7 +18,7 @@ function database(requestFile){
    while(prefix.length<key.length&&Object.hasOwn(prefixes,key.slice(0,prefix.length+1)))prefix=key.slice(0,prefix.length+1)
    const part=prefixes[prefix]
    if(loaded!==part){
-     const response=await requestFile('search/'+part+'.bin')
+     const response=await requestFile('search/q-'+prefix+'.bin')
      if(!response.ok)throw Error('Search download failed')
      const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
      if(request!==latest)return false
@@ -165,7 +165,7 @@ function database(requestFile){
      artKeys.get(prefix).push([+id,term])
     }
    }
-   prefixes=q.prefixes
+   prefixes=q.prefixes&&Object.fromEntries(q.prefixes.map((key,i)=>[key,i]))
    if(prefixes){postMessage('ready');return}
    allocate(q.n,q.n*9+q.size)
    let pos=65536
