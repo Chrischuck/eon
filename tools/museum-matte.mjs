@@ -1271,9 +1271,67 @@ export function trimExportFrame(data,w,h){
  return true
 }
 
+// Some early sprites have a diffuse translucent glow outside the body.
+// Fade the low-opacity wash only on reviewed tiles. Opacity 155 is the
+// threshold used by geometry.mjs. All relief samples stay identical.
+export function fadeGlow(data){
+ let changed=0
+ for(let i=3;i<data.length;i+=4){
+  const a=data[i]
+  if(!a||a>=155)continue
+  const t=Math.max(0,(a-52)/103)
+  const value=Math.round(a*t*t*(3-2*t))
+  if(value!==a)changed++
+  data[i]=value
+ }
+ return changed
+}
+
+// A pale export glow can hug an irregular outline and pass every test for
+// a rectangular sheet. Measure the spread of translucent, nearly neutral
+// paint. A gradual fade crosses several opacity levels over four samples.
+// A milky patch between stems can instead be almost uniformly bright.
+// Scale the sample spacing with the image. Preserve opaque white plumage,
+// fine edges and the low-opacity membranes between insect wing veins.
+function hasWhiteHaze(data,w,h,painted){
+ const d=Math.max(2,Math.round(Math.min(w,h)/128))
+ const steps=[4*d,-4*d,4*d*w,-4*d*w]
+ const pale=i=>{
+  const low=Math.min(data[i],data[i+1],data[i+2])
+  const high=Math.max(data[i],data[i+1],data[i+2])
+  return low>=166&&high>=192&&high-low<=54
+ }
+ let fade=0,milky=0
+ for(let y=d;y<h-d;y++){
+  for(let x=d,i=4*(w*y+d);x<w-d;x++,i+=4){
+   const a=data[i+3]
+   if(a<24||a>=224||!pale(i))continue
+   if(a>=150&&Math.min(data[i],data[i+1],data[i+2])>=213){
+    let broad=true
+    for(const step of steps){
+     const j=i+step
+     if(data[j+3]<112||data[j+3]>=245||!pale(j)){broad=false;break}
+    }
+    if(broad&&++milky>painted*.025)return true
+   }
+   if(a>180||x<d*2||x>=w-d*2||y<d*2||y>=h-d*2)continue
+   for(const step of steps){
+    const before=i-step,after=i+step,end=after+step
+    const lo=data[before+3],hi=data[after+3]
+    if(lo>=22&&lo<a-5&&hi>=a+6&&hi<=a+85&&data[end+3]>=hi+5&&
+       pale(before)&&pale(after)&&pale(end)){
+     if(++fade>painted*.075)return true
+     break
+    }
+   }
+  }
+ }
+ return false
+}
+
 export function checkPlateMask(data,{width:w,height:h,channels},name){
  assert.ok(w>=128&&h>=128&&channels===4&&data.length===4*w*h,'Bad size for '+name)
- let l=w,t=h,r=-1,b=-1,visible=0,clear=0,open=0
+ let l=w,t=h,r=-1,b=-1,visible=0,clear=0,open=0,soft=0
  let left=w,top=h,right=-1,bottom=-1
  const rim=Math.max(2,Math.floor(Math.min(w,h)*.035))
  const edge=w*h-(w-2*rim)*(h-2*rim)
@@ -1287,6 +1345,7 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
     if(outer||x<rim||x>=w-rim)open++
    }else{
     if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;bottom=y
+    if(a<224)soft++
     if(a<96)continue
     visible++
     if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y
@@ -1303,6 +1362,8 @@ export function checkPlateMask(data,{width:w,height:h,channels},name){
   assert.ok(!hasFrame(data,w,left,right,top,bottom,24),'Translucent scan frame on '+name)
  }
  assert.ok(!insetPanel(data,w,h,l,r,t,b),'Inset panel on '+name)
+ const painted=w*h-clear
+ if(soft>painted*.025)assert.ok(!hasWhiteHaze(data,w,h,painted),'White haze on '+name)
  return {straightMargin:paperStrip(data,w,l,r,t,b)}
 }
 

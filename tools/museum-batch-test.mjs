@@ -26,7 +26,7 @@ import {findFold,repairFold} from './museum-folds.mjs'
 import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
-import {removeScale,suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
 import {beetleMask,beetleSettings} from './museum-beetles.mjs'
@@ -320,6 +320,41 @@ async function exerciseReview(file){
   if(Math.hypot(x-96,y-52)<25)petal.writeUInt32BE(0xffffffff,(y*w+x)*4)
  }
  assert.equal(suspectedOpenings(petal,raw).length,0)
+}
+
+// Haze follows the specimen and still leaves all four corners clear.
+// Check a wide gradient and a patch of milky backing trapped inside a
+// loop of stem. A narrow feathered edge and a glassy wing must survive.
+{
+ const w=384,h=384,raw={width:w,height:h,channels:4}
+ function leaf(fringe,backing=0,peak=208){
+  const data=Buffer.alloc(w*h*4)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const radius=Math.hypot(x-192,(y-192)*1.3)
+   const ink=radius<34?backing:radius<61?0xfefefaff:0x417f38ff
+   const alpha=Math.round(peak*(1-(radius-108)/fringe))
+   if(radius<=108)data.writeUInt32BE(ink,(y*w+x)*4)
+   else if(alpha>0)data.writeUInt32BE(0xf6f2e000+alpha,(y*w+x)*4)
+  }
+  return data
+ }
+ assert.throws(()=>checkPlateMask(leaf(32),raw,'glow'),/White haze/)
+ assert.throws(()=>checkPlateMask(leaf(2,0xfcf9f0c4),raw,'film'),/White haze/)
+ // The reviewed cleanup changes alpha below the relief threshold only.
+ const original=leaf(32,0,112),corrected=Buffer.from(original)
+ assert.throws(()=>checkPlateMask(original,raw,'faint glow'),/White haze/)
+ assert.ok(fadeGlow(corrected)>0)
+ for(let k=0;k<corrected.length;k++){
+  if(k%4===3&&original[k]<155)assert.ok(corrected[k]<=original[k])
+  else assert.equal(corrected[k],original[k])
+ }
+ checkPlateMask(corrected,raw,'cleaned glow')
+ // A brighter painted backdrop still requires replacement.
+ const bright=leaf(32)
+ fadeGlow(bright)
+ assert.throws(()=>checkPlateMask(bright,raw,'bright glow'),/White haze/)
+ checkPlateMask(leaf(2),raw,'white petal')
+ checkPlateMask(leaf(2,0xfffdf848),raw,'translucent wing')
 }
 
 // A white subject is valid. A white rectangular sheet, even on transparent

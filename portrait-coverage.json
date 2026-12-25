@@ -4,17 +4,17 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20599,
-    "ncbi": 20598,
+    "plates": 20630,
+    "ncbi": 20629,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20598,
+    "species": 20629,
     "synonym": 26,
-    "genus": 631620,
-    "family": 1162774,
-    "order": 497752,
-    "group": 402477,
+    "genus": 633286,
+    "family": 1166429,
+    "order": 492697,
+    "group": 402180,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
@@ -25,10 +25,10 @@
     "domain": 71721,
     "phylum": 52093,
     "clade": 29835,
-    "group": 92757
+    "group": 92460
   },
   "collections": {
-    "eon": 2260,
+    "eon": 2291,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972827,
+    "binomials": 972796,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -60,9 +60,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 3702,
+      "species": 3733,
       "synonyms": 2,
-      "binomialsWaiting": 356962,
+      "binomialsWaiting": 356931,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {

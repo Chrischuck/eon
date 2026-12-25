@@ -1,5 +1,5 @@
-// Review sealed white regions on the original timeline sheets. Edits apply
-// only to the selected regions of the same tile and the same source pixels.
+// Review enclosed gaps or soft export glows on the timeline sheets.
+// Approvals refer to one tile and its original pixels.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import fs from 'node:fs'
@@ -7,11 +7,12 @@ import path from 'node:path'
 import {PNG} from 'pngjs'
 import sharp from 'sharp'
 import {sheets,gridSize,tileBox} from './museum-sheets.mjs'
+import {fadeGlow} from './museum-matte.mjs'
 import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
 
 const [dir,action,file,...rest]=process.argv.slice(2)
-assert.ok(dir&&!dir.startsWith('-')&&!rest.length&&(!action||action==='--apply'&&file),
- 'Usage: node tools/museum-sheet-review.mjs review-directory [--apply approvals.json]')
+assert.ok(dir&&!dir.startsWith('-')&&!rest.length&&(!action||action==='--glow'&&!file||action==='--apply'&&file),
+ 'Usage: node tools/museum-sheet-review.mjs review-directory [--glow | --apply approvals.json]')
 const editing=action==='--apply'
 const approved=new Map(),proofs=[],draft=[],changes=[]
 if(editing){
@@ -31,14 +32,15 @@ async function sheet(number,panels){
  for(const [i,{before,after,row}] of panels.entries()){
   const left=i%columns*width+4,top=Math.floor(i/columns)*height
   const caption=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${2*size}" height="30">
-   <text x="10" y="19" font-size="14" fill="#ffca72">${row.tile} · ${row.sheet} · ${row.regions.length} regions</text>
+   <text x="10" y="19" font-size="14" fill="#ffca72">${row.tile} · ${row.sheet} · ${row.glow?row.glow+' soft pixels':row.regions.length+' regions'}</text>
   </svg>`)
   layers.push({input:before,left,top},{input:after,left:left+size,top},{input:caption,left,top:top+size})
  }
  const create={width:columns*width,height:height*Math.ceil(panels.length/columns),channels:3,background:mount}
  await sharp({create}).composite(layers).png().toFile(path.join(dir,'review-'+number+'.png'))
 }
-let tile=0,count=0,total=0
+const digest=data=>createHash('sha256').update(data).digest('hex')
+let tile=0,count=0,total=0,glows=0
 for(const [index,name] of sheets.entries()){
  const source='assets/'+name+'.png',grid=gridSize(index)
  const image=PNG.sync.read(fs.readFileSync(source))
@@ -56,9 +58,28 @@ for(const [index,name] of sheets.entries()){
    }
   }
   copy(false)
+  if(action==='--glow'||choice?.glow){
+   // Low alpha can be genuine detail. Compare the complete result on
+   // navy, then approve only the tiles where a cloudy fringe is visible.
+   const hash=digest(data),preview=Buffer.from(data),glow=fadeGlow(preview)
+   if(!editing&&glow<width*height*.045)continue
+   const row={tile,sheet:name,hash,glow,result:digest(preview),accept:[]}
+   if(editing){
+    assert.deepEqual(choice,{...row,accept:[0]},'Changed glow review at tile '+tile)
+    preview.copy(data)
+    copy(true)
+    glows++;total+=glow
+    dirty=true
+    approved.delete(tile)
+   }else{
+    proofs.push({before:await sample(data,info),after:await sample(preview,info),row})
+    draft.push(row)
+   }
+   continue
+  }
   const areas=suspectedOpenings(data,info)
   if(!editing&&!areas.length)continue
-  const row={tile,sheet:name,hash:createHash('sha256').update(data).digest('hex'),
+  const row={tile,sheet:name,hash:digest(data),
    regions:areas.map(({x0,y0,x1,y1,area})=>[x0,y0,x1,y1,area]),accept:[]}
   if(editing){
    assert.deepEqual({...choice,accept:[]},row,'Changed artwork or review at tile '+tile)
@@ -87,7 +108,7 @@ if(editing){
   fs.writeFileSync(tmp,PNG.sync.write(image),{flag:'wx'})
   fs.renameSync(tmp,source)
  }
- console.log({sheets:changes.length,openings:count,backgroundPixels:total})
+ console.log({sheets:changes.length,openings:count,glows,backgroundPixels:total})
 }else{
  for(let i=0;i<proofs.length;i+=perPage)await sheet(1+i/perPage,proofs.slice(i,i+perPage))
  fs.writeFileSync(path.join(dir,'draft.json'),JSON.stringify(draft,null,2)+'\n')

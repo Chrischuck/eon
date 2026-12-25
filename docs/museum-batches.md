@@ -107,7 +107,7 @@ node tools/museum-batch.mjs review sources/studio/scorpion-study
 
 You can also pass `--renderer` to `plan` to run planning, rendering and review preparation together. A supplied PNG skips the rendering step. The review step needs no network. It extracts individual subjects and shows the encoded WebP on the same dark background as the museum. With Playwright installed locally, run `node tools/museum-batch-test.mjs --browser` to check review, zoom and saved selections on both phone and laptop screens.
 
-The packer tests the final image against the same transparency rules as the published site. A sheet can have transparent margins and still contain an opaque rectangle behind one specimen. In that case the reviewer disables that cell and keeps the others available. A direct import without a review file rejects the sheet before writing any plates. White scales, fur and feathers can stay opaque.
+The packer tests the final image against the same transparency rules as the published site. Clear margins can hide a paper rectangle, a diffuse white glow around a specimen or a milky patch between stems. The reviewer disables cells that fail the check and keeps the others available. If a cell reports `White haze`, inspect the original at full size on navy and replace the affected painting. A global color cutoff can also erase pale petals and wing veins. A direct import without a review file rejects the sheet before writing any plates. White scales, fur and feathers can stay opaque.
 
 Check glassy insect wings against the navy mount. For an opaque wash on a clear membrane, `clearWingSheets` in [the packer](../tools/pack-museum.mjs) records a reviewed sheet’s SHA-256 and one limit per cell in reading order. Zero leaves a cell unchanged. One lets the pale membrane show the mount out to the edge. A smaller positive value stops the adjustment at that distance from the body axis, measured as a fraction of the full wingspan. Keep bands and opaque tips outside that area. Use `end` for long wings and, only where the forewings meet behind the abdomen, `tail` to narrow the protected central strip as the abdomen ends. These positions run from zero at the head of the image to one at the bottom. Review the resulting WebP before approval. A different source file gets no adjustment until reviewed.
 
@@ -215,6 +215,12 @@ node tools/pages-audit.mjs
 ```
 
 Commit the changed sheets with `portrait-geometry.js` so the relief follows the cutout. The Pages audit checks the compressed tiles for enclosed patches of flat white. This includes earlier forms that have no gallery entry. All detection and cleanup runs during preparation, with no added work on the visitor’s device.
+
+### Check for a diffuse glow
+
+Run `node tools/museum-sheet-review.mjs sources/studio/glow --glow` for a separate set of before-and-after pairs. The preview reduces the opacity of faint pixels below the threshold used for 3D relief. Check the silhouette at full size, especially the ends of feelers, hair and fins. Transparent structures can trigger a review even when they are correctly drawn.
+
+Copy the new draft, set `"accept": [0]` only on the individual tiles to clean and leave the other arrays empty. Run the apply and build commands above with `dir=sources/studio/glow`. The tool checks the original and proposed pixels against the review before saving. If the published-image checks still report haze, inspect the source and replace the defective drawing.
 
 ## Check Smithsonian watercolors
 
