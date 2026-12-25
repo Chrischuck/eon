@@ -252,6 +252,16 @@ A shared title and topic can still describe the wrong plant. The [puccoon catalo
 
 Compare the original sheet with its transparent cutout at both thumbnail and full size. Pay particular attention to faint petals, gold rules, handwritten signatures and pale washes. Add reviewed adjustments in [museum-regions.mjs](../tools/museum-regions.mjs) or [museum-outlines.mjs](../tools/museum-outlines.mjs). Keep the artist’s original colors and markings inside the plant. Where a painting runs to all four sides, select a complete visible detail such as the pollen cones of longleaf pine.
 
+For small gaps between leaves, compare the source with the mask on a dark mount. Run the review on the full collection by omitting the species IDs.
+
+```sh
+node tools/museum-watercolor-review.mjs sources/studio/walcott sources/studio/review/walcott --min=90 59490 97421
+```
+
+The box on the left marks one light area inside the plant. The right shows the same detail after masking. The report includes areas filled as light pigment above the minimum size in pixels and every approved opening. Inspect the complete painting too. A box can contain both petals and paper.
+
+In [walcott-masks.tsv](../tools/walcott-masks.tsv), keep rows in species ID order. The first four tab-separated fields are the ID, image slug, mode and optional pigment settings. Use `preserve` for individual openings only, `soft` for a faint rim, `edge` to remove a stronger rim or `foliage` for fine strokes such as pine needles. Use a dash for no settings. For foliage or a region inside an edge treatment, give the pigment span and normalized left, top, right and bottom bounds, separated by commas. Keep light petals outside that region. Each remaining tab-separated field is one confirmed gap key from `gaps.json`. It records the first pixel in scan order (x, y) and the area. The import stops if a reviewed opening moves or changes size.
+
 After review, append a line to [walcott-reviewed.tsv](../tools/walcott-reviewed.tsv) with the local species ID, the object number followed by the image version and artwork ID separated by hyphens, and the SHA-256 of the source JPEG. Separate the three columns with tabs. The [importer](../tools/museum-import.mjs) checks the original bytes before making a WebP. Use `--extend` to add reviewed specimens. Rerun the full import and `--check` after any mask change. Confirm the artist credit and original scan link in the viewer. The public site serves only the local cutouts.
 
 ## Check Flora Danica

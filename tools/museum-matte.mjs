@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {repairFold} from './museum-folds.mjs'
 import {beetleMask} from './museum-beetles.mjs'
+import {watercolorMasks,clearGrains,separateFoliage} from './museum-watercolors.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {studyProfiles,largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLines,inkProfiles,shoots} from './museum-regions.mjs'
@@ -234,7 +235,7 @@ const antennae=new Map([
 
 // Label connected ink. Keep the main illustration, including separated
 // pieces where thin engraved stems briefly disappear into the paper.
-function selectSubject(score,w,h,fish,slug,single=false,printed=false){
+function selectSubject(score,w,h,fish,slug,single=false,printed=false,review){
  const n=w*h,labels=new Uint32Array(n),queue=new Uint32Array(n)
  const strong=fish?25:33,threshold=fish?14:20
  const parts=[]
@@ -315,6 +316,7 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false){
  // Restore enclosed highlights without filling open water or the gaps
  // between leaves. Light petals can be nearly the color of the sheet.
  const seen=new Uint8Array(n)
+ const windows=new Set(watercolorMasks.get(slug)?.gaps)
  const holeSize=slug==='2103615-curtis-82'?4:slug==='41714961-kawahara'?38:Math.max(38,n*.00038)
  for(let j=0;j<n;j++){
   if(matte[j]||seen[j])continue
@@ -329,9 +331,16 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false){
     seen[a]=1;queue[end++]=a
    }
   }
-  if(!outer&&(fish||end<holeSize||fillDetail(slug,queue,end,w,h)))
+  if(!outer&&(fish||end<holeSize||fillDetail(slug,queue,end,w,h))){
+   // The first pixel in scan order and the area identify the exact gap
+   // in this painting. Never open other shapes of the same color.
+   const opened=windows.size>0&&windows.delete([j%w,Math.floor(j/w),end].join(','))
+   if(review)review.opening(queue.subarray(0,end),opened)
+   if(opened)continue
    for(let i=0;i<end;i++)matte[queue[i]]=255
+  }
  }
+ assert.equal(windows.size,0,'Missing reviewed watercolor opening in '+slug)
  // Shell engravings share the fish thresholds, but their fine engraved
  // spines must retain the original transparency.
  if(fish&&!slug.includes('-shells-'))sealHighlights(matte,w,h,queue,seen)
@@ -484,7 +493,7 @@ function shellMask(paper,w,h,slug){
  return {matte,l,r,t,b}
 }
 
-export function cutPrint(px,w,h,album,row){
+export function cutPrint(px,w,h,album,row,review){
  assert.equal(px.length,w*h*4)
  const watercolour=/-(kawahara|clarke|bleeker|(?:porto|hawaii|samoa)-\d+)$/.test(row.slug)
  const fish=row.slug.endsWith('-bleeker')||row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
@@ -499,7 +508,7 @@ export function cutPrint(px,w,h,album,row){
  const shell=row.slug.includes('-shells-')
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide,tightContours.has(row.slug),openings.get(row.slug)):
   insectSheet?beetleMask(paper,w,h,row.slug):
-  shell?shellMask(paper,w,h,row.slug):inkMask(px,paper,w,h,album,row,watercolour,fish)
+  shell?shellMask(paper,w,h,row.slug):inkMask(px,paper,w,h,album,row,watercolour,fish,review)
  // The anglerfish lure forks several times. Preserve each ink stroke and
  // discard the pale paper enclosed by its branches above the dark bulb.
  if(row.slug==='62174179-clarke')for(let j=0;j<Math.floor(h*.214)*w;j++){
@@ -508,8 +517,24 @@ export function cutPrint(px,w,h,album,row){
   matte[j]=Math.round(matte[j]*clamp((226-Math.min(paper[c],paper[c+1],paper[c+2]))/55))
  }
  if(album==='walcott'){
+  const mask=watercolorMasks.get(row.slug)
+  if(mask)assert.equal(mask.id,row.id,'Reassigned watercolor mask')
+  let raw
+  if(mask&&mask.mode!=='preserve'){
+   // Use pigment before the pencil boost. It exposes faint paper along
+   // a margin without making the pale center of a flower transparent.
+   raw=paperField(paper,w,h,true)
+   if(mask.foliage)separateFoliage(paper,matte,raw,w,h,mask.foliage)
+   if(mask.mode!=='foliage'){
+    const soft=mask.mode==='soft'
+    const strength=raw.map(v=>Math.min(255,Math.round(soft?Math.max(0,v-3)*2.4:Math.max(0,v-4)*2)))
+    trimContour(matte,strength,w,h)
+   }
+   clearGrains(matte,w,h,mask.foliage?5:mask.mode==='soft'?4:8)
+  }
   softenWatercolor(matte,w,h,l,r,t,b)
   finishMargins(matte,paper,w,h,row.slug)
+  if(mask?.mode==='edge')featherInk(paper,matte,raw,w,h,l,r,t,b)
  }
  // Remove the light rim on aged sheets while keeping the pale petals.
  if(album==='lilies'||magazine(row)){
@@ -522,7 +547,10 @@ export function cutPrint(px,w,h,album,row){
  }
  if(!watercolour&&!guide&&!insectSheet)releasePaper(paper,matte,w,h,l,r,t,b)
  const fitted=watercolour||shell||insectSheet||isInsectPrint(row.slug)||album==='lilies'||album==='walcott'||magazine(row)||!!guide||row.slug.endsWith('-amsterdam')
- return finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
+ const result=finishPrint(paper,w,h,fitted,fish,matte,l,r,t,b,printTurns.get(row.slug))
+ // Private review sheets compare the original and final mask at scan scale.
+ if(review)review.mask(paper,matte)
+ return result
 }
 
 // Keep the colored sprig without its overlapping pencil study.
@@ -911,7 +939,7 @@ function easeGutter(paper,w,h,depth,right){
  return copy
 }
 
-function inkMask(px,paper,w,h,album,row,watercolour,fish){
+function inkMask(px,paper,w,h,album,row,watercolour,fish,review){
  const insect=isInsectPrint(row.slug)
  const profile=studyProfiles.get(row.slug)
  const ink=profile?new Uint8Array(w*h):null
@@ -1008,7 +1036,7 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish){
   if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
- const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted,magazine(row))
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted,magazine(row),review)
  if(insect){
   softenWatercolor(matte,w,h,l,r,t,b)
   featherInk(paper,matte,score,w,h,l,r,t,b)

@@ -17,6 +17,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
+import {readWatercolorMasks,watercolorMasks,separateFoliage,clearGrains} from './museum-watercolors.mjs'
 import {birdReviews,birdDigest,birdCandidates,clearBirdOpenings,regionKey} from './museum-bird-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
@@ -878,6 +879,52 @@ for(const i of [0,1,2,3,4,5,6,7]){
  const proof=flax.proof.slice()
  proof[i]+='1'
  assert.throws(()=>checkLilyProof({...flax,proof}))
+}
+// Paper between stems can be the same shade as a petal. Keep the
+// decisions tied to reviewed accessions, exact openings and scan bounds.
+{
+ const index=albumIndex('walcott')
+ for(const [slug,entry] of watercolorMasks){
+  const row=index.get(entry.id)
+  assert.equal(row.slug,slug)
+  assert.match(reviewedWalcott(row),/^[0-9a-f]{64}$/)
+ }
+ const slug='1970.355.461-3-25879',row='3472\t'+slug+'\t'
+ const gap='145,212,408'
+ const sample=row+'preserve\t-\t'+gap
+ assert.deepEqual(readWatercolorMasks(sample).get(slug).gaps,[gap])
+ assert.throws(()=>readWatercolorMasks(sample+'\n'+sample),/order/)
+ assert.throws(()=>readWatercolorMasks(sample+'\t'+gap),/openings/)
+ for(const bad of ['invalid\t-','preserve\t-','soft\t-\t0,22,222','edge\t-\t12,800,7',
+  'foliage\t38,0,,1,1','foliage\t35,0,0,1,1,1','foliage\t38,0,0.9,1,0.2','foliage\t-'])
+  assert.throws(()=>readWatercolorMasks(row+bad))
+
+ const w=64,h=64,n=w*h,px=Buffer.alloc(4*n)
+ const matte=new Uint8Array(n),score=new Uint8Array(n)
+ for(let j=0;j<n;j++)px.set([243,236,219,255],4*j)
+ for(let y=6;y<58;y++)matte.fill(255,y*w+6,y*w+58)
+ const twig=33*w+34,tint=twig+1
+ px.set([52,111,40,255],twig*4)
+ score[twig]=190
+ px.set([214,204,185,255],tint*4)
+ const region={span:55,left:.25,top:.25,right:.75,bottom:.75}
+ separateFoliage(px,matte,score,w,h,region)
+ assert.equal(matte[35*w+27],0,'Background among stems')
+ for(const j of [12*w+31,52*w+31,31*w+10,31*w+55,twig])assert.equal(matte[j],255)
+ assert.deepEqual([...px.subarray(4*twig,4*twig+4)],[52,111,40,255])
+ assert.ok(matte[tint]>0&&matte[tint]<255&&px[4*tint]<214,'Partial ink coverage')
+ assert.throws(()=>separateFoliage(px,matte.fill(255),score,w,h,region),/blank paper/)
+
+ // Retain a diagonal line even when its last few pixels are translucent.
+ // Do not join specks on opposite sides of consecutive scan lines.
+ matte.fill(0)
+ for(let i=0;i<8;i++)matte[6*w+4+i*(w+1)]=i<4?255:75
+ matte.fill(255,w-2,w+2)
+ matte.fill(40,17*w,17*w+9)
+ clearGrains(matte,w,h,4)
+ assert.equal(matte[6*w+4],255)
+ assert.equal(matte[13*w+11],75)
+ assert.equal(matte.filter(Boolean).length,8)
 }
 // Match the catalog title, current name and exact CC0 image together.
 const bloodroot={id:3472,latin:'Sanguinaria canadensis',slug:'1970.355.461-3-25879',
