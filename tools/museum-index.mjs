@@ -327,7 +327,7 @@ export function compileMuseum({ranks,record,label,path}){
  for(const key of otherNames.keys())assert.ok(portraits[key]||supplemental[key],'Aliases for unregistered plate '+key)
  for(const [key,[target]] of Object.entries(synonyms))assert.ok(!portraits[key]&&portraits[target],'Synonym must resolve to one painted species '+key)
  for(const row of read('assets/museum/field-notes.tsv').trim().split(/\r?\n/)){
-  const [id,note,source,...extra]=row.split('\t')
+  const [id,note,source,form,...extra]=row.split('\t')
   assert.match(id,paintingKey)
   const plate=portraits[id]||supplemental[id]
   assert.ok(plate&&!plate[6]&&!extra.length&&note&&note.length<=300&&!/[<>]/.test(note),'Invalid field note '+id)
@@ -336,6 +336,14 @@ export function compileMuseum({ranks,record,label,path}){
   plate[4]??=[]
   plate[5]??=null
   plate[6]=[note,source]
+  // Describe the individual shown, even if a different form led to this
+  // search. The optional label shares the UI slot used by historic records.
+  if(form!==undefined){
+   assert.ok(!historyLabels.has(+id)&&!nameLabels.has(+id)&&!plate[7]&&
+    /^[A-Z][A-Za-z -]{1,21}$/.test(form)&&form===form.trim()&&!/  /.test(form),
+    'Invalid or conflicting specimen label '+id)
+   plate[7]=form
+  }
  }
  function put(node,source){
   assert.ok(portraits[source]&&!ownOnly.has(source)&&path(source).slice(1).includes(node),'Invalid donor '+source+' for '+node)
