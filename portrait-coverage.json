@@ -4,16 +4,16 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20726,
-    "ncbi": 20725,
+    "plates": 20734,
+    "ncbi": 20733,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20725,
+    "species": 20733,
     "synonym": 26,
-    "genus": 635353,
-    "family": 1182054,
-    "order": 479066,
+    "genus": 636869,
+    "family": 1187925,
+    "order": 471671,
     "group": 398023,
     "gap": 0,
     "viral": 103421,
@@ -28,7 +28,7 @@
     "group": 88823
   },
   "collections": {
-    "eon": 2387,
+    "eon": 2395,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972700,
+    "binomials": 972692,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -102,9 +102,9 @@
     },
     "Arachnids": {
       "records": 85939,
-      "species": 193,
+      "species": 201,
       "synonyms": 2,
-      "binomialsWaiting": 19245,
+      "binomialsWaiting": 19237,
       "otherNamesWaiting": 66499
     },
     "Fishes": {
@@ -572,11 +572,6 @@
       "count": 2136
     },
     {
-      "id": 99213,
-      "family": "Parasitidae",
-      "count": 2106
-    },
-    {
       "id": 116933,
       "family": "Dactylogyridae",
       "count": 2030
@@ -665,6 +660,11 @@
       "id": 2004,
       "family": "Streptosporangiaceae",
       "count": 1687
+    },
+    {
+      "id": 1892252,
+      "family": "Microcoleaceae",
+      "count": 1623
     }
   ]
 }
