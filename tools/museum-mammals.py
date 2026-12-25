@@ -4,12 +4,9 @@ from collections import defaultdict
 import csv
 import hashlib
 import io
-import json
 from pathlib import Path
 import re
 import runpy
-import subprocess
-import time
 from zipfile import ZipFile
 
 import journey_catalog as c
@@ -109,58 +106,9 @@ def candidates(cache, archive, fetch):
         yield dict(**item, id=tid)
 
 
-def line(item):
-    return '\t'.join(str(v) for v in (
-        item['id'], str(item['page']) + '-' + item['book'], item['latin'], item['family'], item['key'],
-        item['basis'], item['rights'], item['original'], item['width'], item['height'], item['title']))
-
-
-def cache_scans(rows, output):
-    """Cache only the original public-domain JPEGs selected for this review."""
-    for row in rows:
-        file = output / f"original-{row['page']}.jpg"
-        if file.is_file():
-            if file.stat().st_size > 1_000_000 or hashlib.sha1(file.read_bytes()).hexdigest() != row['original']:
-                raise ValueError(f'Changed cached scan {file}')
-            continue
-        time.sleep(2.3)
-        image = subprocess.check_output([
-            'curl', '--fail', '--show-error', '--silent', '--max-filesize', '1000000',
-            '--max-time', '75', '--user-agent', LIBRARY['dutch']['AGENT'], row['url']
-        ])
-        if (len(image) > 1_000_000 or not image.startswith(b'\xff\xd8') or not image.endswith(b'\xff\xd9')
-                or hashlib.sha1(image).hexdigest() != row['original']):
-            raise ValueError(f"Check original scan {row['page']}")
-        stage = file.with_suffix('.jpg.tmp')
-        stage.write_bytes(image)
-        stage.replace(file)
-
-
 def prepare(cache, output, archive, fetch, review, scans=False):
     rows = list(candidates(cache, archive, fetch))
-    if review:
-        published = {int(s.split('\t')[0]) for file in [
-            *Path('assets/museum/albums').glob('*/manifest.tsv'), Path('assets/museum/plates.tsv')]
-            for s in file.read_text(encoding='utf-8').splitlines() if s.split('\t')[0].isdigit()}
-        results = [row for row in rows if row['id'] not in published]
-        for item in results:
-            item['review'] = line(item)
-        target = 'mammal-candidates.json'
-    else:
-        approved = LEDGER.read_text(encoding='utf-8').splitlines()
-        keep = set(approved)
-        results = [row for row in rows if line(row) in keep]
-        if not results or len(keep) != len(approved) or len(keep) != len(results) or len(keep) != len(
-                {p['id'] for p in results}):
-            raise ValueError('Review missing, changed or duplicate mammal print')
-        target = 'mammals.json'
-    output.mkdir(parents=True, exist_ok=True)
-    if scans:
-        cache_scans(results, output)
-    stage = output / (target + '.tmp')
-    stage.write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
-    stage.replace(output / target)
-    print(len(results), 'Gould illustrations in', target)
+    LIBRARY['write_outlined'](rows, output, 'mammals', LEDGER, review, scans)
 
 
 if __name__ == '__main__':

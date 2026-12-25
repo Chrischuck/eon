@@ -73,36 +73,61 @@ export function clippingDigest(slug){
 }
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|kawahara|amsterdam|bleeker|wings|cooke|sylva|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
 }
-// The subject, scientific caption, exact scan and foreground guide must
-// agree before a single animal can be separated from Gould's full scenes.
-const mammalScans=new Map(),mammalIDs=new Set(),gouldSheets=new Set()
-for(const line of fs.readFileSync(new URL('./mammals-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
- const [id,slug,latin,family,key,basis,rights,original,width,height,title,...extra]=line.split('\t')
- const book=commonsSlug(slug)
- assert.ok(!extra.length&&book.startsWith('gould-')&&!mammalIDs.has(id)&&!gouldSheets.has(book))
- assert.ok(outlines.has(slug)&&binomial.test(latin)&&['both','caption'].includes(basis))
- assert.match(id,/^[1-9]\d{0,9}$/)
- assert.match(key,/^mdd-[1-9]\d{6}$/)
- assert.match(family,/^[A-Z][a-z]+idae$/)
- assert.match(original,/^[a-f0-9]{40}$/)
- assert.ok([width,height].every(n=>/^[1-9]\d{2,3}$/.test(n)&&+n>=300&&+n<=4096))
- assert.ok(['PD-old-100-expired','Author died more than 100 years ago public domain images'].includes(rights))
- assert.match(title,/\.jpg$/i)
- const proof=[latin,title,family,basis,key,'-',rights,original]
- mammalScans.set(slug,{id:+id,proof,width:+width,height:+height})
- mammalIDs.add(id);gouldSheets.add(book)
+// Require the approved photograph of the page and the matching guide
+// before extracting an individual from an illustrated scene or sheet.
+function readOutlines(name,collection){
+ const records=new Map(),ids=new Set(),sheets=new Set()
+ const file=new URL('./'+name+'-reviewed.tsv',import.meta.url)
+ const fungus=collection==='bresadola'
+ for(const line of fs.readFileSync(file,'utf8').trimEnd().split(/\r?\n/)){
+  const [id,slug,latin,family,key,basis,rights,original,width,height,title,...extra]=line.split('\t')
+  const book=commonsSlug(slug)
+  const [,volume,plate,leaf,part='0']=book.split('-')
+  const sheet=fungus?volume+'-'+plate+'-'+part:book
+  assert.ok(!extra.length&&book.startsWith(collection+'-')&&!ids.has(id)&&!sheets.has(sheet))
+  assert.ok(outlines.has(slug)&&binomial.test(latin))
+  assert.match(id,/^[1-9]\d{0,9}$/)
+  assert.match(original,/^[a-f0-9]{40}$/)
+  assert.ok([width,height].every(n=>/^[1-9]\d{2,3}$/.test(n)&&+n>=(fungus?500:300)&&+n<=4096))
+  if(fungus){
+   assert.ok(+leaf>0&&+leaf<200)
+   assert.equal(+volume,Math.ceil(+plate/50))
+   assert.match(key,/^col-[A-Z0-9]{2,12}$/)
+   assert.match(family,/^[A-Z][a-z]+aceae$/)
+   assert.equal(basis,'both')
+   assert.match(rights,/^Author died more than [89]0 years ago public domain images$/)
+   assert.match(title,/\.png$/)
+  }else{
+   assert.ok(['both','caption'].includes(basis))
+   assert.match(key,/^mdd-[1-9]\d{6}$/)
+   assert.match(family,/^[A-Z][a-z]+idae$/)
+   assert.ok(['PD-old-100-expired','Author died more than 100 years ago public domain images'].includes(rights))
+   assert.match(title,/\.jpg$/i)
+  }
+  const proof=[latin,title,family,basis,key,fungus?'2073':'-',rights,original]
+  records.set(slug,{id:+id,proof,width:+width,height:+height})
+  ids.add(id);sheets.add(sheet)
+ }
+ return records
+}
+const mammalScans=readOutlines('mammals','gould')
+const fungusScans=readOutlines('bresadola','bresadola')
+function checkedOutline(row,scans,collection){
+ const scan=scans.get(row.slug)
+ assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified '+collection+' '+row.slug)
+ assert.deepEqual(row.proof,scan.proof,'Changed '+collection+' print '+row.slug)
+ return {width:scan.width,height:scan.height}
 }
 export function reviewedMammal(row){
- if(!row.slug.includes('-gould-'))return null
- const scan=mammalScans.get(row.slug)
- assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified mammal '+row.slug)
- assert.deepEqual(row.proof,scan.proof,'Changed mammal print '+row.slug)
- return {width:scan.width,height:scan.height}
+ return row.slug.includes('-gould-')?checkedOutline(row,mammalScans,'mammal'):null
+}
+export function reviewedFungus(row){
+ return row.slug.includes('-bresadola-')?checkedOutline(row,fungusScans,'fungus'):null
 }
 
 // Each illustration was checked against the fish named in the scan. The
@@ -242,7 +267,7 @@ export function printLineage(row,ids){
   ids.includes(33208)&&ids.includes(50557)&&ids.includes(7088)
  if(book==='bleeker')return code==='1010'&&key.startsWith('col-')&&ids.includes(7898)
  if(book==='amsterdam')return key.startsWith('col-')&&['1108','2144'].includes(code)&&ids.includes(33208)&&ids.includes(publishers[code])
- if(book==='cooke')return code==='2073'&&ids.includes(4751)&&ids.includes(155619)
+ if(book==='cooke'||fungusScans.has(row.slug))return code==='2073'&&ids.includes(4751)&&ids.includes(155619)
  if(book==='kawahara'&&key.startsWith('col-'))return ids.includes(33208)&&ids.includes(publishers[code])
  if(book==='raver'||book==='clarke'||book==='kawahara'||fishScans.has(row.slug))return [7898,7777,7878,7745].some(k=>ids.includes(k))
  return ids.includes(58023)
@@ -258,7 +283,7 @@ export function checkCommonsProof(row){
  const description=book==='cooke'?title.replace(/-+Cooke(?=[.-])/,' Cooke'):title
  if(basis==='title'||basis==='both')assert.ok(new RegExp('(?<![a-z-])'+name+'(?![a-z-])','i').test(description))
  assert.match(original,/^[a-f0-9]{40}$/)
- if(reviewedFish(row)||reviewedMammal(row))return
+ if(reviewedFish(row)||reviewedMammal(row)||reviewedFungus(row))return
  if(book.startsWith('shells-')){
   assert.equal(title,'Illustrated Index of British Shells Plate '+book.split('-')[1].padStart(2,'0')+'.jpg')
   assert.equal(basis,'caption')
@@ -348,7 +373,7 @@ export function commonsURL(row){
  const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
  const mounted=/-(amsterdam|bleeker|wings)$/.test(row.slug)
  const magazine=magazinePrint(row)
- if(reviewedFish(row)||reviewedMammal(row))assert.ok(!thumb,'Original animal print required')
+ if(reviewedFish(row)||reviewedMammal(row)||reviewedFungus(row))assert.ok(!thumb,'Original print required')
  if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
  const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':(magazine?.width||500)+'px-'+name
  const seq=decodeURIComponent(url.pathname).split('/')
@@ -365,11 +390,12 @@ export function commonsURL(row){
 
 export function printMatches(dir,{ranks,label,path:ancestors,record},already,previous){
  const data=JSON.parse(fs.readFileSync(path.join(dir,'metadata.json'),'utf8'))
- for(const collection of ['shells','insects','bleeker','wings','magazine','fishes','mammals']){
+ for(const collection of ['shells','insects','bleeker','wings','magazine','fishes','mammals','mycology']){
   const file=path.join(dir,collection+'.json')
   if(!fs.existsSync(file))continue
   const extra=JSON.parse(fs.readFileSync(file,'utf8'))
-  assert.ok(extra.every(x=>collection==='mammals'?mammalScans.has(x.page+'-'+x.book):
+  assert.ok(extra.every(x=>collection==='mycology'?fungusScans.has(x.page+'-'+x.book):
+   collection==='mammals'?mammalScans.has(x.page+'-'+x.book):
    collection==='fishes'?fishScans.has(x.page+'-'+x.book):
    collection==='magazine'?magazineScans.has(x.page+'-'+x.book):
    ['wings','bleeker'].includes(collection)?x.book===collection:x.book.startsWith(collection+'-')))
@@ -401,7 +427,7 @@ export function printMatches(dir,{ranks,label,path:ancestors,record},already,pre
   assert.ok(kind==='jpg'||kind==='png')
   const common=((['raver','clarke','kawahara'].includes(book)||fishScans.has(slug))&&record(id)[1])||item.common||record(id)[1]||latin
   assert.ok(common.length<=80&&!/[\\<>\u0000-\u001f]/.test(common))
-  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(magazineScans.has(slug)?'magazine-':['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':mammalScans.has(slug)||fishScans.has(slug)||figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
+  const row={id,latin,display:common[0].toUpperCase()+common.slice(1),file:(magazineScans.has(slug)?'magazine-':['amsterdam','bleeker','wings'].includes(book)?'amsterdam-':book==='clarke'?'clarke-':mammalScans.has(slug)||fungusScans.has(slug)||fishScans.has(slug)||figure||book==='kawahara'||book==='cooke'&&new URL(url).hostname==='upload.wikimedia.org'?'original-':'page-')+page+'.'+kind,
    slug,proof:[latin,title,family,basis,key,code,rights,original],url}
   checkCommonsProof(row)
   assert.ok(printLineage(row,line),'Wrong biological group for '+latin)

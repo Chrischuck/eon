@@ -228,7 +228,7 @@ export function compileMuseum({ranks,record,label,path}){
     {1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)
-   if(scan||magazine||fish||slug.includes('-gould-')||slug.endsWith('-wings')){
+   if(scan||magazine||fish||slug.includes('-gould-')||slug.includes('-bresadola-')||slug.endsWith('-wings')){
     assert.ok(ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong genus for '+latin)
    }
    if(magazine&&original){

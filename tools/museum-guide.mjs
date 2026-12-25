@@ -103,7 +103,7 @@ export function markSet(points){
    mark.slice(0,2).every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&
    (mark.length===2||mark[2]===0||mark[2]===1),'Invalid normalized mark')
  }
- assert.ok(points.some(mark=>mark[2]!==0),'Mark the animal with at least one positive point')
+ assert.ok(points.some(mark=>mark[2]!==0),'Mark the specimen with at least one positive point')
  return points
 }
 
@@ -149,10 +149,10 @@ async function propose({score,i,values},px,w,h,dest){
 
 export function originalFile(row,cache){
  const {page,kind,width,height,original}=row
- assert.ok(Number.isSafeInteger(page)&&page>0&&kind==='jpg'&&
+ assert.ok(Number.isSafeInteger(page)&&page>0&&['jpg','png'].includes(kind)&&
    [width,height].every(n=>Number.isInteger(n)&&n>=88&&n<=4096))
- const file=path.join(cache,'original-'+page+'.jpg')
- assert.ok(fs.statSync(file).size<=1000000,'Expected a small original JPEG')
+ const file=path.join(cache,'original-'+page+'.'+kind)
+ assert.ok(fs.statSync(file).size<=(kind==='png'?5000000:1000000),'Oversize original scan')
  const bytes=fs.readFileSync(file)
  assert.equal(createHash('sha1').update(bytes).digest('hex'),original,'Changed source scan')
  return bytes
@@ -160,8 +160,8 @@ export function originalFile(row,cache){
 
 async function processScan(row,cache,output,marks,ort,encoder,decoder){
  const bytes=originalFile(row,cache)
- const {width,height,format}=await sharp(bytes,{limitInputPixels:4096**2}).metadata()
- assert.ok(format==='jpeg'&&width===row.width&&height===row.height,'Unexpected dimensions')
+ const {width,height,format,pages}=await sharp(bytes,{limitInputPixels:4096**2}).metadata()
+ assert.ok(format===(row.kind==='png'?'png':'jpeg')&&(!pages||pages===1)&&width===row.width&&height===row.height,'Unexpected dimensions')
  const {data,info}=await sharp(bytes).resize(1280,1280,{fit:'inside',withoutEnlargement:true})
   .toColourspace('srgb').ensureAlpha().raw().toBuffer({resolveWithObject:true})
  const dest=path.join(output,String(row.page))

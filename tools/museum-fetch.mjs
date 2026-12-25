@@ -34,7 +34,8 @@ async function get(url,file){
  const catalog=file===metadata
  const fullFish=album==='commons'&&/^clarke-[1-9]\d+\.jpg$/.test(file)
  const magazine=album==='commons'&&/^magazine-[1-9]\d+\.(?:jpg|png)$/.test(file)
- const max=catalog||fullFish||magazine?5e6:1e6
+ const originalPNG=album==='commons'&&/^original-[1-9]\d+\.png$/.test(file)
+ const max=catalog||fullFish||magazine||originalPNG?5e6:1e6
  for(let attempt=0;attempt<3;attempt++){
   await pause(Math.max(0,next-Date.now()))
   next=Date.now()+(album==='commons'||album==='lilies'?2300:album==='batava'?1800:1000)

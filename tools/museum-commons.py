@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 import re
 import runpy
+import subprocess
+import time
 from urllib.parse import urlencode, urlsplit
 
 import journey_catalog as c
@@ -474,6 +476,66 @@ def prepare_figures(rows, directory, archive, collection, clade, publishers, syn
     temporary.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
     temporary.replace(directory / f'{collection}.json')
     print(len(result), 'verified figures for', len({r['id'] for r in result}), 'species', dict(report))
+
+
+def outline_record(item):
+    return '\t'.join(str(v) for v in (
+        item['id'], str(item['page']) + '-' + item['book'], item['latin'], item['family'], item['key'],
+        item['basis'], item['rights'], item['original'], item['width'], item['height'], item['title']))
+
+
+def cache_outlines(rows, output):
+    """Cache only the original public-domain scans selected for this review."""
+    for row in rows:
+        ext = row['kind']
+        limit = {'jpg': 1_000_000, 'png': 5_000_000}[ext]
+        if not row['url'].startswith('https://upload.wikimedia.org/wikipedia/commons/'):
+            raise ValueError('Require a Commons original')
+        file = output / f"original-{int(row['page'])}.{ext}"
+        if file.is_file():
+            if file.stat().st_size > limit or hashlib.sha1(file.read_bytes()).hexdigest() != row['original']:
+                raise ValueError(f'Changed cached scan {file}')
+            continue
+        time.sleep(2.3)
+        image = subprocess.check_output([
+            'curl', '--fail', '--show-error', '--silent', '--max-filesize', str(limit),
+            '--max-time', '75', '--user-agent', dutch['AGENT'], row['url']
+        ])
+        signature = b'\x89PNG\r\n\x1a\n' if ext == 'png' else b'\xff\xd8'
+        if (len(image) > limit or not image.startswith(signature)
+                or (ext == 'jpg' and not image.endswith(b'\xff\xd9'))
+                or hashlib.sha1(image).hexdigest() != row['original']):
+            raise ValueError(f"Check original scan {row['page']}")
+        stage = file.with_suffix('.' + ext + '.tmp')
+        stage.write_bytes(image)
+        stage.replace(file)
+
+
+def write_outlined(rows, output, collection, ledger, review, scans):
+    """Keep proposed subjects out of the published set until their exact scans are approved."""
+    if review:
+        published = {int(s.split('\t')[0]) for file in [
+            *Path('assets/museum/albums').glob('*/manifest.tsv'), Path('assets/museum/plates.tsv')]
+            for s in file.read_text(encoding='utf-8').splitlines() if s.split('\t')[0].isdigit()}
+        results = [row for row in rows if row['id'] not in published]
+        for item in results:
+            item['review'] = outline_record(item)
+        target = collection.removesuffix('s') + '-candidates.json'
+    else:
+        approved = ledger.read_text(encoding='utf-8').splitlines()
+        keep = set(approved)
+        results = [row for row in rows if outline_record(row) in keep]
+        if not results or len(keep) != len(approved) or len(keep) != len(results) or len(keep) != len(
+                {p['id'] for p in results}):
+            raise ValueError('Review missing, changed or duplicate ' + collection + ' print')
+        target = collection + '.json'
+    output.mkdir(parents=True, exist_ok=True)
+    if scans:
+        cache_outlines(results, output)
+    stage = output / (target + '.tmp')
+    stage.write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
+    stage.replace(output / target)
+    print(len(results), 'illustrations in', target)
 
 
 def catalogue_names(archive, wanted, publishers=CHECKLISTS, synonyms=None):

@@ -23,7 +23,7 @@ import {checkDraft,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
 import {outlines,tightContours} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {magazinePrint,reviewedMammal,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {magazinePrint,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -584,6 +584,22 @@ assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-4260
 assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
  'Review the Hawaiian identification before using this name')
 // A subject and scan must stay paired with the reviewed foreground.
+const columbetta=animalPrints.get(176010)
+assert.equal(columbetta.slug,'61100957-bresadola-2-71-046')
+assert.deepEqual(reviewedFungus(columbetta),{width:1304,height:1717})
+assert.ok(printLineage(columbetta,[4751,155619]))
+assert.ok(!printLineage(columbetta,[33208,40674]))
+assert.throws(()=>checkCommonsProof({...columbetta,slug:'61100957-bresadola-2-53-046'}))
+assert.throws(()=>checkCommonsProof({...columbetta,id:304759}))
+for(const [column,value] of [[1,'Tricholoma columbetta.jpg'],[3,'caption'],[4,'col-XXXX'],[5,'1130'],[7,'0'.repeat(40)]]){
+ const proof=columbetta.proof.slice()
+ proof[column]=value
+ assert.throws(()=>checkCommonsProof({...columbetta,proof}))
+}
+const cinnabar=animalPrints.get(304808),blood=animalPrints.get(304759)
+assert.match(cinnabar.slug,/-bresadola-13-645-092-1$/)
+assert.match(blood.slug,/-bresadola-13-645-092-2$/)
+assert.throws(()=>checkCommonsProof({...cinnabar,slug:blood.slug}))
 const westernQuoll=animalPrints.get(63143),northernQuoll=animalPrints.get(9280)
 assert.equal(westernQuoll.slug,'3067700-gould-1-51')
 assert.equal(northernQuoll.slug,'1356276-gould-1-52')

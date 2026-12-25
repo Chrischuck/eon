@@ -65,7 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott',lilies:'Les Liliacées'}
 const printSources={
- gould:'John Gould',porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',
+ bresadola:'Giacomo Bresadola',gould:'John Gould',porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',
  wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
@@ -137,7 +137,12 @@ function engravingInfo(credit){
   return scan
  }
  if(credit[0]==='commons'){
-  const [id,key,v,figure]=credit[1].split('-')
+  const [id,key,v,figure,leaf,part]=credit[1].split('-')
+  if(key==='bresadola'){
+   const name=printSources[key]+' · Vol. '+v+', plate '+figure+(part?', fig. '+part:'')
+   const index='https://www2.muse.it/bresadola/iconographia_lt.asp?pn='+v.padStart(2,'0')+'_03_'+leaf
+   return {name,index,url:'https://commons.wikimedia.org/?curid='+id}
+  }
   // The Lonchoptera scan is numbered 761 in the upper right. Its
   // archive filename says 161 and its catalogue caption says 768.
   const folio=id==='14786734'?'761':figure
@@ -164,7 +169,7 @@ function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='lilies')return 'Botanical print'
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {gould:'Zoological illustration',porto:'Color plate',hawaii:'Color plate',samoa:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {bresadola:'Mycological print',gould:'Zoological illustration',porto:'Color plate',hawaii:'Color plate',samoa:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -212,7 +217,7 @@ function museumCredit(credit,summary=false){
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
   const university='University of Amsterdam collection'
-  const linkText={gould:'Original scene',porto:'Original illustration',hawaii:'Original illustration',samoa:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={bresadola:'Original sheet',gould:'Original scene',porto:'Original illustration',hawaii:'Original illustration',samoa:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(collection==='bleeker'){
    sources.push(link('https://www.biodiversitylibrary.org/item/201809','Bleeker’s atlas'))
@@ -222,6 +227,7 @@ function museumCredit(credit,summary=false){
   if(collection==='wings')sources.push(link('https://www.allardpierson.nl/en/natural-history','Iconographia Zoologica'))
   if((collection==='insects'||collection==='wings')&&credit[5])sources.push(link('https://www.ukmoths.org.uk/species/'+credit[5]+'/','UKMoths'))
   if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))
+  if(collection==='bresadola')sources.push(link(print.index,'Iconographia Mycologica'))
   if(collection==='gould'){
    sources.push(link('https://doi.org/10.5962/bhl.title.112962','The Mammals of Australia'))
    sources.push(link('https://www.mammaldiversity.org/taxon/'+record.slice(4)+'/','Mammal Diversity Database'))

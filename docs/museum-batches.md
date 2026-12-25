@@ -329,6 +329,8 @@ python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-fishes.py sources/studio/commons-meta "$dir" --fetch --fish sources/studio/fish
 python3 tools/museum-mammals.py sources/studio/commons-meta "$dir" --fetch --mdd sources/MDD.zip
+python3 tools/museum-mycology.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
@@ -390,6 +392,12 @@ The Naturalis import checks the collection, artist and dates, then verifies each
 
 Cooke’s mushroom illustrations need agreement between the file title, plate description, species category, local taxonomy and Species Fungorum Plus. Select a complete fruiting body and check the cap, gills and stem on navy. Some pages have a gray or ochre background that is darker than the specimen. For these, [mark points around the outline](../tools/museum-outlines.mjs) in fractions of the page width and height. The [edge detector](../tools/museum-contours.mjs) follows the nearby boundary, keeps the colors inside and rejects guides with too little contrast. Leave out clipped figures and images where the identification is uncertain.
 
+The [Bresadola reader](../tools/museum-mycology.py) checks the [public-domain scans on Commons](https://commons.wikimedia.org/wiki/Category:Iconographia_Mycologica,_vol._I-XXVI) against Species Fungorum Plus, the local genus and family, and the [original index hosted by MUSE](https://www2.muse.it/bresadola/iconographia.asp?pt=IS). It uses only volumes I–XVI, published through [December 1930](https://www2.muse.it/bresadola/iconographia.asp?pt=IV). The text index supplies the link, plate and figure numbers. All illustrated pixels come from the credited Commons file.
+
+Use `--review --cache-scans` on the mycology command to get `mycology-candidates.json` and local PNGs. A file title and caption must agree with the species category. Check which subject was actually painted. In volume XIII, [plate 645](https://www2.muse.it/bresadola/iconographia_lt.asp?pn=13_03_092) has two distinct species. Keep the figure number with its own crop. The [original heading for *Tricholoma columbetta*](https://www2.muse.it/bresadola/iconographia_lt.asp?pn=02_03_046) gives plate 71, correcting a repeated number in the archive.
+
+Choose a complete painted fruiting body. Leave out spore diagrams, sections and unrelated specimens. Inspect pale caps, fine gills, narrow stems and loose soil on the dark background. Compare each accepted guide in [museum-outlines.mjs](../tools/museum-outlines.mjs) against the full scan before adding the corresponding review line to [bresadola-reviewed.tsv](../tools/bresadola-reviewed.tsv). Preserve the original scan checksum even when correcting an outline.
+
 The [scan annotations](../tools/museum-regions.mjs) keep the original colors of pale flowers where the outline has faded and remove intrusive rulers and secondary figures. Coordinates are fractions of the original page from the top left. Inspect the extracted plate on navy next to the original before adding an entry. The automatic check looks for inset panels with perpendicular straight edges as well as opaque margins and rectangular sheets. A single scan can have several such details around the specimen, as in [this orchid illustration](https://commons.wikimedia.org/?curid=5773929). Run a full import after changing annotations for existing pages. The `--extend` option retains the older images.
 
 The `--curtis` argument specifies the final volume of *Curtis’s Botanical Magazine* to include. The reader supports volumes 1–146. Some volumes have no eligible files. The importer checks a batch against the entire album before it replaces any files. The site audit repeats the comparison across all print collections. The [duplicate check](../tools/museum-reuse.mjs) compares the shape and color of the visible subject after background removal. It flags different scans of the same illustration for review. For example, [one copy](https://commons.wikimedia.org/?curid=2957944) and [another copy](https://commons.wikimedia.org/?curid=8751840) of the same orchid illustration carry conflicting species names. Eon withholds both.
@@ -418,7 +426,7 @@ node tools/museum-guide.mjs "$dir/mammal-candidates.json" "$dir" "$dir/drafts" \
   --models="$models" --limit=4
 ```
 
-The mammal command checks the checksum of each original JPEG. The helper checks both model files and saves up to three transparent previews and a JSON record per scan. Repeat the last command to process four more scans. Omit `--limit` to finish the queue. A changed scan, changed marks or missing preview stops the run so you can inspect it. Keep the drafts outside the published folders.
+The mammal and mycology commands check the checksum of each original JPEG or PNG. For mushrooms, substitute the mycology command and use `mycology-candidates.json` with the same helper. The helper checks both model files and saves up to three transparent previews and a JSON record per scan. Repeat the last command to process four more scans. Omit `--limit` to finish the queue. A changed scan, changed marks or missing preview stops the run so you can inspect it. Keep the drafts outside the published folders.
 
 The default point is halfway across and down the **entire original sheet**. For an off-center animal, pass `--marks="$dir/marks.json"` and use a fresh output directory. Keys in this file are Commons page IDs from the candidate list. Each pair gives horizontal and vertical fractions from the top left. A third value of zero marks a spot to exclude.
 

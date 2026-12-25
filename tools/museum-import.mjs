@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {magazinePrint,reviewedFish,reviewedMammal,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
+import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -67,8 +67,10 @@ async function encode(row){
    const digest=createHash('sha1').update(fs.readFileSync(file)).digest('hex')
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
-  const engraving=magazinePrint(row),fish=reviewedFish(row),mammal=reviewedMammal(row)
-  if(mammal){
+  const engraving=magazinePrint(row),fish=reviewedFish(row),mammal=reviewedMammal(row),fungus=reviewedFungus(row)
+  if(fungus){
+   assert.ok(full&&format==='png'&&width===fungus.width&&height===fungus.height,'Unexpected mycological scan')
+  }else if(mammal){
    assert.ok(full&&format==='jpeg'&&width===mammal.width&&height===mammal.height,'Unexpected original mammal scan')
   }else if(fish){
    assert.ok(full&&format==='jpeg'&&width===fish.width&&height===fish.height,'Unexpected original fish scan')
