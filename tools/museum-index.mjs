@@ -71,7 +71,7 @@ const cladeNames=new Map([
  [6993,['orthopterans']],[7002,['grasshoppers']],
  [7147,['fly','flies','true fly','true flies']],[34680,['hoverfly','hoverflies']],
  [7157,['mosquito','mosquitoes']],[41829,['crane fly','crane flies']],
- [6933,[]],[7088,[]],
+ [6933,[]],[7088,[]],[4751,['fungus']],
  [30001,['springtails']],[6752,['true crabs']],[6683,['decapods']],
  [8560,['geckos']],[8459,['turtles']],[8487,['tortoises']],[8570,['snakes']],
  [1294634,['crocodilians','crocodylians','crocodilia']],[8493,['crocodiles']],[1294637,['caimans']],
@@ -367,12 +367,15 @@ export function compileMuseum({ranks,record,label,path}){
   for(const word of [...words,group]){
    const term=word.replaceAll(' ','')
    clades[term]=group
-   if(words.includes(word)&&term.endsWith('s')&&!/(?:ies|oes)$/.test(term))clades[term.slice(0,-1)]=group
+   if(words.includes(word)&&term.endsWith('s')&&!/(?:ies|oes|us)$/.test(term))clades[term.slice(0,-1)]=group
   }
  }
  clades.octopus=clades.octopuses
  clades.moth=clades.moths='moths'
  clades.mite=clades.mites='mites'
+ // Lichenization occurs in multiple fungal lineages. Only explicit
+ // species tags in aliases.tsv qualify, including those called mosses.
+ clades.lichen=clades.lichens='lichens'
  Object.assign(portraits,supplemental)
  for(const [id,label] of nameLabels)if(portraits[id]){
   assert.ok(portraits[id][6]&&!historyLabels.has(id),'A disputed name needs its own field note '+id)
