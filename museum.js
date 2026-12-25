@@ -65,7 +65,7 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott',lilies:'Les Liliacées'}
 const printSources={
- seitz:'The Macrolepidoptera of the World',reitter:'Fauna Germanica',bresadola:'Giacomo Bresadola',gould:'John Gould',porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',godeffroy:'Fische der Südsee',
+ seitz:'The Macrolepidoptera of the World',reitter:'Fauna Germanica',jacobson:'Georgiy Jacobson',bresadola:'Giacomo Bresadola',gould:'John Gould',porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',godeffroy:'Fische der Südsee',
  orchidalbum:'The Orchid Album',bateman:'James Bateman',wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
@@ -161,6 +161,7 @@ function engravingInfo(credit){
    key==='godeffroy'?printSources[key]+(/^\d/.test(v)?' · Plate '+v.replace(/([a-d])$/,s=>', fig. '+s.toUpperCase()):''):
    key==='orchidalbum'?printSources[key]+' · Vol. '+v+', plate '+figure:
    key==='thome'&&v?printSources.thome+' · Plate '+v+(figure?', fig. '+figure.toUpperCase():''):
+   key==='jacobson'?printSources.jacobson+' · Plate '+v+', fig. '+figure:
    key==='bateman'?printSources.bateman+' · Plate '+v:
    key==='insects'?'John Curtis · Vol. '+v+', plate '+folio:
    key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
@@ -183,7 +184,7 @@ function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='lilies')return 'Botanical print'
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {seitz:'Entomological print',reitter:'Entomological print',bresadola:'Mycological print',gould:'Zoological illustration',porto:'Color plate',hawaii:'Color plate',samoa:'Color plate',godeffroy:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {seitz:'Entomological print',reitter:'Entomological print',jacobson:'Entomological print',bresadola:'Mycological print',gould:'Zoological illustration',porto:'Color plate',hawaii:'Color plate',samoa:'Color plate',godeffroy:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -232,7 +233,7 @@ function museumCredit(credit,summary=false){
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
   const university='University of Amsterdam collection'
-  const linkText={seitz:'Original sheet',reitter:'Original sheet',bresadola:'Original sheet',gould:'Original scene',porto:'Original illustration',hawaii:'Original illustration',samoa:'Original illustration',godeffroy:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={seitz:'Original sheet',reitter:'Original sheet',jacobson:'Original sheet',bresadola:'Original sheet',gould:'Original scene',porto:'Original illustration',hawaii:'Original illustration',samoa:'Original illustration',godeffroy:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(collection==='bleeker'){
    sources.push(link('https://www.biodiversitylibrary.org/item/201809','Bleeker’s atlas'))
@@ -243,6 +244,7 @@ function museumCredit(credit,summary=false){
   if((collection==='insects'||collection==='wings')&&credit[5])sources.push(link('https://www.ukmoths.org.uk/species/'+credit[5]+'/','UKMoths'))
   if(collection==='shells')sources.push(link('https://archive.org/details/illustratedindex00sowe',printSources.shells+' (1859)'))
   if(collection==='seitz')sources.push(link('https://commons.wikimedia.org/wiki/Category:The_Macrolepidoptera_of_the_World_'+print.volume,printSources.seitz))
+  if(collection==='jacobson')sources.push(link('https://commons.wikimedia.org/wiki/Category:Georgiy_Jacobson._Beetles_Russia_and_Western_Europe','Beetles of Russia and Western Europe'))
   if(collection==='reitter')sources.push(link('https://commons.wikimedia.org/wiki/Reitter_Fauna_Germanica','Fauna Germanica · K. G. Lutz'))
   if(collection==='bresadola')sources.push(link(print.index,'Iconographia Mycologica'))
   if(collection==='gould'){

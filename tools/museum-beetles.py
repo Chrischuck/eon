@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Match the numbered adults in Reitter's Fauna Germanica to the Eon catalogue."""
+"""Match numbered adults in the Reitter and Jacobson atlases to Eon."""
 from argparse import ArgumentParser
 from pathlib import Path
 import json
@@ -113,12 +113,79 @@ def subjects(page):
                        url=image['url'].split('?')[0])
 
 
+JACOBSON = 'Georgiy Jacobson. Beetles Russia and Western Europe'
+JACOBSON_TITLE = 'Georgiy Jacobson - Beetles Russia and Western Europe - plate '
+
+
+def jacobson_sheet(page):
+    """Whole numbered pages only. Reject later cutouts and unattributed derivatives."""
+    if len(page.get('imageinfo', [])) != 1:
+        return
+    image, = page['imageinfo']
+
+    def field(key):
+        return LIBRARY['label'](image['extmetadata'].get(key, {}).get('value', ''))
+
+    title = page['title'].removeprefix('File:')
+    plate = re.fullmatch(re.escape(JACOBSON_TITLE) + r'(\d{2})\.jpg', title)
+    tags = set(field('Categories').split('|'))
+    rights = ('PD Old' if {'PD Old', 'PD-scan (PD-old-70)'} <= tags else
+              'PD-Art (PD-old-70)' if 'PD-Art (PD-old-70)' in tags else None)
+    if (not plate or int(plate[1]) == 0 or not rights or not {JACOBSON, 'CC-PD-Mark'} <= tags
+            or any(re.search('misidentif|disputed|deletion requests|wrong species', tag, re.I) for tag in tags)
+            or field('Artist') != 'see in description'
+            or not field('DateTimeOriginal').startswith('between 1905 and 1915')
+            or not field('ImageDescription').startswith('Illustration of monographs Georgiy Jacobson '
+                                                      '"Beetles Russia and Western Europe".')
+            or not re.match(r'upload from https?://www\.zin\.ru/ANIMALIA/Coleoptera/rus/jactab1\.htm,', field('Credit'))
+            or field('Copyrighted') != 'False' or field('Restrictions')
+            or field('LicenseShortName') != 'Public domain' or field('License') != 'pd'
+            or image['mime'] != 'image/jpeg' or image['size'] > 8_500_000
+            or not 1500 <= image['width'] <= 4000 or not 1800 <= image['height'] <= 5500):
+        return
+    stem = f'{page["pageid"]}-jacobson-{int(plate[1])}'
+    return stem, tags, dict(page=page['pageid'], title=title, rights=rights, kind='jpg',
+                            width=image['width'], height=image['height'], original=image['sha1'],
+                            url=image['url'].split('?')[0])
+
+
+def jacobson_rows(cache, fetch):
+    # Do not trust tag order. The printed numbers are checked against the
+    # original, whose fingerprint is independently locked in the crop ledger.
+    labels = {}
+    path = Path(__file__).with_name('jacobson-captions.tsv')
+    for line in path.read_text(encoding='utf-8').splitlines():
+        slug, printed = line.split('\t')
+        if (not re.fullmatch(r'[1-9]\d{2,9}-jacobson-[1-9]\d?-[1-9]\d?', slug)
+                or not re.fullmatch(LIBRARY['BINOMIAL'], printed) or slug in labels):
+            raise ValueError('Invalid or repeated Jacobson figure ' + slug)
+        labels[slug] = printed
+    for page in LIBRARY['pages'](cache, JACOBSON, fetch):
+        sheet = jacobson_sheet(page)
+        if not sheet:
+            continue
+        stem, tags, source = sheet
+        for slug in [s for s in labels if s.startswith(stem + '-')]:
+            name = labels.pop(slug)
+            if name not in tags:
+                raise ValueError('Caption missing from Commons record ' + slug)
+            yield dict(**source, book=slug.split('-', 1)[1], latin=name, printed=name, basis='caption')
+    if labels:
+        raise ValueError('Missing Jacobson sheet or changed metadata for ' + next(iter(labels)))
+
+
 def identity(row):
     return LIBRARY['outline_record'](row) + '\t' + row['code'] + '\t' + row['printed']
 
 
 def build(args):
-    rows = [q for page in LIBRARY['pages'](args.cache, CATEGORY, args.fetch) for q in subjects(page)]
+    if args.collection and not args.review:
+        raise ValueError('Select a collection only with --review')
+    rows = []
+    if args.collection != 'jacobson':
+        rows.extend(q for page in LIBRARY['pages'](args.cache, CATEGORY, args.fetch) for q in subjects(page))
+    if args.collection != 'reitter':
+        rows.extend(jacobson_rows(args.cache, args.fetch))
     with tempfile.TemporaryDirectory() as tmp:
         LIBRARY['prepare_figures'](rows, Path(tmp), args.catalogue, 'beetles', 7041, PUBLISHERS)
         verified = json.loads((Path(tmp) / 'beetles.json').read_text(encoding='utf-8'))
@@ -129,8 +196,9 @@ def build(args):
         picked = [dict(q, review=identity(q)) for q in verified if q['id'] not in published]
         target = 'beetle-candidates.json'
     else:
-        ledger = Path(__file__).with_name('reitter-reviewed.tsv')
-        records = ledger.read_text(encoding='utf-8').splitlines()
+        records = [line for collection in ('reitter', 'jacobson')
+                   for line in Path(__file__).with_name(collection + '-reviewed.tsv').read_text(
+                       encoding='utf-8').splitlines()]
         selected = {'\t'.join(line.split('\t')[:13]) for line in records}
         picked = [q for q in verified if identity(q) in selected]
         if not picked or len(records) != len(picked) or len(picked) != len({q['id'] for q in picked}):
@@ -151,6 +219,7 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('--catalogue', type=Path, required=True)
     parser.add_argument('--review', action='store_true')
+    parser.add_argument('--collection', choices=['reitter', 'jacobson'], help='Limit the review to one atlas')
     parser.add_argument('--cache-scans', action='store_true')
     parser.add_argument('--fetch', action='store_true')
     build(parser.parse_args())

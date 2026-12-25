@@ -30,8 +30,8 @@ import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
-import {beetleBoxes} from './museum-beetle-guide.mjs'
-import {beetleMask,beetleSettings,suggestWingMarks} from './museum-beetles.mjs'
+import {beetleBoxes,beetleRows} from './museum-beetle-guide.mjs'
+import {beetleMask,beetleSettings,beetleEnclosures,suggestWingMarks} from './museum-beetles.mjs'
 import {candidateList,compare,decodeSheet,trialPrint} from './museum-magazine-guide.mjs'
 import {pale,faintLines,studyProfiles} from './museum-regions.mjs'
 import {magazineCandidate,magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
@@ -913,6 +913,15 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(reviewedInsect(bis).printed,'Rhantus adspersus')
  assert.equal(bis.latin,reviewedInsect(sut).printed)
  assert.throws(()=>checkCommonsProof({...sut,slug:bis.slug}))
+ const jacFirst=animalPrints.get(141928),jacLast=animalPrints.get(148783)
+ assert.equal(jacFirst.slug,'4359080-jacobson-4-1')
+ assert.equal(jacLast.slug,'4359080-jacobson-4-32')
+ assert.equal(reviewedInsect(jacFirst).printed,'Carabus brandti')
+ assert.equal(jacFirst.proof[7],jacLast.proof[7])
+ assert.notDeepEqual(reviewedInsect(jacFirst).box,reviewedInsect(jacLast).box)
+ assert.throws(()=>checkCommonsProof({...jacLast,slug:jacFirst.slug}))
+ assert.throws(()=>checkCommonsProof({...jacLast,slug:'4359080-jacobson-4-31'}))
+ assert.throws(()=>checkCommonsProof({...jacFirst,proof:jacFirst.proof.map((v,i)=>i===6?'PD-old-100-expired':v)}))
  const a=animalPrints.get(49409),b=animalPrints.get(1268768)
  assert.equal(a.slug,'7727226-reitter-1-2-1a')
  assert.equal(b.slug,'7727226-reitter-1-2-4c')
@@ -1021,6 +1030,16 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  const boxes=beetleBoxes(px,w,h,2*w,2*h)
  assert.ok(boxes.some(([x,y,width,height])=>x<48&&x+width>240&&y<74&&y+height>304))
  assert.throws(()=>beetleBoxes(px,w,h,w-1,h))
+ // The page frame and a plate number must not move later figure labels.
+ const samples=[[650,110,190,325],[50,130,180,300],[430,720,175,355],[0,0,1100,1750],[750,500,30,24]]
+ assert.deepEqual(beetleRows(samples,1100,1750,[2,1]),[samples[1],samples[0],samples[2]])
+ assert.throws(()=>beetleRows(samples,1100,1750,[2,2]),/count each row/)
+ assert.throws(()=>beetleRows(samples,1100,1750,[3,0]),/Invalid row/)
+ const retained=beetleEnclosures(px,w,h,'proof')
+ assert.ok(retained.length>=2)
+ const [gx,gy,action]=retained[0].guide
+ assert.equal(action,'gap')
+ assert.equal(px.readUInt32BE((Math.floor(gy*h)*w+Math.floor(gx*w))*4),0xffffffff)
  const {matte}=beetleMask(Buffer.from(px),w,h)
  assert.equal(matte[81*w+60],255)
  assert.equal(matte[105*w+80],255,'Keep reflections enclosed by the wing cases')

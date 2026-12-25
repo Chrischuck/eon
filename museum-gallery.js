@@ -38,6 +38,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  englishbotany:'sowerby',sowerby:'sowerby',jamessowerby:'sowerby',
  edwards:'edwards',edwardsbotanicalregister:'edwards',edwardssbotanicalregister:'edwards',botanicalregister:'edwards',
  seitz:'seitz',adalbertseitz:'seitz',macrolepidoptera:'seitz',themacrolepidopteraoftheworld:'seitz',
+ jacobson:'jacobson',georgiyjacobson:'jacobson',beetlesofrussiaandwesterneurope:'jacobson',
  reitter:'reitter',edmundreitter:'reitter',faunagermanica:'reitter',kglutz:'reitter',
  bresadola:'bresadola',giacomobresadola:'bresadola',iconographiamycologica:'bresadola',
  cooke:'cooke',mordecaicubittcooke:'cooke',illustrationsofbritishfungi:'cooke',

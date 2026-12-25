@@ -75,10 +75,10 @@ export function clippingDigest(slug){
 const binomial=/^[A-Z][a-z]+ [a-z][a-z-]+$/
 // Several separately identified adults or shells can share one scan.
 export function commonsFigureKey(slug){
- return /-(shells|reitter|seitz)-/.test(slug)?slug:slug.split('-')[0]
+ return /-(shells|reitter|jacobson|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome(?:-[1-9]\d{0,2}(?:-[ab])?)?|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|jacobson-[1-9]\d?-[1-9]\d?|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome(?:-[1-9]\d{0,2}(?:-[ab])?)?|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -98,8 +98,15 @@ for(const line of fs.readFileSync(new URL('./seitz-inscriptions.tsv',import.meta
 }
 const butterflySources=new Set([1046,55353,55434,185410,219318])
 const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
+const jacobsonCaptions=new Map()
+for(const line of fs.readFileSync(new URL('./jacobson-captions.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [slug,printed,...rest]=line.split('\t')
+ assert.ok(!rest.length&&commonsSlug(slug).startsWith('jacobson-')&&!jacobsonCaptions.has(slug)&&binomial.test(printed))
+ jacobsonCaptions.set(slug,printed)
+}
 for(const [collection,records,publishers] of [
  ['reitter',beetleScans,beetleSources],
+ ['jacobson',beetleScans,beetleSources],
  ['seitz',butterflyScans,butterflySources]
 ]){
  const wings=collection==='seitz'
@@ -113,7 +120,12 @@ for(const [collection,records,publishers] of [
   assert.ok(!extra.length&&book.startsWith(collection+'-')&&!ids.has(id)&&!locations.has(place)&&!figures.has(book))
   assert.match(id,/^[1-9]\d{0,9}$/)
   assert.match(original,/^[a-f0-9]{40}$/)
-  if(wings){
+  if(collection==='jacobson'){
+   assert.equal(printed,jacobsonCaptions.get(slug),'Check caption for '+slug)
+   assert.equal(printed,latin)
+   assert.equal(title,'Georgiy Jacobson - Beetles Russia and Western Europe - plate '+book.split('-')[1].padStart(2,'0')+'.jpg')
+   assert.ok(+width>=1500&&+height>=1800&&['PD Old','PD-Art (PD-old-70)'].includes(rights))
+  }else if(wings){
    const epithet=latin.split(' ')[1]
    assert.equal(epithet,book.split('-')[3])
    assert.equal(printed,inscriptions.has(slug)?inscriptions.get(slug):epithet,'Check inscription for '+slug)
@@ -122,7 +134,7 @@ for(const [collection,records,publishers] of [
   }else assert.match(printed,/^[A-Z][a-z]+ (?:[1-9]\d?)?[a-zäöü-]+(?: [a-z]+)?$/)
   assert.ok(binomial.test(latin)&&/^[A-Z][a-z]+idae$/.test(family)&&/^col-[A-Z0-9]{2,12}$/.test(key))
   assert.ok(String(+code)===code&&publishers.has(+code)&&basis==='caption')
-  assert.ok(['PD Old','PD-old-100-expired','Author died more than 70 years ago public domain images'].includes(rights))
+  if(collection!=='jacobson')assert.ok(['PD Old','PD-old-100-expired','Author died more than 70 years ago public domain images'].includes(rights))
   assert.ok(/\.(jpg|png)$/i.test(title))
   assert.ok([width,height,x,y,w,h].every(v=>/^(0|[1-9]\d{0,3})$/.test(v)))
   assert.ok(+width>=820&&+height>=1150&&+width<=4000&&+height<=5500&&+w>=100&&+h>=130)
@@ -150,7 +162,7 @@ for(const [collection,records,publishers] of [
     assert.ok(cut.slice(0,2).every(v=>Number.isFinite(v)&&v>0&&v<1))
    }
   }
-  const sheet=[original,width,height,title,rights,book.split('-').slice(1,3).join('-')]
+  const sheet=[original,width,height,title,rights,book.split('-').slice(1,-1).join('-')]
   if(pages.has(page))assert.deepEqual(pages.get(page),sheet)
   pages.set(page,sheet)
   const proof=[latin,title,family,basis,key,code,rights,original]
@@ -162,7 +174,7 @@ for(const [collection,records,publishers] of [
 }
 export function reviewedInsect(row){
  const wings=row.slug.includes('-seitz-')
- if(!wings&&!row.slug.includes('-reitter-'))return null
+ if(!wings&&!/-(reitter|jacobson)-/.test(row.slug))return null
  const scan=(wings?butterflyScans:beetleScans).get(row.slug)
  assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified insect '+row.slug)
  assert.deepEqual(row.proof,scan.proof,'Changed insect print '+row.slug)

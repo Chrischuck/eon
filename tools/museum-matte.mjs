@@ -527,7 +527,7 @@ export function cutPrint(px,w,h,album,row,review){
  }
  repairFold(paper,w,h,row.slug)
  const guide=outlines.get(row.slug)
- const insectSheet=/-(reitter|seitz)-/.test(row.slug)
+ const insectSheet=/-(reitter|jacobson|seitz)-/.test(row.slug)
  const shell=row.slug.includes('-shells-')
  const {matte,l,r,t,b}=guide?traceSpecimen(paper,w,h,guide,tightContours.has(row.slug),openings.get(row.slug)):
   insectSheet?beetleMask(paper,w,h,row.slug):

@@ -567,6 +567,26 @@ Run the Seitz command from the rebuild above without `--review` to produce the r
 
 **Beetle figures**
 
+In [Jacobson’s atlas](https://commons.wikimedia.org/wiki/Category:Georgiy_Jacobson._Beetles_Russia_and_Western_Europe), the key at the foot of a sheet connects each adult to its printed number. The order of the species tags can differ from the order of the figures. Always check both the number on the drawing and the full caption. For instance, [plate 4](https://commons.wikimedia.org/?curid=4359080) has 32 adults in five uneven rows.
+
+To look for new matches, keep the original numbered scans in a review folder as `original-<Commons page ID>.jpg`. Fetch the source metadata with the beetle command above. Read the labels yourself or run the optional on-device recognition step on macOS.
+
+```sh
+review=sources/studio/jacobson
+swift tools/museum-labels.swift "$review"/original-*.jpg
+python3 tools/museum-jacobson-labels.py sources/studio/commons-meta "$review" > "$review/proposals.tsv"
+```
+
+The [caption reader](../tools/museum-jacobson-labels.py) checks the original file digest. It expands an abbreviated genus only when a single tagged binomial matches. It can miss names across line breaks, mix up numbers or overlook an identification in the original book. Compare its proposals against the scan. Record confirmed numbers and exact names in [jacobson-captions.tsv](../tools/jacobson-captions.tsv). The importer checks them against the sheet metadata, Catalogue of Life and Eon’s tree. Use a separate review folder for drafts.
+
+```sh
+python3 tools/museum-beetles.py sources/studio/commons-meta "$review" --review --collection jacobson --cache-scans \
+  --catalogue sources/studio/geo/col-2026.zip
+node tools/museum-beetle-guide.mjs "$review/beetle-candidates.json" "$review" "$review/drafts"
+```
+
+For a new sheet, append its page ID and the observed row lengths to the guide command, for example `4359080 --rows=7,6,7,7,5`. Previously published species are excluded from drafts. The guide ignores the page border and offers a tentative `figureHint` for each drawing. Check every hint. The `enclosures` list shows pale areas that remain inside an outline. Inspect them against the original scan. For bare paper caught between legs, add the proposed `[x,y,"gap"]` point to the settings. Keep true highlights and spots intact. Store the verified crops in [jacobson-reviewed.tsv](../tools/jacobson-reviewed.tsv), using the same format as the Reitter ledger below.
+
 In [*Fauna Germanica*](https://commons.wikimedia.org/wiki/Reitter_Fauna_Germanica), one sheet can show both sexes, larvae, magnified mouthparts and dozens of different species. The [reader](../tools/museum-beetles.py) checks the ordered caption, species category, public-domain label and volume. It requires a unique accepted species from the pinned Catalogue of Life release, then checks the genus and family inside Coleoptera. Historic labels remain in the illustration credit. They do not add aliases to species search.
 
 ```sh
@@ -579,7 +599,7 @@ Check repeated names against the plate itself. On [plate 38](https://commons.wik
 
 The optional [guide](../tools/museum-beetle-guide.mjs) accepts one or more Commons page IDs after the output directory. It writes a JSON file per sheet with two separate lists. The labels follow the printed key. The transparent previews follow the positions of ink on the sheet. **Never pair these lists by position.** Compare each preview to the original and check the figure number and letter. For example, [plate 21](https://commons.wikimedia.org/?curid=7727319) shows a male *Zabrus tenebrioides* at 10c and the female used here at 10e. Keep the complete colored adult. Look for clipped antennae, stray numbers, touching legs and bits of other figures. Hold back conflicting identifications. An old usage of [*Carabus catenulatus*](https://www.nhm.ac.uk/our-science/data/uk-species/taxon?tvk=NHMSYS0001717536) can refer to another species.
 
-To accept a figure, copy its `review` string to [reitter-reviewed.tsv](../tools/reitter-reviewed.tsv). Append four tab-separated columns with the left and top offsets, width and height in original scan pixels. The last column contains the contrast threshold and connection distance in pixels, usually `[31,2]`. For beetles with paper trapped between their legs, try `[31,2,"open"]` to preserve narrow gaps. Check the wing cases for lost highlights before approving the result. If a foot touches another specimen, append a short cut in crop coordinates as `[x0,y0,x1,y1]` using fractions from the top left. For a folded leg enclosing a small patch of paper, mark one point inside that patch with `[x,y,"gap"]`. If a reflection has been cut out of the body, append a point `[x,y]` inside that patch. The importer will restore the original pigment only inside a small enclosed gap. It rejects a point that falls on the paper outside the subject.
+To accept a Reitter figure, copy its `review` string to [reitter-reviewed.tsv](../tools/reitter-reviewed.tsv). Append four tab-separated columns with the left and top offsets, width and height in original scan pixels. The last column contains the contrast threshold and connection distance in pixels, usually `[31,2]`. For beetles with paper trapped between their legs, try `[31,2,"open"]` to preserve narrow gaps. Check the wing cases for lost highlights before approving the result. If a foot touches another specimen, append a short cut in crop coordinates as `[x0,y0,x1,y1]` using fractions from the top left. For a folded leg enclosing a small patch of paper, mark one point inside that patch with `[x,y,"gap"]`. If a reflection has been cut out of the body, append a point `[x,y]` inside that patch. The importer will restore the original pigment only inside a small enclosed gap. It rejects a point that falls on the paper outside the subject.
 
 A segmented antenna can have small gaps between marks. When increasing the connection distance also captures parts of another specimen, follow the ink with `["stroke",x0,y0,x1,y1,x2,y2]`. Give two to eight pairs of fractional crop coordinates. Start on the insect and finish at the last visible segment. This keeps pigment close to the path, respects marked cuts and leaves the spaces between segments transparent. The importer rejects a path that crosses too much bare paper. Never extend an antenna past the visible printing.
 

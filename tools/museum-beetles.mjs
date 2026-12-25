@@ -195,6 +195,27 @@ function beetleStencil(px,w,h,slug){
  return {alpha,ink,paper,group,t,wings,marks}
 }
 
+// Expose retained areas with very little ink for inspection on dark
+// backgrounds. A point on an actual pixel is safe to use as a gap or
+// highlight guide even when the arithmetic center is outside a crescent.
+export function beetleEnclosures(px,w,h,slug){
+ const {alpha,group}=beetleStencil(px,w,h,slug)
+ const retained=alpha.map(a=>a===128?255:0)
+ const min=Math.max(5,Math.round(group.pixels.length*.00016))
+ const holes=beetleGroups(retained,w,h,255,min)
+ return holes.map(({pixels,x,y,left,right,top,bottom})=>{
+  let point,closest=Infinity
+  for(const i of pixels){
+   const d=(i%w-x)**2+(Math.floor(i/w)-y)**2
+   if(d<closest){closest=d;point=i}
+  }
+  return {area:pixels.length,box:[left,top,right,bottom],
+   position:[+((x-group.x)/(group.right-group.left)).toFixed(4),
+    +((y-group.top)/(group.bottom-group.top)).toFixed(4)],
+   guide:[+((point%w+.5)/w).toFixed(5),+((Math.floor(point/w)+.5)/h).toFixed(5),'gap']}
+ }).sort((a,b)=>b.area-a.area)
+}
+
 export function beetleMask(px,w,h,slug){
  const {alpha,ink,paper,group,t,wings,marks}=beetleStencil(px,w,h,slug)
  const {left:l,right:r,bottom:b}=group
