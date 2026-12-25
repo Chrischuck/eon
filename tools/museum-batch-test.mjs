@@ -490,6 +490,29 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  assert.equal(buffer[alpha],44)
  assert.equal(buffer[0],100)
 }
+// A crease may also run down a landscape sheet. Follow the tilt from
+// top to bottom and leave veins, high-contrast edges and alpha intact.
+{
+ const w=1280,h=997,buffer=Buffer.alloc(w*h*4,216)
+ for(let j=3;j<buffer.length;j+=4)buffer[j]=255
+ const at=y=>4*(y*w+Math.round(796+7*y/(h-1)))
+ for(let y=0;y<h;y++)buffer.fill(45,at(y),at(y)+3)
+ assert.equal(findFold(buffer,w,h),null)
+ const line=findFold(buffer,w,h,true)
+ assert.ok(line&&Math.abs(line.top-796)<=1&&Math.abs(line.bottom-803)<=1)
+ const slug='9485269-curtis-140'
+ assert.throws(()=>repairFold(buffer,h,w,slug),/resized sheet/)
+ buffer[at(20)-20]=33
+ buffer[at(21)+23]=78
+ buffer[at(22)+3]=127
+ buffer[at(23)+36]=45
+ repairFold(buffer,w,h,slug)
+ assert.equal(buffer[at(20)],45)
+ assert.equal(buffer[at(21)],45)
+ assert.equal(buffer[at(22)+3],127)
+ assert.equal(buffer[at(23)+36],45)
+ for(const y of [0,107,507,853,h-1])assert.equal(buffer[at(y)],216)
+}
 // A historical Curtis name must resolve to the same reviewed scan and
 // accepted species. A change to the license, key or source fails closed.
 const norfolk=albumIndex('commons').get(183274)

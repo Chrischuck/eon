@@ -5,13 +5,19 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import sharp from 'sharp'
 
-export function findFold(px,w,h){
+export function findFold(px,w,h,vertical=false){
  assert.equal(px.length,w*h*4)
  if(w<120||h<120)return null
+ // Read the luminance plane across the fold in either orientation.
+ // Transpose this plane only. Leave the scan and its coordinates intact.
+ if(vertical)[w,h]=[h,w]
  const columns=24,edges=new Float32Array(h*columns)
  const yStart=Math.ceil(h*.075),yEnd=Math.floor(h*.925)
  const luminance=new Uint16Array(w*h)
- for(let j=0;j<luminance.length;j++)luminance[j]=px[4*j]+2*px[4*j+1]+px[4*j+2]
+ for(let j=0;j<luminance.length;j++){
+  const i=vertical?4*((j%w)*h+Math.floor(j/w)):4*j
+  luminance[j]=px[i]+2*px[i+1]+px[i+2]
+ }
  // Cap each pixel's vote. A strong outline spanning part of a sheet
  // should not outweigh a faint but continuous change in the paper.
  const span=Math.max(2,Math.round(h/320))*w
@@ -45,10 +51,27 @@ export function findFold(px,w,h){
    }
   }
  }
+ if(vertical&&best)return {top:best.left,bottom:best.right,score:best.score,support:best.support}
  return best
 }
 
 const folds=new Map([
+ ['9594337-curtis-143',[1280,994,392,388,4,'vertical']], // Megacarpaea polyandra
+ ['9626221-curtis-144',[1280,982,481,485,4,'vertical']], // Rhododendron orbiculare
+ ['9658734-curtis-145',[1280,996,454,449,4,'vertical']], // Baikiaea insignis
+ ['9485269-curtis-140',[1280,997,796,803,4,'vertical']], // Coelogyne brachyptera
+ ['9484396-curtis-140',[1010,1280,823,841,4]], // Oplopanax horridus
+ ['9520832-curtis-142',[994,1280,754,753,4]], // Rhododendron decorum
+ ['9521227-curtis-142',[1005,1280,771,775,4]], // Pandanus furcatus
+ ['9579788-curtis-143',[1056,1280,795,794,4]], // Amorphophallus yunnanensis
+ ['9579849-curtis-143',[1010,1280,760,769,4]], // Anguloa cliftonii
+ ['9586052-curtis-143',[1062,1280,803,815,4]], // Vanda luzonica
+ ['9588720-curtis-143',[995,1280,809,819,4]], // Aesculus turbinata
+ ['9590456-curtis-143',[1023,1280,357,371,4]], // Rhododendron cuffeanum
+ ['9592881-curtis-143',[1015,1280,374,380,4]], // Otoglossum chiriquense
+ ['9612184-curtis-144',[950,1280,440,443,4]], // Paeonia peregrina
+ ['9618784-curtis-144',[1036,1280,383,396,4]], // Howea belmoreana
+ ['9625002-curtis-144',[1046,1280,407,406,4]], // Styphnolobium japonicum
  ['12140688-curtis-137',[1005,1280,819,821,4]], // Rhododendron sutchuenense
  ['12166482-curtis-137',[1007,1280,828,822,4]], // Xanthosoma pubescens
  ['12114622-curtis-138',[1013,1280,831,818,4]], // Brunfelsia undulata
@@ -82,18 +105,23 @@ const folds=new Map([
 export function repairFold(paper,w,h,slug){
  const measured=folds.get(slug)
  if(!measured)return
- const [width,height,left,right,r]=measured
+ const [width,height,start,end,r,orientation='horizontal']=measured
  assert.ok(width===w&&height===h&&paper.length===w*h*4,'Review resized sheet '+slug)
- // Only bridge the measured few rows, and only where the pigment on
- // opposite sides matches. Keep all alpha values and contrasting stems.
- for(let x=0;x<w;x++){
-  const y=Math.round(left+(right-left)*x/(w-1))
-  const a=4*((y-r-1)*w+x),b=4*((y+r+1)*w+x)
+ const vertical=orientation==='vertical'
+ const length=vertical?h:w,across=vertical?1:w,along=vertical?w:1
+ assert.ok(vertical||orientation==='horizontal','Review fold direction '+slug)
+ assert.ok(Math.min(start,end)>r&&Math.max(start,end)+r+1<(vertical?w:h),'Fold reaches the edge '+slug)
+ // Only bridge a measured strip where opposite sides match. Preserve
+ // opacity, contrasting edges and any surface outside the strip.
+ for(let i=0;i<length;i++){
+  const at=Math.round(start+(end-start)*i/(length-1))
+  const center=i*along+at*across
+  const a=4*(center-(r+1)*across),b=4*(center+(r+1)*across)
   const delta=Math.max(...[0,1,2].map(k=>Math.abs(paper[a+k]-paper[b+k])))
   if(delta>=59||paper[a+3]!==255||paper[b+3]!==255)continue
   const strength=Math.min(1,(59-delta)/28)
   for(let dy=-r;dy<=r;dy++){
-   const f=(dy+r+1)/(2*r+2),j=4*((y+dy)*w+x)
+   const f=(dy+r+1)/(2*r+2),j=4*(center+dy*across)
    for(let k=0;k<3;k++){
     const blend=paper[a+k]*(1-f)+paper[b+k]*f
     paper[j+k]=Math.round(paper[j+k]*(1-strength)+blend*strength)
@@ -107,7 +135,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const {data,info:{width,height}}=await sharp(file,{limitInputPixels:4096*4096})
    .toColourspace('srgb').resize(1280,1280,{fit:'inside',withoutEnlargement:true})
    .ensureAlpha().raw().toBuffer({resolveWithObject:true})
-  const fold=findFold(data,width,height)
-  if(fold)console.log(JSON.stringify({file,width,height,...fold}))
+  for(const vertical of [false,true]){
+   const fold=findFold(data,width,height,vertical)
+   if(fold)console.log(JSON.stringify({file,width,height,...fold}))
+  }
  }
 }

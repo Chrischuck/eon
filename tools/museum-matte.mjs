@@ -9,6 +9,10 @@ import {studyProfiles,largeWhite,pale,fine,focus,detailMasks,omitMasks,faintLine
 
 // Preserve the subtle etched lines in white petals on these sheets.
 const paleEngravings=new Set([
+ '9516972-curtis-142','9520832-curtis-142','9521199-curtis-142','9521227-curtis-142',
+ '9522219-curtis-142','9579788-curtis-143','9588720-curtis-143','9590456-curtis-143',
+ '9594337-curtis-143','9607051-curtis-144','9651260-curtis-145','9658688-curtis-145',
+ '9658719-curtis-145','9658734-curtis-145',
  '12166482-curtis-137','12114212-curtis-138','12114622-curtis-138','12118917-curtis-138',
  '10213828-curtis-139','12040460-curtis-139','12048556-curtis-139','9471719-curtis-140',
  '12122381-curtis-138','12039877-curtis-139','9473946-curtis-140',
