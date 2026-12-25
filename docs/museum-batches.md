@@ -222,6 +222,12 @@ Run `node tools/museum-sheet-review.mjs sources/studio/glow --glow` for a separa
 
 Copy the new draft, set `"accept": [0]` only on the individual tiles to clean and leave the other arrays empty. Run the apply and build commands above with `dir=sources/studio/glow`. The tool checks the original and proposed pixels against the review before saving. If the published-image checks still report haze, inspect the source and replace the defective drawing.
 
+### Keep drawings inside their frames
+
+A tail or a few strands of hair can spill into the next cell of a timeline sheet. Run `node tools/museum-sheet-review.mjs sources/studio/seams --seams` to compare the crops on navy. The tool locates one main drawing per cell on the original sheet. It moves whole pixels only where the drawing needs more room. It refuses merged drawings and subjects that cannot fit.
+
+Inspect both sides of each boundary. To accept a sheet, copy its draft to `approvals.json` and set `"accept": [0]` on **every flagged cell of that sheet**. A partial change could duplicate or lose part of a subject. Run the apply and build steps above with `dir=sources/studio/seams`. Rebuild the relief with `node tools/geometry.mjs` before packaging. The Pages audit checks the margins of all delivered timeline images.
+
 ## Check Smithsonian watercolors
 
 [Mary Vaux Walcott’s watercolors](https://chrischuck.github.io/eon/?view=museum&filter=Smithsonian) come from the [Smithsonian American Art Museum](https://americanart.si.edu/collections/search/artwork/?id=25879), gift of the artist. Both the catalog entry and the image must carry CC0. The [reader](../tools/museum-walcott.py) checks the accession number, artist, medium, rights and image version in the [Smithsonian Open Access export](https://github.com/Smithsonian/OpenAccess). It accepts one botanical subject whose scientific name is present in both the title and subject index. It rejects mixed studies and hybrids.

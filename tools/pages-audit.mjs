@@ -12,6 +12,7 @@ import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {checkPlateMask} from './museum-matte.mjs'
 import {suspectedOpenings} from './museum-openings.mjs'
 import {birdCandidates,regionKey} from './museum-bird-openings.mjs'
+import {reachesEdge} from './museum-seams.mjs'
 import {sheets,gridSize} from './museum-sheets.mjs'
 
 const read=p=>fs.readFileSync('sources/pages/'+p)
@@ -33,6 +34,7 @@ const stageCount=sheets.reduce((n,_,i)=>n+gridSize(i)**2,0)
 for(let tile=0;tile<stageCount;tile++){
  const {data,info}=await sharp(read(base+'art/'+tile+'.webp')).ensureAlpha().raw().toBuffer({resolveWithObject:true})
  checkPlateMask(data,info,'stage '+tile)
+ assert.ok(!reachesEdge(data,info),'Check timeline crop '+tile+' with tools/museum-sheet-review.mjs --seams')
  const sealed=suspectedOpenings(data,info).find(o=>o.white>=32)
  assert.ok(!sealed,'Check enclosed white area on tile '+tile+' at '+sealed?.x0+','+sealed?.y0+
   ' with tools/museum-sheet-review.mjs')

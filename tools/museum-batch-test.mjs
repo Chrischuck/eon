@@ -6,6 +6,7 @@ import path from 'node:path'
 import os from 'node:os'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {realign,reachesEdge} from './museum-seams.mjs'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
 import {render,review,apply,remaining} from './museum-batch.mjs'
@@ -320,6 +321,43 @@ async function exerciseReview(file){
   if(Math.hypot(x-96,y-52)<25)petal.writeUInt32BE(0xffffffff,(y*w+x)*4)
  }
  assert.equal(suspectedOpenings(petal,raw).length,0)
+}
+
+// A tail straddles a vertical seam. The bottom left subject spans a
+// horizontal seam. Do not let either appear in the neighbouring cell.
+{
+ const width=101,height=103,data=Buffer.alloc(width*height*4)
+ function block(x,y,w,h,color){
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.writeUInt32BE(color,4*(i+j*width))
+ }
+ block(6,7,24,27,0x33aaffff)
+ block(48,9,40,23,0xfefefaff)
+ block(11,48,25,35,0x995500ff)
+ block(62,65,29,27,0x449922ff)
+ const image={width,height,data},original=Buffer.from(data)
+ const {output,boxes}=realign(image,2)
+ assert.ok(data.equals(original))
+ const ink=buf=>new Uint32Array(buf.buffer,buf.byteOffset,buf.length/4).slice().sort()
+ assert.deepEqual(ink(output),ink(data))
+ const colors=[0x33aaffff,0xfefefaff,0x995500ff,0x449922ff]
+ for(const [id,b] of boxes.entries()){
+  const tile=Buffer.alloc(b.width*b.height*4)
+  for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++){
+   const rgba=output.readUInt32BE(4*((b.top+y)*width+b.left+x))
+   assert.ok(!rgba||rgba===colors[id])
+   tile.writeUInt32BE(rgba,4*(y*b.width+x))
+  }
+  assert.ok(!reachesEdge(tile,b))
+  for(const i of [1,b.width,b.width*2-1,tile.length/4-2]){
+   tile[i*4+3]=25
+   assert.ok(reachesEdge(tile,b))
+   tile[i*4+3]=0
+  }
+ }
+ assert.ok(realign({...image,data:output},2).output.equals(output))
+ // Joined drawings must go back to the artist.
+ block(20,20,38,5,0xffffffff)
+ assert.throws(()=>realign(image,2),/drawings/)
 }
 
 // Haze follows the specimen and still leaves all four corners clear.
