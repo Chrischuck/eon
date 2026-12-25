@@ -99,6 +99,30 @@ async function proposal(bytes,figure,slug,settings,pale){
  return {webp,overlap,...check}
 }
 
+// A faint wash can join the wing to the next drawing. Only try a
+// stronger cutoff on that specific failure. Never retry a broken pair.
+export async function wingDraft(slug,pale,render){
+ const profiles=pale?[[10,3],[16,3]]:[[16,3]]
+ profiles.push([22,2],[31,2],[42,2],[52,2])
+ let initialError
+ for(const settings of profiles){
+  beetleSettings.set(slug,settings)
+  try{
+   const draft=await render(settings)
+   if(!draft)return
+   if(initialError){
+    assert.ok(draft.overlap>=.87,'Recheck wings after removing the edge tint')
+    draft.initialError=initialError
+   }
+   return {...draft,settings}
+  }catch(e){
+   if(e.message!=='Ink touches the edge of the crop')throw e
+   initialError=e.message
+  }finally{beetleSettings.delete(slug)}
+ }
+ throw Error(initialError)
+}
+
 async function prepare(file,dir,out){
  assert.ok(out,'Usage: node tools/museum-seitz-guide.mjs seitz-candidates.json scans output-directory')
  const pages=new Map()
@@ -126,17 +150,15 @@ async function prepare(file,dir,out){
    // Keep the alternative beside the normal result even if the first
    // attempt failed the wing-pair check. Neither file approves itself.
    for(const pale of [false,true]){
-    const settings=pale?[10,3]:[16,3]
-    beetleSettings.set(key,settings)
     let result
-    try{result=await proposal(bytes,figs[item.ix],key,settings,pale)}
+    try{result=await wingDraft(key,pale,settings=>proposal(bytes,figs[item.ix],key,settings,pale))}
     catch(e){
      if(pale)item.pale={error:e.message}
      else item.error=e.message
      continue
-    }finally{beetleSettings.delete(key)}
+    }
     if(!result)continue
-    const {webp,...review}=result
+    const {webp,settings,...review}=result
     review.file=key+(pale?'-pale':'')+'.webp'
     review.draft=[row.review,...figs[item.ix].box,JSON.stringify(settings)].join('\t')
     fs.writeFileSync(path.join(out,review.file),webp)

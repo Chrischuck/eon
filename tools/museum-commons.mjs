@@ -78,7 +78,7 @@ export function commonsFigureKey(slug){
  return /-(shells|reitter|jacobson|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|jacobson-[1-9]\d?-[1-9]\d?|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome(?:-[1-9]\d{0,2}(?:-[ab])?)?|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[12359]-[1-9]\d{0,2}-[a-z]{2,32}|jacobson-[1-9]\d?-[1-9]\d?|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome(?:-[1-9]\d{0,2}(?:-[ab])?)?|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -129,12 +129,19 @@ for(const [collection,records,publishers] of [
    const epithet=latin.split(' ')[1]
    assert.equal(epithet,book.split('-')[3])
    assert.equal(printed,inscriptions.has(slug)?inscriptions.get(slug):epithet,'Check inscription for '+slug)
-   assert.equal(rights,'PD Old')
-   assert.ok(title.endsWith('.jpg')&&+width>=1500)
+   if(book.startsWith('seitz-9-')){
+    const printedNumber=/^Seitz9FaunaIndoAustralicaPlate(\d{2,3})(?: - [A-Za-z]+)?\.(?:jpg|JPG)$/.exec(title)
+    assert.ok(printedNumber&&+printedNumber[1]===+book.split('-')[2]&&+printedNumber[1]<=177)
+    assert.ok(['PD-old-70-expired','PD Old'].includes(rights))
+   }else{
+    assert.equal(rights,'PD Old')
+    assert.ok(title.endsWith('.jpg'))
+   }
+   assert.ok(+width>=1500)
   }else assert.match(printed,/^[A-Z][a-z]+ (?:[1-9]\d?)?[a-zäöü-]+(?: [a-z]+)?$/)
   assert.ok(binomial.test(latin)&&/^[A-Z][a-z]+idae$/.test(family)&&/^col-[A-Z0-9]{2,12}$/.test(key))
   assert.ok(String(+code)===code&&publishers.has(+code)&&basis==='caption')
-  if(collection!=='jacobson')assert.ok(['PD Old','PD-old-100-expired','Author died more than 70 years ago public domain images'].includes(rights))
+  if(collection==='reitter')assert.ok(['PD Old','PD-old-100-expired','Author died more than 70 years ago public domain images'].includes(rights))
   assert.ok(/\.(jpg|png)$/i.test(title))
   assert.ok([width,height,x,y,w,h].every(v=>/^(0|[1-9]\d{0,3})$/.test(v)))
   assert.ok(+width>=820&&+height>=1150&&+width<=4000&&+height<=5500&&+w>=100&&+h>=130)

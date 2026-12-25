@@ -570,9 +570,13 @@ swiftc tools/museum-labels.swift -o "$review/read-labels"
 node tools/museum-seitz-guide.mjs "$review/seitz-candidates.json" "$review" "$review/drafts"
 ```
 
+For [Indo-Australian butterflies in volume 9](https://commons.wikimedia.org/wiki/Category:The_Macrolepidoptera_of_the_World_9), `--review` can find new sheets when the plate number in the file name agrees with the printed source cited in the caption. The reader checks the volume, credit, public domain record and scan fingerprint. Confirm the sheet number on the scan before adding its Commons page ID and number to `PLATES[9]`. Only listed sheets and reviewed species can enter the published album.
+
 Use `--fetch` if the metadata is missing. The two Swift commands use macOS Vision locally and are optional. Other tools can supply a JSON array of labels beside each original in `original-<page>.jpg.labels.json`. Each label has `text` and a `box` of left, top, width and height measured in fractions of the page from the upper left. Without labels, the guide still reports figure bounds.
 
 Check each proposed crop against the name printed underneath. The [guide](../tools/museum-seitz-guide.mjs) screens out partial wings and ambiguous labels. Verify both wings, the antennae and the markings at full size on navy. Keep white spots on the insect and remove the page tint around its edges. Skip single wings, uncertain species, mixed views and clipped specimens.
+
+If the paper tint connects a wing to the edge of its crop, the guide tries a stronger ink threshold. A recovered preview records `initialError` and the settings that worked in `draft`. It must still pass the transparency checks and show at least 87% overlap between the reflected wing silhouettes. Look for lost antennae or transparent patches inside pale markings before accepting any draft.
 
 The caption sometimes uses a different spelling from the one under the wings. The [inscription table](../tools/seitz-inscriptions.tsv) records exceptions by page, volume, plate and species. Mark an independently verified spelling as `approved` to search for it on that sheet and show the original label in the credit. Use `hold` if the name could refer to another species. The reader excludes held candidates. Neither status adds an alias to species search.
 

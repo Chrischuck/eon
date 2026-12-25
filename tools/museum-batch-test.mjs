@@ -29,7 +29,7 @@ import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
+import {wingOverlap,matchWings,wingDraft} from './museum-seitz-guide.mjs'
 import {beetleBoxes,beetleRows} from './museum-beetle-guide.mjs'
 import {beetleMask,beetleSettings,beetleEnclosures,suggestWingMarks} from './museum-beetles.mjs'
 import {candidateList,compare,decodeSheet,trialPrint} from './museum-magazine-guide.mjs'
@@ -876,6 +876,43 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(matchWings(['Lycaena thetis'],[{...figure,size:[18,30]}],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis','Other thetis'],[figure],labels,100,100).length,0)
  assert.equal(matchWings(['Lycaena thetis'],[figure],[{...labels[0],text:'subthetis'}],100,100).length,0)
+}
+// Retry page tint only. A partial wing must still stop the proposal.
+{
+ const key='1-seitz-draft-0',tried=[],edge='Ink touches the edge of the crop'
+ const sample=await wingDraft(key,false,settings=>{
+  assert.equal(beetleSettings.get(key),settings)
+  tried.push([...settings])
+  if(settings[0]<31)throw Error(edge)
+  return {overlap:.94}
+ })
+ assert.deepEqual(tried,[[16,3],[22,2],[31,2]])
+ assert.deepEqual(sample.settings,[31,2])
+ assert.equal(sample.initialError,edge)
+ assert.ok(!beetleSettings.has(key))
+ let calls=0
+ await assert.rejects(wingDraft(key,true,()=>{calls++;throw Error('Incomplete wing')}),/Incomplete wing/)
+ assert.equal(calls,1)
+ await assert.rejects(wingDraft(key,false,([level])=>{
+  if(level===16)throw Error(edge)
+  return {overlap:.81}
+ }),/Recheck wings/)
+ await assert.rejects(wingDraft(key,true,()=>{throw Error(edge)}),/Ink touches/)
+ assert.ok(!beetleSettings.has(key))
+}
+// Volume 9 shares several species per sheet. A dark and a pale Delias
+// from plate 54 must keep independent crops and the right plate number.
+{
+ const a=animalPrints.get(338170),b=animalPrints.get(338178),c=animalPrints.get(2839364)
+ assert.equal(a.slug,'39583279-seitz-9-54-ennia')
+ assert.equal(b.slug,'39583279-seitz-9-54-nysa')
+ assert.equal(c.slug,'39593547-seitz-9-78-assarica')
+ assert.equal(reviewedInsect(c).printed,'assarica')
+ assert.equal(a.proof[7],b.proof[7])
+ assert.notDeepEqual(reviewedInsect(a).box,reviewedInsect(b).box)
+ assert.throws(()=>checkCommonsProof({...a,slug:b.slug}))
+ assert.throws(()=>checkCommonsProof({...a,slug:a.slug.replace('-54-', '-55-')}))
+ assert.throws(()=>checkCommonsProof({...c,proof:a.proof}))
 }
 // Both orange butterflies occur on plate 76. Never exchange their crops.
 {
