@@ -45,7 +45,7 @@ function gradient(pixels,w,h){
  }
 }
 
-function followEdges(path,radius,gradientAt){
+function followEdges(path,radius,gradientAt,inset){
  const m=2*radius+1,n=path.length,energy=new Float32Array(m*n)
  for(let i=0;i<n;i++){
   const [x,y,nx,ny]=path[i]
@@ -90,7 +90,7 @@ function followEdges(path,radius,gradientAt){
   j=parent[i*m+j]
  }
  return path.map(([x,y,nx,ny],i)=>{
-  const shift=(offsets[(i+n-1)%n]+2*offsets[i]+offsets[(i+1)%n])/4+.32
+  const shift=(offsets[(i+n-1)%n]+2*offsets[i]+offsets[(i+1)%n])/4+inset
   return [x+shift*nx,y+shift*ny]
  })
 }
@@ -123,7 +123,7 @@ function fill(path,w,h){
  return {matte,l,r,t,b:bottom}
 }
 
-export function traceSpecimen(px,w,h,guide){
+export function traceSpecimen(px,w,h,guide,tight=false){
  assert.ok(Array.isArray(guide)&&guide.length>=3&&guide.every(p=>
   p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)),'Invalid contour')
  const points=guide.map(([x,y])=>[x*w,y*h])
@@ -132,9 +132,11 @@ export function traceSpecimen(px,w,h,guide){
   return sum+x*v-y*u
  },0)
  if(winding<0)points.reverse()
- const radius=Math.max(4,Math.min(24,Math.round(w*.016)))
+ // A fine tail can be narrower than the default search window. For a
+ // tightly drawn guide, avoid snapping both sides onto the stronger edge.
+ const radius=tight?Math.max(1,Math.round(w*.0035)):Math.max(4,Math.min(24,Math.round(w*.016)))
  const gradientAt=gradient(px,w,h)
- const samples=samplePath(points),path=followEdges(samples,radius,gradientAt)
+ const samples=samplePath(points),path=followEdges(samples,radius,gradientAt,tight?.12:.32)
  // A guide from another edition must not cut a silhouette from empty
  // paper. Require sustained contrast along the selected boundary.
  let supported=0

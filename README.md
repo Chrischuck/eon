@@ -88,7 +88,7 @@ Search for **Red-footed tortoise** and move between 66 million years ago and the
   <a href="https://chrischuck.github.io/eon/?q=Zenaida%20graysoni&amp;taxon=115709"><img src="docs/images/map-socorro.png" width="30%" alt="The Socorro dove and its last known wild range"></a>
 </p>
 
-Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **19,825 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
+Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the search field or Evolution Studio. Choose a painting to follow that species. **19,839 catalog entries have their own plate.** Search by common name, scientific name or NCBI ID. Filter by group or collection to compare illustrations.
 
 - Start with the [deathstalker scorpion](https://chrischuck.github.io/eon/?view=museum&filter=6883) and compare all six named [*Leiurus* species](https://chrischuck.github.io/eon/?view=museum&filter=Leiurus) in this catalog. The gallery has [57 scorpion plates](https://chrischuck.github.io/eon/?view=museum&filter=scorpions).
 - In [true flies](https://chrischuck.github.io/eon/?view=museum&filter=flies), compare the spots near the wing tips of a male [*Drosophila suzukii*](https://chrischuck.github.io/eon/?view=museum&filter=28584) with the pale windows across the wings of [*Trypetoptera punctulata*](https://chrischuck.github.io/eon/?view=museum&filter=305554). Look for the comb-shaped antennae among the [crane flies](https://chrischuck.github.io/eon/?view=museum&filter=crane%20flies).
@@ -139,7 +139,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 <details>
 <summary><strong>Birds, mammals and amphibians</strong></summary>
 
-- Browse [14 figures from John Gould’s *The Mammals of Australia*](https://chrischuck.github.io/eon/?view=museum&filter=John%20Gould). Compare the tails of the [spotted-tailed quoll](https://chrischuck.github.io/eon/?view=museum&filter=9281) and the [northern quoll](https://chrischuck.github.io/eon/?view=museum&filter=9280). Open **Original scene** in the credits to see the animals in the full lithograph.
+- Browse [28 figures from John Gould’s *The Mammals of Australia*](https://chrischuck.github.io/eon/?view=museum&filter=John%20Gould). Compare the tails of the [spotted-tailed quoll](https://chrischuck.github.io/eon/?view=museum&filter=9281) and the [northern quoll](https://chrischuck.github.io/eon/?view=museum&filter=9280). Look for the white fur inside the curled tail of the extinct [white-footed rabbit rat](https://chrischuck.github.io/eon/?view=museum&filter=2836925). Open **Original scene** in the credits to see the animals in the full lithograph.
 - Compare the tail of the [greater bilby](https://chrischuck.github.io/eon/?view=museum&filter=92651) with that of the extinct [lesser bilby](https://chrischuck.github.io/eon/?view=museum&filter=2932461). Open [the giant bandicoot](https://chrischuck.github.io/eon/?q=Peroryctes%20broadbenti&taxon=1031279) to see four historical localities across southeastern Papua New Guinea.
 - Look for the white fringe on the [western gray squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=53278) and the orange tip on the [Junín red squirrel’s tail](https://chrischuck.github.io/eon/?view=museum&filter=1473562). Search for either animal under the name on its checklist or the one in the gallery.
 - Compare the feathered legs of the [upland moa](https://chrischuck.github.io/eon/?view=museum&filter=8813) with the bare legs of the [little bush moa](https://chrischuck.github.io/eon/?view=museum&filter=8811). Look up [*Dinornis giganteus*](https://chrischuck.github.io/eon/?view=museum&filter=147464) to see why two scientific names share a painting. The map for each name keeps its own geographic evidence.
@@ -204,7 +204,7 @@ Open [**Museum plates**](https://chrischuck.github.io/eon/?view=museum) from the
 
 </details>
 
-Every searchable record has a painted example. 1,774,290 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,493 have their own plate and 22 match a reviewed synonym. The remaining 64,268 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
+Every searchable record has a painted example. 1,774,290 have one from the same family or closer. That includes **all 77,783 vertebrates with standard two-part names** in this catalog. Of those, 13,507 have their own plate and 22 match a reviewed synonym. The remaining 64,254 show a labeled relative from the same genus or family. All six lungfishes and both coelacanths have their own plates.
 
 The card tells you which animal, plant, fungus or microbe is shown. Most images are AI illustrations. Open the card for the scientific name, relationship and available references. [Illustration credits](docs/sources.md#museum-illustration-credits) include the source and rights for each collection. Historical plates show the specimen against the same dark background as the other artwork. The credits link to the original pages.
 

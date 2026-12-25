@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import re
 import runpy
+import subprocess
+import time
 from zipfile import ZipFile
 
 import journey_catalog as c
@@ -18,6 +20,16 @@ MDD = '9ec55472ffd7237131b1bda1284bc4d8ba6ad22ad6e83104d23c193cc7008399'
 GOULD = 'The Mammals of Australia (John Gould)'
 LEDGER = HERE / 'mammals-reviewed.tsv'
 RIGHTS = ('PD-old-100-expired', 'Author died more than 100 years ago public domain images')
+# The archive occasionally repeats a neighbouring plate's number. Only
+# correct known records where the caption, volume and scan all agree.
+# https://www.biodiversitylibrary.org/itemdetails/197159
+# https://www.biodiversitylibrary.org/part/312823 (detail first, then full figure)
+LOCATORS = {
+    3067700: ('Dasyurus geoffroii', 'I', '52', '51'),
+    3080609: ('Antechinus flavipes', 'I', '34', '40'),
+    3293438: ('Onychogalea unguifera', 'II', '55', '52'),
+    3293445: ('Onychogalea unguifera', 'II', '55', '53'),
+}
 
 
 def checklist(archive):
@@ -63,14 +75,14 @@ def source(page, names):
     if len(refs) != 1:
         return
     (roman, number), = refs
-    if page['pageid'] == 3067700:
-        # The archive repeats the northern quoll's locator. See the original
-        # volume index https://www.biodiversitylibrary.org/page/49738151
-        if name != 'Dasyurus geoffroii' or roman != 'I' or number not in ('51', '52'):
+    if page['pageid'] in LOCATORS:
+        subject, volume, repeated, verified = LOCATORS[page['pageid']]
+        if name != subject or roman != volume or number not in (repeated, verified):
             return
-        number = '51'
+        number = verified
     return dict(page=page['pageid'], book=f'gould-{len(roman)}-{number}', latin=name,
-                basis='both' if name in title else 'caption', title=title, url=url, kind='jpg',
+                basis='both' if re.search(r'(?<![a-z-])' + re.escape(name) + r'(?![a-z-])', title, re.I)
+                else 'caption', title=title, url=url, kind='jpg',
                 rights=rights, family=animal['family'], key='mdd-' + animal['id'], code='-',
                 common=animal['mainCommonName'], original=image['sha1'], width=image['width'],
                 height=image['height'], extinct=animal['extinct'] == '1')
@@ -103,7 +115,28 @@ def line(item):
         item['basis'], item['rights'], item['original'], item['width'], item['height'], item['title']))
 
 
-def prepare(cache, output, archive, fetch, review):
+def cache_scans(rows, output):
+    """Cache only the original public-domain JPEGs selected for this review."""
+    for row in rows:
+        file = output / f"original-{row['page']}.jpg"
+        if file.is_file():
+            if file.stat().st_size > 1_000_000 or hashlib.sha1(file.read_bytes()).hexdigest() != row['original']:
+                raise ValueError(f'Changed cached scan {file}')
+            continue
+        time.sleep(2.3)
+        image = subprocess.check_output([
+            'curl', '--fail', '--show-error', '--silent', '--max-filesize', '1000000',
+            '--max-time', '75', '--user-agent', LIBRARY['dutch']['AGENT'], row['url']
+        ])
+        if (len(image) > 1_000_000 or not image.startswith(b'\xff\xd8') or not image.endswith(b'\xff\xd9')
+                or hashlib.sha1(image).hexdigest() != row['original']):
+            raise ValueError(f"Check original scan {row['page']}")
+        stage = file.with_suffix('.jpg.tmp')
+        stage.write_bytes(image)
+        stage.replace(file)
+
+
+def prepare(cache, output, archive, fetch, review, scans=False):
     rows = list(candidates(cache, archive, fetch))
     if review:
         published = {int(s.split('\t')[0]) for file in [
@@ -122,6 +155,8 @@ def prepare(cache, output, archive, fetch, review):
             raise ValueError('Review missing, changed or duplicate mammal print')
         target = 'mammals.json'
     output.mkdir(parents=True, exist_ok=True)
+    if scans:
+        cache_scans(results, output)
     stage = output / (target + '.tmp')
     stage.write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
     stage.replace(output / target)
@@ -135,5 +170,6 @@ if __name__ == '__main__':
     cli.add_argument('--mdd', type=Path, required=True)
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Commons metadata')
     cli.add_argument('--review', action='store_true', help='Prepare review candidates only')
+    cli.add_argument('--cache-scans', action='store_true', help='Download missing original JPEGs and verify checksums')
     args = cli.parse_args()
-    prepare(args.cache, args.output, args.mdd, args.fetch, args.review)
+    prepare(args.cache, args.output, args.mdd, args.fetch, args.review, args.cache_scans)

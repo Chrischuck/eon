@@ -334,7 +334,7 @@ node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
 
-The [mammal reader](../tools/museum-mammals.py) looks for individual animals in [John Gould’s *The Mammals of Australia*](https://doi.org/10.5962/bhl.title.112962). Add `--review` to the mammal command to get `mammal-candidates.json`. A candidate needs an unambiguous subject category, the same name in the caption, an Australian distribution in the [Mammal Diversity Database](https://doi.org/10.5281/zenodo.21654811), a matching genus and family in Eon, a public-domain scan and a volume and plate number. The [original index](https://www.biodiversitylibrary.org/page/49738151) identifies the western quoll as plate 51. Its Commons record repeats plate 52 from the northern quoll.
+The [mammal reader](../tools/museum-mammals.py) looks for individual animals in [John Gould’s *The Mammals of Australia*](https://doi.org/10.5962/bhl.title.112962). Add `--review` to the mammal command to get `mammal-candidates.json`. A candidate needs an unambiguous subject category, the same name in the caption, an Australian distribution in the [Mammal Diversity Database](https://doi.org/10.5281/zenodo.21654811), a matching genus and family in Eon, a public-domain scan and a volume and plate number. The [original index](https://www.biodiversitylibrary.org/page/49738151) identifies the western quoll as plate 51. Its Commons record repeats plate 52 from the northern quoll. The same index puts the yellow-footed antechinus on plate 40. The [northern nail-tailed wallaby](https://www.biodiversitylibrary.org/part/312823) occupies plates 52 and 53 in volume II, with the complete animals on 53. Reserve plate 55 for the crescent nail-tailed wallaby.
 
 Review the original scene at full resolution before adding its `review` line to [mammals-reviewed.tsv](../tools/mammals-reviewed.tsv). Keep one complete figure. Trace a closed path of normalized coordinates under its scan identifier in [museum-outlines.mjs](../tools/museum-outlines.mjs). The importer follows the painted edge and tests the result on a dark background. Check for foliage, other animals, paws joined to ground shadows and missing tail tips. For example, the [black-footed tree rat](https://nt.gov.au/environment/animals/caring-for-wildlife/caring-for-tree-rats) has a white brush at the end of its tail. Keep that white fur when removing the paper. Extinct animals retain their historical map status and can only appear for their own entries.
 
@@ -397,6 +397,36 @@ The `--curtis` argument specifies the final volume of *Curtis’s Botanical Maga
 Omit `--fetch` once the public catalog files are cached. Review the images before extending the [manifest](../assets/museum/albums/commons/manifest.tsv). Check the depiction, captions, artist and source, including changes in how a scientific name has been applied. For example, these [two bass species](https://myfwc.com/news/all-news/florida-bass-224/) require more information than the older binomial supplies. The [matcher](../tools/museum-commons.mjs) holds these files for review. The importer accepts only the corresponding Commons file or its 500-pixel preview, verifies unscaled originals against the recorded fingerprint and isolates the main specimen.
 
 After review, use `node tools/museum-import.mjs commons "$dir" --extend`, repeat the check, and rebuild the atlas. A reviewed plate retains priority when another collection depicts the same species. For a deliberate replacement, document the old and new subjects and regenerate both collections together. For example, the Lindman plates show the giant bellflower in bloom and the full fairy slipper orchid. The importer skips the former Flora Danica sheets for these two names on fresh builds.
+
+### Draft a foreground outline locally
+
+Gould’s scenes often put several animals on one branch. To try several outlines per scene, run the optional [outline helper](../tools/museum-guide.mjs) with a local copy of [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform). Its WASM inference runs during preparation. Neither the models nor the source scans go into Eon’s download.
+
+```sh
+dir=sources/studio/gould-review
+models=sources/studio/slimsam
+mkdir -p "$dir" "$models"
+python3 tools/museum-mammals.py sources/studio/commons-meta "$dir" \
+  --mdd sources/MDD.zip --review --fetch --cache-scans
+npm install --prefix tools --ignore-scripts --no-audit --no-fund --no-save --no-package-lock \
+  sharp@0.35.6 onnxruntime-web@1.23.2
+base=https://huggingface.co/Xenova/slimsam-77-uniform/resolve/5850ab45f587c112167512ffef949107115e26a0/onnx
+for name in vision_encoder prompt_encoder_mask_decoder; do
+  curl -fsSL "$base/$name.onnx" -o "$models/$name.onnx"
+done
+node tools/museum-guide.mjs "$dir/mammal-candidates.json" "$dir" "$dir/drafts" \
+  --models="$models" --limit=4
+```
+
+The mammal command checks the checksum of each original JPEG. The helper checks both model files and saves up to three transparent previews and a JSON record per scan. Repeat the last command to process four more scans. Omit `--limit` to finish the queue. A changed scan, changed marks or missing preview stops the run so you can inspect it. Keep the drafts outside the published folders.
+
+The default point is halfway across and down the **entire original sheet**. For an off-center animal, pass `--marks="$dir/marks.json"` and use a fresh output directory. Keys in this file are Commons page IDs from the candidate list. Each pair gives horizontal and vertical fractions from the top left. A third value of zero marks a spot to exclude.
+
+```json
+{"1356174": [[0.46, 0.22], [0.2, 0.41], [0.6, 0.52, 0]]}
+```
+
+Inspect each draft on the gallery’s dark background. A high score can still include the perch, clip a foot or select the wrong animal. For an accepted figure, copy its `points` into the outline table and adjust individual coordinates against the full image. Add the scan key to `tightContours` only when a fine tail or similar feature needs a narrower search for the edge. Check the final packed plate again. Only the approved coordinates and matching review line enter the normal import.
 
 ## Check older bird names
 

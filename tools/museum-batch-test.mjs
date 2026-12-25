@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {plan,jobFolders,survey} from './museum-plan.mjs'
 import {priorities,priorityRows,priorityGroup} from './museum-priorities.mjs'
@@ -18,6 +19,8 @@ import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
 import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
+import {checkDraft,guideFromMask,markSet,originalFile} from './museum-guide.mjs'
+import {outlines,tightContours} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {magazinePrint,reviewedMammal,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
@@ -317,6 +320,29 @@ async function exerciseReview(file){
  assert.equal(data.readUInt32BE((y+27)*4),0xffffffff)
  assert.equal(data.readUInt32BE((y+11)*4),0x325741ff)
 }
+
+// The optional review tool stays offline in tests. A single circle has an
+// internal hole and unrelated ink in the corner. Only its outer edge counts.
+{
+ const w=180,h=144,mask=new Uint8Array(w*h)
+ for(let i=0;i<w*h;i++){
+  const d=Math.hypot(i%w-90,Math.floor(i/w)-72)
+  mask[i]=+(d<51&&d>9||i%w<12&&i/w<12)
+ }
+ const points=guideFromMask(mask,w,h)
+ assert.ok(points.length>=12&&points.length<60)
+ for(const [x,y] of points)assert.ok(Math.abs(Math.hypot(x*w-90,y*h-72)-51)<2)
+ assert.throws(()=>guideFromMask(mask,w,h+1))
+ assert.throws(()=>guideFromMask(new Uint8Array(w*h),w,h),/too small/)
+ const noisy=Uint8Array.from({length:400**2},(_,i)=>(Math.floor(i/400)+i)%2)
+ assert.throws(()=>guideFromMask(noisy,400,400),/noisy/)
+ const marks=[[.4,.5],[.6,.7,0]]
+ assert.deepEqual(markSet(marks),marks)
+ for(const bad of [[],[[.5,.5,0]],[[1.01,.5]],[[.5,.5,2]],[[NaN,.2]]])
+  assert.throws(()=>markSet(bad))
+}
+
+for(const key of tightContours)assert.ok(outlines.has(key),'Missing tight contour '+key)
 
 // The outline guide follows a printed edge on grey paper, preserving
 // white highlights and dark markings inside the same solid object.
@@ -858,6 +884,30 @@ assert.ok(candidates.every((row,i)=>row.rank==='family'&&row.records>0&&
 const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eon-studio-'))
 try{
  process.chdir(tmp)
+ {
+  const bytes=Buffer.from('cached scan fixture')
+  const subject={page:1234,kind:'jpg',width:400,height:560,book:'test',latin:'Example',
+   original:createHash('sha1').update(bytes).digest('hex')}
+  fs.writeFileSync('original-1234.jpg',bytes)
+  assert.deepEqual(originalFile(subject,tmp),bytes)
+  assert.throws(()=>originalFile({...subject,page:'../outside'},tmp))
+  assert.throws(()=>originalFile({...subject,original:'wrong'},tmp),/Changed source scan/)
+  const marks=[[.3,.4]]
+  assert.equal(checkDraft(subject,marks,tmp),false)
+  const picture='1234-1.png'
+  const png=await sharp({create:{width:8,height:8,channels:4,background:'#00112200'}}).png().toBuffer()
+  const proposals=[{i:0,rejected:'Too small'},
+   {i:1,picture,points:Array(10).fill([.25,.5]),sha256:createHash('sha256').update(png).digest('hex')},
+   {i:2,rejected:'Too small'}]
+  fs.writeFileSync('1234.json',JSON.stringify({...subject,marks,proposals}))
+  assert.throws(()=>checkDraft(subject,marks,tmp),/Missing draft image/)
+  fs.writeFileSync(picture,png)
+  assert.ok(checkDraft(subject,marks,tmp))
+  assert.throws(()=>checkDraft(subject,[[.5,.5]],tmp),/changed marks/)
+  assert.throws(()=>checkDraft({...subject,book:'changed'},marks,tmp),/Changed book/)
+  fs.appendFileSync(picture,'x')
+  assert.throws(()=>checkDraft(subject,marks,tmp),/Changed draft image/)
+ }
  for(const name of ['catalog.js','catalog-names-0.js','catalog-names-1.js','museum-index.js']){
   fs.symlinkSync(path.join(root,name),name)
  }
