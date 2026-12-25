@@ -39,7 +39,8 @@ export function candidateList(dir){
   const row=magazineCandidate(item)
   assert.ok(!files.has(row.file),'Repeated source scan '+row.file)
   files.add(row.file)
-  rows.push({...row,item})
+  const pendingCaption=item.book.startsWith('orchidalbum-')&&item.pendingCaption!==false
+  rows.push({...row,item,pendingCaption})
  }
  return rows
 }
@@ -110,7 +111,7 @@ async function evaluate(row,source,folder){
    key+(key==='faintLines'?".add('"+row.slug+"')":".set('"+row.slug+"',"+JSON.stringify(value)+")"))
   trials.push({name,file,hash,flags,edits})
  }
- const proposal=seen.size?draftLine(row,digest):null
+ const proposal=seen.size&&!row.pendingCaption?draftLine(row,digest):null
  return {scan,digest,width,height,folds,trials,proposal}
 }
 
@@ -122,7 +123,8 @@ function page(reports){
   const trials=r.trials.map(t=>'<figure>'+(t.file?artwork(t.file,t.name):'')+'<figcaption>'+t.name+
    (t.error?'<p class="flag">'+esc(t.error)+'</p>':t.flags.map(f=>'<p class="flag">'+esc(f)+'</p>').join('')+
     (t.edits.length?'<details><summary>Settings</summary><pre>'+esc(t.edits.join('\n'))+'</pre></details>':''))+'</figcaption></figure>')
-  const notes=(r.earlier==='-'?'':'Earlier name '+esc(r.earlier)+' · ')+
+  const notes=(r.pendingCaption?'<span class="flag">Check the printed name using --captions to prepare a draft.</span> · ':'')+
+   (r.earlier==='-'?'':'Earlier name '+esc(r.earlier)+' · ')+
    '<a href="https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'+r.key+'">Kew '+r.key+'</a>'+
    (r.folds.length?' · <span class="flag">Check possible crease</span>':'')
   const draft=r.proposal?'<details><summary>Draft row for review</summary><pre>'+esc(r.proposal)+'</pre></details>':''
@@ -147,7 +149,7 @@ export async function compare(dir,output,ids=[]){
  const reports=[]
  for(const row of selected){
   const {id,latin,page,title,rights,earlier,key,family}=row.item
-  const report={id,latin,page,title,rights,earlier,key,family}
+  const report={id,latin,page,title,rights,earlier,key,family,pendingCaption:row.pendingCaption}
   const source=path.join(dir,row.file)
   if(!fs.existsSync(source))report.error='Missing '+row.file
   else{

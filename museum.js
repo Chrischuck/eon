@@ -66,7 +66,7 @@ function museumURL(tile){
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott',lilies:'Les Liliacées'}
 const printSources={
  seitz:'The Macrolepidoptera of the World',reitter:'Fauna Germanica',bresadola:'Giacomo Bresadola',gould:'John Gould',porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',godeffroy:'Fische der Südsee',
- bateman:'James Bateman',wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
+ orchidalbum:'The Orchid Album',bateman:'James Bateman',wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
@@ -159,6 +159,7 @@ function engravingInfo(credit){
   const name=key==='gould'?printSources.gould+' · Vol. '+v+', plate '+figure:
    ['porto','hawaii','samoa'].includes(key)?printSources[key]+' · FMIB '+v:
    key==='godeffroy'?printSources[key]+(/^\d/.test(v)?' · Plate '+v.replace(/([a-d])$/,s=>', fig. '+s.toUpperCase()):''):
+   key==='orchidalbum'?printSources[key]+' · Vol. '+v+', plate '+figure:
    key==='bateman'?printSources.bateman+' · Plate '+v:
    key==='insects'?'John Curtis · Vol. '+v+', plate '+folio:
    key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
@@ -254,7 +255,7 @@ function museumCredit(credit,summary=false){
   else{
    const kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
    sources.push(link(kew+record,'Kew'))
-   if((collection==='curtis'||collection==='bateman')&&credit[5])sources.push(link(kew+credit[5],'Earlier name'))
+   if(['curtis','bateman','orchidalbum'].includes(collection)&&credit[5])sources.push(link(kew+credit[5],'Earlier name'))
    if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
   }
   return '<small class="plateCredit">'+also+esc(print.name)+' · Public domain<br>'+sources.join(' · ')+'</small>'

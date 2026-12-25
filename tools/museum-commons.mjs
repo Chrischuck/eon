@@ -78,7 +78,7 @@ export function commonsFigureKey(slug){
  return /-(shells|reitter|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -267,7 +267,7 @@ export function reviewedFish(row){
  return {printed,old,width,height,box:{...box}}
 }
 
-// Only reviewed botanical sheets may use the two historical PD-Art tags.
+// Reviewed botanical sheets bind their source, rights, names and exact scan.
 // Keep both Kew identifiers together with the approved reproduction.
 const magazineRights=['PD-Art (PD-old-70)','PD-Art (PD-old-100)']
 const magazineScans=new Map(),magazineIDs=new Set()
@@ -275,7 +275,17 @@ function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,ori
  assert.ok([latin,family,key,earlier,old,basis,rights,original,title].every(v=>typeof v==='string'&&!/[\t\r\n]/.test(v)))
  const book=commonsSlug(slug)
  assert.ok(title)
- if(book.startsWith('bateman-')){
+ const orchid=book.startsWith('orchidalbum-')
+ if(orchid){
+  const [,v,n]=book.split('-')
+  const year=[1882,1883,1884,1885,1886,1887,1888,1889,1891,1893,1897][+v-1]
+  assert.ok(+n>48*(+v-1)&&+n<=48*v)
+  assert.equal(title,'R. Warner & B.S. Williams - The Orchid Album - volume '+v.padStart(2,'0')+' - plate '+n.padStart(3,'0')+' ('+year+').jpg')
+  assert.equal(family,'Orchidaceae')
+  assert.equal(rights,'PD-scan (PD-old-70-expired)')
+  assert.equal(basis,'caption')
+  assert.ok(+width===1280||+width===500)
+ }else if(book.startsWith('bateman-')){
   assert.equal(family,'Orchidaceae')
   assert.equal(rights,'PD-Art (PD-old-70)')
   assert.ok(basis==='both'&&title.startsWith(latin)&&/\.jpg$/i.test(title))
@@ -286,7 +296,7 @@ function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,ori
  assert.match(key,/^\d+-\d+$/)
  if(earlier==='-')assert.equal(old,'-')
  else assert.ok(binomial.test(earlier)&&earlier!==latin&&/^\d+-\d+$/.test(old)&&old!==key)
- assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
+ if(!orchid)assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
  assert.match(original,/^[a-f0-9]{40}$/)
  assert.ok(/^\d{3,4}$/.test(width)&&(+width===1280||+width>=270&&+width<=500))
  return [latin,title,family,basis,key,'-',rights,original]
@@ -301,7 +311,7 @@ for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.
 }
 export function magazinePrint(row){
  const scan=magazineScans.get(row.slug)
- if(!scan&&!row.slug.includes('-bateman-')&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
+ if(!scan&&!/-(bateman|orchidalbum)-/.test(row.slug)&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
  assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified botanical print '+row.slug)
  assert.deepEqual(row.proof,scan.proof,'Changed botanical print '+row.slug)
  const {earlier,old,width,digest}=scan

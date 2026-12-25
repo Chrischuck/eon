@@ -384,9 +384,9 @@ Omit `--fetch` for cached metadata. Read the original captions and compare the c
 node --input-type=module -e "import {lilyCredits} from './tools/museum-lilies.mjs';process.stdout.write(lilyCredits())" > docs/redoute-credits.md
 ```
 
-## Review botanical plates from Curtis and Bateman
+## Review botanical plates from Curtis, Bateman and The Orchid Album
 
-Use the [botanical review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)` or `PD-Art (PD-old-100)` on Wikimedia Commons. The importer verifies the volume or plate number, public-domain status, artist and credit fields. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
+Use the [botanical review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)`, `PD-Art (PD-old-100)` or, for *The Orchid Album*, `PD-scan (PD-old-70-expired)` on Wikimedia Commons. The importer checks publication details, public-domain status and collection credits. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
 
 After preparing the Commons metadata and Kew archive described below, use a separate folder for discovery.
 
@@ -394,9 +394,19 @@ After preparing the Commons metadata and Kew archive described below, use a sepa
 python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --fetch --review
 ```
 
-This writes `magazine-candidates.json` without changing published records. Add `--collection curtis` or `--collection bateman` to focus the review on a single publication. The default checks both.
+This writes `magazine-candidates.json` without changing published records. Add `--collection curtis`, `--collection bateman` or `--collection orchidalbum` to focus the review on a single publication. The default checks all three.
 
 For [James Bateman’s orchid plates](https://commons.wikimedia.org/wiki/Category:James_Bateman_-_The_Orchidaceae_of_Mexico_and_Guatemala), the importer checks for an original numbered plate from 1837–1843. Its file title, caption and taxon category must agree. It also checks the illustrator or lithographer credit, the Botanicus page reference and the `PD-Art (PD-old-70)` tag. Inspect the label on the scan before accepting a plate. Pay particular attention to names that have since moved to a different genus.
+
+For [*The Orchid Album*](https://commons.wikimedia.org/wiki/Category:The_Orchid_Album_(1882)), match the year, volume, plate number and Biodiversity Heritage Library credit. Scanned captions may be missing or garbled. The initial review lets you compare the scans and test cutouts. The guide withholds the draft row until you verify the caption.
+
+Read the binomial at the foot of the page. Save one plate number and one printed binomial per line in a tab-separated file without a header. Expand ligatures and lowercase the species epithet. Hold hybrids and uncertain identifications. As an example, [plate 1](https://commons.wikimedia.org/?curid=44094032) reads *Oncidium concolor*, now *Gomesa concolor*.
+
+```sh
+python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --review --collection orchidalbum --captions sources/studio/captions.tsv
+```
+
+The second review keeps only the transcribed entries that resolve to the same accepted species in Kew and the local catalog. Skip any variety that cannot be confidently assigned to the species. When a sheet carries a study in gray ink, check that it has been removed without losing any pale petals. The ledger stores both names and Kew keys when they differ, and the importer repeats the check offline.
 
 To cache candidate images and make a local comparison, run
 

@@ -770,6 +770,14 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
 // accepted species. A change to the license, key or source fails closed.
 const norfolk=albumIndex('commons').get(183274)
 checkCommonsProof(norfolk)
+const orchidOne=albumIndex('commons').get(585882)
+checkCommonsProof(orchidOne)
+assert.equal(magazinePrint(orchidOne).earlier,'Oncidium concolor')
+assert.equal(magazinePrint(orchidOne).old,'646981-1')
+assert.equal(orchidOne.slug,'44094032-orchidalbum-1-1')
+assert.throws(()=>checkCommonsProof({...orchidOne,slug:'44094032-orchidalbum-2-1'}))
+assert.throws(()=>checkCommonsProof({...orchidOne,slug:'44094032-orchidalbum-1-2'}))
+assert.throws(()=>checkCommonsProof({...orchidOne,proof:orchidOne.proof.map((v,i)=>i===6?'PD Old':v)}))
 const orchid32=albumIndex('commons').get(123106)
 assert.equal(magazinePrint(orchid32).earlier,'Epidendrum erubescens')
 assert.equal(engravingSource('commons',orchid32).file,'magazine-3527659.jpg')
@@ -1538,6 +1546,19 @@ try{
   assert.doesNotMatch(html,/<stem>/)
   assert.match(html,/Missing magazine-/)
   assert.ok(!html.includes(tmp))
+  const albumTitle='R. Warner & B.S. Williams - The Orchid Album - volume 02 - plate 069 (1883).jpg'
+  const sheet={...item,book:'orchidalbum-2-69',family:'Orchidaceae',title:albumTitle,
+   url:url.replaceAll('Example_%3Cstem%3E.jpg',encodeURIComponent(albumTitle.replaceAll(' ','_'))),
+   rights:'PD-scan (PD-old-70-expired)'}
+  for(const changes of [{book:'orchidalbum-1-69'},{book:'orchidalbum-2-70'},{title:albumTitle.replace('1883','1882')},
+   {family:'Rosaceae'},{rights:'PD Old'},{basis:'both'}])assert.throws(()=>magazineCandidate({...sheet,...changes}))
+  // A new sheet or a cached discovery file cannot issue an untranscribed draft.
+  save([sheet])
+  const pending=await compare('.','drafts')
+  assert.equal(pending.proposals,0)
+  assert.match(fs.readFileSync(path.join(pending.folder,'index.html'),'utf8'),/--captions/)
+  save([{...sheet,pendingCaption:false}])
+  assert.equal((await compare('.','drafts')).proposals,1)
   for(const table of [studyProfiles,pale,faintLines])assert.ok(!table.has(row.slug))
   assert.throws(()=>magazinePrint(row),/Unverified/)
  }

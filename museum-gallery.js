@@ -21,6 +21,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  florabatava:'batava',floradanica:'flora',duaneraver:'raver',raver:'raver',
  florajaponica:'japonica',sieboldandzuccarini:'japonica',masclef:'masclef',amedeemasclef:'masclef',atlasdesplantesdefrance:'masclef',wallich:'wallich',plantaeasiaticaerariores:'wallich',
  atlasderalpenflora:'hartinger',hartinger:'hartinger',antonhartinger:'hartinger',floradefilipinas:'blanco',blanco:'blanco',franciscomanuelblanco:'blanco',
+ theorchidalbum:'orchidalbum',orchidalbum:'orchidalbum',warnerandwilliams:'orchidalbum',
  bateman:'bateman',jamesbateman:'bateman',theorchidaceaeofmexicoandguatemala:'bateman',orchidaceaeofmexicoandguatemala:'bateman',
  lindenia:'lindenia',lindeniaiconographiedesorchidees:'lindenia',iconographiedesorchidees:'lindenia',
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',

@@ -18,6 +18,83 @@ IPNI = re.compile(r'\d+-\d+')
 BATEMAN = 'James Bateman - The Orchidaceae of Mexico and Guatemala'
 
 
+ORCHID_YEARS = (1882, 1883, 1884, 1885, 1886, 1887, 1888, 1889, 1891, 1893, 1897)
+ORCHID_RIGHTS = 'PD-scan (PD-old-70-expired)'
+
+
+def read_captions(path):
+    labels = {}
+    for i, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        number, _, name = line.partition('\t')
+        if (not re.fullmatch(r'[1-9]\d{0,2}', number) or int(number) > 528
+                or int(number) in labels or not re.fullmatch(LIBRARY['BINOMIAL'], name)):
+            raise ValueError(f'Check the plate number and printed name on line {i} of {path}')
+        labels[int(number)] = name
+    if not labels:
+        raise ValueError('Empty orchid caption list')
+    return labels
+
+
+def orchid_records(cache, fetch, approved, review, labels):
+    """The scans are numbered. Read the printed names from each reviewed sheet."""
+    for volume, year in enumerate(ORCHID_YEARS, 1):
+        category = f'The Orchid Album ({year})'
+        for page in LIBRARY['pages'](cache, category, fetch):
+            if 'imageinfo' not in page:
+                continue
+            image, = page['imageinfo']
+
+            def field(name):
+                return LIBRARY['label'](image['extmetadata'].get(name, {}).get('value', ''))
+
+            title = page['title'].removeprefix('File:')
+            prefix = f'R. Warner & B.S. Williams - The Orchid Album - volume {volume:02d} - plate '
+            number = re.fullmatch(re.escape(prefix) + r'(\d{3}) \(' + str(year) + r'\)\.jpg', title)
+            if not number or not 48 * (volume - 1) < int(number[1]) <= 48 * volume:
+                continue
+            groups = set(field('Categories').split('|'))
+            if ({category, 'CC-PD-Mark', ORCHID_RIGHTS, 'PD-old-70-expired',
+                 'Files from the Biodiversity Heritage Library'} - groups
+                    or field('License') != 'pd' or field('LicenseShortName') != 'Public domain'
+                    or field('Copyrighted') != 'False' or field('Restrictions')
+                    or image['mime'] != 'image/jpeg' or field('DateTimeOriginal') != str(year)):
+                continue
+            if volume <= 2:
+                if (not re.fullmatch(r'www\.biodiversitylibrary\.org/pageimage/\d+', field('Credit'))
+                        or 'John Nugent Fitch' not in field('ImageDescription')):
+                    continue
+            elif (not re.fullmatch(r'https://www\.flickr\.com/photos/biodivlibrary/\d+', field('Credit'))
+                  or 'Flickr images reviewed by FlickreviewR' not in groups):
+                continue
+            names = [m[1] for g in groups if (m := LIBRARY['SPECIES'].fullmatch(g))]
+            if len(names) != 1:
+                continue
+            latin, = names
+            book = f'orchidalbum-{volume}-{int(number[1])}'
+            saved = approved.get(f'{page["pageid"]}-{book}')
+            if not review and not saved:
+                continue
+            # The machine-readable description can be a whole book title or
+            # faulty OCR. The review ledger records the transcribed binomial
+            # (a dash when identical). Repeat the Kew join on every rebuild.
+            earlier = saved.split('\t')[5] if saved else '-'
+            caption = latin if earlier == '-' else earlier
+            if labels:
+                if int(number[1]) not in labels:
+                    continue
+                caption = labels[int(number[1])]
+            width = 1280 if image['width'] >= 1280 else 500
+            url = image.get('thumburl', '').split('?')[0]
+            if (not url.startswith('https://thumb.wikimedia.org/wikipedia/commons/thumb/')
+                    or image.get('thumbwidth') != 500 or '/500px-' not in url
+                    or not 300 <= image['height'] * width / image['width'] <= 3482):
+                continue
+            yield dict(book=book, title=title, page=page['pageid'], kind='jpg',
+                       latin=latin, basis='caption', width=width, url=url.replace('/500px-', f'/{width}px-'),
+                       rights=ORCHID_RIGHTS, original=image['sha1'], caption=caption,
+                       pendingCaption=not (saved or labels))
+
+
 def bateman_records(cache, fetch):
     """Require the printed plate number, illustrator, subject and institution credit."""
     for page in LIBRARY['pages'](cache, BATEMAN, fetch):
@@ -98,6 +175,8 @@ def records(cache, fetch, volumes):
 
 
 def additional_names(row):
+    if row['book'].startswith('orchidalbum-'):
+        return {row['caption']} - {row['latin']}
     words = row['title'].replace('-Curtis', ' Curtis').replace('_', ' ') + ' ' + row['caption']
     result = set()
     for text in re.findall(r'(?<![a-zA-Z])([A-Z][a-z]{2,20} [a-z][a-z-]{2,25})\b', words):
@@ -150,6 +229,8 @@ def candidates(rows, archive):
         if not result:
             continue
         family, key, earlier, old = result
+        if row['book'].startswith('orchidalbum-') and family != 'Orchidaceae':
+            continue
         lineage = c.ancestors(tid)
         if ([c.name(v) for v in lineage if c.ranks[v] == 3] != [family] or
                 [c.name(v) for v in lineage if c.ranks[v] == 2] != [row['latin'].split()[0]]):
@@ -166,16 +247,21 @@ def line(r, digest):
                       r['basis'], r['rights'], r['original'], str(r['width']), digest, r['title']])
 
 
-def prepare(cache, output, kew, fetch=False, review=False, collection=None):
+def prepare(cache, output, kew, fetch=False, review=False, collection=None, captions=None):
+    if captions and (not review or collection != 'orchidalbum'):
+        raise ValueError('Use --captions with --review --collection orchidalbum')
     if collection and not review:
         raise ValueError('Select a collection only in review mode')
     approved = {s.split('\t')[1]: s for s in LEDGER.read_text(encoding='utf-8').splitlines()} if LEDGER.exists() else {}
     books = {s.partition('-')[2] for s in approved}
     if review:
-        books = set() if collection == 'bateman' else {f'curtis-{v}' for v in range(1, 147)}
+        books = {f'curtis-{v}' for v in range(1, 147)} if collection in (None, 'curtis') else set()
     pages = [p for p in records(cache, fetch, books) if review or slug(p) in approved]
-    if (review and collection != 'curtis') or any(b.startswith('bateman-') for b in books):
+    if (review and collection in (None, 'bateman')) or any(b.startswith('bateman-') for b in books):
         pages.extend(p for p in bateman_records(cache, fetch) if review or slug(p) in approved)
+    if (review and collection in (None, 'orchidalbum')) or any(b.startswith('orchidalbum-') for b in books):
+        labels = read_captions(captions) if captions else {}
+        pages.extend(orchid_records(cache, fetch, approved, review, labels))
     results = list(candidates(pages, kew))
     if review:
         published = {int(s.split('\t')[0]) for f in [
@@ -205,6 +291,7 @@ if __name__ == '__main__':
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Commons metadata')
     cli.add_argument('--review', action='store_true', help='Prepare candidates without changing published metadata')
-    cli.add_argument('--collection', choices=['curtis', 'bateman'], help='Limit the review to one source')
+    cli.add_argument('--collection', choices=['curtis', 'bateman', 'orchidalbum'], help='Limit the review to one source')
+    cli.add_argument('--captions', type=Path, help='Tab-separated plate numbers and printed binomials for The Orchid Album')
     args = cli.parse_args()
-    prepare(args.cache, args.output, args.kew, args.fetch, args.review, args.collection)
+    prepare(args.cache, args.output, args.kew, args.fetch, args.review, args.collection, args.captions)
