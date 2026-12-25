@@ -327,10 +327,15 @@ python3 tools/museum-wings.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-fishes.py sources/studio/commons-meta "$dir" --fetch --fish sources/studio/fish
 node tools/museum-import.mjs commons "$dir" --preview
 node tools/museum-fetch.mjs commons "$dir"
 node tools/museum-import.mjs commons "$dir" --check
 ```
+
+The [fish reader](../tools/museum-fishes.py) checks [*The Fishes of Porto Rico*](https://commons.wikimedia.org/wiki/Category:The_Fishes_of_Porto_Rico) against the University of Washington’s Freshwater and Marine Image Bank accession, artist record, title, caption and public-domain tag. It checks the subject category against FishBase and the genus and family in Eon. For a historical combination, the [FishBase synonym table](https://data.source.coop/cboettig/fishbase/fb/v26.06/parquet/synonyms.parquet) must point uniquely to the same accepted species. The printed spelling stays in the credit. Misapplied and conflicting names require separate review.
+
+Add `--review` to the fish command to write `fish-candidates.json` without changing the published selection. Review the illustration and its locality by hand. Skip monochrome drawings and uncertain identifications. The `review` field gives the suggested row for [fishes-reviewed.tsv](../tools/fishes-reviewed.tsv), including the original pixel bounds and file fingerprint. Inspect the transparent export on dark navy at thumbnail size and enlarged. In particular, check for book shadows along the top edge, missing fin rays, clipped barbels and specks around the tail. The three gutter corrections use the blank margin to estimate the shadow for the mask only. Run the command without `--review` to reproduce `fishes.json`.
 
 For [*Illustrated Index of British Shells*](https://archive.org/details/illustratedindex00sowe) (1859), one sheet can contain dozens of different species. [The shell reader](../tools/museum-shells.py) checks G. B. Sowerby II’s authorship, the file, the numbered caption and the corresponding species category. Each name must resolve to a single animal in [MolluscaBase](https://doi.org/10.48580/d3cz.v94) (CC BY) and match the genus and family in Eon. The original index and sheet resolve two transcription errors in the online key, the heading of plate XIX and the number of *Otina* on XVI.
 

@@ -305,7 +305,7 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false){
   if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y
   matte[j]=Math.round(255*clamp((score[j]-(fish?6:9))/(fish?26:29)))
  }
- if(/-(kawahara|clarke|bleeker)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
+ if(/-(kawahara|clarke|bleeker|(?:porto|godeffroy)-\d+)$/.test(slug)&&(fish&&!inkProfiles.has(slug)||pale.has(slug)))mendOutline(matte,w,h)
  // Some pale moths have very faint pigment between their wing veins.
  // Close only reviewed outlines, away from open antennae and legs.
  const gap=insectInk.get(slug)?.[2]
@@ -485,7 +485,7 @@ function shellMask(paper,w,h,slug){
 
 export function cutPrint(px,w,h,album,row){
  assert.equal(px.length,w*h*4)
- const watercolour=/-(kawahara|clarke|bleeker)$/.test(row.slug)
+ const watercolour=/-(kawahara|clarke|bleeker|(?:porto|godeffroy)-\d+)$/.test(row.slug)
  const fish=row.slug.endsWith('-bleeker')||row.slug.endsWith('-raver')||watercolour&&!row.proof[4].startsWith('col-')
  const paper=Buffer.from(px)
  for(let k=0;k<paper.length;k+=4)if(px[k+3]<255){
@@ -871,11 +871,49 @@ export function suppressStudies(score,ink,w,h,settings){
  for(const region of regions)apply(...region)
 }
 
+// Three scans of the bound volume have a shadow over the dorsal spines.
+// Estimate the light falloff from the blank leading edge for segmentation
+// only. Leave the original pigment and the white patches on the fins intact.
+const gutterDepth=new Map([
+ ['42792069-porto-38139',.085],['42792094-porto-38144',.052],['42792140-porto-38151',.074]
+])
+function easeGutter(paper,w,h,depth,right){
+ const copy=Buffer.from(paper)
+ const distance=Math.ceil(w*.009)
+ const plain=[251,235,211]
+ const shadow=new Float32Array(w*3)
+ for(let x=0;x<w;x++)for(let c=0;c<3;c++){
+  let sum=0,n=0
+  for(let i=Math.max(0,x-distance);i<=Math.min(w-1,x+distance);i++){
+   sum+=paper[i*4+c]+paper[(w+i)*4+c]
+   n+=2
+  }
+  shadow[x*3+c]=Math.max(0,plain[c]-sum/n)
+ }
+ for(let y=0;y<h;y++){
+  const f=Math.exp(-y/(h*depth))
+  for(let x=0;x<w;x++)for(let c=0;c<3;c++){
+   const k=(y*w+x)*4+c
+   copy[k]=Math.min(255,Math.round(paper[k]+shadow[x*3+c]*f))
+  }
+ }
+ if(right)for(let y=0;y<h;y++)for(let c=0;c<3;c++){
+  const last=((y+1)*w-1)*4+c
+  const shade=Math.max(0,plain[c]-(copy[last]+copy[last-4])*.5)
+  for(let x=0;x<w*.3;x++){
+   const k=last-x*4
+   copy[k]=Math.min(255,Math.round(copy[k]+shade*Math.exp(-x/(w*.067))))
+  }
+ }
+ return copy
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish){
  const insect=isInsectPrint(row.slug)
  const profile=studyProfiles.get(row.slug)
  const ink=profile?new Uint8Array(w*h):null
- const score=paperField(paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'),ink)
+ const depth=gutterDepth.get(row.slug)
+ const score=paperField(depth?easeGutter(paper,w,h,depth,row.slug==='42792069-porto-38139'):paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'),ink)
  if(insect){
   const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
   for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))

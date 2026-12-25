@@ -20,7 +20,7 @@ import {printSignature,checkPrintReuse} from './museum-reuse.mjs'
 import {findFold,repairFold} from './museum-folds.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
-import {magazinePrint,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {magazinePrint,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -528,6 +528,26 @@ for(const [column,value] of [[1,'Lagunaria patersonia.jpg'],[3,'caption'],[4,'56
  const proof=norfolk.proof.slice()
  proof[column]=value
  assert.throws(()=>checkCommonsProof({...norfolk,proof}))
+}
+// The bridled burrfish and lantern bass are separate, reviewed FMIB files.
+const marinePrints=albumIndex('commons'),burrfish=marinePrints.get(241699),lanternBass=marinePrints.get(184441)
+checkCommonsProof(burrfish)
+assert.ok(printLineage(burrfish,[33208,7898]))
+assert.ok(!printLineage(burrfish,[33208,6447]))
+assert.equal(burrfish.slug,'42792172-porto-38160')
+assert.deepEqual(reviewedFish(burrfish).box,{left:0,top:0,width:917,height:516})
+assert.equal(reviewedFish(lanternBass).printed,'Prionodes baldwini')
+assert.equal(reviewedFish(lanternBass).old,'114004')
+assert.throws(()=>checkCommonsProof({...burrfish,id:184441}))
+assert.throws(()=>checkCommonsProof({...burrfish,slug:'42792172-porto-38135'}))
+const fishName=encodeURIComponent(burrfish.proof[1].replaceAll(' ','_'))
+const fishURL='https://upload.wikimedia.org/wikipedia/commons/3/33/'+fishName
+assert.equal(commonsURL({...burrfish,url:fishURL}),fishURL)
+assert.throws(()=>commonsURL({...burrfish,url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/'+fishName+'/500px-'+fishName}))
+for(const [column,value] of [[1,'Photo.jpg'],[2,'Tetraodontidae'],[3,'caption'],[4,'5070'],[6,'PD Old'],[7,'0'.repeat(40)]]){
+ const proof=burrfish.proof.slice()
+ proof[column]=value
+ assert.throws(()=>checkCommonsProof({...burrfish,proof}))
 }
 // Keep public-domain originals and share-alike editions distinct across builds.
 assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())

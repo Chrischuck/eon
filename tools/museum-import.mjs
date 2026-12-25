@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {magazinePrint,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
+import {magazinePrint,reviewedFish,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -67,8 +67,11 @@ async function encode(row){
    const digest=createHash('sha1').update(fs.readFileSync(file)).digest('hex')
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
-  const engraving=magazinePrint(row)
-  if(engraving){
+  const engraving=magazinePrint(row),fish=reviewedFish(row)
+  if(fish){
+   assert.ok(full&&format==='jpeg'&&width===fish.width&&height===fish.height,'Unexpected original fish scan')
+   input.extract(fish.box)
+  }else if(engraving){
    assert.equal(width,engraving.width)
    assert.ok(height>=300&&height<=3482)
    assert.equal(sha(fs.readFileSync(file)),engraving.digest,'Changed botanical scan '+row.slug)

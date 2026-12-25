@@ -8,7 +8,7 @@ import {paintingKey,paintingTile,readPaintings} from './museum-art.mjs'
 import {taxonomy} from './taxonomy.mjs'
 import {albums,albumIndex,readPacks,sha,nameLinks} from './museum-albums.mjs'
 import {reviewedWalcott,walcottAccount} from './museum-walcott.mjs'
-import {printLineage,reviewedMount,magazinePrint} from './museum-commons.mjs'
+import {printLineage,reviewedMount,magazinePrint,reviewedFish} from './museum-commons.mjs'
 import {printGroups} from './museum-batava.mjs'
 import {historicGroups} from './museum-flora.mjs'
 
@@ -223,12 +223,12 @@ export function compileMuseum({ranks,record,label,path}){
    assert.ok(!link&&ids.some(k=>ranks[k]===3&&label(k)===family),'Wrong print family for '+latin)
    assert.ok(printLineage(row,ids),'Wrong biological group for '+latin)
    const scan=slug.endsWith('-bleeker')?reviewedMount(row):null
-   const magazine=magazinePrint(row)
-   const original=magazine&&magazine.earlier!=='-'?magazine.earlier:scan&&scan.earlier!=='-'?scan.printed:
+   const magazine=magazinePrint(row),fish=reviewedFish(row)
+   const original=fish&&fish.old!=='-'?fish.printed:magazine&&magazine.earlier!=='-'?magazine.earlier:scan&&scan.earlier!=='-'?scan.printed:
     {1162275:'Chaenobryttus gulosus',1664319:'Esox americanus americanus'}[slug.split('-')[0]]
    credit.push(original||null,key)
    if(code!=='-')credit.push(code)
-   if(scan||magazine||slug.endsWith('-wings')){
+   if(scan||magazine||fish||slug.endsWith('-wings')){
     assert.ok(ids.some(k=>ranks[k]===2&&label(k)===latin.split(' ')[0]),'Wrong genus for '+latin)
    }
    if(magazine&&original){

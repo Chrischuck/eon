@@ -25,6 +25,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',
  sylva:'sylva',northamericansylva:'sylva',thenorthamericansylva:'sylva',redoute:'sylva',pierrejosephredoute:'sylva',
  amsterdamlepidoptera:'wings',amsterdambutterflies:'wings',amsterdammoths:'wings',
+ thefishesofportorico:'porto',fishesofportorico:'porto',fishesofpuertorico:'porto',thefishesofpuertorico:'porto',evermannandmarsh:'porto',fmib:'porto',
  bleeker:'bleeker',pieterbleeker:'bleeker',atlasichthyologique:'bleeker',
  britishentomology:'insects',johncurtis:'insects',
  britishshells:'shells',illustratedindexofbritishshells:'shells',georgebrettinghamsowerbyii:'shells',gbsowerbyii:'shells',
@@ -226,7 +227,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
  // Keep short printed references with their numbers at narrow widths.
  const identity=[latin===display?'':latin,status].filter(Boolean).join(' · ')
- const source=esc(name).replace(/\b(?:Vol\. \d+(?:, plate \d+[ab]?)?|[Pp]late \d+(?:, fig\. \d+)?|Volume \d+)\b/g,'<span class="printLocator">$&</span>')
+ const source=esc(name).replace(/\b(?:Vol\. \d+(?:, plate \d+[ab]?)?|[Pp]late \d+(?:, fig\. \d+)?|Volume \d+|FMIB \d+)\b/g,'<span class="printLocator">$&</span>')
  const caption=identity?'<span class="printIdentity">'+esc(identity)+'</span><span class="printDivider"> · </span>'+source:source
  const url=scan?scan.url:field?.[1]||taxonURL(id)
  const link=scan?(album==='flora'?'Library scan':album==='walcott'?'Smithsonian':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
