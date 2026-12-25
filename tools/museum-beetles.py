@@ -143,6 +143,10 @@ def jacobson_sheet(page):
             or image['mime'] != 'image/jpeg' or image['size'] > 8_500_000
             or not 1500 <= image['width'] <= 4000 or not 1800 <= image['height'] <= 5500):
         return
+    # Commons files can sit in the species' illustration subcategory.
+    # Require the full binomial in either spelling of the category.
+    tags |= {tag.removesuffix(' illustrations') for tag in tags
+             if re.fullmatch(LIBRARY['BINOMIAL'] + ' illustrations', tag)}
     stem = f'{page["pageid"]}-jacobson-{int(plate[1])}'
     return stem, tags, dict(page=page['pageid'], title=title, rights=rights, kind='jpg',
                             width=image['width'], height=image['height'], original=image['sha1'],

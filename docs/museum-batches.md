@@ -573,7 +573,7 @@ Run the Seitz command from the rebuild above without `--review` to produce the r
 
 **Beetle figures**
 
-In [Jacobson’s atlas](https://commons.wikimedia.org/wiki/Category:Georgiy_Jacobson._Beetles_Russia_and_Western_Europe), the key at the foot of a sheet connects each adult to its printed number. The order of the species tags can differ from the order of the figures. Always check both the number on the drawing and the full caption. For instance, [plate 4](https://commons.wikimedia.org/?curid=4359080) has 32 adults in five uneven rows.
+In [Jacobson’s atlas](https://commons.wikimedia.org/wiki/Category:Georgiy_Jacobson._Beetles_Russia_and_Western_Europe), the key at the foot of a sheet connects each adult to its printed number. The order of the species tags can differ from the order of the figures. Always check both the number on the drawing and the full caption. For instance, [plate 4](https://commons.wikimedia.org/?curid=4359080) has 32 adults in five uneven rows. A species category can also end in the word “illustrations”. On [plate 2](https://commons.wikimedia.org/?curid=4359063), the first caption reads *Cicindela campestris* and its category is “Cicindela campestris illustrations”. The importer requires the full species name in both cases.
 
 To look for new matches, keep the original numbered scans in a review folder as `original-<Commons page ID>.jpg`. Fetch the source metadata with the beetle command above. Read the labels yourself or run the optional on-device recognition step on macOS.
 
