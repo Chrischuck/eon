@@ -25,7 +25,9 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  plantarum:'plantarum',plantarumindigenarum:'plantarum',plantarumindigenarumetexoticarumiconesadvivumcoloratae:'plantarum',
  sylva:'sylva',northamericansylva:'sylva',thenorthamericansylva:'sylva',redoute:'sylva',pierrejosephredoute:'sylva',
  amsterdamlepidoptera:'wings',amsterdambutterflies:'wings',amsterdammoths:'wings',
- thefishesofportorico:'porto',fishesofportorico:'porto',fishesofpuertorico:'porto',thefishesofpuertorico:'porto',evermannandmarsh:'porto',fmib:'porto',
+ thefishesofportorico:'porto',fishesofportorico:'porto',fishesofpuertorico:'porto',thefishesofpuertorico:'porto',evermannandmarsh:'porto',fmib:'fmib',
+ shorefishesofthehawaiianislands:'hawaii',thehawaiianislands:'hawaii',jordanandevermann:'hawaii',
+ thefishesofsamoa:'samoa',fishesofsamoa:'samoa',jordanandseale:'samoa',
  bleeker:'bleeker',pieterbleeker:'bleeker',atlasichthyologique:'bleeker',
  britishentomology:'insects',johncurtis:'insects',
  britishshells:'shells',illustratedindexofbritishshells:'shells',georgebrettinghamsowerbyii:'shells',gbsowerbyii:'shells',
@@ -53,6 +55,7 @@ function matchesPlate(p,term){
  if((term==='redoute'||term==='pierrejosephredoute')&&plateSource(p.credit)==='lilies')return true
  if(Object.hasOwn(sourceTerms,term)){
   const source=sourceTerms[term],collection=plateSource(p.credit)
+  if(source==='fmib')return ['porto','hawaii','samoa'].includes(collection)
   return collection===source||source==='amsterdam'&&(collection==='wings'||collection==='bleeker')
  }
  if(Object.hasOwn(museumClades,term))return p.names.includes(museumClades[term])

@@ -262,7 +262,7 @@ const atNativeSize=new Set(["41714349-kawahara","41714350-kawahara","41739158-ka
 export function printSize(slug){
  if(slug.startsWith('1970.355.'))return 800
  if(/-(shells|insects)-/.test(slug)||atNativeSize.has(slug)||/-(amsterdam|bleeker|wings)$/.test(slug))return 2048
- return /-(kawahara|cooke|clarke|(?:porto|godeffroy)-\d+)$/.test(slug)?1280:640
+ return /-(kawahara|cooke|clarke|(?:porto|hawaii|samoa)-\d+)$/.test(slug)?1280:640
 }
 
 // Strong dark profiles need no extra contour detection.
@@ -2049,6 +2049,9 @@ detailMasks.set('14786323-insects-8-573',[[[0.752,0.377],[0.793,0.375],[0.872,0.
 // Keep the pale fins clear of the scanned volume edges and typeset legends.
 focus.set('42792094-porto-38144',[0.014,0.003,0.994,0.905])
 omitMasks.set('42792094-porto-38144',[[[0.65,0.001],[0.78,0.133],[1,0.124],[1,0.001]]])
+
+// Separate individual specimens from the other figures on each sheet.
+omitMasks.set('42715346-hawaii-42601',[[[0.898,0.062],[0.969,0.069],[0.952,0.188],[0.934,0.211],[0.92,0.225],[0.908,0.234]]])
 
 function checkBounds(slug,row){
  const [l,t,r,b]=row

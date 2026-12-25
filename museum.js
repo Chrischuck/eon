@@ -65,7 +65,8 @@ function museumURL(tile){
 
 const museumAlbums={bird:'Bird Album',sea:'Sea Album',arcadia:'Arcadia Science',flora:'Flora Danica',batava:'Flora Batava',commons:'Wikimedia Commons',walcott:'Mary Vaux Walcott',lilies:'Les Liliacées'}
 const printSources={
- porto:'The Fishes of Porto Rico',wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
+ porto:'The Fishes of Porto Rico',hawaii:'Shore Fishes of the Hawaiian Islands',samoa:'Fishes of Samoa',
+ wings:'Amsterdam Lepidoptera',bleeker:'Pieter Bleeker',amsterdam:'Iconographia Zoologica',lindenia:'Lindenia',plantarum:'Plantarum indigenarum',sylva:'North American Sylva',
  insects:'British Entomology',shells:'Illustrated Index of British Shells',sowerby:'English Botany',edwards:'Edwards’s Botanical Register',
  hartinger:"Atlas der Alpenflora",blanco:"Flora de Filipinas",
  japonica:"Flora Japonica",masclef:"Atlas des plantes de France",wallich:"Plantae Asiaticae Rariores",
@@ -140,7 +141,7 @@ function engravingInfo(credit){
   // The Lonchoptera scan is numbered 761 in the upper right. Its
   // archive filename says 161 and its catalogue caption says 768.
   const folio=id==='14786734'?'761':figure
-  const name=key==='porto'?printSources.porto+' · FMIB '+v:
+  const name=['porto','hawaii','samoa'].includes(key)?printSources[key]+' · FMIB '+v:
    key==='insects'?'John Curtis · Vol. '+v+', plate '+folio:
    key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
    printSources[key]+(key==='lindenia'?' · '+v:v?' · Vol. '+v:'')
@@ -162,7 +163,7 @@ function museumMedium(id){
  const credit=museumPortraits[id]?.[5]
  if(credit?.[0]==='lilies')return 'Botanical print'
  if(credit?.[0]==='walcott')return 'Botanical watercolor'
- if(credit?.[0]==='commons')return {porto:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
+ if(credit?.[0]==='commons')return {porto:'Color plate',hawaii:'Color plate',samoa:'Color plate',wings:'Zoological illustration',bleeker:'Hand-colored print',insects:'Hand-colored engraving',shells:'Hand-colored engraving',amsterdam:'Zoological print',kawahara:'Watercolor',clarke:'Watercolor',raver:'Fish illustration',cooke:'Mycological print'}[plateSource(credit)]||'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='batava')return 'Botanical print'
  if(museumPortraits[id]?.[5]?.[0]==='flora')return 'Hand-colored engraving'
  return museumPortraits[id]?.[5]?.[0]==='arcadia'?'Scientific illustration':'AI illustration'
@@ -210,7 +211,7 @@ function museumCredit(credit,summary=false){
   const print=engravingInfo(credit)
   const collection=plateSource(credit)
   const university='University of Amsterdam collection'
-  const linkText={porto:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
+  const linkText={porto:'Original illustration',hawaii:'Original illustration',samoa:'Original illustration',insects:'Original sheet',shells:'Original sheet',amsterdam:university,bleeker:university,wings:university,kawahara:'Naturalis collection',clarke:'Te Papa painting and credits'}
   const sources=[link(print.url,linkText[collection]||'Original and credits')]
   if(collection==='bleeker'){
    sources.push(link('https://www.biodiversitylibrary.org/item/201809','Bleeker’s atlas'))
@@ -224,7 +225,7 @@ function museumCredit(credit,summary=false){
    const [source,doi,rights]=printChecklists[credit[4]]
    sources.push(link('https://www.catalogueoflife.org/data/taxon/'+record.slice(4),'Catalogue of Life'))
    sources.push(link('https://doi.org/'+doi,esc(source))+' · '+rights)
-  }else if(['kawahara','clarke','raver','porto'].includes(collection))sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
+  }else if(['kawahara','clarke','raver','porto','hawaii','samoa'].includes(collection))sources.push(link('https://www.fishbase.se/summary/'+record,'FishBase'))
   else{
    const kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
    sources.push(link(kew+record,'Kew'))

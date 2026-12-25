@@ -16,12 +16,24 @@ HERE = Path(__file__).resolve().parent
 LIBRARY = runpy.run_path(str(HERE / 'museum-commons.py'))
 LEDGER = HERE / 'fishes-reviewed.tsv'
 SYNONYMS = '1a0dd2a7118da2d24a7ac8e7d4227505dbe3c5c487f94a161298a57ce4fda060'
-PORTO = 'The Fishes of Porto Rico'
+COLLECTIONS = {
+    'porto': ('The Fishes of Porto Rico', '38',
+              '(1902) Fishes of Porto Rico, Bulletin of the United States Fish Commission',
+              'Barton Warren Evermann / Millard Caleb Marsh', ('630',)),
+    'hawaii': ('Shore Fishes of the Hawaiian Islands (1905)', '42',
+               '(1905) Shore Fishes of the Hawaiian Islands, with a General',
+               'David Starr Jordan / Barton Warren Evermann', ('840B',)),
+    'samoa': ('The Fishes of Samoa (book)', '39',
+              '(1906) Fishes of Samoa : Description of the Species Found in the Archipelago',
+              'David Starr Jordan / Alvin Seale', ('016', '882')),
+}
+AQUATIC = runpy.run_path(str(HERE / 'map-aquatic.py'))
 NAME = re.compile(r'[A-Z][a-z]+ [a-z][a-z-]+')
 
 
-def scans(cache, fetch):
-    for page in LIBRARY['pages'](cache, PORTO, fetch):
+def scans(cache, fetch, book):
+    category, prefix, credit, authors, _ = COLLECTIONS[book]
+    for page in LIBRARY['pages'](cache, category, fetch):
         if 'imageinfo' not in page:
             continue
         image, = page['imageinfo']
@@ -39,16 +51,16 @@ def scans(cache, fetch):
             continue
         title = page['title'].removeprefix('File:')
         groups = set(field('Categories').split('|'))
-        result = re.match(r'FMIB (38[0-9]{3}) (' + NAME.pattern + r')\b', title)
-        if (not result or {PORTO, 'PD-UWASH-FMIB', 'Images from the Freshwater and Marine Image Bank'} - groups
-                or field('Artist') != 'Barton Warren Evermann / Millard Caleb Marsh'
-                or '(1902) Fishes of Porto Rico, Bulletin of the United States Fish Commission' not in field('Credit')
+        result = re.match(r'FMIB (' + prefix + r'[0-9]{3}) (' + NAME.pattern + r')\b', title)
+        if (not result or {category, 'PD-UWASH-FMIB', 'Images from the Freshwater and Marine Image Bank'} - groups
+                or field('Artist') != authors
+                or credit not in field('Credit')
                 or not re.match(re.escape(result[2]) + r'\b', field('ImageDescription'))):
             continue
         for group in sorted(groups):
             name = group.removesuffix(' illustrations')
             if NAME.fullmatch(name):
-                yield dict(page=page['pageid'], book='porto-' + result[1], latin=name, printed=result[2],
+                yield dict(page=page['pageid'], book=book + '-' + result[1], latin=name, printed=result[2],
                            title=title, rights='PD-UWASH-FMIB', original=image['sha1'], url=url,
                            kind='jpg', width=image['width'], height=image['height'])
 
@@ -56,7 +68,7 @@ def scans(cache, fetch):
 def aliases(folder, names, fetch):
     path = folder / 'synonyms.parquet'
     if fetch and not path.exists():
-        template = runpy.run_path(str(HERE / 'map-aquatic.py'))['ROOT']
+        template = AQUATIC['ROOT']
         temp = path.with_suffix('.part')
         subprocess.run(['curl', '-fSsL', '--max-filesize', '15000000', '--max-time', '120',
                         '-o', str(temp), template.format('fb') + path.name], check=True)
@@ -74,7 +86,19 @@ def aliases(folder, names, fetch):
     return result
 
 
+def local_fishes(folder):
+    """A historical name can now apply to a different population."""
+    path = folder / 'country.parquet'
+    if hashlib.sha256(path.read_bytes()).hexdigest() != AQUATIC['HASHES']['fish/country.parquet']:
+        raise ValueError('Unexpected FishBase country table')
+    regions = sorted({code for *_, codes in COLLECTIONS.values() for code in codes})
+    cols = ['SpecCode', 'C_Code', 'Status', 'CurrentPresence']
+    data = pq.read_table(path, columns=cols, filters=[('C_Code', 'in', regions)])
+    return AQUATIC['references'](data.to_pylist())
+
+
 def candidates(records, folder, fetch):
+    native = local_fishes(folder)
     wanted = {row['latin'] for row in records}
     printed = {row['printed'] for row in records if row['printed'] != row['latin']}
     fish = LIBRARY['checklist'](folder, wanted | printed)
@@ -86,6 +110,9 @@ def candidates(records, folder, fetch):
         if len(fish[name]) != 1 or len(index[1, name]) != 1:
             continue
         family, key, common = fish[name][0]
+        codes = COLLECTIONS[row['book'].split('-')[0]][-1]
+        if not any((int(key), code) in native for code in codes):
+            continue
         tid, = index[1, name]
         branch = c.ancestors(tid)
         if (not any(x in branch for x in (7898, 7777, 7878, 7745))
@@ -116,7 +143,7 @@ def line(item, box):
 
 
 def prepare(cache, output, fish, fetch, review):
-    records = list(scans(cache, fetch))
+    records = [item for book in COLLECTIONS for item in scans(cache, fetch, book)]
     if review:
         published = {int(s.split('\t')[0]) for f in [
             *Path('assets/museum/albums').glob('*/manifest.tsv'), Path('assets/museum/plates.tsv')]

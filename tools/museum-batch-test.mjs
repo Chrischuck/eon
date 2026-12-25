@@ -549,6 +549,14 @@ for(const [column,value] of [[1,'Photo.jpg'],[2,'Tetraodontidae'],[3,'caption'],
  proof[column]=value
  assert.throws(()=>checkCommonsProof({...burrfish,proof}))
 }
+const squirrelfish=marinePrints.get(47705),sapphire=marinePrints.get(146145)
+assert.equal(reviewedFish(squirrelfish).printed,'Flammeo scythrops')
+assert.equal(reviewedFish(sapphire).old,'-')
+assert.equal(sapphire.slug,'42707759-samoa-39756')
+assert.throws(()=>checkCommonsProof({...sapphire,slug:'42707759-hawaii-39756'}))
+assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-42601'}))
+assert.ok(![...marinePrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
+ 'Review the Hawaiian identification before using this name')
 // Keep public-domain originals and share-alike editions distinct across builds.
 assert.equal(fs.readFileSync('docs/redoute-credits.md','utf8'),lilyCredits())
 const lilies=albumIndex('lilies'),flax=lilies.get(13485)
