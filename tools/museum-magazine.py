@@ -95,6 +95,68 @@ def orchid_records(cache, fetch, approved, review, labels):
                        pendingCaption=not (saved or labels))
 
 
+# The German atlas often prints two taxa side by side. Each line selects a
+# figure, transcribes its name and records the standardized botanical author
+# of that name. A historical name alone can refer to several different plants.
+def thome_records(cache, fetch, approved, review):
+    figures = {}
+    for line in (HERE / 'thome-figures.tsv').read_text(encoding='utf-8').splitlines():
+        slug, latin, caption, author = line.split('\t')
+        page, book = slug.split('-', 1)
+        if (not re.fullmatch(r'[1-9]\d{2,9}-thome-[1-9]\d{0,2}(?:-[ab])?', slug)
+                or page in figures or not all(re.fullmatch(LIBRARY['BINOMIAL'], n) for n in (latin, caption))
+                or not author.strip()):
+            raise ValueError('Invalid or repeated Thomé sheet ' + slug)
+        figures[page] = (book, latin, caption, author)
+    category = LIBRARY['BOOKS']['thome'] + ' (original)'
+    for page in LIBRARY['pages'](cache, category, fetch):
+        key = str(page['pageid'])
+        if key not in figures:
+            continue
+        book, latin, caption, author = figures[key]
+        if not review and f'{key}-{book}' not in approved:
+            continue
+        image, = page['imageinfo']
+
+        def field(name):
+            return LIBRARY['label'](image['extmetadata'].get(name, {}).get('value', ''))
+
+        title = page['title'].removeprefix('File:')
+        groups = set(field('Categories').split('|'))
+        names = [m[1] for g in groups if (m := LIBRARY['SPECIES'].fullmatch(g))]
+        multiple = book.endswith(('-a', '-b'))
+        width = image['width']
+        if ({category, 'CC-PD-Mark', 'PD-scan (PD-old-auto-expired)', 'PD-old-100-expired'} - groups
+                or field('License') != 'pd' or field('LicenseShortName') != 'Public domain'
+                or field('Copyrighted') != 'False' or field('Restrictions') or image['mime'] != 'image/jpeg'
+                or any(re.search('disputed|misidentified|unidentified |wrong species|deletion requests', g, re.I)
+                       for g in groups)
+                or not title.startswith('Illustration ') or not title.endswith('.jpg')
+                or latin not in names or len(names) != (2 if multiple else 1)
+                or not 1280 <= width <= 2048 or not width < image['height'] <= 3482):
+            continue
+        yield dict(book=book, title=title, page=page['pageid'], kind='jpg', latin=latin,
+                   basis='caption', width=width, url=image['url'].split('?')[0], rights='PD-old-100-expired',
+                   original=image['sha1'], caption=caption, author=author)
+
+
+def thome_match(row, names, accepted):
+    """The author belongs to the printed name, which may be a synonym."""
+    printed = row['caption']
+    labelled = [s for s in names.get(printed, []) if s['rank'] == 'Species' and s['authority'] == row['author']]
+    if len(labelled) != 1 or not IPNI.fullmatch(accepted['key']):
+        return
+    original, = labelled
+    if (original['family'] != accepted['family'] or original['accepted'] != accepted['id']
+            or not IPNI.fullmatch(original['key'])):
+        return
+    if printed == row['latin']:
+        if original['id'] == accepted['id']:
+            return accepted['family'], accepted['key'], '-', '-'
+    elif original['status'] == 'Synonym' and original['key'] != accepted['key']:
+        return accepted['family'], accepted['key'], printed, original['key']
+
+
 def bateman_records(cache, fetch):
     """Require the printed plate number, illustrator, subject and institution credit."""
     for page in LIBRARY['pages'](cache, BATEMAN, fetch):
@@ -175,7 +237,7 @@ def records(cache, fetch, volumes):
 
 
 def additional_names(row):
-    if row['book'].startswith('orchidalbum-'):
+    if row['book'].startswith(('orchidalbum-', 'thome-')):
         return {row['caption']} - {row['latin']}
     words = row['title'].replace('-Curtis', ' Curtis').replace('_', ' ') + ' ' + row['caption']
     result = set()
@@ -195,6 +257,8 @@ def match(row, names):
     if len(accepted) != 1:
         return
     item, = accepted
+    if row['book'].startswith('thome-'):
+        return thome_match(row, names, item)
     if (not IPNI.fullmatch(item['key']) or any(s['family'] != item['family']
                                               or s['accepted'] != item['id'] for s in local)):
         return
@@ -262,6 +326,8 @@ def prepare(cache, output, kew, fetch=False, review=False, collection=None, capt
     if (review and collection in (None, 'orchidalbum')) or any(b.startswith('orchidalbum-') for b in books):
         labels = read_captions(captions) if captions else {}
         pages.extend(orchid_records(cache, fetch, approved, review, labels))
+    if (review and collection in (None, 'thome')) or any(b.startswith('thome-') for b in books):
+        pages.extend(thome_records(cache, fetch, approved, review))
     results = list(candidates(pages, kew))
     if review:
         published = {int(s.split('\t')[0]) for f in [
@@ -291,7 +357,7 @@ if __name__ == '__main__':
     cli.add_argument('--kew', type=Path, required=True)
     cli.add_argument('--fetch', action='store_true', help='Fetch missing Commons metadata')
     cli.add_argument('--review', action='store_true', help='Prepare candidates without changing published metadata')
-    cli.add_argument('--collection', choices=['curtis', 'bateman', 'orchidalbum'], help='Limit the review to one source')
+    cli.add_argument('--collection', choices=['curtis', 'bateman', 'orchidalbum', 'thome'], help='Limit the review to one source')
     cli.add_argument('--captions', type=Path, help='Tab-separated plate numbers and printed binomials for The Orchid Album')
     args = cli.parse_args()
     prepare(args.cache, args.output, args.kew, args.fetch, args.review, args.collection, args.captions)

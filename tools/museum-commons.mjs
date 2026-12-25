@@ -78,7 +78,7 @@ export function commonsFigureKey(slug){
  return /-(shells|reitter|seitz)-/.test(slug)?slug:slug.split('-')[0]
 }
 export function commonsSlug(slug){
- const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
+ const match=/^([1-9]\d{2,9})-(raver|clarke|seitz-[1235]-[1-9]\d{0,2}-[a-z]{2,32}|reitter-[1-5]-[1-9]\d{0,2}-[1-9]\d?[a-z]?|bresadola-(?:[1-9]|1[0-6])-[1-9]\d{0,2}-\d{3}(?:-[1-9])?|gould-[1-3]-[1-9]\d?|(?:porto-38|hawaii-42|samoa-39)\d{3}|godeffroy-(?:[1-9]\d{1,2}[a-d]?|[a-z]{3,30})|kawahara|amsterdam|bleeker|wings|cooke|sylva|orchidalbum-(?:[1-9]|1[01])-[1-9]\d{0,2}|bateman-(?:[1-9]|[1-3]\d|40)|lindenia-189[2-6]|plantarum-[1-6]|sowerby|insects-[1-8]-[1-9]\d{0,2}[ab]?|shells-(?:[1-9]|1\d|2[0-4])-(?:[1-9]|[1-3]\d|4[0-8])|edwards-(?:1[5-9]|2\d|3[0-3])|hartinger|blanco|japonica|masclef|wallich|thome(?:-[1-9]\d{0,2}(?:-[ab])?)?|kohler|lindman|curtis-([1-9]|[1-9]\d|1[0-3]\d|14[0-6]))$/.exec(slug)
  assert.ok(match,'Unrecognized collection record '+slug)
  assert.ok(!heldPages.has(+match[1]),'Held for review '+slug)
  return match[2]
@@ -269,6 +269,13 @@ export function reviewedFish(row){
 
 // Reviewed botanical sheets bind their source, rights, names and exact scan.
 // Keep both Kew identifiers together with the approved reproduction.
+const thomeFigures=new Map()
+for(const line of fs.readFileSync(new URL('./thome-figures.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
+ const [slug,latin,caption,author,...extra]=line.split('\t')
+ assert.ok(commonsSlug(slug).startsWith('thome-')&&!thomeFigures.has(slug))
+ assert.ok(binomial.test(latin)&&binomial.test(caption)&&author&&!extra.length)
+ thomeFigures.set(slug,{latin,caption,author})
+}
 const magazineRights=['PD-Art (PD-old-70)','PD-Art (PD-old-100)']
 const magazineScans=new Map(),magazineIDs=new Set()
 function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,original,width,title}){
@@ -276,7 +283,14 @@ function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,ori
  const book=commonsSlug(slug)
  assert.ok(title)
  const orchid=book.startsWith('orchidalbum-')
- if(orchid){
+ const thome=book.startsWith('thome-')
+ if(thome){
+  const figure=thomeFigures.get(slug)
+  assert.ok(figure&&figure.latin===latin&&figure.caption===(earlier==='-'?latin:earlier),'Wrong Thomé figure '+slug)
+  assert.ok(/^Illustration .+[.]jpg$/.test(title)&&basis==='caption')
+  assert.equal(rights,'PD-old-100-expired')
+  assert.ok(/^\d{4}$/.test(width)&&+width>=1280&&+width<=2048)
+ }else if(orchid){
   const [,v,n]=book.split('-')
   const year=[1882,1883,1884,1885,1886,1887,1888,1889,1891,1893,1897][+v-1]
   assert.ok(+n>48*(+v-1)&&+n<=48*v)
@@ -296,9 +310,9 @@ function validateMagazine({id,slug,latin,family,key,earlier,old,basis,rights,ori
  assert.match(key,/^\d+-\d+$/)
  if(earlier==='-')assert.equal(old,'-')
  else assert.ok(binomial.test(earlier)&&earlier!==latin&&/^\d+-\d+$/.test(old)&&old!==key)
- if(!orchid)assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
+ if(!orchid&&!thome)assert.ok(magazineRights.includes(rights)&&['title','caption','both'].includes(basis))
  assert.match(original,/^[a-f0-9]{40}$/)
- assert.ok(/^\d{3,4}$/.test(width)&&(+width===1280||+width>=270&&+width<=500))
+ if(!thome)assert.ok(/^\d{3,4}$/.test(width)&&(+width===1280||+width>=270&&+width<=500))
  return [latin,title,family,basis,key,'-',rights,original]
 }
 for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/)){
@@ -311,11 +325,12 @@ for(const line of fs.readFileSync(new URL('./magazine-reviewed.tsv',import.meta.
 }
 export function magazinePrint(row){
  const scan=magazineScans.get(row.slug)
- if(!scan&&!/-(bateman|orchidalbum)-/.test(row.slug)&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
+ if(!scan&&!/-(bateman|orchidalbum|thome)-/.test(row.slug)&&!(row.slug.includes('-curtis-')&&magazineRights.includes(row.proof[6])))return null
  assert.ok(scan&&row.id===scan.id&&row.latin===scan.proof[0],'Unverified botanical print '+row.slug)
  assert.deepEqual(row.proof,scan.proof,'Changed botanical print '+row.slug)
  const {earlier,old,width,digest}=scan
- return {earlier,old,width,digest}
+ const figure=thomeFigures.get(row.slug)
+ return figure?{earlier,old,width,digest,author:figure.author}:{earlier,old,width,digest}
 }
 
 // Bind each reviewed crop to the original scan, species and checklist entry.
@@ -514,7 +529,8 @@ function checkedURL(row,magazine){
  const plantarum=commonsSlug(row.slug).startsWith('plantarum-')
  const mounted=/-(amsterdam|bleeker|wings)$/.test(row.slug)
  if(reviewedFish(row)||reviewedMammal(row)||reviewedFungus(row)||reviewedInsect(row))assert.ok(!thumb,'Original print required')
- if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
+ if(thomeFigures.has(row.slug))assert.ok(!thumb,'Expected the original Thomé scan')
+ else if(magazine)assert.ok(thumb?magazine.width>=500:magazine.width<=500)
  const suffix=mounted?'lossy-page1-1280px-'+name+'.jpg':plantarum?'500px-thumbnail.jpg':(magazine?.width||500)+'px-'+name
  const seq=decodeURIComponent(url.pathname).split('/')
  const head=thumb?'/wikipedia/commons/thumb':'/wikipedia/commons'

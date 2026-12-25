@@ -384,9 +384,9 @@ Omit `--fetch` for cached metadata. Read the original captions and compare the c
 node --input-type=module -e "import {lilyCredits} from './tools/museum-lilies.mjs';process.stdout.write(lilyCredits())" > docs/redoute-credits.md
 ```
 
-## Review botanical plates from Curtis, Bateman and The Orchid Album
+## Review botanical plates from Curtis, Bateman, Thomé and The Orchid Album
 
-Use the [botanical review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)`, `PD-Art (PD-old-100)` or, for *The Orchid Album*, `PD-scan (PD-old-70-expired)` on Wikimedia Commons. The importer checks publication details, public-domain status and collection credits. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
+Use the [botanical review ledger](../tools/magazine-reviewed.tsv) for historical sheets tagged `PD-Art (PD-old-70)` or `PD-Art (PD-old-100)` on Wikimedia Commons. The other two collections use `PD-scan (PD-old-70-expired)` for *The Orchid Album* and both `PD-scan (PD-old-auto-expired)` and `PD-old-100-expired` for Thomé. The importer checks publication details, public-domain status and collection credits. It requires a single accepted Kew record in the same family and genus as the local species. An earlier scientific name in the description must resolve to that record too.
 
 After preparing the Commons metadata and Kew archive described below, use a separate folder for discovery.
 
@@ -394,7 +394,16 @@ After preparing the Commons metadata and Kew archive described below, use a sepa
 python3 tools/museum-magazine.py sources/studio/commons-meta sources/studio/review --kew sources/wcvp.zip --fetch --review
 ```
 
-This writes `magazine-candidates.json` without changing published records. Add `--collection curtis`, `--collection bateman` or `--collection orchidalbum` to focus the review on a single publication. The default checks all three.
+This writes `magazine-candidates.json` without changing published records. Add `--collection curtis`, `--collection bateman`, `--collection thome` or `--collection orchidalbum` to review a single publication. The default checks all four.
+
+For [Thomé’s original plates](https://commons.wikimedia.org/wiki/Category:Thom%C3%A9,_Flora_von_Deutschland_(original)), read the caption and match its figure letter to the plant on the page. [Plate 124](https://commons.wikimedia.org/?curid=9584) has chives on the left and a bulb onion in figure B on the right. Record one subject per sheet in [the figure list](../tools/thome-figures.tsv). Use four tab-separated fields.
+
+1. Combine the Commons page ID, `thome`, the plate number and any figure letter, as in `9584-thome-124-b`.
+2. Enter the accepted scientific name from the species category.
+3. Transcribe the printed binomial with modern capitalization.
+4. Supply its standardized botanical author. On [plate 126](https://commons.wikimedia.org/?curid=9580), the printed name *Allium acutangulum* has several meanings in Kew’s catalog. The attribution to Schrader (`Schrad.`) identifies the synonym of *Allium angulosum*.
+
+The importer checks the original file hash and finds the author’s entry in WCVP. The entry must resolve to the single accepted species in Eon’s family. On a shared sheet, exclude the second plant, letters and numbered studies using [the recorded regions](../tools/museum-regions.mjs). Review the root tips, the narrowest stems and each overlap on navy before adding the scan to the ledger.
 
 For [James Bateman’s orchid plates](https://commons.wikimedia.org/wiki/Category:James_Bateman_-_The_Orchidaceae_of_Mexico_and_Guatemala), the importer checks for an original numbered plate from 1837–1843. Its file title, caption and taxon category must agree. It also checks the illustrator or lithographer credit, the Botanicus page reference and the `PD-Art (PD-old-70)` tag. Inspect the label on the scan before accepting a plate. Pay particular attention to names that have since moved to a different genus.
 

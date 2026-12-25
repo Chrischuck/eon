@@ -160,6 +160,7 @@ function engravingInfo(credit){
    ['porto','hawaii','samoa'].includes(key)?printSources[key]+' · FMIB '+v:
    key==='godeffroy'?printSources[key]+(/^\d/.test(v)?' · Plate '+v.replace(/([a-d])$/,s=>', fig. '+s.toUpperCase()):''):
    key==='orchidalbum'?printSources[key]+' · Vol. '+v+', plate '+figure:
+   key==='thome'&&v?printSources.thome+' · Plate '+v+(figure?', fig. '+figure.toUpperCase():''):
    key==='bateman'?printSources.bateman+' · Plate '+v:
    key==='insects'?'John Curtis · Vol. '+v+', plate '+folio:
    key==='shells'?'G. B. Sowerby II · Plate '+v+', fig. '+figure:
@@ -255,7 +256,7 @@ function museumCredit(credit,summary=false){
   else{
    const kew='https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:'
    sources.push(link(kew+record,'Kew'))
-   if(['curtis','bateman','orchidalbum'].includes(collection)&&credit[5])sources.push(link(kew+credit[5],'Earlier name'))
+   if(['curtis','bateman','orchidalbum','thome'].includes(collection)&&credit[5])sources.push(link(kew+credit[5],'Earlier name'))
    if(credit[4])sources.push(link('https://plants.sc.egov.usda.gov/plant-profile/'+credit[4],'USDA name'))
   }
   return '<small class="plateCredit">'+also+esc(print.name)+' · Public domain<br>'+sources.join(' · ')+'</small>'

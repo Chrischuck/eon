@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 21113,
-    "ncbi": 21112,
+    "plates": 21123,
+    "ncbi": 21122,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 21112,
+    "species": 21122,
     "synonym": 26,
-    "genus": 642825,
-    "family": 1197575,
+    "genus": 643064,
+    "family": 1197326,
     "order": 460588,
     "group": 393121,
     "gap": 0,
@@ -34,13 +34,13 @@
     "arcadia": 41,
     "flora": 1346,
     "walcott": 287,
-    "commons": 3338,
+    "commons": 3348,
     "batava": 123,
     "lilies": 69,
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972313,
+    "binomials": 972303,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -60,9 +60,9 @@
     },
     "Plants": {
       "records": 423350,
-      "species": 3926,
+      "species": 3936,
       "synonyms": 2,
-      "binomialsWaiting": 356738,
+      "binomialsWaiting": 356728,
       "otherNamesWaiting": 62684
     },
     "Other eukaryotes": {

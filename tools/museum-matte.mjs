@@ -38,7 +38,7 @@ const paleEngravings=new Set([
  '8676788-curtis-62','3564698-curtis-64','8729538-curtis-66','9609151-curtis-68',
  '3106714-curtis-69','12135179-curtis-77','8705811-curtis-65',
  '11435184-curtis-42','8571802-curtis-53'])
-const magazine=row=>studyProfiles.has(row.slug)||row.slug.includes('-orchidalbum-')||
+const magazine=row=>studyProfiles.has(row.slug)||/-(?:orchidalbum|thome)-/.test(row.slug)||
  /-(?:curtis|bateman)-/.test(row.slug)&&['PD-Art (PD-old-70)','PD-Art (PD-old-100)'].includes(row.proof?.[6])
 const clamp=x=>Math.max(0,Math.min(1,x))
 const background='#00000000'
@@ -965,12 +965,49 @@ function easeGutter(paper,w,h,depth,right){
  return copy
 }
 
+// On these bound Thomé pages both horizontal margins are clear at
+// the spine. Measure the falloff at each end and interpolate down the
+// page for segmentation only. Use the original pigment for the WebP.
+const shadedSpines=new Set(['9519-thome-64','9513-thome-84-a','8655-thome-326','9015-thome-510'])
+function levelSpine(paper,w,h){
+ const stop=Math.floor(.6*w),out=Buffer.from(paper)
+ const profile=bottom=>{
+  const samples=new Float32Array(stop*3)
+  const radius=Math.ceil(w*.008)
+  for(let x=0;x<stop;x++){
+   let n=0
+   for(let u=Math.max(0,x-radius);u<=x+radius;u++)for(let v=3;v<11;v++){
+    const i=4*((bottom?h-1-v:v)*w+u)
+    for(let c=0;c<3;c++)samples[3*x+c]+=paper[i+c]
+    n++
+   }
+   for(let c=0;c<3;c++)samples[3*x+c]/=n
+  }
+  for(let c=0;c<3;c++){
+   const ref=samples[3*(stop-1)+c]
+   for(let x=0;x<stop;x++)samples[3*x+c]=Math.max(0,ref-samples[3*x+c])
+  }
+  return samples
+ }
+ const top=profile(false),bottom=profile(true)
+ for(let y=0;y<h;y++){
+  const t=y/(h-1)
+  for(let x=0;x<stop;x++)for(let c=0;c<3;c++){
+   const j=3*x+c,i=4*(y*w+x)+c
+   out[i]=Math.min(255,Math.round(paper[i]+top[j]*(1-t)+bottom[j]*t))
+  }
+ }
+ return out
+}
+
 function inkMask(px,paper,w,h,album,row,watercolour,fish,review){
  const insect=isInsectPrint(row.slug)
  const profile=studyProfiles.get(row.slug)
  const ink=profile?new Uint8Array(w*h):null
  const depth=gutterDepth.get(row.slug)
- const score=paperField(depth?easeGutter(paper,w,h,depth,row.slug==='42792069-porto-38139'):paper,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'),ink)
+ const leveled=shadedSpines.has(row.slug)?levelSpine(paper,w,h):
+  depth?easeGutter(paper,w,h,depth,row.slug==='42792069-porto-38139'):paper
+ const score=paperField(leveled,w,h,insect||watercolour||album==='walcott'||album==='lilies'&&row.slug.endsWith('-enhanced'),ink)
  if(insect){
   const [strength,fade]=insectInk.get(row.slug)||[1.13,0]
   for(let i=0;i<score.length;i++)score[i]=Math.round(255*clamp((score[i]-fade)*strength/255))
