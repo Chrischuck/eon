@@ -325,6 +325,8 @@ python3 tools/museum-insects.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-beetles.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
+python3 tools/museum-seitz.py sources/studio/commons-meta "$dir" --fetch \
+  --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-wings.py sources/studio/commons-meta "$dir" --fetch \
   --catalogue sources/studio/geo/col-2026.zip
 python3 tools/museum-bleeker.py sources/studio/commons-meta "$dir" --fetch \
@@ -393,6 +395,25 @@ Review the complete mount alongside the subject on the museum’s navy backgroun
 The Naturalis import checks the collection, artist and dates, then verifies each original download against the Commons fingerprint. Fish use the FishBase check above. Other animals need one accepted Catalogue of Life name with a matching genus, family and source checklist. Eon also checks the local lineage against that checklist. The importer follows the pencil contours and pigment on the page so pale bodies and fins remain visible against the dark gallery.
 
 Cooke’s mushroom illustrations need agreement between the file title, plate description, species category, local taxonomy and Species Fungorum Plus. Select a complete fruiting body and check the cap, gills and stem on navy. Some pages have a gray or ochre background that is darker than the specimen. For these, [mark points around the outline](../tools/museum-outlines.mjs) in fractions of the page width and height. The [edge detector](../tools/museum-contours.mjs) follows the nearby boundary, keeps the colors inside and rejects guides with too little contrast. Leave out clipped figures and images where the identification is uncertain.
+
+**Butterflies and moths from the Seitz volumes**
+
+In [*The Macrolepidoptera of the World*](https://commons.wikimedia.org/wiki/Category:The_Macrolepidoptera_of_the_World_1) the number on the sheet can differ from its position in the scan. Read the printed plate number before extending the [reader’s table](../tools/museum-seitz.py). Each name must appear in both the caption and the species categories. The reader checks the accepted name against the Catalogue of Life, confirms the genus and family in Eon and excludes species that already have their own plate from the review queue.
+
+```sh
+review=sources/studio/seitz-review
+python3 tools/museum-seitz.py sources/studio/commons-meta "$review" --review --cache-scans \
+  --catalogue sources/studio/geo/col-2026.zip
+swiftc tools/museum-labels.swift -o "$review/read-labels"
+"$review/read-labels" "$review"/original-*.jpg
+node tools/museum-seitz-guide.mjs "$review/seitz-candidates.json" "$review" "$review/drafts"
+```
+
+Use `--fetch` if the metadata is missing. The two Swift commands use macOS Vision locally and are optional. Other tools can supply a JSON array of labels beside each original in `original-<page>.jpg.labels.json`. Each label has `text` and a `box` of left, top, width and height measured in fractions of the page from the upper left. Without labels, the guide still reports figure bounds.
+
+Check each proposed crop against the name printed underneath. The [guide](../tools/museum-seitz-guide.mjs) screens out partial wings and ambiguous labels. Verify both wings, the antennae and the markings at full size on navy. Keep white spots on the insect and remove the page tint around its edges. Skip single wings, uncertain species, mixed views and clipped specimens.
+
+Copy only a verified `draft` row into [seitz-reviewed.tsv](../tools/seitz-reviewed.tsv). Each row fixes the taxon, source, file fingerprint, printed name, crop in original pixels and ink settings. The last field starts with the ink threshold and gap in pixels. Add a point `[x,y]` inside a pale marking to preserve it or `[x,y,"gap"]` to remove trapped paper, in fractions of the crop. Run the Seitz command from the rebuild above without `--review` to produce the reviewed selection.
 
 **Beetle figures**
 

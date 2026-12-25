@@ -23,9 +23,10 @@ import {checkDraft,contoursFromMask,guideFromMask,markSet,originalFile} from './
 import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
+import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
 import {beetleMask,beetleSettings} from './museum-beetles.mjs'
-import {magazinePrint,reviewedBeetle,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
+import {magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
 import {specimenKey,usableSpecimen,samples} from './museum-records.mjs'
@@ -616,19 +617,50 @@ assert.throws(()=>checkCommonsProof({...sapphire,slug:'42707759-hawaii-39756'}))
 assert.throws(()=>checkCommonsProof({...squirrelfish,slug:'109936518-hawaii-42601'}))
 assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.test(row.slug)),
  'Review the Hawaiian identification before using this name')
+// Reject partial and ambiguous butterfly figures before human review.
+{
+ const size={width:20,height:14,channels:4}
+ const pixels=Buffer.alloc(20*14*4)
+ for(let y=2;y<=11;y++)for(let x=1;x<=18;x++)
+  if(y<6||x<4||x>15)pixels[(y*20+x)*4+3]=255
+ assert.equal(wingOverlap(pixels,size),1)
+ for(let y=0;y<14;y++)for(let x=10;x<20;x++)pixels[(y*20+x)*4+3]=0
+ assert.ok(wingOverlap(pixels,size)<.795)
+ assert.equal(wingOverlap(Buffer.alloc(pixels.length),size),0)
+ const figure={box:[30,15,40,35],size:[38,30],bottom:48}
+ const labels=[{text:'thetis',box:[.4,.49,.2,.04]}]
+ const candidates=matchWings(['Lycaena thetis'],[figure],labels,100,100)
+ assert.equal(candidates[0].ix,0)
+ assert.equal(matchWings(['Lycaena thetis'],[{...figure,size:[18,30]}],labels,100,100).length,0)
+ assert.equal(matchWings(['Lycaena thetis','Other thetis'],[figure],labels,100,100).length,0)
+ assert.equal(matchWings(['Lycaena thetis'],[figure],[{...labels[0],text:'subthetis'}],100,100).length,0)
+}
+// Both orange butterflies occur on plate 76. Never exchange their crops.
+{
+ const a=animalPrints.get(282396),b=animalPrints.get(282395)
+ assert.equal(a.slug,'8971134-seitz-1-76-thetis')
+ assert.equal(b.slug,'8971134-seitz-1-76-virgaureae')
+ assert.equal(a.proof[7],b.proof[7])
+ assert.notDeepEqual(reviewedInsect(a).box,reviewedInsect(b).box)
+ assert.ok(printLineage(a,[33208,50557,7088]))
+ assert.ok(!printLineage(a,[33208,50557,7041]))
+ assert.throws(()=>checkCommonsProof({...a,slug:b.slug}))
+ assert.throws(()=>checkCommonsProof({...b,slug:b.slug.replace('76','78')}))
+ assert.throws(()=>checkCommonsProof({...a,proof:[...a.proof.slice(0,7),'0'.repeat(40)]}))
+}
 // Adults sharing a page have different figure keys, identities and crops.
 {
  const sut=animalPrints.get(624255),bis=animalPrints.get(624225)
- assert.equal(reviewedBeetle(sut).printed,'Rhantus bistriatus')
- assert.equal(reviewedBeetle(bis).printed,'Rhantus adspersus')
- assert.equal(bis.latin,reviewedBeetle(sut).printed)
+ assert.equal(reviewedInsect(sut).printed,'Rhantus bistriatus')
+ assert.equal(reviewedInsect(bis).printed,'Rhantus adspersus')
+ assert.equal(bis.latin,reviewedInsect(sut).printed)
  assert.throws(()=>checkCommonsProof({...sut,slug:bis.slug}))
  const a=animalPrints.get(49409),b=animalPrints.get(1268768)
  assert.equal(a.slug,'7727226-reitter-1-2-1a')
  assert.equal(b.slug,'7727226-reitter-1-2-4c')
  assert.equal(a.proof[7],b.proof[7])
- assert.notDeepEqual(reviewedBeetle(a).box,reviewedBeetle(b).box)
- assert.equal(reviewedBeetle(b).printed,'Calosoma auropunctatum')
+ assert.notDeepEqual(reviewedInsect(a).box,reviewedInsect(b).box)
+ assert.equal(reviewedInsect(b).printed,'Calosoma auropunctatum')
  assert.ok(printLineage(a,[33208,50557,7041]))
  assert.ok(!printLineage(a,[33208,50557,7088]))
  assert.throws(()=>checkCommonsProof({...a,slug:b.slug}))
@@ -638,6 +670,34 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
   proof[column]=value
   assert.throws(()=>checkCommonsProof({...a,proof}))
  }
+}
+// A four-pixel band of cream mixed with dark ink along the wing edge.
+// Preserve the interior white mark and the thin antenna above it.
+{
+ const w=118,h=92,px=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const d=Math.min(x-12,106-x,y-22,76-y)
+  const shade=x===57&&y>4&&y<=22?65:Math.max(0,Math.min(5,d+1))*35
+  const spot=Math.hypot(x-38,y-46)<4||Math.hypot(x-80,y-45)<3
+  const k=(y*w+x)*4
+  for(let c=0;c<3;c++)px[k+c]=spot?255:[252,243,222][c]-shade
+  px[k+3]=255
+ }
+ const key='1-seitz-proof'
+ beetleSettings.set(key,[16,3,[38/w,46/h]])
+ const {matte}=beetleMask(px,w,h,key)
+ beetleSettings.delete(key)
+ for(let x=12;x<16;x++){
+  const i=w*50+x
+  assert.ok(matte[i]>0&&matte[i]<255)
+  assert.ok(matte[i]<matte[i+1])
+  assert.ok(px[i*4]<100,'Printed edge kept a paper halo')
+ }
+ assert.equal(matte[50*w+11],0)
+ assert.ok(matte[10*w+57]>120)
+ assert.equal(matte[45*w+80],255)
+ assert.equal(matte[46*w+38],255)
+ assert.equal(px[4*(46*w+38)],255)
 }
 // A black figure with fine legs on cream paper, adjacent ink and a white
 // wing spot. Keep the spot, remove the adjacent ink and reject clipping.

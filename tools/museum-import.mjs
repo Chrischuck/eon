@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
-import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,reviewedBeetle,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
+import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,reviewedInsect,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
 import {albums,albumIndex,root,part,sha,serialize,readPacks} from './museum-albums.mjs'
 import {cutPrint,checkPlateMask,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
@@ -47,8 +47,8 @@ let count=0,totalBytes=0
 async function encode(row){
  const file=path.join(dir,row.file)
  const clarke=album==='commons'&&row.slug.endsWith('-clarke')
- const beetle=album==='commons'&&reviewedBeetle(row)
- const input=sharp(file,{limitInputPixels:clarke?4e7:beetle?22e6:4096*4096})
+ const insect=album==='commons'&&reviewedInsect(row)
+ const input=sharp(file,{limitInputPixels:clarke?4e7:insect?22e6:4096*4096})
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
@@ -69,9 +69,9 @@ async function encode(row){
    assert.equal(digest,row.proof[7],'Original scan differs from catalog')
   }
   const engraving=magazinePrint(row),fish=reviewedFish(row),mammal=reviewedMammal(row),fungus=reviewedFungus(row)
-  if(beetle){
-   assert.ok(full&&width===beetle.width&&height===beetle.height,'Unexpected Reitter scan')
-   input.extract(beetle.box)
+  if(insect){
+   assert.ok(full&&width===insect.width&&height===insect.height,'Unexpected insect sheet')
+   input.extract(insect.box)
   }else if(fungus){
    assert.ok(full&&format==='png'&&width===fungus.width&&height===fungus.height,'Unexpected mycological scan')
   }else if(mammal){

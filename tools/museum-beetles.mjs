@@ -1,4 +1,4 @@
-// The adult beetles in Fauna Germanica share sheets with small line
+// The insects in the Reitter and Seitz volumes share sheets with small line
 // drawings, letters, scale indicators and other species. Keep the ink
 // connected to the chosen specimen, including very narrow antennae.
 import assert from 'node:assert/strict'
@@ -9,15 +9,15 @@ function percentile(bins,count){
  return i
 }
 
-export function beetleContrast(px){
+export function beetleContrast(px,quantile=.72,lower=160){
  const size=px.length/4
  const hist=Array.from({length:3},()=>new Uint32Array(256))
  for(let j=0;j<px.length;j+=4){
   hist[0][px[j]]++;hist[1][px[j+1]]++;hist[2][px[j+2]]++
  }
- const paper=hist.map(bins=>percentile(bins,Math.ceil(size*.72)))
+ const paper=hist.map(bins=>percentile(bins,Math.ceil(size*quantile)))
  const [r,g,b]=paper
- assert.ok(Math.min(r,g,b)>160,'Dark beetle sheet')
+ assert.ok(Math.min(r,g,b)>lower,'Dark insect sheet')
  const ink=new Uint8Array(size)
  for(let i=0,j=0;i<size;i++,j+=4)
   ink[i]=Math.max(0,r-px[j],g-px[j+1],b-px[j+2])
@@ -57,7 +57,8 @@ export const beetleSettings=new Map([
 
 export function beetleMask(px,w,h,slug){
  const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
- const {ink,paper}=beetleContrast(px)
+ const wings=slug?.includes('-seitz-')
+ const {ink,paper}=wings?beetleContrast(px,.893,105):beetleContrast(px)
  // A weevil's antennae and legs may enclose a large patch of paper
  // right next to its head. Keep those gaps open on reviewed figures.
  const open=cuts[0]==='open'
@@ -87,13 +88,14 @@ export function beetleMask(px,w,h,slug){
   }
  }
  const groups=beetleGroups(ink,w,h,level,Math.ceil(w*h*.007),gap)
- assert.ok(groups.length,'No beetle found')
+ assert.ok(groups.length,'No beetle or butterfly found')
  const group=groups.sort((a,b)=>b.mass-a.mass)[0]
  const {left:l,right:r,top:t,bottom:b,pixels}=group
  assert.ok(l>1&&r<w-2&&t>1&&b<h-2,'Ink touches the edge of the crop')
- assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center beetle')
+ assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center insect')
  const matte=new Uint8Array(w*h),alpha=new Uint8Array(w*h)
  for(const p of pixels)alpha[p]=255
+ if(wings)keepAntennae(ink,alpha,w,h,level,group)
  // A paper-colored spot inside the wing cases is part of the painted
  // body. Retain small enclosed highlights and remove air between legs.
  const bg=new Uint8Array(w*h)
@@ -112,6 +114,7 @@ export function beetleMask(px,w,h,slug){
    if(gaps.delete(p))clear=true
   }
   // Folded legs can trap paper near the center of the body.
+  if(wings && !checked && !clear && hole.y<t+.35*(b-t) && Math.abs(hole.x-group.x)<(r-l)*.17 && hole.pixels.length>pixels.length*.00094)continue
   if(clear){
    assert.ok(!checked,'Conflicting paper and highlight points')
    continue
@@ -122,24 +125,61 @@ export function beetleMask(px,w,h,slug){
  }
  assert.equal(highlights.size,0,'Highlight outside an enclosed gap')
  assert.equal(gaps.size,0,'Paper point outside an enclosed gap')
+ const distance=wings?pageDistance(alpha,w,h):null
  for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){
   if(!alpha[i])continue
   matte[i]=255
-  if(alpha[i]===128||ink[i]>=175)continue
+  if(ink[i]>=175)continue
+  if(wings ? distance[i]>=11 : alpha[i]===128)continue
   let strongest=ink[i],edge=false
-  for(let d=i-w;d<=i+w;d+=w)for(let j=d-1;j<=d+1;j++){
+  const radius=wings?4:1,x=i-y*w
+  const left=Math.max(0,x-radius),right=Math.min(w-1,x+radius)
+  for(let d=Math.max(0,y-radius)*w;d<=Math.min(h-1,y+radius)*w;d+=w)for(let j=d+left;j<=d+right;j++){
    if(!alpha[j])edge=true
    else if(ink[j]>strongest)strongest=ink[j]
   }
-  if(!edge)continue
-  // Estimate partial pigment coverage at the edge and unmix the pale
-  // page before compositing against the gallery's dark background.
-  const a=Math.min(1,ink[i]/Math.max(127,strongest*.91))
-  matte[i]=Math.round(255*a)
+  if(!wings&&!edge)continue
+  // A soft wing margin can spread several pixels onto the page. Fade
+  // the correction inward so pale spots deeper in the wing stay white.
+  const f=wings?Math.min(1,(11-distance[i])/6):1
+  // Keep fine, isolated strokes of an antenna legible.
+  const fine=wings&&y<t+.39*(b-t)&&Math.abs(x-group.x)<(r-l)*.22
+  const cover=Math.min(1,ink[i]/Math.max(fine?82:127,strongest*(wings ? .95 : .91)))
+  const a=f===1?cover:1-(1-cover)*f*f*(3-2*f)
+  matte[i]=Math.round(255*(wings&&!fine?a**1.2:a))
+  if(a===0)continue
   for(let c=0;c<3;c++){
    const k=i*4+c
    px[k]=Math.max(0,Math.min(255,Math.round(paper[c]+(px[k]-paper[c])/a)))
   }
  }
  return {matte,l,r,t,b}
+}
+
+// Chebyshev distance to the nearest unpainted pixel. The outer
+// border is empty, as checked when isolating the main ink component.
+function pageDistance(alpha,w,h){
+ const d=alpha.slice()
+ for(let y=1;y<h-1;y++)for(let i=y*w+1;i<(y+1)*w-1;i++)
+  if(d[i])d[i]=Math.min(254,d[i-1],d[i-w-1],d[i-w],d[i-w+1])+1
+ for(let y=h-2;y>=1;y--)for(let i=(y+1)*w-2;i>y*w;i--)
+  if(d[i])d[i]=Math.min(d[i],1+Math.min(d[i+1],d[i+w-1],d[i+w],d[i+w+1]))
+ return d
+}
+
+function keepAntennae(ink,alpha,w,h,level,{left:l,right:r,top:t,bottom:b,pixels}){
+ // Thin antennae are sometimes printed with a break. Keep fine strokes
+ // between the forewings, using only ink from this illustration.
+ const start=new Uint8Array(ink.length)
+ for(let y=Math.max(4,Math.round(t-.07*(b-t)));y<=t+.38*(b-t);y++){
+  for(let x=Math.round(l+.27*(r-l)); x<=l+.73*(r-l);x++){
+   const p=y*w+x
+   if(alpha[p]===0)start[p]=ink[p]
+  }
+ }
+ for(const q of beetleGroups(start,w,h,Math.min(12,level),Math.max(4,Math.round(.019*(r-l))),3)){
+  if(q.left<l+.28*(r-l)||q.right>l+.72*(r-l)||q.top<=t-.061*(b-t)||q.bottom<=t+.051*(b-t))continue
+  if(q.pixels.length>pixels.length*.015||q.bottom-q.top<.048*(b-t)||q.bottom-q.top<(q.right-q.left)*.42)continue
+  for(const p of q.pixels)if(p>=w*t)alpha[p]=255
+ }
 }

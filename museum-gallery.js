@@ -34,6 +34,7 @@ const sourceTerms={walcott:'walcott',maryvauxwalcott:'walcott',smithsonian:'walc
  britishshells:'shells',illustratedindexofbritishshells:'shells',georgebrettinghamsowerbyii:'shells',gbsowerbyii:'shells',
  englishbotany:'sowerby',sowerby:'sowerby',jamessowerby:'sowerby',
  edwards:'edwards',edwardsbotanicalregister:'edwards',edwardssbotanicalregister:'edwards',botanicalregister:'edwards',
+ seitz:'seitz',adalbertseitz:'seitz',macrolepidoptera:'seitz',themacrolepidopteraoftheworld:'seitz',
  reitter:'reitter',edmundreitter:'reitter',faunagermanica:'reitter',kglutz:'reitter',
  bresadola:'bresadola',giacomobresadola:'bresadola',iconographiamycologica:'bresadola',
  cooke:'cooke',mordecaicubittcooke:'cooke',illustrationsofbritishfungi:'cooke',
