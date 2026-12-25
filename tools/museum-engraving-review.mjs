@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import {albumIndex,sha} from './museum-albums.mjs'
+import {albumIndex,readPacks,sha} from './museum-albums.mjs'
 import {collections,protectedBox,checkedEngraving,readEngravings} from './museum-engraving-gaps.mjs'
 import {cutPrint} from './museum-matte.mjs'
 import {printSize} from './museum-regions.mjs'
@@ -12,12 +12,19 @@ import {printSize} from './museum-regions.mjs'
 const [album,dir,out,...args]=process.argv.slice(2)
 const limits=args.filter(s=>s.startsWith('--min='))
 const boxes=args.filter(s=>s.startsWith('--protect=')).map(s=>protectedBox(s.slice(10)))
-const ids=args.filter(s=>!s.startsWith('--min=')&&!s.startsWith('--protect='))
+const compare=args.includes('--compare')
+const ids=args.filter(s=>s!=='--compare'&&!s.startsWith('--min=')&&!s.startsWith('--protect='))
 const min=limits[0]?.slice(6)||'5'
 assert.ok(collections.includes(album)&&dir&&out&&limits.length<=1&&/^[1-9]\d{0,5}$/.test(min)&&
  ids.length&&ids.every(id=>/^[1-9]\d{0,6}$/.test(id))&&new Set(ids).size===ids.length,
- 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies scans output [--min=5] [--protect=L,T,R,B] taxon ...')
-const index=albumIndex(album)
+ 'Usage: node tools/museum-engraving-review.mjs flora|batava|lilies scans output [--compare] [--min=5] [--protect=L,T,R,B] taxon ...')
+const index=albumIndex(album),published=new Map()
+if(compare){
+ const wanted=new Set(ids)
+ for(const {images} of readPacks(album))for(const [key,img] of Object.entries(images)){
+  if(wanted.has(key))published.set(+key,Buffer.from(img,'base64'))
+ }
+}
 fs.mkdirSync(out,{recursive:true})
 const draft=[]
 for(const id of ids.map(Number).sort((a,b)=>a-b)){
@@ -43,9 +50,17 @@ for(const id of ids.map(Number).sort((a,b)=>a-b)){
   const review={engraving,record(summary){result=summary},opening(){},mask(){}}
   return cutPrint(Buffer.from(data),w,h,album,row,review).image.png().toBuffer()
  }
- const before=await preview(null),after=await preview(rule)
- assert.ok(result,'No engraving mask for '+slug)
- const {count,area,digest}=result
+ // On a changed contour, compare the packed illustration with a new
+ // proposal using the original limits. This never writes the registry.
+ // The normal replay still checks every recorded opening exactly.
+ const before=compare?published.get(id):await preview(null)
+ assert.ok(before,'Missing packed illustration '+id)
+ const after=await preview(compare?{min:rule.min,boxes:rule.boxes}:rule)
+ assert.ok(result||compare&&!prior,'No engraving mask for '+slug)
+ const {count,area,digest}=result??{count:0,area:0}
+ if(compare&&prior&&prior.digest!==digest){
+  console.log(id,count?'Review replacement row':'Review removal of previous row')
+ }
  if(count)draft.push([id,album,slug,source,rule.min,count,area,digest,...rule.boxes.map(b=>b.join(','))].join('\t'))
  const background='#0d1b2b',side=Math.max(w,h),layers=[]
  for(const [i,item] of [sharp(data,{raw:{width:w,height:h,channels:4}}),sharp(before),sharp(after)].entries()){

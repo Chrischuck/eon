@@ -176,7 +176,7 @@ const queue=selected.values()
 try{
  if((mode==='--extend'||refresh)&&previous.size){
   const byId=new Map(rows.map(row=>[row.id,row]))
-  for(const pack of readPacks())if(pack.album===album)for(const [key,encoded] of Object.entries(pack.images)){
+  for(const pack of readPacks(album))for(const [key,encoded] of Object.entries(pack.images)){
    const old=previous.get(+key),row=byId.get(+key)
    assert.ok(old&&row&&old.latin===row.latin&&old.slug===row.slug&&old.display===row.display,'Metadata changed. Review '+key)
    if(onPaper(album))assert.deepEqual(old.proof,row.proof,'Changed identification '+key)

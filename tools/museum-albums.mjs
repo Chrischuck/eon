@@ -103,9 +103,12 @@ export function albumIndex(album){
  }
  return rows
 }
-export function *readPacks(){
+// Proofs load one collection at a time. Full builds also check for repeated
+// identifiers and images across collections.
+export function *readPacks(only){
+ assert.ok(only===undefined||albums.includes(only),'Unknown album '+only)
  const seen=new Set(),ids=new Set()
- for(const album of albums){
+ for(const album of only?[only]:albums){
   const dir=root+'/'+album
   if(!fs.existsSync(dir))continue
   const pending=albumIndex(album)

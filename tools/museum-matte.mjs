@@ -574,6 +574,8 @@ export function cutPrint(px,w,h,album,row,review){
 
 // Keep the colored sprig without its overlapping pencil study.
 const coloredSprigs=new Set([
+ '18893171-1832-6-57', // Barbarea vulgaris
+ '18925610-1877-17-63', // Cornus mas
  '753635-japonica', // Acer buergerianum
  '756433-japonica', // Aralia cordata
  '815200-japonica', // Castanopsis cuspidata

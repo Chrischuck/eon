@@ -12,7 +12,7 @@ import {render,review,apply,remaining} from './museum-batch.mjs'
 import {readPaintings} from './museum-art.mjs'
 import {walcottURL,reviewedWalcott,checkWalcottProof,walcottAccount} from './museum-walcott.mjs'
 import {checkLilyProof,lilyURL,lilyCredits} from './museum-lilies.mjs'
-import {birdEvidence,albumIndex} from './museum-albums.mjs'
+import {birdEvidence,albumIndex,readPacks} from './museum-albums.mjs'
 import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
@@ -911,6 +911,13 @@ for(const i of [0,1,2,3,4,5,6,7]){
   assert.equal(checkedEngraving(record.album,row,record.source),record)
   if(record.album==='lilies')assert.equal(record.source,row.proof[5])
  }
+ const dutch=[]
+ for(const {album,images} of readPacks('batava')){
+  assert.equal(album,'batava')
+  dutch.push(...Object.keys(images).map(Number))
+ }
+ assert.deepEqual(new Set(dutch),new Set(indexes.get('batava').keys()))
+ assert.throws(()=>readPacks('unknown').next(),/Unknown album/)
  const moss=indexes.get('flora').get(39862),entry=checkedEngraving('flora',moss)
  assert.deepEqual(entry.boxes,[[0,0,100,39]])
  assert.equal(entry.count,50)
