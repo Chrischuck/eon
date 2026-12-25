@@ -77,6 +77,7 @@ const printChecklists={
  1005:['Catalogue of Craneflies of the World','10.48580/d37p.v15','CC0'],
  1010:['FishBase','10.48580/d37v.v36','CC BY'],
  1021:['Orthoptera Species File','10.48580/d388.v60','CC BY'],
+ 1027:['World Scarabaeidae Database','10.48580/d38g.v189','CC BY'],
  1031:['Tineidae NHM','10.48580/d38l.v6','CC BY'],
  1032:['Cerambycidae database','10.48580/d38m','CC BY'],
  1037:['Vespidae','10.48580/d38s','CC BY'],

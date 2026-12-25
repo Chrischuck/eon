@@ -24,7 +24,7 @@ import {outlines,tightContours,openings} from './museum-outlines.mjs'
 import {traceSpecimen} from './museum-contours.mjs'
 import {suppressStudies,sealHighlights,cutPrint,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
-import {beetleMask} from './museum-beetles.mjs'
+import {beetleMask,beetleSettings} from './museum-beetles.mjs'
 import {magazinePrint,reviewedBeetle,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -658,6 +658,25 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(matte[87*w+119],255)
  assert.equal(matte[88*w+119],0)
  assert.equal(matte[132*w+127],0)
+ const reflection=Buffer.from(px)
+ for(let y=47;y<=59;y++)for(let x=67;x<=77;x++)reflection.writeUInt32BE(0xffffffff,(y*w+x)*4)
+ const before=beetleMask(Buffer.from(reflection),w,h)
+ assert.equal(before.matte[53*w+72],0)
+ beetleSettings.set('proof',[31,2,[.5,.295]])
+ const after=beetleMask(reflection,w,h,'proof')
+ assert.equal(after.matte[53*w+72],255)
+ assert.equal(after.matte[31*w+72],0)
+ assert.throws(()=>beetleMask(Buffer.from(px),w,h,'proof'),/outside an enclosed gap/)
+ // A tiny patch of paper trapped between a folded leg and the body.
+ const legs=Buffer.from(px)
+ for(let y=80;y<=87;y++)for(let x=37;x<=44;x++)
+  if(x===37||y===80)legs.writeUInt32BE(0x47342aff,(y*w+x)*4)
+ beetleSettings.set('proof',[31,2,'open'])
+ const cut=beetleMask(legs,w,h,'proof')
+ assert.equal(cut.matte[84*w+40],0)
+ assert.equal(cut.matte[84*w+37],255)
+ assert.equal(cut.matte[105*w+80],255)
+ beetleSettings.delete('proof')
  for(let x=0;x<=24;x++)px.writeUInt32BE(0x102030ff,(87*w+x)*4)
  assert.throws(()=>beetleMask(px,w,h),/edge of the crop/)
  assert.throws(()=>beetleMask(Buffer.alloc(w*h*4,255),w,h),/No beetle/)

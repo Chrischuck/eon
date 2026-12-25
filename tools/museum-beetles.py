@@ -31,6 +31,12 @@ def caption(plate, number, text, tags):
     printed = label[1] + ' ' + label[2].lower()
     if old.startswith(('Panagaeus crux major ', '[Lebia] crux minor ')):
         printed += ' ' + old.split()[2]
+    # On plate 75 the transcription prefixes all the parts with 2.
+    # The printed female is labelled 1m. Figure 2 is M. hippocastani.
+    if (plate, number, name[1]) == (75, 1, 'Melolontha melolontha'):
+        if '2m: adult female, dorsolateral view' in current:
+            yield name[1], printed, '1m'
+        return
     parts = list(re.finditer(r'\b(\d+)([a-z]):\s*', current))
     if not parts:
         # Both adults share the same caption. Use the left-hand beetle

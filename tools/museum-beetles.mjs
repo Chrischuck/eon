@@ -58,9 +58,27 @@ export const beetleSettings=new Map([
 export function beetleMask(px,w,h,slug){
  const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
  const {ink,paper}=beetleContrast(px)
- // A few antennae touch another figure. Break only the reviewed
- // contacts, with coordinates relative to this crop.
- for(const [x0,y0,x1,y1] of cuts){
+ // A weevil's antennae and legs may enclose a large patch of paper
+ // right next to its head. Keep those gaps open on reviewed figures.
+ const open=cuts[0]==='open'
+ if(open){
+  cuts.shift()
+  // Some scans have a yellow fringe on bare paper beside the legs.
+  // A blue-channel difference alone is unreliable there.
+  for(let i=0,j=0;i<ink.length;i++,j+=4){
+   const shade=Math.max(0,paper[0]-px[j],paper[1]-px[j+1])
+   ink[i]=Math.min(ink[i],Math.round(2.5*shade+.09*ink[i]))
+  }
+ }
+ const highlights=new Set()
+ for(const guide of cuts){
+  if(guide.length===2){
+   const [x,y]=guide
+   highlights.add(Math.floor(y*h)*w+Math.floor(x*w))
+   continue
+  }
+  // Break a contact with an adjacent drawing along a reviewed line.
+  const [x0,y0,x1,y1]=guide
   const dx=(x1-x0)*w,dy=(y1-y0)*h,steps=Math.ceil(Math.hypot(dx,dy))
   for(let j=0;j<=steps;j++){
    const x=Math.floor(x0*w+dx*j/steps),y=Math.floor(y0*h+dy*j/steps)
@@ -85,10 +103,16 @@ export function beetleMask(px,w,h,slug){
   // Glossy water beetles often have a broad white reflection along a
   // wing case. Its center lies over the body. Do not fill larger gaps
   // out by the legs or between the mandibles.
-  const central=Math.abs(hole.x-group.x)<(r-l)*.21&&hole.y>t+.26*(b-t)&&hole.y<t+.69*(b-t)
-  if(hole.pixels.length>pixels.length*(central?.068:.008))continue
+  const central=Math.abs(hole.x-group.x)<(r-l)*(open ? .18 : .21)&&hole.y>t+.26*(b-t)&&hole.y<t+.69*(b-t)
+  // A reviewed point can identify a pale reflection off the main
+  // axis. It must lie inside a bounded gap in this particular crop.
+  let checked=false
+  if(highlights.size)for(const p of hole.pixels)if(highlights.delete(p))checked=true
+  if(checked)assert.ok(hole.pixels.length<pixels.length*.10,'Oversized highlight')
+  else if(hole.pixels.length>pixels.length*(central ? .068 : open ? .00008 : .008))continue
   for(const p of hole.pixels)alpha[p]=128
  }
+ assert.equal(highlights.size,0,'Highlight outside an enclosed gap')
  for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){
   if(!alpha[i])continue
   matte[i]=255

@@ -110,9 +110,11 @@ const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
   assert.ok(Array.isArray(crop)&&crop.length>=2&&crop.length<=14)
   const [level,gap,...cuts]=crop
   assert.ok(Number.isInteger(level)&&level>=15&&level<=100&&[1,2,3].includes(gap))
+  if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
-   assert.ok(Array.isArray(cut)&&cut.length===4&&cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
-   assert.ok(cut[0]!==cut[2]||cut[1]!==cut[3])
+   assert.ok(Array.isArray(cut)&&[2,4].includes(cut.length)&&cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
+   if(cut.length===2)assert.ok(cut.every(v=>v>0&&v<1))
+   else assert.ok(cut[0]!==cut[2]||cut[1]!==cut[3])
   }
   const sheet=[original,width,height,title,rights,book.split('-').slice(1,3).join('-')]
   if(pages.has(page))assert.deepEqual(pages.get(page),sheet)
