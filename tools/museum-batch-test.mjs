@@ -748,6 +748,22 @@ for(const [i,value] of [[1,'Other painting.jpg'],[2,'Rosaceae'],[3,'title'],[4,'
  assert.equal(buffer[at(23)+36],45)
  for(const y of [0,107,507,853,h-1])assert.equal(buffer[at(y)],216)
 }
+// The two creases in the Begonia sheet run at different angles. Check both
+// repairs, including a contrasting edge and untouched pigment between folds.
+{
+ const w=989,h=1280,pixels=Buffer.alloc(w*h*4,204)
+ for(let k=3;k<pixels.length;k+=4)pixels[k]=255
+ const at=(x,y)=>4*(y*w+x)
+ const strips=[[0,469],[w-1,453],[0,862],[w-1,858]]
+ for(const [x,y] of strips)pixels.fill(55,at(x,y),at(x,y)+3)
+ pixels[at(1,469)]=53
+ pixels[at(1,460)]=120
+ pixels[at(10,609)]=87
+ repairFold(pixels,w,h,'17081682-curtis-134')
+ for(const [x,y] of strips)assert.equal(pixels[at(x,y)],204)
+ assert.equal(pixels[at(1,469)],53)
+ assert.equal(pixels[at(10,609)],87)
+}
 // A historical Curtis name must resolve to the same reviewed scan and
 // accepted species. A change to the license, key or source fails closed.
 const norfolk=albumIndex('commons').get(183274)

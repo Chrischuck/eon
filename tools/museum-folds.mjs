@@ -56,6 +56,7 @@ export function findFold(px,w,h,vertical=false){
 }
 
 const folds=new Map([
+ ['17081682-curtis-134',[[989,1280,469,453,8],[989,1280,862,858,3]]], // Begonia cathayana
  ['43129102-edwards-26',[500,600,294,290,2]], // Fuchsia corymbiflora
  ['22993270-edwards-15',[500,586,359,363,2]], // Crinum latifolium
  ['12119727-curtis-138',[1280,976,804,818,4,'vertical']], // Brachychiton acerifolius
@@ -111,6 +112,10 @@ const folds=new Map([
 export function repairFold(paper,w,h,slug){
  const measured=folds.get(slug)
  if(!measured)return
+ for(const strip of Array.isArray(measured[0])?measured:[measured])repairStrip(paper,w,h,slug,strip)
+}
+
+function repairStrip(paper,w,h,slug,measured){
  const [width,height,start,end,r,orientation='horizontal']=measured
  assert.ok(width===w&&height===h&&paper.length===w*h*4,'Review resized sheet '+slug)
  const vertical=orientation==='vertical'
