@@ -2,6 +2,7 @@
 // same transparent WebP. No pixel reads, white color key or blend mode in CSS.
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {engravingPass,checkedEngraving} from './museum-engraving-gaps.mjs'
 import {repairFold} from './museum-folds.mjs'
 import {beetleMask} from './museum-beetles.mjs'
 import {watercolorMasks,clearGrains,separateFoliage} from './museum-watercolors.mjs'
@@ -235,7 +236,7 @@ const antennae=new Map([
 
 // Label connected ink. Keep the main illustration, including separated
 // pieces where thin engraved stems briefly disappear into the paper.
-function selectSubject(score,w,h,fish,slug,single=false,printed=false,review){
+function selectSubject(score,w,h,fish,slug,single=false,printed=false,review,engraving){
  const n=w*h,labels=new Uint32Array(n),queue=new Uint32Array(n)
  const strong=fish?25:33,threshold=fish?14:20
  const parts=[]
@@ -332,9 +333,9 @@ function selectSubject(score,w,h,fish,slug,single=false,printed=false,review){
    }
   }
   if(!outer&&(fish||end<holeSize||fillDetail(slug,queue,end,w,h))){
-   // The first pixel in scan order and the area identify the exact gap
-   // in this painting. Never open other shapes of the same color.
-   const opened=windows.size>0&&windows.delete([j%w,Math.floor(j/w),end].join(','))
+   // Only reviewed points or a fingerprinted engraving can open a gap.
+   const opened=windows.size>0&&windows.delete([j%w,Math.floor(j/w),end].join(','))||
+    !!engraving&&engraving.open(queue.subarray(0,end))
    if(review)review.opening(queue.subarray(0,end),opened)
    if(opened)continue
    for(let i=0;i<end;i++)matte[queue[i]]=255
@@ -1036,7 +1037,12 @@ function inkMask(px,paper,w,h,album,row,watercolour,fish,review){
   if(x<border||x>=w-border||y<border||y>=h-border||px[j*4+3]<20||
     x<crop[0]*w||y<crop[1]*h||x>=crop[2]*w||y>=crop[3]*h)score[j]=0
  }
- const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted,magazine(row),review)
+ const entry=checkedEngraving(album,row)
+ const decision=review?.engraving===undefined?entry:review.engraving
+ const pass=decision&&engravingPass(decision,w,h)
+ const {matte,l,r,t,b}=selectSubject(score,w,h,fish,row.slug,insect||mounted,magazine(row),review,pass)
+ if(pass&&entry===decision)pass.verify(entry)
+ if(pass&&review?.record)review.record(pass.summary())
  if(insect){
   softenWatercolor(matte,w,h,l,r,t,b)
   featherInk(paper,matte,score,w,h,l,r,t,b)

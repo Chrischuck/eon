@@ -264,6 +264,24 @@ In [walcott-masks.tsv](../tools/walcott-masks.tsv), keep rows in species ID orde
 
 After review, append a line to [walcott-reviewed.tsv](../tools/walcott-reviewed.tsv) with the local species ID, the object number followed by the image version and artwork ID separated by hyphens, and the SHA-256 of the source JPEG. Separate the three columns with tabs. The [importer](../tools/museum-import.mjs) checks the original bytes before making a WebP. Use `--extend` to add reviewed specimens. Rerun the full import and `--check` after any mask change. Confirm the artist credit and original scan link in the viewer. The public site serves only the local cutouts.
 
+### Separate the paper between leaves
+
+On prints from *Flora Danica*, *Flora Batava* and *Les Liliacées*, white paper often survives between crossing stems, roots or needles. White petals and seed heads can look identical to that paper. Check the original source before changing its transparency.
+
+```sh
+node tools/museum-engraving-review.mjs flora sources/studio/flora sources/studio/review/prints 25629 39862
+node tools/museum-engraving-review.mjs flora sources/studio/flora sources/studio/review/campion --min=5 --protect=0,0,100,39 39862
+```
+
+Each private proof shows the source, the cutout with enclosed pale areas filled, then the proposed cutout on navy. The command uses the existing review when available. By default a new proposal opens enclosed patches of five or more pixels. Supplying either flag starts a new proposal. Use `--min` to change the minimum area and repeat `--protect` to protect several parts of the picture. Each rectangle uses percentages of the source scan in left, top, right, bottom order. Any overlap preserves the entire patch. The example protects the flowers in the upper 39% of the moss campion print while revealing the gaps in the foliage below.
+
+Compare the stems and leaf tips at full size. Copy only approved rows from `draft.tsv` into the [engraving reviews](../tools/engraving-gaps.tsv), sorted by numeric species ID. Each row records the taxon, collection, plate, scan fingerprint, minimum area, number and area of openings, a fingerprint of their positions and sizes, and optional protected rectangles. A changed scan or set of openings stops the import. The browser loads only the finished transparent plate.
+
+```sh
+node tools/museum-import.mjs flora sources/studio/flora --refresh 39862
+node tools/museum-import.mjs flora sources/studio/flora --check
+```
+
 ## Check Flora Danica
 
 The [Royal Danish Library](https://loar.kb.dk/handle/1902/49102) supplies an index and scans of 3,240 engraved plates. Start with the original [WCVP 16 archive](https://doi.org/10.34885/egs6-cp24) in `sources/wcvp.zip` and the matching NCBI `names.dmp` from the taxonomy build. These commands download public data at build time.

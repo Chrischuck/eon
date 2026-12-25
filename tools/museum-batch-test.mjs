@@ -17,6 +17,7 @@ import {gbifMatch} from './museum-bird-names.mjs'
 import sharp from 'sharp'
 import {paleEdge,reviewScore} from './museum-paper.mjs'
 import {suspectedOpenings,clearOpenings} from './museum-openings.mjs'
+import {engravingGaps,checkedEngraving,readEngravings,engravingPass} from './museum-engraving-gaps.mjs'
 import {readWatercolorMasks,watercolorMasks,separateFoliage,clearGrains} from './museum-watercolors.mjs'
 import {birdReviews,birdDigest,birdCandidates,clearBirdOpenings,regionKey} from './museum-bird-openings.mjs'
 import {checkTransparency,cellBackground,encodeSheet,fringeSpan,softenFringe,clearLooseWash,wingOpacity} from './pack-museum.mjs'
@@ -879,6 +880,44 @@ for(const i of [0,1,2,3,4,5,6,7]){
  const proof=flax.proof.slice()
  proof[i]+='1'
  assert.throws(()=>checkLilyProof({...flax,proof}))
+}
+// Never substitute white for the paper between stems or remove a petal
+// just because it shares a pixel value with the original printed page.
+{
+ const indexes=new Map()
+ for(const [slug,record] of engravingGaps){
+  if(!indexes.has(record.album))indexes.set(record.album,albumIndex(record.album))
+  const row=indexes.get(record.album).get(record.id)
+  assert.equal(row?.slug,slug)
+  assert.equal(checkedEngraving(record.album,row,record.source),record)
+  if(record.album==='lilies')assert.equal(record.source,row.proof[5])
+ }
+ const moss=indexes.get('flora').get(39862),entry=checkedEngraving('flora',moss)
+ assert.deepEqual(entry.boxes,[[0,0,100,39]])
+ assert.equal(entry.count,50)
+ assert.throws(()=>checkedEngraving('batava',moss),/Reassigned/)
+ assert.throws(()=>checkedEngraving('flora',{...moss,id:1}),/Reassigned/)
+ assert.throws(()=>checkedEngraving('flora',moss,'0'.repeat(64)),/Changed engraving source/)
+ const sample=[39862,'flora',moss.slug,entry.source,5,50,1643,entry.digest,'0,0,100,39'].join('\t')
+ assert.deepEqual(readEngravings(sample).get(moss.slug),entry)
+ assert.throws(()=>readEngravings(sample+'\n'+sample),/unsorted/)
+ for(const field of ['0,0,101,60','0,27,20,18','-2,0,40,20','1,2,,3','1,2,3,4,5','1,2,3,4.5'])
+  assert.throws(()=>readEngravings(sample+'\t'+field),/bounds/)
+ assert.throws(()=>readEngravings(sample.replace(entry.digest,'123')),/digest/)
+ assert.throws(()=>readEngravings(sample.replace('1643','23')),/dimensions/)
+ const rule={min:3,boxes:[[10,10,40,40]]}
+ const pass=engravingPass(rule,100,100)
+ assert.equal(pass.open([7070,7071]),false)
+ assert.equal(pass.open([4021,4121,4221]),false) // touches lower boundary
+ assert.equal(pass.open([2121,2122,2221]),false)
+ assert.equal(pass.open([4130,4131,4132]),true)
+ const expected={...pass.summary(),slug:'test'}
+ assert.equal(expected.count,1)
+ assert.equal(expected.area,3)
+ pass.verify(expected)
+ const shifted=engravingPass(rule,100,100)
+ shifted.open([4131,4132,4133])
+ assert.throws(()=>shifted.verify(expected),/Changed engraving openings/)
 }
 // Paper between stems can be the same shade as a petal. Keep the
 // decisions tied to reviewed accessions, exact openings and scan bounds.

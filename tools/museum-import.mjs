@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {onPaper,checkPrint} from './museum-albums.mjs'
+import {checkedEngraving,engravingGaps} from './museum-engraving-gaps.mjs'
 import {reviewedWalcott} from './museum-walcott.mjs'
 import {magazinePrint,reviewedFish,reviewedMammal,reviewedFungus,reviewedInsect,clippingDigest,reviewedMount,reviewedFigure} from './museum-commons.mjs'
 import {matches} from './museum-match.mjs'
@@ -58,6 +59,7 @@ async function encode(row){
  const {format,width,height,hasAlpha,pages}=await input.metadata()
  // Verify original scans before isolating a specimen for the shared gallery.
  const paper=onPaper(album),watercolour=row.slug.endsWith('-kawahara')
+ if(engravingGaps.has(row.slug))checkedEngraving(album,row,sha(fs.readFileSync(file)))
  if(album==='lilies'){
   checkPrint(album,row)
   assert.ok(format===(row.file.endsWith('.png')?'png':'jpeg')&&(!pages||pages===1))
