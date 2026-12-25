@@ -49,6 +49,13 @@ export function findFold(px,w,h){
 }
 
 const folds=new Map([
+ ['12140688-curtis-137',[1005,1280,819,821,4]], // Rhododendron sutchuenense
+ ['12166482-curtis-137',[1007,1280,828,822,4]], // Xanthosoma pubescens
+ ['12114622-curtis-138',[1013,1280,831,818,4]], // Brunfelsia undulata
+ ['12040460-curtis-139',[997,1280,814,824,4]], // Rhododendron wightii
+ ['12048403-curtis-139',[963,1280,816,814,4]], // Chamaedorea linearis
+ ['9471719-curtis-140',[985,1280,844,843,4]], // Hibiscus waimeae
+ ['9473977-curtis-140',[983,1280,894,906,4]], // Gongora grossa
  ['29707229-curtis-128',[1005,1280,509,505,4]], // Streptocarpus goetzei
  ['12180551-curtis-136',[1008,1280,806,826,4]], // Rehmannia henryi
  ['12210029-curtis-136',[1009,1280,843,845,4]], // Rhododendron ungernii
