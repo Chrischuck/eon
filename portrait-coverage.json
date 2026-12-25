@@ -4,15 +4,15 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20583,
-    "ncbi": 20582,
+    "plates": 20599,
+    "ncbi": 20598,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20582,
+    "species": 20598,
     "synonym": 26,
-    "genus": 628925,
-    "family": 1165485,
+    "genus": 631620,
+    "family": 1162774,
     "order": 497752,
     "group": 402477,
     "gap": 0,
@@ -28,7 +28,7 @@
     "group": 92757
   },
   "collections": {
-    "eon": 2244,
+    "eon": 2260,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972843,
+    "binomials": 972827,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -116,9 +116,9 @@
     },
     "Amphibians": {
       "records": 16854,
-      "species": 107,
+      "species": 123,
       "synonyms": 0,
-      "binomialsWaiting": 8777,
+      "binomialsWaiting": 8761,
       "otherNamesWaiting": 7970
     },
     "Reptiles": {
@@ -218,11 +218,11 @@
       "id": 8292,
       "records": 16854,
       "binomials": 8884,
-      "species": 107,
+      "species": 123,
       "synonyms": 0,
-      "genus": 2606,
-      "family": 6171,
-      "commonNamesWaiting": 3487
+      "genus": 3756,
+      "family": 5005,
+      "commonNamesWaiting": 3471
     },
     "Crocodylia": {
       "id": 1294634,
@@ -368,21 +368,21 @@
       "id": 32523,
       "records": 60240,
       "binomials": 39786,
-      "species": 11551,
+      "species": 11567,
       "synonyms": 10,
-      "genus": 10469,
-      "family": 17756,
-      "commonNamesWaiting": 10110
+      "genus": 11619,
+      "family": 16590,
+      "commonNamesWaiting": 10094
     },
     "Sarcopterygii": {
       "id": 8287,
       "records": 60260,
       "binomials": 39794,
-      "species": 11559,
+      "species": 11575,
       "synonyms": 10,
-      "genus": 10469,
-      "family": 17756,
-      "commonNamesWaiting": 10110
+      "genus": 11619,
+      "family": 16590,
+      "commonNamesWaiting": 10094
     },
     "Dipnomorpha": {
       "id": 7878,
@@ -448,11 +448,11 @@
       "id": 7742,
       "records": 134248,
       "binomials": 77783,
-      "species": 13568,
+      "species": 13584,
       "synonyms": 22,
-      "genus": 23282,
-      "family": 40911,
-      "commonNamesWaiting": 18739
+      "genus": 24432,
+      "family": 39745,
+      "commonNamesWaiting": 18723
     },
     "Ixodida": {
       "id": 6935,
