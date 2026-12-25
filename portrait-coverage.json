@@ -4,31 +4,31 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 20674,
-    "ncbi": 20673,
+    "plates": 20692,
+    "ncbi": 20691,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 20673,
+    "species": 20691,
     "synonym": 26,
-    "genus": 634220,
-    "family": 1177083,
-    "order": 481965,
-    "group": 401280,
+    "genus": 634550,
+    "family": 1179642,
+    "order": 480622,
+    "group": 399716,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
   },
   "broaderExamples": {
     "kingdom": 39122,
-    "class": 116949,
+    "class": 116972,
     "domain": 71721,
-    "phylum": 52093,
-    "clade": 29825,
-    "group": 91570
+    "phylum": 51358,
+    "clade": 30368,
+    "group": 90175
   },
   "collections": {
-    "eon": 2335,
+    "eon": 2353,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972752,
+    "binomials": 972734,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -88,9 +88,9 @@
     },
     "Mollusks": {
       "records": 116878,
-      "species": 869,
+      "species": 887,
       "synonyms": 0,
-      "binomialsWaiting": 85204,
+      "binomialsWaiting": 85186,
       "otherNamesWaiting": 30805
     },
     "Insects": {
