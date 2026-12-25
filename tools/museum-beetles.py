@@ -12,7 +12,7 @@ CATEGORY = 'Reitter - Die Käfer des Deutschen Reichs'
 PUBLISHERS = {1027, 1032, 1039, 1146, 1166, 1190, 1204, 2144, 307245}
 RIGHTS = ('PD Old', 'PD-old-100-expired', 'Author died more than 70 years ago public domain images')
 VOLUMES = ('I', 'II', 'III', 'IV', 'V')
-ADULT = r'\badult(?: female| male)?(?:, dorsal view| from dorsal)\b'
+ADULT = r'\badult(?: female| male)?(?:, f\. [a-z]+)?(?:, dorsal view| from dorsal)\b'
 UNCERTAIN = re.compile(r'\?|\b(?:cf|aff|sensu|misapplied|unidentified|uncertain|possibly|probably|verification needed)\b', re.I)
 # Historical authors also used this name for Carabus problematicus.
 HOLD = {'Carabus catenulatus'}
@@ -25,7 +25,7 @@ def caption(plate, number, text, tags):
     old, current = text.split(' = ', 1)
     name = re.match(r'([A-Z][a-z]+ [a-z][a-z-]+)\b', current)
     old = old.replace(' [sic]', '')
-    label = re.match(r'([A-Z][a-z]+) ([A-Za-zÄÖÜäöü-]+)\b', old.replace('[', '').replace(']', ''))
+    label = re.match(r'([A-Z][a-z]+) ((?:[1-9]\d?)?[A-Za-zÄÖÜäöü-]+)\b', old.replace('[', '').replace(']', ''))
     if not name or not label or name[1] not in tags or name[1] in HOLD:
         return
     printed = label[1] + ' ' + label[2].lower()
@@ -36,6 +36,12 @@ def caption(plate, number, text, tags):
     if (plate, number, name[1]) == (75, 1, 'Melolontha melolontha'):
         if '2m: adult female, dorsolateral view' in current:
             yield name[1], printed, '1m'
+        return
+    # The caption for 12 repeats the subfigure numbering for 7.
+    # Rhinomias is labelled simply 12 on the plate.
+    if (plate, number, name[1]) == (155, 12, 'Rhinomias forticornis'):
+        if '7a: adult, dorsal view' in current:
+            yield name[1], printed, '12'
         return
     parts = list(re.finditer(r'\b(\d+)([a-z]):\s*', current))
     if not parts:

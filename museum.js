@@ -91,6 +91,7 @@ const printChecklists={
  1120:['FADA Ephemeroptera','10.48580/d3cn.v7','CC BY'],
  1133:['Psocodea Species File','10.48580/d3d4.v50','CC BY'],
  1146:['Carabcat database','10.48580/d3dk.v11','CC BY'],
+ 1166:['World Entiminae Database','10.48580/d3f8.v62','CC BY'],
  1190:['The World of Jewel Beetles','10.48580/d3g3.v8','CC BY'],
  1204:['StaphBase','10.48580/d3gk','CC BY'],
  2141:['HymIS Pompilidae','10.48580/d4kv.v11','CC BY'],

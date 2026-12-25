@@ -98,7 +98,7 @@ const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
   assert.ok(!extra.length&&book.startsWith('reitter-')&&!ids.has(id)&&!locations.has(place)&&!figures.has(book))
   assert.match(id,/^[1-9]\d{0,9}$/)
   assert.match(original,/^[a-f0-9]{40}$/)
-  assert.match(printed,/^[A-Z][a-z]+ [a-zäöü-]+(?: [a-z]+)?$/)
+  assert.match(printed,/^[A-Z][a-z]+ (?:[1-9]\d?)?[a-zäöü-]+(?: [a-z]+)?$/)
   assert.ok(binomial.test(latin)&&/^[A-Z][a-z]+idae$/.test(family)&&/^col-[A-Z0-9]{2,12}$/.test(key))
   assert.ok(String(+code)===code&&beetleSources.has(+code)&&basis==='caption')
   assert.ok(['PD Old','PD-old-100-expired','Author died more than 70 years ago public domain images'].includes(rights))
@@ -112,9 +112,14 @@ const beetleSources=new Set([1027,1032,1039,1146,1166,1190,1204,2144,307245])
   assert.ok(Number.isInteger(level)&&level>=15&&level<=100&&[1,2,3].includes(gap))
   if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
-   assert.ok(Array.isArray(cut)&&[2,4].includes(cut.length)&&cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
-   if(cut.length===2)assert.ok(cut.every(v=>v>0&&v<1))
-   else assert.ok(cut[0]!==cut[2]||cut[1]!==cut[3])
+   assert.ok(Array.isArray(cut))
+   if(cut.length===4){
+    assert.ok(cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))
+    assert.ok(cut[0]!==cut[2]||cut[1]!==cut[3])
+   }else{
+    assert.ok(cut.length===2||cut.length===3&&cut[2]==='gap')
+    assert.ok(cut.slice(0,2).every(v=>Number.isFinite(v)&&v>0&&v<1))
+   }
   }
   const sheet=[original,width,height,title,rights,book.split('-').slice(1,3).join('-')]
   if(pages.has(page))assert.deepEqual(pages.get(page),sheet)

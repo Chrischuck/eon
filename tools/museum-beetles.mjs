@@ -70,11 +70,11 @@ export function beetleMask(px,w,h,slug){
    ink[i]=Math.min(ink[i],Math.round(2.5*shade+.09*ink[i]))
   }
  }
- const highlights=new Set()
+ const highlights=new Set(),gaps=new Set()
  for(const guide of cuts){
-  if(guide.length===2){
-   const [x,y]=guide
-   highlights.add(Math.floor(y*h)*w+Math.floor(x*w))
+  if(guide.length===2||guide[2]==='gap'){
+   const [x,y]=guide,points=guide[2]==='gap'?gaps:highlights
+   points.add(Math.floor(y*h)*w+Math.floor(x*w))
    continue
   }
   // Break a contact with an adjacent drawing along a reviewed line.
@@ -106,13 +106,22 @@ export function beetleMask(px,w,h,slug){
   const central=Math.abs(hole.x-group.x)<(r-l)*(open ? .18 : .21)&&hole.y>t+.26*(b-t)&&hole.y<t+.69*(b-t)
   // A reviewed point can identify a pale reflection off the main
   // axis. It must lie inside a bounded gap in this particular crop.
-  let checked=false
-  if(highlights.size)for(const p of hole.pixels)if(highlights.delete(p))checked=true
+  let checked=false,clear=false
+  if(highlights.size||gaps.size)for(const p of hole.pixels){
+   if(highlights.delete(p))checked=true
+   if(gaps.delete(p))clear=true
+  }
+  // Folded legs can trap paper near the center of the body.
+  if(clear){
+   assert.ok(!checked,'Conflicting paper and highlight points')
+   continue
+  }
   if(checked)assert.ok(hole.pixels.length<pixels.length*.10,'Oversized highlight')
   else if(hole.pixels.length>pixels.length*(central ? .068 : open ? .00008 : .008))continue
   for(const p of hole.pixels)alpha[p]=128
  }
  assert.equal(highlights.size,0,'Highlight outside an enclosed gap')
+ assert.equal(gaps.size,0,'Paper point outside an enclosed gap')
  for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){
   if(!alpha[i])continue
   matte[i]=255
