@@ -224,6 +224,10 @@ document.getElementById('inside').addEventListener('click',async event=>{
  const album=credit?.[0],origin=museumAlbums[album]||'Eon'
  const scan=isMuseumSheet(tile)&&engravingInfo(credit)
  const name=scan?album==='commons'?scan.name:origin+' · '+scan.name:plateOrigin(credit)
+ // Keep short printed references with their numbers at narrow widths.
+ const identity=[latin===display?'':latin,status].filter(Boolean).join(' · ')
+ const source=esc(name).replace(/\b(?:Vol\. \d+(?:, plate \d+[ab]?)?|[Pp]late \d+(?:, fig\. \d+)?|Volume \d+)\b/g,'<span class="printLocator">$&</span>')
+ const caption=identity?'<span class="printIdentity">'+esc(identity)+'</span><span class="printDivider"> · </span>'+source:source
  const url=scan?scan.url:field?.[1]||taxonURL(id)
  const link=scan?(album==='flora'?'Library scan':album==='walcott'?'Smithsonian':'Original scan'):field?.[1]?'Species reference':'Taxonomy'
  const notes=scan?.account?' · <a target="_blank" rel="noopener noreferrer" href="'+esc(scan.account)+
@@ -232,7 +236,7 @@ document.getElementById('inside').addEventListener('click',async event=>{
  dialog.className='printViewer'
  dialog.setAttribute('aria-labelledby','printHeading')
  dialog.innerHTML='<div class="printHeading"><div><h2 id="printHeading">'+esc(display)+'</h2>'+
-  '<small>'+esc([latin===display?'':latin,status,name].filter(Boolean).join(' · '))+notes+'</small></div>'+
+  '<small>'+caption+notes+'</small></div>'+
   '<button class="pillBtn" autofocus>Close</button></div>'+
   '<div class="printMedia" tabindex="0" aria-label="Plate image"><img hidden draggable="false" alt=""></div>'+
   '<div class="printTools"><button class="pillBtn" aria-pressed="false">Zoom in</button>'+

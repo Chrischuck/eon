@@ -469,8 +469,15 @@ summary{cursor:pointer;color:var(--accent);padding:12px 0}
 .inspectPrint{margin-top:12px;color:var(--accent);min-height:40px}
 .printViewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;width:min(680px,95vw);height:92dvh;max-height:96dvh;padding:18px;overflow:hidden}
 .printHeading,.printTools{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.printHeading h2{font-size:clamp(21px,5vw,29px);max-width:none;overflow-wrap:anywhere}
-.printHeading small{color:var(--accent);font-size:12px}
+.printHeading>div{min-width:0;overflow-wrap:anywhere}
+.printHeading>.pillBtn{flex:none}
+.printHeading h2{font-size:clamp(21px,5vw,29px);max-width:none;text-wrap:balance}
+.printHeading small{display:block;color:var(--accent);font-size:12px;text-wrap:balance}
+.printHeading .printLocator{display:inline-block;max-width:100%}
+@media(max-width:540px){
+ .printHeading .printIdentity{display:block}
+ .printHeading .printDivider{display:none}
+}
 .printHeading small a{color:inherit;font:inherit;white-space:nowrap;text-underline-offset:2px}
 .printViewer .pillBtn{min-height:42px}
 .printTools a{font-size:13px;text-decoration:none}

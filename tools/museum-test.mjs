@@ -563,6 +563,13 @@ try{
   await page.click('.inspectPrint')
   await page.waitForSelector('.printTools button:enabled')
   assert.equal(await page.getAttribute('.printTools a','href'),'https://commons.wikimedia.org/?curid=10735824')
+  assert.equal(await page.innerText('.printHeading .printLocator'),'Vol. 1, plate 18')
+  assert.ok(await page.evaluate(()=>{
+   const header=document.querySelector('.printHeading'),ref=header.querySelector('.printLocator')
+   const text=document.createRange()
+   text.selectNodeContents(ref)
+   return text.getClientRects().length===1&&header.scrollWidth<=header.clientWidth+1
+  }),'Plate number split across lines or outside the header')
   await page.keyboard.press('Escape')
   await page.waitForSelector('.printViewer',{state:'detached'})
   await page.click('#close')
