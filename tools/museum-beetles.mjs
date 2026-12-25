@@ -55,7 +55,7 @@ export function beetleGroups(ink,w,h,level,minimum,gap=1){
 export const beetleSettings=new Map([
 ])
 
-export function beetleMask(px,w,h,slug){
+function beetleStencil(px,w,h,slug){
  const [level,gap,...cuts]=beetleSettings.get(slug)??[31,2]
  const wings=slug?.includes('-seitz-')
  const {ink,paper}=wings?beetleContrast(px,.893,105):beetleContrast(px)
@@ -72,8 +72,14 @@ export function beetleMask(px,w,h,slug){
   }
  }
  const highlights=new Set(),gaps=new Set()
+ const marks=[]
  let antennae
  for(const guide of cuts){
+  if(guide[0]==='wing'){
+   assert.ok(wings,'Expected a butterfly or moth')
+   marks.push(wingMark(guide))
+   continue
+  }
   if(guide[0]==='antennae'){
    assert.ok(wings&&!antennae&&guide.length===7,'Invalid antenna guide')
    antennae=guide.slice(1)
@@ -100,7 +106,7 @@ export function beetleMask(px,w,h,slug){
  let t=group.top
  assert.ok(l>1&&r<w-2&&t>1&&b<h-2,'Ink touches the edge of the crop')
  assert.ok(Math.abs(group.x/w-.5)<.26&&Math.abs(group.y/h-.5)<.26,'Off-center insect')
- const matte=new Uint8Array(w*h),alpha=new Uint8Array(w*h)
+ const alpha=new Uint8Array(w*h)
  for(const p of pixels)alpha[p]=255
  if(antennae)t=followAntennae(ink,alpha,w,h,level,group,antennae)
  else if(wings)keepAntennae(ink,alpha,w,h,level,group)
@@ -133,7 +139,16 @@ export function beetleMask(px,w,h,slug){
  }
  assert.equal(highlights.size,0,'Highlight outside an enclosed gap')
  assert.equal(gaps.size,0,'Paper point outside an enclosed gap')
+ if(marks.length)keepWingMarks(alpha,w,h,group,marks)
+ return {alpha,ink,paper,group,t,wings,marks}
+}
+
+export function beetleMask(px,w,h,slug){
+ const {alpha,ink,paper,group,t,wings,marks}=beetleStencil(px,w,h,slug)
+ const {left:l,right:r,bottom:b}=group
+ const matte=new Uint8Array(w*h)
  const distance=wings?pageDistance(alpha,w,h):null
+ const fields=marks.length?pageDistance(alpha.map(a=>a===192?0:255),w,h):null
  for(let y=t;y<=b;y++)for(let i=y*w+l;i<=y*w+r;i++){
   if(!alpha[i])continue
   matte[i]=255
@@ -149,7 +164,8 @@ export function beetleMask(px,w,h,slug){
   if(!wings&&!edge)continue
   // A soft wing margin can spread several pixels onto the page. Fade
   // the correction inward so pale spots deeper in the wing stay white.
-  const f=wings?Math.min(1,(11-distance[i])/6):1
+  const inset=fields?Math.min(11,3+fields[i]*2):11
+  const f=wings?Math.max(0,Math.min(1,(inset-distance[i])/Math.min(6,inset-1))):1
   // Keep fine, isolated strokes of an antenna legible.
   const fine=wings&&y<t+.39*(b-t)&&Math.abs(x-group.x)<(r-l)*.22
   const cover=Math.min(1,ink[i]/Math.max(fine?82:127,strongest*(wings ? .95 : .91)))
@@ -162,6 +178,65 @@ export function beetleMask(px,w,h,slug){
   }
  }
  return {matte,l,r,t,b}
+}
+
+// A pale field can reach the background through a break in a printed vein.
+// Find just the reviewed field after excluding a narrow band beside the ink,
+// then put its margin back. Never extend the silhouette into the open page.
+export function wingMark(guide){
+ const [,x,y,radius]=guide
+ assert.ok(guide.length===4&&Number.isFinite(x)&&x>0&&x<1&&Number.isFinite(y)&&y>0&&y<1
+  &&Number.isInteger(radius)&&radius>0&&radius<=6,'Invalid wing mark')
+ return {x,y,radius}
+}
+
+function wingFields(alpha,w,h,group){
+ const {left:l,right:r,top:t,bottom:b,pixels}=group
+ const depth=pageDistance(alpha.map(a=>a?0:255),w,h)
+ const fields=new Map()
+ function find(radius){
+  assert.ok(2*radius<=(r-l)*.04,'Wing gap too wide')
+  if(fields.has(radius))return fields.get(radius)
+  const core=depth.map(d=>d>radius?255:0)
+  // Ignore narrow breaks in the ink while finding the unpainted page.
+  // Restore the original margins before looking for individual pale fields.
+  const exterior=beetleGroups(core,w,h,255,1).find(q=>q.left===0&&q.top===0)
+  const inside=new Uint8Array(w*h).fill(255)
+  for(const p of exterior.pixels)inside[p]=0
+  const separation=pageDistance(inside,w,h)
+  const spots=separation.map((d,i)=>d>radius&&!alpha[i]?255:0)
+  const choices=beetleGroups(spots,w,h,255,1).filter(q=>
+   q.left>l&&q.right<r&&q.top>t&&q.bottom<b&&q.pixels.length<pixels.length*.18)
+  fields.set(radius,choices)
+  return choices
+ }
+ return {find,depth}
+}
+
+function keepWingMarks(alpha,w,h,group,marks){
+ const {find}=wingFields(alpha,w,h,group)
+ for(const {x,y,radius} of marks){
+  const start=Math.floor(y*h)*w+Math.floor(x*w)
+  const q=find(radius).find(f=>f.pixels.includes(start))
+  assert.ok(q&&!alpha[start],'Choose a separate wing field apart from the open page')
+  for(const i of q.pixels)alpha[i]=192
+ }
+}
+
+// Offline proposals only. Choose a point deep inside each significant
+// pale region. Publishing the alternate requires a new reviewed row.
+export function suggestWingMarks(px,w,h,slug){
+ const {alpha,group,wings}=beetleStencil(px,w,h,slug)
+ assert.ok(wings,'Expected a butterfly or moth')
+ const radius=Math.min(2,Math.floor((group.right-group.left)*.02))
+ if(radius<1)return []
+ const {find,depth}=wingFields(alpha,w,h,group)
+ const choices=find(radius).filter(q=>q.pixels.length>group.pixels.length*.0049)
+ if(choices.length>22)return []
+ return choices.map(q=>{
+  const p=q.pixels.reduce((a,b)=>depth[a]>=depth[b]?a:b)
+  return ['wing',+((p%w+.5)/w).toFixed(5),+(((p/w|0)+.5)/h).toFixed(5),radius]
+ })
 }
 
 // Chebyshev distance to the nearest unpainted pixel. The outer

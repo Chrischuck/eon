@@ -31,7 +31,7 @@ import {traceSpecimen} from './museum-contours.mjs'
 import {removeScale,suppressStudies,sealHighlights,cutPrint,fadeGlow,checkPlateMask,releasePaper,trimExportFrame,removeSticker,fitSpecimen,marineSpecimen} from './museum-matte.mjs'
 import {wingOverlap,matchWings} from './museum-seitz-guide.mjs'
 import {beetleBoxes} from './museum-beetle-guide.mjs'
-import {beetleMask,beetleSettings} from './museum-beetles.mjs'
+import {beetleMask,beetleSettings,suggestWingMarks} from './museum-beetles.mjs'
 import {magazinePrint,reviewedInsect,reviewedMammal,reviewedFungus,reviewedFish,checkCommonsProof,reviewedFigure,reviewedMount,commonsURL,printLineage} from './museum-commons.mjs'
 import {checkDutchProof,batavaSlug,batavaURL} from './museum-batava.mjs'
 import {floraEntry,floraImage,verifyPlant,checkPlantProof} from './museum-flora.mjs'
@@ -914,6 +914,39 @@ assert.ok(![...animalPrints.values()].some(row=>/hawaii-(42607|42618|42620)$/.te
  assert.equal(wing.matte[7*w+40],0,'Do not paint in a missing stroke')
  beetleSettings.set(key,[16,3,['antennae',.8,.1,.5,.3,.3,.1]])
  assert.throws(()=>beetleMask(strokes,w,h,key),/Recheck antenna/)
+ beetleSettings.delete(key)
+}
+// A narrow break in a white stripe should neither empty the stripe nor
+// allow its contents to spread onto the page. Proposals never edit the scan.
+{
+ const w=160,h=118,key='2-seitz-proof',px=Buffer.alloc(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const side=Math.min(x,w-1-x)
+  const body=side>=15&&y>=22&&y<=95
+  const stripe=side>=27&&side<=46&&y>=34&&y<=65
+  const notch=(side>=31&&side<=43&&y<=29)||(side>=37&&side<=38&&y<=34)
+  px.writeUInt32BE(body&&!stripe&&!notch?0x885215ff:0xfffce4ff,(w*y+x)*4)
+ }
+ const before=Buffer.from(px)
+ beetleSettings.set(key,[10,3])
+ const marks=suggestWingMarks(px,w,h,key)
+ assert.deepEqual(px,before)
+ assert.equal(marks.length,2)
+ const i=47*w+34
+ assert.equal(beetleMask(Buffer.from(px),w,h,key).matte[i],0)
+ beetleSettings.set(key,[10,3,...marks])
+ const saved=beetleMask(px,w,h,key).matte
+ assert.equal(saved[i],255)
+ assert.equal(saved[47*w+w-35],255)
+ assert.equal(saved[12*w+37],0)
+ assert.equal(saved[24*w+37],0,'Open end of the stripe must stay clear')
+ assert.deepEqual(px.subarray(i*4,i*4+4),before.subarray(i*4,i*4+4))
+ beetleSettings.set(key,[10,3,['wing',.5,.03,1]])
+ assert.throws(()=>beetleMask(before,w,h,key),/open page/)
+ beetleSettings.set(key,[10,3,marks[0],marks[0]])
+ assert.throws(()=>beetleMask(before,w,h,key),/separate wing field/)
+ beetleSettings.set(key,[10,3,['wing',.4,.5,7]])
+ assert.throws(()=>beetleMask(before,w,h,key),/Invalid wing mark/)
  beetleSettings.delete(key)
 }
 // A black figure with fine legs on cream paper, adjacent ink and a white

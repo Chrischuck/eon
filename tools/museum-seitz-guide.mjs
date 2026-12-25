@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import sharp from 'sharp'
-import {beetleContrast,beetleGroups,beetleSettings} from './museum-beetles.mjs'
+import {beetleContrast,beetleGroups,beetleSettings,suggestWingMarks} from './museum-beetles.mjs'
 import {cutPrint,checkPlateMask} from './museum-matte.mjs'
 
 export function wingFigures(pixels,w,h,level=50,gap=2,minimum=.00094){
@@ -80,11 +80,16 @@ function readLabels(file){
  return labels
 }
 
-async function proposal(bytes,figure,slug){
+async function proposal(bytes,figure,slug,settings,pale){
  const [left,top,width,height]=figure.box
  assert.ok(width>=100&&height>=130,'Small specimen')
  const {data,info}=await sharp(bytes,{limitInputPixels:22e6}).extract({left,top,width,height})
   .resize(1280,1280,{fit:'inside',withoutEnlargement:true}).toColourspace('srgb').ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ if(pale){
+  const marks=suggestWingMarks(data,info.width,info.height,slug)
+  if(!marks.length)return
+  settings.push(...marks)
+ }
  const {image}=cutPrint(data,info.width,info.height,'commons',{slug})
  const webp=await image.webp({quality:88,alphaQuality:94,effort:4}).toBuffer()
  const decoded=await sharp(webp).ensureAlpha().raw().toBuffer({resolveWithObject:true})
@@ -118,17 +123,27 @@ async function prepare(file,dir,out){
   for(const item of candidates){
    const key=page+'-seitz-draft-'+item.ix
    const row=rows.find(r=>r.latin===item.name)
-   const settings=[16,3]
-   beetleSettings.set(key,settings)
-   try{
-    const {webp,...review}=await proposal(bytes,figs[item.ix],key)
-    Object.assign(item,review)
-    item.file=key+'.webp'
-    item.draft=[row.review,...figs[item.ix].box,JSON.stringify(settings)].join('\t')
-    fs.writeFileSync(path.join(out,item.file),webp)
+   // Keep the alternative beside the normal result even if the first
+   // attempt failed the wing-pair check. Neither file approves itself.
+   for(const pale of [false,true]){
+    const settings=pale?[10,3]:[16,3]
+    beetleSettings.set(key,settings)
+    let result
+    try{result=await proposal(bytes,figs[item.ix],key,settings,pale)}
+    catch(e){
+     if(pale)item.pale={error:e.message}
+     else item.error=e.message
+     continue
+    }finally{beetleSettings.delete(key)}
+    if(!result)continue
+    const {webp,...review}=result
+    review.file=key+(pale?'-pale':'')+'.webp'
+    review.draft=[row.review,...figs[item.ix].box,JSON.stringify(settings)].join('\t')
+    fs.writeFileSync(path.join(out,review.file),webp)
+    if(pale)item.pale=review
+    else Object.assign(item,review)
     drafts++
-   }catch(e){item.error=e.message}
-   finally{beetleSettings.delete(key)}
+   }
   }
   const report={page,width:w,height:h,names,figures:figs,candidates}
   fs.writeFileSync(path.join(out,page+'.json'),JSON.stringify(report,null,2)+'\n')

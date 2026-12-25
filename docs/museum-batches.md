@@ -521,6 +521,10 @@ The caption sometimes uses a different spelling from the one under the wings. Th
 
 Copy only a verified `draft` row into [seitz-reviewed.tsv](../tools/seitz-reviewed.tsv). Each row fixes the taxon, source, file fingerprint, printed name, crop in original pixels and ink settings. The last field starts with the ink threshold and gap in pixels. Add a point `[x,y]` inside a pale marking to preserve it or `[x,y,"gap"]` to remove trapped paper, in fractions of the crop.
 
+For pale wings the guide can produce a second preview ending in `-pale.webp`. Look for `pale.draft` in the same candidate. Compare the original, the normal crop and the pale crop on the same dark background. A thin break in a printed vein can make the unpainted page appear to continue through a wing. The second pass proposes `["wing",x,y,radius]` for individual patches of color surrounded by ink. The radius ranges from 1 to 6 pixels in the working crop. Start small and check every proposed patch. Reject any that join the tips of the antennae, fill a gap between wings or include printed text. The proposal never changes the source or the published plate.
+
+The [original descriptions in volume 5](https://www.zobodat.at/pdf/Seitz-Schmetterlinge-Erde_5_1924_Teil_5_en_0001-0306.pdf#page=39) explain why *Hyphilaria parthenis* appears under *parthenias* on plate 126. On plate 122 the text and drawing of [*Euselasia thucydides*](https://www.zobodat.at/pdf/Seitz-Schmetterlinge-Erde_5_1924_Teil_5_en_0001-0306.pdf#page=18) agree on the orange patches and pointed hindwings. Check the neighboring figures as well. The *athena* drawing and the *bettina* half-wing study on this sheet belong to separate species.
+
 If a letter from the row above appears between the antennae, add `["antennae",leftX,leftY,headX,headY,rightX,rightY]` to those settings. Mark the left tip, head and right tip in fractions of the crop. This keeps existing ink close to the two shafts. Check both tips against the scan and skip the figure if the print is too faint.
 
 Run the Seitz command from the rebuild above without `--review` to produce the reviewed selection.

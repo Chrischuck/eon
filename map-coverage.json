@@ -56,10 +56,10 @@
   },
   "counts": {
     "clusters": 67122,
-    "direct": 1595706,
+    "direct": 1595711,
     "historical": 518,
     "nameLink": 4225,
-    "relatives": 1044621,
+    "relatives": 1044616,
     "sampleLabels": 3055,
     "searchable": 2715247
   },
@@ -80,7 +80,7 @@
     "mdd": 6069,
     "museum": 3681,
     "ocean": 24178,
-    "study": 152,
+    "study": 157,
     "vert": 22,
     "voucher": 126
   },
@@ -106,7 +106,7 @@
     "class": 19353,
     "domain": 58423,
     "family": 96447,
-    "genus": 789774,
+    "genus": 789769,
     "kingdom": 11053,
     "order": 47889,
     "phylum": 15035

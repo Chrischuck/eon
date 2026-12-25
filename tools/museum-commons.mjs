@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {outlines} from './museum-outlines.mjs'
-import {beetleSettings} from './museum-beetles.mjs'
+import {beetleSettings,wingMark} from './museum-beetles.mjs'
 
 const plantRights=['PD-old-100-expired','PD-old-95-expired','PD-old-90-expired','PD-old-80-expired',
  'PD-old-70-expired','PD-scan (PD-old-auto-expired)','PD-Art (PD-old-auto-expired)','PD Old']
@@ -128,13 +128,16 @@ for(const [collection,records,publishers] of [
   assert.ok(+width>=820&&+height>=1150&&+width<=4000&&+height<=5500&&+w>=100&&+h>=130)
   assert.ok(+x+ +w<=+width&&+y+ +h<=+height)
   const crop=JSON.parse(profile)
-  assert.ok(Array.isArray(crop)&&crop.length>=2&&crop.length<=14)
+  assert.ok(Array.isArray(crop)&&crop.length>=2&&crop.length<=(wings?24:14))
   const [level,gap,...cuts]=crop
   assert.ok(Number.isInteger(level)&&level>=(wings?10:15)&&level<=100&&[1,2,3].includes(gap))
   if(cuts[0]==='open')cuts.shift()
   for(const cut of cuts){
    assert.ok(Array.isArray(cut))
-   if(cut[0]==='antennae'){
+   if(cut[0]==='wing'){
+    assert.ok(wings)
+    wingMark(cut)
+   }else if(cut[0]==='antennae'){
     assert.ok(wings&&cut.length===7&&cut.slice(1).every(n=>Number.isFinite(n)&&n>0&&n<1))
    }else if(cut.length===4){
     assert.ok(cut.every(v=>Number.isFinite(v)&&v>=0&&v<=1))

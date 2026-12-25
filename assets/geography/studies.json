@@ -3156,6 +3156,83 @@
     ]
   },
   {
+    "id": 1704315,
+    "latin": "Leucochimona aequatorialis",
+    "status": "region",
+    "place": "Pacific Colombia",
+    "description": "Salazar lists this butterfly in Colombia’s Chocó biogeographic region. The marker represents the region. The review questions the precise origin of an illustrated specimen, so that locality remains unmarked.",
+    "sources": [
+      ["Salazar · Colombian Mesosemiina, pp. 208–209","https://revistasojs.ucaldas.edu.co/index.php/boletincientifico/article/download/5329/4811/9293#page=13"]
+    ],
+    "sites": [
+      [-77,5.4,"Chocó biogeographic region · Colombia",0]
+    ]
+  },
+  {
+    "id": 1704344,
+    "latin": "Leucochimona philemon",
+    "status": "region",
+    "place": "Guyana and Suriname",
+    "description": "The type localities of Cramer’s Papilio philemon are given as Guyana and Suriname. Some catalogs use the replacement name Leucochimona icare. These regional markers follow the original name and leave other forms separate.",
+    "sources": [
+      ["Lepidoptera and Some Other Life Forms · Papilio philemon","https://nic.funet.fi/pub/sci/bio/life/insecta/lepidoptera/ditrysia/papilionoidea/riodinidae/leucochimona/"],
+      ["Seitz · Original account under philemon","https://www.zobodat.at/pdf/Seitz-Schmetterlinge-Erde_5_1924_Teil_5_en_0001-0306.pdf#page=38"]
+    ],
+    "sites": [
+      [-58.9,5,"Guyana · country of origin cited for the name",0],
+      [-55.9,4.1,"Suriname · country of origin cited for the name",0]
+    ]
+  },
+  {
+    "id": 2249981,
+    "latin": "Euselasia eusepus",
+    "place": "Colombian Andes and foothills",
+    "description": "Salazar and colleagues traced specimens from seven Colombian localities. They identified the Santa María butterfly as E. eusepus after an earlier publication called it E. bettina. Markers follow locality names on specimen labels.",
+    "sources": [
+      ["Salazar and colleagues · Colombian Euselasia, pp. 110–111","https://revistasojs.ucaldas.edu.co/index.php/boletincientifico/article/download/2527/2339/3629#page=14"]
+    ],
+    "sites": [
+      [-73.26,4.86,"Santa María, Boyacá · October 2005",0],
+      [-73.8,4.2,"Chirajara, Guayabetal · July 1989",0],
+      [-73.63,4.16,"Villavicencio · 400 m",0],
+      [-77.31,0.81,"Monopamba, Nariño",0],
+      [-76.87,0.67,"Orito, Putumayo · 200 m",0],
+      [-76.58,0.86,"Puerto Umbría · October 1991",0],
+      [-76.65,1.15,"Mocoa, Putumayo · 800 m",0]
+    ]
+  },
+  {
+    "id": 2249986,
+    "latin": "Euselasia thucydides",
+    "place": "Eastern and central Brazil",
+    "description": "Seitz reported the butterfly near Petrópolis. Callaghan described the subspecies truncata from the central Brazilian plateau. Its type series includes specimens from Brasília and Anhembi. These localities show only part of the known distribution.",
+    "sources": [
+      ["Seitz · Euselasia thucydides, plate 122g","https://www.zobodat.at/pdf/Seitz-Schmetterlinge-Erde_5_1924_Teil_5_en_0001-0306.pdf#page=18"],
+      ["Callaghan · Type series of E. thucydides truncata, p. 767","https://www.scielo.br/j/rbzool/a/xVHDGbmXQ3BNBDnkzd6KD4g/?format=pdf&lang=en#page=3"]
+    ],
+    "sites": [
+      [-43.18,-22.51,"Petrópolis · Rio de Janeiro state",0],
+      [-47.94,-15.85,"Brasília Zoo grounds · February 1967",1],
+      [-48.14,-22.67,"Anhembi · July 1975",1]
+    ]
+  },
+  {
+    "id": 2250008,
+    "latin": "Mesosemia rhodia",
+    "place": "Central Brazilian plateau",
+    "description": "Brown and Mielke collected this butterfly in dry woodland near Sobradinho in 1966. The two earlier records name towns in Goiás. The authors could not locate the exact collecting sites within those towns.",
+    "sources": [
+      ["Brown and Mielke · Butterfly records, item 210","https://images.peabody.yale.edu/lepsoc/jls/1960s/1967/1967-21%283%29145-Brown.pdf#page=2"],
+      ["Brown and Mielke · Sobradinho Woods, locality 2","https://images.peabody.yale.edu/lepsoc/jls/1960s/1967/1967-21%282%2977-BrownJR.pdf#page=5"],
+      ["Brown and Mielke · Goiás localities 16 and 17","https://images.peabody.yale.edu/lepsoc/jls/1960s/1967/1967-21%282%2977-BrownJR.pdf#page=8"]
+    ],
+    "sites": [
+      [-47.8,-15.66,"Sobradinho Woods · February and June 1966",0],
+      [-48.74,-16.62,"Leopoldo de Bulhões · December 1937",2],
+      [-48.51,-16.74,"Vianópolis · March 1930",2]
+    ]
+  },
+  {
     "id": 1704338,
     "latin": "Euselasia venezolana",
     "place": "Near Villavicencio, Colombia",
