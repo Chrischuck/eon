@@ -4,31 +4,31 @@
   "cc0Silhouettes": 3182,
   "painted": 2715247,
   "gallery": {
-    "plates": 21301,
-    "ncbi": 21300,
+    "plates": 21309,
+    "ncbi": 21308,
     "worldSpiderCatalog": 1
   },
   "modernPortraits": {
-    "species": 21300,
+    "species": 21308,
     "synonym": 26,
-    "genus": 645892,
-    "family": 1194865,
-    "order": 460043,
-    "group": 393121,
+    "genus": 645985,
+    "family": 1195330,
+    "order": 460023,
+    "group": 392575,
     "gap": 0,
     "viral": 103421,
     "nonCellular": 22148
   },
   "broaderExamples": {
     "kingdom": 39122,
-    "class": 114155,
+    "class": 114113,
     "domain": 71721,
-    "phylum": 51203,
-    "clade": 29278,
+    "phylum": 51205,
+    "clade": 28772,
     "group": 87642
   },
   "collections": {
-    "eon": 2508,
+    "eon": 2516,
     "atlas": 146,
     "sea": 2667,
     "arcadia": 41,
@@ -40,7 +40,7 @@
     "bird": 10587
   },
   "backlog": {
-    "binomials": 972125,
+    "binomials": 972117,
     "otherNames": 1721796
   },
   "coverageByGroup": {
@@ -74,9 +74,9 @@
     },
     "Other animals": {
       "records": 267401,
-      "species": 864,
+      "species": 865,
       "synonyms": 0,
-      "binomialsWaiting": 129921,
+      "binomialsWaiting": 129920,
       "otherNamesWaiting": 136616
     },
     "Fungi": {
@@ -95,16 +95,16 @@
     },
     "Insects": {
       "records": 829369,
-      "species": 1498,
+      "species": 1504,
       "synonyms": 0,
-      "binomialsWaiting": 194726,
+      "binomialsWaiting": 194720,
       "otherNamesWaiting": 633145
     },
     "Arachnids": {
       "records": 85939,
-      "species": 215,
+      "species": 216,
       "synonyms": 2,
-      "binomialsWaiting": 19223,
+      "binomialsWaiting": 19222,
       "otherNamesWaiting": 66499
     },
     "Fishes": {

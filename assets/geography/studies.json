@@ -3402,5 +3402,57 @@
       [81.5,43.85,"Ili Valley · Western China",0],
       [103,47,"Mongolia",0]
     ]
+  },
+  {
+    "id": 58767, "latin": "Mastigoproctus giganteus",
+    "place": "Cuernavaca, Morelos, Mexico",
+    "description": "A 2018 revision separated several species once called Mastigoproctus giganteus. It restricted this name to a vinegaroon from the Cuernavaca area. The study lists specimens from 1965 to 2015. The wider observation grid may include animals recorded before the split.",
+    "sources": [
+      ["Barrales-Alcalá and colleagues · Specimens and distribution, p. 14","https://www.researchgate.net/profile/Oscar-Francke/publication/322881558_Systematic_Revision_of_the_Giant_Vinegaroons_of_the_Mastigoproctus_giganteus_Complex_Thelyphonida_Thelyphonidae_of_North_America/links/5a7b2d59aca2728c2d407a64/Systematic-Revision-of-the-Giant-Vinegaroons-of-the-Mastigoproctus-giganteus-Complex-Thelyphonida-Thelyphonidae-of-North-America.pdf#page=14"],
+      ["UNAM · National Arachnid Collection, specimen Ur69","https://datosabiertos.unam.mx/IBUNAM%3ACNAN%3AUR69"]
+    ],
+    "sites": [
+      [-99.2473,18.9727,"Santa María Ahuacatitlán · 2013 and 2015",0],
+      [-99.24,18.9821,"University campus · Five juveniles, December 2015",0],
+      [-99.23,18.93,"Cuernavaca · City reference for Ur69, 2007",1]
+    ]
+  },
+  {
+    "id": 3484028, "latin": "Acromantis indica",
+    "status": "region",
+    "place": "Myanmar and Laos",
+    "description": "The original description places this mantis near Myawaddy in Myanmar. In June 2025, researchers collected a female in Xaykhame Garden, Vientiane. The markers show the nearest cities. These records leave the distribution between them open.",
+    "sources": [
+      ["Acromantis in Laos · Female specimen, figures 16–23","https://www.researchgate.net/publication/402971656_The_genus_Acromantis_Saussure_1870_Mantodea_Hymenopodidae_from_Laos_with_description_of_a_new_species_based_on_integrated_taxonomy"],
+      ["Mirzaee and colleagues · Mantis checklist for Myanmar","https://pmc.ncbi.nlm.nih.gov/articles/PMC11962639/pdf/#page=18"]
+    ],
+    "sites": [
+      [98.51,16.69,"Myawaddy area · Original locality in Myanmar",1],
+      [102.64,18.02,"Vientiane · Xaykhame Garden, 28 June 2025",0]
+    ]
+  },
+  {
+    "id": 1085567, "latin": "Opisthopatus roseus",
+    "status": "region",
+    "place": "Ngele Forest, South Africa",
+    "description": "The pink velvet worm was described from Ngele Forest in KwaZulu-Natal. The forest also appears in the literature as Ingeli. A South African assessment lists it only from this forest. The marker represents the region.",
+    "sources": [
+      ["World checklist of velvet worms · Original locality","https://zookeys.pensoft.net/article/107286/download/pdf/#page=77"],
+      ["South African environmental assessment guidelines · Table 12.5","https://www.birdlife.org.za/wp-content/uploads/2024/01/Species-Environmental-Assessment-guidelines_2022_V3_1.pdf#page=180"]
+    ],
+    "sites": [
+      [29.7,-30.53,"Ngele Forest · KwaZulu-Natal",0]
+    ]
+  },
+  {
+    "id": 209986, "latin": "Physopelta gutta",
+    "place": "Kent Ridge, Singapore",
+    "description": "An observation on 9 October 2011 shows this bug feeding on fruit of the tree Mallotus paniculatus. The Singapore study reports a wider distribution across South and Southeast Asia. Compare the local record with the wider grid of observations.",
+    "sources": [
+      ["Nature in Singapore · Kent Ridge observation, figure 18","https://lkcnhm.nus.edu.sg/app/uploads/2017/06/2012nis249-262.pdf#page=12"]
+    ],
+    "sites": [
+      [103.78,1.29,"Kent Ridge · 9 October 2011",0]
+    ]
   }
 ]

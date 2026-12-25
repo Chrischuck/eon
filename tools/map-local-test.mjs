@@ -217,6 +217,10 @@ try{
   assert.equal(await page.evaluate(()=>mapAt(current).type),'grid')
   assert.equal(await page.evaluate(()=>panel.open),false)
   for(const [name,id,aim,expected,status,line] of [
+   ['Mastigoproctus giganteus',58767,[-99.2473,18.9727],'Published localities','',/Cuernavaca/],
+   ['Acromantis indica',3484028,[98.51,16.69],'Published regions','',/Vientiane/],
+   ['Opisthopatus roseus',1085567,[29.7,-30.53],'Published regions','',/Ngele/],
+   ['Physopelta gutta',209986,[103.78,1.29],'Published localities','',/Kent Ridge/],
    ['Phosphaenus hemipterus',454571,[16.8,48.8],'Published localities','',/Wolfville/],
    ['Trematodes tenebrioides',1290879,[115.5,50.07],'Published localities','',/Barun-Torey/],
    ['Hoplia paupera',3918008,[47,43],'Published regions','',/Ili Valley/],
@@ -356,6 +360,12 @@ try{
    }
    if([1290879,3918008,135256,148803,220169,220187].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['catalogue'])
+   }
+   if(id===3484028)assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['archive'])
+   if([58767,1085567,209986].includes(id)){
+    assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['grid','catalogue'])
+    assert.equal(await page.evaluate(()=>mapAt(current).points.length),id===58767?3:1)
+    if(id===58767)assert.match(details,/before the split/)
    }
    if([454571,184245].includes(id)){
     assert.deepEqual(await page.evaluate(()=>mapAt(current).alternatives.map(m=>m.type)),['archive','catalogue'])
